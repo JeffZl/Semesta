@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { jakartaDate, weekdayOf } from "@/lib/academic/dates";
 import {
+  bestAttempts,
   blockedCourses,
   cumulativeGpa,
   isLowGpa,
@@ -14,6 +15,8 @@ import {
 } from "@/lib/academic/grades";
 import { courseStanding, krsProblems, sksLimit, type KrsClass } from "@/lib/academic/krs";
 import { studentSemester, weekNumber } from "@/lib/academic/semester";
+import { isReadyToGraduate } from "@/lib/academic/graduation";
+import { defenseScore, possibleResults, THESIS_STATUSES } from "@/lib/academic/thesis";
 
 import { buildDemoData, type DemoData } from "./build";
 import { COURSES } from "./curriculum";
@@ -201,17 +204,23 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
   it("has finished and graded every earlier semester", () => {
     const attempts = attemptsOf(data);
     const now = new Date(moment).toISOString();
-    const past = data.classes.filter((row) => row.semester_id !== active.id);
+    // A thesis is graded on its own, and may take more than one semester.
+    const thesisCourse = data.courses.find(({ kind }) => kind === "thesis")!.id;
+    const isThesis = new Map(data.classes.map((row) => [row.id, row.course_id === thesisCourse]));
+    const past = data.classes.filter((row) => row.semester_id !== active.id && !isThesis.get(row.id));
     expect(past.every((row) => row.grades_published_at! < now)).toBe(true);
     expect(currentClasses(data).every((row) => row.grades_published_at === null)).toBe(true);
+    const pastIds = new Set(past.map(({ id }) => id));
+    const finished = data.theses.filter(({ status }) => status === "finished").map((row) => row.student_id);
     expect(data.grades.filter(({ final_score }) => final_score !== null)).toHaveLength(
-      data.enrollments.length - currentEnrollments(data).length,
+      data.enrollments.filter((row) => pastIds.has(row.class_id)).length + finished.length,
     );
 
     const year = Number(active.academic_year.slice(0, 4));
     for (const student of data.students) {
       const semesters = new Set(attempts.get(student.id)!.map((row) => row.semesterStartsOn));
-      expect(semesters.size).toBe(studentSemester(student.entry_year, year, active.term) - 1);
+      const planned = Math.min(studentSemester(student.entry_year, year, active.term) - 1, 7);
+      expect(semesters.size).toBe(planned + (finished.includes(student.id) ? 1 : 0));
     }
   });
 
@@ -232,6 +241,103 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
     expect(problems.some(({ code }) => code === "clash")).toBe(true);
     const retake = [...classes.values()].find((row) => courseStanding(row, attempts) === "must_retake")!;
     expect(krsProblems(retake, { attempts, chosen, limit: 24 })).toEqual([]);
+  });
+
+  it("has a thesis for every step, with rows that the database accepts", () => {
+    const studentOfThesis = new Map(data.theses.map((row) => [row.id, row.student_id]));
+    const enrollments = new Map(data.enrollments.map((row) => [row.id, row]));
+    for (const row of data.thesis_enrollments) {
+      expect(enrollments.get(row.enrollment_id)!.student_id).toBe(studentOfThesis.get(row.thesis_id));
+    }
+    for (const thesis of data.theses) {
+      const supervisors = data.thesis_supervisors.filter((row) => row.thesis_id === thesis.id);
+      const logs = data.thesis_guidance_logs.filter((row) => row.thesis_id === thesis.id);
+      const confirmed = logs.filter(({ status }) => status === "confirmed").length;
+      expect(supervisors.length > 0).toBe(!["submitted", "returned"].includes(thesis.status));
+      expect(new Set(logs.map((row) => `${row.supervisor_id} ${row.met_on}`)).size).toBe(logs.length);
+      for (const { met_on } of logs) {
+        expect(met_on >= jakartaDate(new Date(thesis.created_at)) && met_on <= today).toBe(true);
+      }
+      if (["submitted", "returned", "guidance"].includes(thesis.status)) continue;
+      // Nobody skipped a step to get to the sidang.
+      expect(confirmed).toBeGreaterThanOrEqual(8);
+      expect(thesis.seminar_passed_at).not.toBeNull();
+      expect(supervisors.every((row) => row.defense_approved_at !== null)).toBe(true);
+    }
+
+    const steps = new Set(data.theses.map(({ status }) => status));
+    expect(THESIS_STATUSES.filter((status) => !steps.has(status))).toEqual(period === "krs" ? ["submitted"] : []);
+    const waiting = data.theses.filter(({ status }) => status === "defense").map(({ id }) => id);
+    const resultsOf = (id: string) =>
+      data.thesis_defenses.filter((row) => row.thesis_id === id).map((row) => row.result);
+    const results = waiting.map(resultsOf);
+    expect(results).toContainEqual([]);
+    expect(results).toContainEqual([null]);
+    expect(results).toContainEqual(["failed"]);
+  });
+
+  it("never puts someone in two places during a sidang", () => {
+    const classes = new Map(data.classes.map((row) => [row.id, row]));
+    for (const defense of data.thesis_defenses) {
+      const overlaps = (other: { starts_at: string; ends_at: string }) =>
+        other.starts_at < defense.ends_at && other.ends_at > defense.starts_at;
+      const panelOf = (id: string) =>
+        data.thesis_scores.filter((row) => row.defense_id === id).map((row) => row.lecturer_id);
+      const panel = panelOf(defense.id);
+      expect(new Set(panel).size).toBe(panel.length);
+      const others = data.thesis_defenses.filter((other) => other !== defense && overlaps(other));
+      expect(others.flatMap(({ id }) => panelOf(id)).filter((id) => panel.includes(id))).toEqual([]);
+      const sessions = data.class_sessions.filter(overlaps);
+      expect(sessions.filter((row) => panel.includes(classes.get(row.class_id)!.lecturer_id))).toEqual([]);
+    }
+  });
+
+  it("gives results that match the scores, and grades only a finished thesis", () => {
+    const thesisCourse = data.courses.find(({ kind }) => kind === "thesis")!.id;
+    const thesisClasses = new Set(data.classes.filter((row) => row.course_id === thesisCourse).map(({ id }) => id));
+    const enrollments = new Set(data.enrollments.filter((row) => thesisClasses.has(row.class_id)).map(({ id }) => id));
+    for (const defense of data.thesis_defenses.filter(({ result }) => result !== null)) {
+      const scores = (role: string) =>
+        data.thesis_scores.filter((row) => row.defense_id === defense.id && row.role === role).map((row) => row.score);
+      const total = defenseScore(scores("supervisor"), scores("examiner"))!;
+      expect(possibleResults(total)).toContain(defense.result);
+    }
+    const graded = data.grades.filter((row) => enrollments.has(row.enrollment_id));
+    expect(graded).toHaveLength(data.theses.filter(({ status }) => status === "finished").length);
+  });
+
+  it("has one student who is ready to graduate, and one who has graduated", () => {
+    const required = data.courses.filter((row) => row.code.startsWith("IF"));
+    const ready = data.students.filter((student) => {
+      const attempts = attemptsOf(data).get(student.id)!;
+      const best = bestAttempts(attempts);
+      return isReadyToGraduate({
+        passedSks: passedSks(attempts),
+        gpa: cumulativeGpa(attempts),
+        missing: required.filter(({ id }) => !isPassed(best.get(id)?.points ?? 0)).length,
+        thesis: data.theses.find((row) => row.student_id === student.id)?.status ?? null,
+      });
+    });
+    expect(ready.map(({ status }) => status).sort()).toEqual(["active", "graduated"]);
+  });
+
+  it("gives the final-year demo student and the demo lecturer something to do today", () => {
+    const student = studentOf(data, accounts.finalStudent);
+    const lecturer = lecturerOf(data).id;
+    const thesis = data.theses.find((row) => row.student_id === student.id);
+    // The semester has not started, so the thesis is still a choice in the KRS.
+    if (period === "krs") return expect(thesis).toBeUndefined();
+    expect(data.thesis_supervisors.some((row) => row.thesis_id === thesis!.id && row.lecturer_id === lecturer)).toBe(
+      true,
+    );
+    if (period === "uas") {
+      const defense = data.thesis_defenses.find((row) => row.thesis_id === thesis!.id)!;
+      expect(jakartaDate(new Date(defense.starts_at))).toBe(today);
+      return expect(defense.result).toBeNull();
+    }
+    expect(thesis!.status).toBe("guidance");
+    const waiting = data.thesis_guidance_logs.filter((row) => row.thesis_id === thesis!.id && row.status === "pending");
+    expect(waiting.map((row) => [row.met_on, row.supervisor_id])).toEqual([[today, lecturer]]);
   });
 
   it("lets the final-year demo student take the thesis", () => {
@@ -543,6 +649,7 @@ describe("past grades", () => {
 
   it("match their scores", () => {
     for (const row of data.grades) {
+      if (row.final_score === null || row.uts_score === null) continue;
       const expected = row.assignment_score! * 0.3 + row.uts_score * 0.3 + row.uas_score! * 0.4;
       expect(row.final_score).toBeCloseTo(expected, 1);
     }

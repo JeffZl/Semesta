@@ -38,9 +38,10 @@ export type Result = Attempt & {
 export const getRecord = cache(async (studentId: string) => {
   if (!z.uuid().safeParse(studentId).success) return null;
   const supabase = await createServerSupabase();
-  const [identity, record] = await Promise.all([
+  const [identity, record, unfinished] = await Promise.all([
     supabase.rpc("student_identity", { p_student_id: studentId }),
     supabase.rpc("student_record", { p_student_id: studentId }),
+    supabase.rpc("thesis_in_progress", { p_student_id: studentId }),
   ]);
   if (identity.error?.message === "not_allowed" || identity.data?.length === 0) return null;
   const student = read(identity)[0]!;
@@ -57,6 +58,18 @@ export const getRecord = cache(async (studentId: string) => {
     year: row.academic_year,
   }));
   const summaries = semesterSummaries(results);
+  // A thesis that was not finished in its semester. It is shown, but stays out of the IPS and IPK.
+  const inProgress = read(unfinished).map((row) => ({
+    courseId: row.course_id,
+    semesterId: row.semester_id,
+    code: row.code,
+    name: row.name,
+    sks: row.sks,
+    semesterStartsOn: row.starts_on,
+    term: row.term,
+    year: row.academic_year,
+  }));
+  const startsOn = new Set([...summaries.map((row) => row.startsOn), ...inProgress.map((row) => row.semesterStartsOn)]);
   return {
     student: {
       id: studentId,
@@ -70,13 +83,26 @@ export const getRecord = cache(async (studentId: string) => {
     },
     results,
     /** The newest first. */
-    semesters: summaries
-      .map((summary) => ({
-        ...summary,
-        results: results.filter(({ semesterStartsOn }) => semesterStartsOn === summary.startsOn),
-      }))
-      .map((semester) => ({ ...semester, id: semester.results[0]!.semesterId }))
-      .toReversed(),
+    semesters: [...startsOn]
+      .toSorted()
+      .toReversed()
+      .map((start) => {
+        const own = results.filter(({ semesterStartsOn }) => semesterStartsOn === start);
+        const unfinishedHere = inProgress.filter(({ semesterStartsOn }) => semesterStartsOn === start);
+        const { semesterId, term, year } = (own[0] ?? unfinishedHere[0])!;
+        const summary = summaries.find((row) => row.startsOn === start);
+        return {
+          id: semesterId,
+          term,
+          year,
+          results: own,
+          inProgress: unfinishedHere,
+          sks: [...own, ...unfinishedHere].reduce((sum, { sks }) => sum + sks, 0),
+          passedSks: summary?.passedSks ?? 0,
+          gpa: summary?.gpa ?? null,
+          cumulativeGpa: cumulativeGpa(results.filter(({ semesterStartsOn }) => semesterStartsOn <= start)),
+        };
+      }),
     best: [...bestAttempts(results).values()] as Result[],
     ipk: cumulativeGpa(results),
     passed: passedSks(results),
@@ -96,14 +122,19 @@ export async function getPendingCourses(studentId: string): Promise<Json[]> {
   const semester = await getActiveSemester();
   if (!semester) return [];
   const supabase = await createServerSupabase();
-  return read(
-    await supabase
-      .from("enrollments")
-      .select("classes!inner(semester_id, grades_published_at, courses(name))")
-      .eq("student_id", studentId)
-      .eq("classes.semester_id", semester.id)
-      .is("classes.grades_published_at", null),
-  ).map((row) => row.classes.courses.name);
+  return (
+    read(
+      await supabase
+        .from("enrollments")
+        .select("grades(points), classes!inner(semester_id, grades_published_at, courses(name))")
+        .eq("student_id", studentId)
+        .eq("classes.semester_id", semester.id)
+        .is("classes.grades_published_at", null),
+    )
+      // A thesis has its own grade, while its class is never published.
+      .filter((row) => !row.grades?.points)
+      .map((row) => row.classes.courses.name)
+  );
 }
 
 /** Failed courses that are not passed yet, with the names of the courses they block. */

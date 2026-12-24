@@ -1452,6 +1452,327 @@ export type Database = {
           },
         ];
       };
+      theses: {
+        Row: {
+          abstract: string;
+          created_at: string;
+          final_file_path: string | null;
+          id: string;
+          is_demo: boolean;
+          note: string | null;
+          preferred_supervisor_id: string;
+          seminar_passed_at: string | null;
+          status: Database["public"]["Enums"]["thesis_status"];
+          student_id: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          abstract: string;
+          created_at?: string;
+          final_file_path?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          note?: string | null;
+          preferred_supervisor_id: string;
+          seminar_passed_at?: string | null;
+          status?: Database["public"]["Enums"]["thesis_status"];
+          student_id: string;
+          title: string;
+        };
+        Update: {
+          abstract?: string;
+          created_at?: string;
+          final_file_path?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          note?: string | null;
+          preferred_supervisor_id?: string;
+          seminar_passed_at?: string | null;
+          status?: Database["public"]["Enums"]["thesis_status"];
+          student_id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "theses_preferred_supervisor_id_fkey";
+            columns: ["preferred_supervisor_id"];
+            isOneToOne: false;
+            referencedRelation: "lecturer_directory";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "theses_preferred_supervisor_id_fkey";
+            columns: ["preferred_supervisor_id"];
+            isOneToOne: false;
+            referencedRelation: "lecturers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "theses_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      thesis_defenses: {
+        Row: {
+          attempt: number;
+          created_at: string;
+          ends_at: string;
+          id: string;
+          is_demo: boolean;
+          meeting_url: string | null;
+          result: Database["public"]["Enums"]["defense_result"] | null;
+          revision_notes: string | null;
+          room: string | null;
+          starts_at: string;
+          thesis_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempt: number;
+          created_at?: string;
+          ends_at: string;
+          id?: string;
+          is_demo?: boolean;
+          meeting_url?: string | null;
+          result?: Database["public"]["Enums"]["defense_result"] | null;
+          revision_notes?: string | null;
+          room?: string | null;
+          starts_at: string;
+          thesis_id: string;
+        };
+        Update: {
+          attempt?: number;
+          created_at?: string;
+          ends_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          meeting_url?: string | null;
+          result?: Database["public"]["Enums"]["defense_result"] | null;
+          revision_notes?: string | null;
+          room?: string | null;
+          starts_at?: string;
+          thesis_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "thesis_defenses_thesis_id_fkey";
+            columns: ["thesis_id"];
+            isOneToOne: false;
+            referencedRelation: "theses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      thesis_enrollments: {
+        Row: {
+          created_at: string;
+          enrollment_id: string;
+          id: string;
+          is_demo: boolean;
+          thesis_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          enrollment_id: string;
+          id?: string;
+          is_demo?: boolean;
+          thesis_id: string;
+        };
+        Update: {
+          created_at?: string;
+          enrollment_id?: string;
+          id?: string;
+          is_demo?: boolean;
+          thesis_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "thesis_enrollments_enrollment_id_fkey";
+            columns: ["enrollment_id"];
+            isOneToOne: true;
+            referencedRelation: "enrollments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "thesis_enrollments_thesis_id_fkey";
+            columns: ["thesis_id"];
+            isOneToOne: false;
+            referencedRelation: "theses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      thesis_guidance_logs: {
+        Row: {
+          created_at: string;
+          feedback: string | null;
+          file_path: string | null;
+          id: string;
+          is_demo: boolean;
+          met_on: string;
+          notes: string;
+          status: Database["public"]["Enums"]["guidance_status"];
+          supervisor_id: string;
+          thesis_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          feedback?: string | null;
+          file_path?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          met_on: string;
+          notes: string;
+          status?: Database["public"]["Enums"]["guidance_status"];
+          supervisor_id: string;
+          thesis_id: string;
+        };
+        Update: {
+          created_at?: string;
+          feedback?: string | null;
+          file_path?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          met_on?: string;
+          notes?: string;
+          status?: Database["public"]["Enums"]["guidance_status"];
+          supervisor_id?: string;
+          thesis_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "thesis_guidance_logs_supervisor_id_fkey";
+            columns: ["supervisor_id"];
+            isOneToOne: false;
+            referencedRelation: "lecturer_directory";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "thesis_guidance_logs_supervisor_id_fkey";
+            columns: ["supervisor_id"];
+            isOneToOne: false;
+            referencedRelation: "lecturers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "thesis_guidance_logs_thesis_id_fkey";
+            columns: ["thesis_id"];
+            isOneToOne: false;
+            referencedRelation: "theses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      thesis_scores: {
+        Row: {
+          created_at: string;
+          defense_id: string;
+          id: string;
+          is_demo: boolean;
+          lecturer_id: string;
+          role: Database["public"]["Enums"]["panel_role"];
+          score: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          defense_id: string;
+          id?: string;
+          is_demo?: boolean;
+          lecturer_id: string;
+          role: Database["public"]["Enums"]["panel_role"];
+          score?: number | null;
+        };
+        Update: {
+          created_at?: string;
+          defense_id?: string;
+          id?: string;
+          is_demo?: boolean;
+          lecturer_id?: string;
+          role?: Database["public"]["Enums"]["panel_role"];
+          score?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "thesis_scores_defense_id_fkey";
+            columns: ["defense_id"];
+            isOneToOne: false;
+            referencedRelation: "thesis_defenses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "thesis_scores_lecturer_id_fkey";
+            columns: ["lecturer_id"];
+            isOneToOne: false;
+            referencedRelation: "lecturer_directory";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "thesis_scores_lecturer_id_fkey";
+            columns: ["lecturer_id"];
+            isOneToOne: false;
+            referencedRelation: "lecturers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      thesis_supervisors: {
+        Row: {
+          created_at: string;
+          defense_approved_at: string | null;
+          id: string;
+          is_demo: boolean;
+          lecturer_id: string;
+          thesis_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          defense_approved_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          lecturer_id: string;
+          thesis_id: string;
+        };
+        Update: {
+          created_at?: string;
+          defense_approved_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          lecturer_id?: string;
+          thesis_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "thesis_supervisors_lecturer_id_fkey";
+            columns: ["lecturer_id"];
+            isOneToOne: false;
+            referencedRelation: "lecturer_directory";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "thesis_supervisors_lecturer_id_fkey";
+            columns: ["lecturer_id"];
+            isOneToOne: false;
+            referencedRelation: "lecturers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "thesis_supervisors_thesis_id_fkey";
+            columns: ["thesis_id"];
+            isOneToOne: false;
+            referencedRelation: "theses";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       lecturer_directory: {
@@ -1482,6 +1803,7 @@ export type Database = {
         }[];
       };
       advises: { Args: { p_student_id: string }; Returns: boolean };
+      approve_defense: { Args: { p_thesis_id: string }; Returns: undefined };
       assign_exam_seats: {
         Args: {
           p_semester_id: string;
@@ -1496,6 +1818,11 @@ export type Database = {
         Returns: boolean;
       };
       can_read_review: { Args: { p_submission_id: string }; Returns: boolean };
+      can_read_thesis: { Args: { p_thesis_id: string }; Returns: boolean };
+      can_read_thesis_scores: {
+        Args: { p_defense_id: string };
+        Returns: boolean;
+      };
       cancel_session: {
         Args: { p_reason: string; p_session_id: string };
         Returns: undefined;
@@ -1518,7 +1845,10 @@ export type Database = {
       };
       class_totals: { Args: { p_class_id: string }; Returns: Json };
       close_attendance: { Args: { p_session_id: string }; Returns: undefined };
+      confirm_graduation: { Args: { p_student_id: string }; Returns: undefined };
+      confirm_revisions: { Args: { p_thesis_id: string }; Returns: undefined };
       confirm_upload: { Args: { p_upload_id: string }; Returns: undefined };
+      coordinates_thesis: { Args: { p_thesis_id: string }; Returns: boolean };
       correct_attendance: {
         Args: {
           p_reason: string;
@@ -1553,11 +1883,21 @@ export type Database = {
         };
         Returns: string;
       };
+      current_lecturer_id: { Args: Record<PropertyKey, never>; Returns: string };
       current_profile_id: { Args: Record<PropertyKey, never>; Returns: string };
       current_role_name: {
         Args: Record<PropertyKey, never>;
         Returns: Database["public"]["Enums"]["user_role"];
       };
+      decide_defense: {
+        Args: {
+          p_defense_id: string;
+          p_result: Database["public"]["Enums"]["defense_result"];
+          p_revision_notes: string;
+        };
+        Returns: undefined;
+      };
+      defense_score: { Args: { p_defense_id: string }; Returns: number };
       delete_announcement: {
         Args: { p_announcement_id: string };
         Returns: undefined;
@@ -1566,11 +1906,45 @@ export type Database = {
       delete_class: { Args: { p_class_id: string }; Returns: undefined };
       delete_material: { Args: { p_material_id: string }; Returns: string };
       delete_person: { Args: { p_profile_id: string }; Returns: undefined };
+      examines_thesis: { Args: { p_thesis_id: string }; Returns: boolean };
       grade_for: {
         Args: { p_score: number };
         Returns: {
           letter: string;
           points: number;
+        }[];
+      };
+      graduation_candidates: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          full_name: string;
+          gpa: number;
+          missing: Json;
+          nim: string;
+          passed_sks: number;
+          program: Json;
+          status: Database["public"]["Enums"]["student_status"];
+          student_id: string;
+          thesis: Database["public"]["Enums"]["thesis_status"];
+        }[];
+      };
+      graduation_facts: {
+        Args: { p_student_id: string };
+        Returns: {
+          gpa: number;
+          missing: Json;
+          passed_sks: number;
+          thesis: Database["public"]["Enums"]["thesis_status"];
+        }[];
+      };
+      graduation_progress: {
+        Args: { p_student_id: string };
+        Returns: {
+          gpa: number;
+          missing: Json;
+          passed_sks: number;
+          status: Database["public"]["Enums"]["student_status"];
+          thesis: Database["public"]["Enums"]["thesis_status"];
         }[];
       };
       is_enrolled: { Args: { p_class_id: string }; Returns: boolean };
@@ -1606,6 +1980,28 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      lock_open_defense: {
+        Args: { p_defense_id: string };
+        Returns: {
+          attempt: number;
+          created_at: string;
+          ends_at: string;
+          id: string;
+          is_demo: boolean;
+          meeting_url: string | null;
+          result: Database["public"]["Enums"]["defense_result"] | null;
+          revision_notes: string | null;
+          room: string | null;
+          starts_at: string;
+          thesis_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "thesis_defenses";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       lock_own_session: {
         Args: { p_session_id: string };
         Returns: {
@@ -1628,6 +2024,32 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "class_sessions";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      lock_thesis: {
+        Args: {
+          p_duty: string;
+          p_steps: Database["public"]["Enums"]["thesis_status"][];
+          p_thesis_id: string;
+        };
+        Returns: {
+          abstract: string;
+          created_at: string;
+          final_file_path: string | null;
+          id: string;
+          is_demo: boolean;
+          note: string | null;
+          preferred_supervisor_id: string;
+          seminar_passed_at: string | null;
+          status: Database["public"]["Enums"]["thesis_status"];
+          student_id: string;
+          title: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "theses";
           isOneToOne: true;
           isSetofReturn: false;
         };
@@ -1666,7 +2088,17 @@ export type Database = {
         };
         Returns: undefined;
       };
+      notify_thesis: {
+        Args: {
+          p_message_key: string;
+          p_params: Json;
+          p_thesis_id: string;
+          p_to: string[];
+        };
+        Returns: undefined;
+      };
       open_attendance: { Args: { p_session_id: string }; Returns: undefined };
+      owns_thesis: { Args: { p_thesis_id: string }; Returns: boolean };
       post_announcement: {
         Args: {
           p_body: string;
@@ -1679,6 +2111,10 @@ export type Database = {
       };
       publish_grades: { Args: { p_class_id: string }; Returns: undefined };
       publish_scores: { Args: { p_assignment_id: string }; Returns: undefined };
+      publish_thesis_grade: {
+        Args: { p_thesis_id: string };
+        Returns: undefined;
+      };
       record_check_in: {
         Args: { p_profile_id: string; p_session_id: string };
         Returns: {
@@ -1687,10 +2123,19 @@ export type Database = {
           status: Database["public"]["Enums"]["attendance_status"];
         }[];
       };
+      record_defense_score: {
+        Args: { p_defense_id: string; p_score: number };
+        Returns: undefined;
+      };
       record_material_view: {
         Args: { p_material_id: string };
         Returns: undefined;
       };
+      record_seminar: {
+        Args: { p_is_passed: boolean; p_note: string; p_thesis_id: string };
+        Returns: undefined;
+      };
+      register_defense: { Args: { p_thesis_id: string }; Returns: undefined };
       remind_student: {
         Args: { p_class_id: string; p_note: string; p_student_id: string };
         Returns: undefined;
@@ -1768,6 +2213,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      review_guidance: {
+        Args: { p_feedback: string; p_is_confirmed: boolean; p_log_id: string };
+        Returns: undefined;
+      };
       review_krs: {
         Args: {
           p_decision: Database["public"]["Enums"]["krs_status"];
@@ -1786,6 +2235,15 @@ export type Database = {
       };
       review_submission: {
         Args: { p_feedback: string; p_score: number; p_submission_id: string };
+        Returns: undefined;
+      };
+      review_thesis: {
+        Args: {
+          p_is_approved: boolean;
+          p_note: string;
+          p_supervisor_ids: string[];
+          p_thesis_id: string;
+        };
         Returns: undefined;
       };
       save_assignment: {
@@ -1809,6 +2267,17 @@ export type Database = {
         Args: { p_class_id: string; p_scores: Json };
         Returns: undefined;
       };
+      save_guidance: {
+        Args: {
+          p_log_id: string;
+          p_met_on: string;
+          p_notes: string;
+          p_supervisor_id: string;
+          p_thesis_id: string;
+          p_upload_id: string;
+        };
+        Returns: string;
+      };
       save_krs_draft: { Args: { p_class_ids: string[] }; Returns: string };
       save_material: {
         Args: {
@@ -1831,6 +2300,17 @@ export type Database = {
           p_profile_id?: string;
           p_role: Database["public"]["Enums"]["user_role"];
           p_study_program_id?: string;
+        };
+        Returns: string;
+      };
+      schedule_defense: {
+        Args: {
+          p_ends_at: string;
+          p_examiner_ids: string[];
+          p_meeting_url: string;
+          p_room: string;
+          p_starts_at: string;
+          p_thesis_id: string;
         };
         Returns: string;
       };
@@ -1894,13 +2374,69 @@ export type Database = {
         Args: { p_assignment_id: string; p_upload_id: string };
         Returns: string;
       };
+      submit_final_file: {
+        Args: { p_thesis_id: string; p_upload_id: string };
+        Returns: string;
+      };
       submit_krs: { Args: { p_krs_id: string }; Returns: undefined };
+      submit_thesis: {
+        Args: {
+          p_abstract: string;
+          p_preferred_supervisor_id: string;
+          p_title: string;
+        };
+        Returns: string;
+      };
+      supervises_thesis: { Args: { p_thesis_id: string }; Returns: boolean };
       teaches: { Args: { p_class_id: string }; Returns: boolean };
       teaches_assignment: {
         Args: { p_assignment_id: string };
         Returns: boolean;
       };
       teaches_session: { Args: { p_session_id: string }; Returns: boolean };
+      thesis_class: { Args: { p_thesis_id: string }; Returns: string };
+      thesis_in_progress: {
+        Args: { p_student_id: string };
+        Returns: {
+          academic_year: string;
+          code: string;
+          course_id: string;
+          name: Json;
+          semester_id: string;
+          sks: number;
+          starts_on: string;
+          term: Database["public"]["Enums"]["semester_term"];
+        }[];
+      };
+      thesis_is_registered: { Args: { p_thesis_id: string }; Returns: boolean };
+      thesis_overview: {
+        Args: { p_thesis_id?: string };
+        Returns: {
+          abstract: string;
+          confirmed_meetings: number;
+          defense: Json;
+          has_final_file: boolean;
+          id: string;
+          is_coordinator: boolean;
+          is_examiner: boolean;
+          is_registered: boolean;
+          is_supervisor: boolean;
+          my_lecturer_id: string;
+          nim: string;
+          note: string;
+          pending_meetings: number;
+          preferred_supervisor: string;
+          program: Json;
+          semesters: number;
+          seminar_passed_at: string;
+          status: Database["public"]["Enums"]["thesis_status"];
+          student_id: string;
+          student_name: string;
+          supervisors: Json;
+          title: string;
+          waiting_for_me: number;
+        }[];
+      };
       update_class: {
         Args: {
           p_capacity: number;
@@ -1934,13 +2470,17 @@ export type Database = {
       calendar_kind:
         "registration" | "krs" | "lectures" | "uts" | "uas" | "grades" | "thesis_defense" | "graduation" | "holiday";
       course_kind: "regular" | "thesis";
+      defense_result: "failed" | "passed" | "revisions";
+      guidance_status: "pending" | "confirmed" | "returned";
       krs_status: "draft" | "submitted" | "approved" | "rejected";
       leave_status: "pending" | "approved" | "rejected";
+      panel_role: "supervisor" | "examiner";
       semester_term: "ganjil" | "genap";
       session_mode: "onsite" | "online";
       session_status: "scheduled" | "cancelled";
       session_type: "lecture" | "uts" | "uas";
       student_status: "active" | "on_leave" | "inactive" | "graduated" | "withdrawn";
+      thesis_status: "submitted" | "returned" | "guidance" | "defense" | "revision" | "final" | "finished";
       user_role: "student" | "lecturer" | "parent" | "admin";
     };
     CompositeTypes: {
@@ -2074,13 +2614,17 @@ export const Constants = {
         "holiday",
       ],
       course_kind: ["regular", "thesis"],
+      defense_result: ["failed", "passed", "revisions"],
+      guidance_status: ["pending", "confirmed", "returned"],
       krs_status: ["draft", "submitted", "approved", "rejected"],
       leave_status: ["pending", "approved", "rejected"],
+      panel_role: ["supervisor", "examiner"],
       semester_term: ["ganjil", "genap"],
       session_mode: ["onsite", "online"],
       session_status: ["scheduled", "cancelled"],
       session_type: ["lecture", "uts", "uas"],
       student_status: ["active", "on_leave", "inactive", "graduated", "withdrawn"],
+      thesis_status: ["submitted", "returned", "guidance", "defense", "revision", "final", "finished"],
       user_role: ["student", "lecturer", "parent", "admin"],
     },
   },

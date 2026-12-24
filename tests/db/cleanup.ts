@@ -35,7 +35,7 @@ export async function removeTestRows(server: SupabaseClient<Database>, codePatte
   check(await server.from("audit_logs").delete().in("actor_id", profiles));
   check(await server.from("announcements").delete().in("author_id", profiles));
   check(await server.from("announcements").delete().in("study_program_id", programs));
-  for (const bucket of ["materials", "submissions", "leave-letters"]) {
+  for (const bucket of ["materials", "submissions", "leave-letters", "theses"]) {
     const uploads = await server.from("file_uploads").select("path").eq("bucket", bucket).in("profile_id", profiles);
     if (uploads.error) throw new Error(uploads.error.message);
     const paths = uploads.data.map((row) => row.path);
@@ -43,6 +43,8 @@ export async function removeTestRows(server: SupabaseClient<Database>, codePatte
   }
   check(await server.from("file_uploads").delete().in("profile_id", profiles));
   const students = await idsOf(server.from("students").select("id").in("study_program_id", programs));
+  // Supervisors, meetings, and defenses go with the thesis.
+  check(await server.from("theses").delete().in("student_id", students));
   const krs = await idsOf(server.from("krs").select("id").in("student_id", students));
   check(await server.from("krs_items").delete().in("krs_id", krs));
   check(await server.from("krs").delete().in("id", krs));

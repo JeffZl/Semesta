@@ -86,7 +86,7 @@ export const NAVIGATION: Record<Role, RoleNavigation> = {
   lecturer: {
     groups: [
       ["study", ["today", "schedule", "classes", "leave"]],
-      ["academic", ["guidance", "calendar"]],
+      ["academic", ["guidance", "thesis", "calendar"]],
       ["campus", ["events"]],
     ],
     account: ["notifications", "profile"],

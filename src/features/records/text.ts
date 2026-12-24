@@ -36,7 +36,24 @@ export async function paperText(kind: PaperKind, record: StudentRecord, semester
   const parts =
     kind === "khs"
       ? semester
-        ? [{ id: semester.id, title: null, rows: semester.results.map(toRow) }]
+        ? [
+            {
+              id: semester.id,
+              title: null,
+              rows: [
+                ...semester.results.map(toRow),
+                ...semester.inProgress.map((item) => ({
+                  id: `${item.courseId}-${item.semesterId}`,
+                  code: item.code,
+                  course: localized(item.name, locale),
+                  sks: format.number(item.sks),
+                  letter: t("inProgress"),
+                  points: "-",
+                  total: "-",
+                })),
+              ],
+            },
+          ]
         : []
       : record.semesters
           .toReversed()
@@ -58,7 +75,7 @@ export async function paperText(kind: PaperKind, record: StudentRecord, semester
       [t("paper.program"), `${localized(student.program, locale)} (${student.degree})`],
       [t("paper.faculty"), localized(student.faculty, locale)],
       ...(student.advisor ? [[t("paper.advisor"), student.advisor]] : []),
-      ...(kind === "khs" && semester ? [[t("paper.semester"), semesterName(semester.results[0]!)]] : []),
+      ...(kind === "khs" && semester ? [[t("paper.semester"), semesterName(semester)]] : []),
     ].map(([label, value]) => ({ label: label!, value: value! })),
     columns: {
       code: t("columns.code"),

@@ -11,6 +11,7 @@ import { LowGpaCallout } from "@/features/records/low-gpa";
 import { DayTimeline } from "@/features/schedule/day-timeline";
 import { getSchedule, withOwnStatus } from "@/features/schedule/queries";
 import type { ScheduleRole } from "@/features/schedule/types";
+import { ThesisCallout } from "@/features/thesis/callout";
 import { FULL_DATE, LONG_DAY, TIME } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
 import { addDays, atJakarta, jakartaDate } from "@/lib/academic/dates";
@@ -45,6 +46,7 @@ export async function TodayPage({ role, profileId, canStartLiveClass = false }: 
         <h1 className="text-xl font-bold">{nav("today.label")}</h1>
         <p className="text-muted-foreground">{format.dateTime(now, { weekday: "long", ...FULL_DATE })}</p>
       </div>
+      <ThesisCallout role={role} />
       <KrsCallout role={role} profileId={profileId} />
       {role === "lecturer" ? <LeaveCallout /> : <LowGpaCallout profileId={profileId} />}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">

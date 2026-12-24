@@ -7,7 +7,7 @@ export type TestRole = (typeof PASSWORD_ROLES)[number];
 
 export const OWNER_EMAIL = "owner@example.com";
 
-export const authFile = (role: TestRole | "owner") => `tests/e2e/.auth/${role}.json`;
+export const authFile = (role: TestRole | "finalStudent" | "owner") => `tests/e2e/.auth/${role}.json`;
 
 export function emailOf(key: string): string {
   const account = accounts.find((candidate) => candidate.key === key);

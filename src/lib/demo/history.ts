@@ -81,7 +81,11 @@ export function buildHistory(input: HistoryInput) {
 
   for (const cohort of cohorts) {
     const coursesOf = (semester: number) =>
-      COURSES.filter(({ code, semester: planned }) => code.startsWith(cohort.program) && planned === semester);
+      // A thesis is not graded with its class. Its own data is made elsewhere.
+      COURSES.filter(
+        ({ code, kind, semester: planned }) =>
+          code.startsWith(cohort.program) && kind === "regular" && planned === semester,
+      );
     const finished = Array.from({ length: cohort.semester - 1 }, (_, index) => coursesOf(index + 1));
     const current = COURSES.filter(({ code }) => cohort.current.includes(code));
     const needed = new Set([...finished.flat(), ...current].flatMap(({ requires }) => requires));

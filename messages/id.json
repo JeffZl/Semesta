@@ -77,6 +77,30 @@
       "pending": "Menunggu",
       "approved": "Izin disetujui",
       "rejected": "Izin ditolak"
+    },
+    "thesis": {
+      "submitted": "Judul diajukan",
+      "returned": "Judul dikembalikan",
+      "guidance": "Bimbingan",
+      "defense": "Tahap sidang",
+      "revision": "Revisi",
+      "final": "Naskah akhir",
+      "finished": "Selesai"
+    },
+    "guidance": {
+      "pending": "Menunggu konfirmasi",
+      "confirmed": "Dikonfirmasi",
+      "returned": "Perlu diperbaiki"
+    },
+    "defense": {
+      "failed": "Sidang ulang",
+      "passed": "Lulus",
+      "revisions": "Lulus dengan revisi"
+    },
+    "graduation": {
+      "waiting": "Belum siap",
+      "ready": "Siap lulus",
+      "graduated": "Lulus"
     }
   },
   "nav": {
@@ -377,6 +401,45 @@
       "already_sent": "Anda sudah mengirim pesan ke mahasiswa ini hari ini.",
       "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
       "unavailable": "Belum tersimpan. Periksa koneksi, lalu coba lagi."
+    },
+    "thesis": {
+      "title_required": "Tulis judul, paling banyak 300 huruf.",
+      "abstract_required": "Tulis abstrak, paling banyak 5.000 huruf.",
+      "supervisor_required": "Pilih pembimbing. Dua pembimbing harus dosen yang berbeda.",
+      "note_required": "Tulis catatan agar mahasiswa tahu apa yang harus dikerjakan.",
+      "notes_required": "Tulis apa yang dibahas, paling banyak 2.000 huruf.",
+      "invalid_date": "Pilih tanggal sejak judul diajukan sampai hari ini.",
+      "meeting_exists": "Bimbingan dengan dosen ini pada tanggal itu sudah dicatat. Ubah catatan yang ada.",
+      "already_reviewed": "Ini sudah diputuskan. Muat ulang halaman.",
+      "not_registered": "Ambil Skripsi di KRS semester ini dulu.",
+      "wrong_step": "Skripsi ini sudah ada di langkah lain. Muat ulang halaman.",
+      "seminar_missing": "Seminar proposal harus lulus dulu.",
+      "meetings_missing": "Butuh paling sedikit 8 bimbingan yang dikonfirmasi.",
+      "approval_missing": "Semua pembimbing harus menyetujui sidang dulu.",
+      "invalid_time": "Pilih waktu yang belum lewat, dengan jam selesai setelah jam mulai.",
+      "room_required": "Tulis nama ruangan.",
+      "meeting_url_required": "Tempel tautan rapat yang diawali https://.",
+      "examiners_required": "Pilih dua penguji yang berbeda.",
+      "examiner_is_supervisor": "Pembimbing tidak bisa menjadi penguji. Pilih dosen lain.",
+      "scores_exist": "Sudah ada nilai untuk sidang ini, jadi jadwalnya tidak bisa diubah.",
+      "lecturer_busy": "Salah satu pembimbing atau penguji punya jadwal lain pada waktu ini. Pilih waktu lain.",
+      "student_busy": "Mahasiswa punya kelas pada waktu ini. Pilih waktu lain.",
+      "room_busy": "Ruangan ini sudah dipakai pada waktu itu. Pilih ruangan atau waktu lain.",
+      "defense_not_started": "Nilai bisa diisi setelah sidang dimulai.",
+      "invalid_score": "Tulis nilai dari 0 sampai 100, paling banyak dua angka di belakang koma.",
+      "scores_missing": "Belum semua pembimbing dan penguji memberi nilai.",
+      "result_mismatch": "Hasil ini tidak sesuai dengan nilainya. Muat ulang halaman.",
+      "final_missing": "Mahasiswa belum mengunggah naskah akhir.",
+      "file_required": "Pilih berkas dulu.",
+      "file_type": "Jenis berkas ini tidak bisa dipakai, atau isinya tidak sesuai namanya.",
+      "pdf_only": "Naskah akhir harus berupa PDF.",
+      "file_size": "Berkas lebih dari 20 MB atau kosong. Pilih berkas lain.",
+      "upload_failed": "Berkas gagal diunggah. Periksa koneksi, lalu coba lagi.",
+      "upload_missing": "Berkas tidak sampai ke server. Unggah lagi.",
+      "upload_limit": "Batas unggahan akun demo hari ini sudah habis. Coba lagi besok.",
+      "not_ready": "Belum semua syarat kelulusan terpenuhi. Muat ulang halaman.",
+      "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
     }
   },
   "notReady": {
@@ -1055,7 +1118,25 @@
       "exam_seats": "Nomor kursi Anda {type, select, uts {untuk UTS} other {untuk UAS}} sudah ada.",
       "grades_published": "Nilai akhir {course} kelas {section} sudah terbit.",
       "grades_reopened": "Admin membuka lagi nilai {course} kelas {section}. Alasan: {reason}",
-      "lecturer_message": "Pesan dosen {course} kelas {section}: {note}"
+      "lecturer_message": "Pesan dosen {course} kelas {section}: {note}",
+      "thesis_submitted": "{student} mengajukan judul skripsi: {title}",
+      "thesis_approved": "Judul skripsi Anda disetujui: {title}",
+      "thesis_returned": "Judul skripsi Anda dikembalikan. Catatan: {note}",
+      "thesis_supervisor": "Anda menjadi pembimbing skripsi {student}: {title}",
+      "guidance_logged": "{student} mencatat bimbingan dan menunggu konfirmasi Anda.",
+      "guidance_confirmed": "Catatan bimbingan Anda dikonfirmasi.",
+      "guidance_returned": "Catatan bimbingan Anda perlu diperbaiki. Catatan: {note}",
+      "seminar_passed": "Seminar proposal {student} dinyatakan lulus.",
+      "seminar_repeated": "Seminar proposal {student} harus diulang. Catatan: {note}",
+      "defense_approved": "Pembimbing menyetujui Anda untuk mendaftar sidang.",
+      "defense_scheduled": "Sidang skripsi {student}: {to}.",
+      "defense_passed": "Anda lulus sidang skripsi. Unggah naskah akhir.",
+      "defense_revisions": "Anda lulus sidang skripsi dengan revisi.",
+      "defense_failed": "Nilai sidang di bawah C. Admin akan menjadwalkan sidang ulang.",
+      "revisions_confirmed": "Revisi Anda dikonfirmasi. Unggah naskah akhir.",
+      "thesis_final": "{student} mengunggah naskah akhir skripsi.",
+      "thesis_graded": "Nilai skripsi Anda sudah terbit: {letter}.",
+      "graduated": "Selamat, Anda dinyatakan lulus."
     }
   },
   "attendance": {
@@ -1179,7 +1260,8 @@
       "label": "Tampilan nilai",
       "khs": "KHS",
       "transcript": "Transkrip",
-      "history": "Riwayat"
+      "history": "Riwayat",
+      "graduation": "Kelulusan"
     },
     "empty": "Nilai muncul di sini setelah dosen menerbitkannya.",
     "semester": "Pilih semester",
@@ -1271,7 +1353,8 @@
       "part": "Bagian",
       "weight": "Bobot",
       "score": "Skor"
-    }
+    },
+    "inProgress": "Dalam Proses"
   },
   "exams": {
     "title": "Ujian",
@@ -1359,6 +1442,286 @@
     "reasonsColumn": "Alasan",
     "session": "Pertemuan",
     "showTable": "Tampilkan sebagai tabel"
+  },
+  "progress": {
+    "done": "Selesai",
+    "current": "Langkah sekarang",
+    "upcoming": "Belum selesai"
+  },
+  "graduation": {
+    "title": "Progres kelulusan",
+    "ready": "Semua syarat terpenuhi. Admin tinggal mengonfirmasi kelulusan.",
+    "notReady": "Admin mengonfirmasi kelulusan setelah semua syarat ini terpenuhi.",
+    "graduated": "Kelulusan sudah dikonfirmasi.",
+    "checks": {
+      "sks": "SKS lulus",
+      "courses": "Mata kuliah wajib",
+      "gpa": "IPK",
+      "thesis": "Skripsi"
+    },
+    "sksDetail": "{have} dari {need} SKS",
+    "coursesDetail": "{count, plural, =0 {Semua sudah lulus} other {{count} belum lulus}}",
+    "gpaDetail": "{have}, minimal {need}",
+    "noThesis": "Belum dimulai",
+    "missing": "Mata kuliah wajib yang belum lulus",
+    "sks": "{count} SKS",
+    "hint": "Mahasiswa yang mengerjakan skripsi. Yang siap lulus ada di atas: 144 SKS, semua mata kuliah wajib, IPK minimal 2,00, dan nilai skripsi sudah terbit.",
+    "empty": "Belum ada mahasiswa yang mengerjakan skripsi.",
+    "of": "{have} dari {need}",
+    "columns": {
+      "student": "Mahasiswa",
+      "nim": "NIM",
+      "sks": "SKS lulus",
+      "gpa": "IPK",
+      "missing": "Wajib belum lulus",
+      "thesis": "Skripsi",
+      "status": "Status",
+      "action": "Tindakan"
+    },
+    "confirm": "Konfirmasi lulus",
+    "confirmOne": "Konfirmasi kelulusan {name}",
+    "confirmBody": "Status mahasiswa menjadi Lulus, dan mahasiswa mendapat notifikasi. Syarat diperiksa sekali lagi."
+  },
+  "thesis": {
+    "you": "Anda",
+    "theStudent": "Mahasiswa",
+    "back": "Kembali ke daftar skripsi",
+    "ofStudent": "Skripsi {name}",
+    "studentLine": "{name}, {nim}, {program}",
+    "nextStep": "Langkah berikutnya",
+    "done": "Skripsi selesai",
+    "notRegistered": "{who} perlu mengambil Skripsi lagi di KRS semester ini sebelum melanjutkan. Judul dan catatan bimbingan tetap ada.",
+    "next": {
+      "submit_title": "{who} perlu mengajukan judul.",
+      "wait_title": "Koordinator memeriksa judul ini dan menentukan pembimbing.",
+      "change_title": "{who} perlu memperbaiki judul sesuai catatan, lalu mengajukannya lagi.",
+      "meet": "Bimbingan sedang berjalan. Yang masih kurang untuk mendaftar sidang:",
+      "register": "Semua syarat terpenuhi. {who} bisa mendaftar sidang.",
+      "wait_schedule": "Pendaftaran sidang sudah masuk. Admin menentukan waktu, tempat, dan dua penguji.",
+      "wait_schedule_again": "Nilai sidang terakhir di bawah C, jadi perlu sidang ulang. Admin menentukan waktu baru.",
+      "attend": "Sidang berlangsung pada {time}.",
+      "wait_result": "Sidang sudah dimulai. Pembimbing dan penguji memberi nilai, lalu pembimbing mencatat hasilnya.",
+      "revise": "{who} perlu menyelesaikan revisi sampai pembimbing mengonfirmasinya.",
+      "upload_final": "{who} perlu mengunggah naskah akhir dalam bentuk PDF.",
+      "wait_grade": "Naskah akhir sudah ada. Koordinator menerbitkan nilainya.",
+      "finished": "Nilai skripsi sudah terbit dan masuk ke transkrip."
+    },
+    "needs": {
+      "seminar": "Seminar proposal harus lulus",
+      "meetings": "{have} dari {need} bimbingan dikonfirmasi",
+      "meetingsDone": "{have} bimbingan dikonfirmasi",
+      "approvals": "{have} dari {need} pembimbing menyetujui sidang"
+    },
+    "returnedNote": "Catatan koordinator: {note}",
+    "seminarNote": "Seminar proposal perlu diulang. Catatan: {note}",
+    "revisionNote": "Yang harus direvisi: {note}",
+    "noteForStudent": "Catatan untuk mahasiswa",
+    "optional": "Boleh dikosongkan.",
+    "progress": "Perjalanan skripsi",
+    "steps": {
+      "title": "Judul disetujui",
+      "guidance": "Bimbingan",
+      "seminar": "Seminar proposal",
+      "registration": "Daftar sidang",
+      "defense": "Sidang",
+      "revision": "Revisi",
+      "final": "Naskah akhir dan nilai"
+    },
+    "noRevisions": "Tidak ada revisi",
+    "supervisors": "Pembimbing",
+    "preferred": "Usulan pembimbing",
+    "duration": "Lama pengerjaan",
+    "semesters": "{count} semester",
+    "abstract": "Abstrak",
+    "start": {
+      "noCourse": "Program studi Anda belum punya mata kuliah skripsi.",
+      "requirements": "Syarat skripsi",
+      "sks": "{have} dari {need} SKS lulus",
+      "gpa": "IPK {have}, minimal {need}",
+      "course": "Lulus {course}",
+      "met": "Terpenuhi",
+      "notMet": "Belum",
+      "eligible": "Semua syarat terpenuhi. Pilih Skripsi di KRS. Setelah KRS disetujui, judul bisa diajukan di sini.",
+      "notEligible": "Skripsi bisa dipilih di KRS setelah semua syarat ini terpenuhi.",
+      "openKrs": "Buka KRS",
+      "title": "Ajukan judul",
+      "titleHint": "Koordinator skripsi memeriksa judul Anda dan menentukan satu atau dua pembimbing."
+    },
+    "titleForm": {
+      "title": "Judul",
+      "abstract": "Abstrak",
+      "abstractHint": "Masalah, cara mengerjakannya, dan hasil yang diharapkan.",
+      "supervisor": "Usulan pembimbing",
+      "supervisorHint": "Koordinator bisa menentukan dosen lain.",
+      "choose": "Pilih dosen",
+      "submit": "Ajukan judul"
+    },
+    "returnTitle": {
+      "label": "Kembalikan judul"
+    },
+    "approveTitle": {
+      "label": "Setujui judul",
+      "body": "Mahasiswa mengusulkan {name} sebagai pembimbing.",
+      "first": "Pembimbing pertama",
+      "second": "Pembimbing kedua",
+      "choose": "Pilih dosen",
+      "none": "Tanpa pembimbing kedua"
+    },
+    "seminar": {
+      "pass": "Seminar lulus",
+      "passBody": "Catat seminar proposal sebagai lulus. Ini tidak bisa diubah lagi.",
+      "repeat": "Seminar diulang",
+      "repeatHint": "Tulis apa yang harus diperbaiki sebelum seminar berikutnya."
+    },
+    "approveDefense": {
+      "label": "Setujui sidang",
+      "body": "Mahasiswa boleh mendaftar sidang setelah semua pembimbing setuju, seminar lulus, dan 8 bimbingan dikonfirmasi."
+    },
+    "register": {
+      "label": "Daftar sidang",
+      "body": "Admin menentukan waktu, tempat, dan dua penguji setelah Anda mendaftar."
+    },
+    "confirmRevisions": {
+      "label": "Konfirmasi revisi",
+      "body": "Setelah dikonfirmasi, mahasiswa bisa mengunggah naskah akhir."
+    },
+    "publish": {
+      "label": "Terbitkan nilai",
+      "body": "Nilai dihitung dari sidang: pembimbing 40%, dan setiap penguji 30%. Setelah terbit, nilai masuk ke KHS dan transkrip dan tidak bisa diubah."
+    },
+    "finalFile": {
+      "add": "Unggah naskah akhir",
+      "replace": "Ganti naskah akhir",
+      "open": "Buka naskah akhir",
+      "file": "Naskah akhir",
+      "hint": "PDF, paling besar 20 MB."
+    },
+    "meetingForm": {
+      "add": "Catat bimbingan",
+      "change": "Ubah catatan",
+      "save": "Kirim lagi",
+      "supervisor": "Pembimbing",
+      "choose": "Pilih pembimbing",
+      "date": "Tanggal bimbingan",
+      "notes": "Catatan",
+      "notesHint": "Apa yang dibahas, dan apa yang dikerjakan setelah ini.",
+      "file": "Draf (opsional)"
+    },
+    "scheduleForm": {
+      "add": "Jadwalkan sidang",
+      "change": "Ubah jadwal sidang",
+      "date": "Tanggal",
+      "startTime": "Jam mulai",
+      "endTime": "Jam selesai",
+      "mode": "Cara sidang",
+      "onsite": "Tatap muka",
+      "online": "Online",
+      "room": "Ruangan",
+      "meetingUrl": "Tautan rapat",
+      "meetingUrlHint": "Tautan Zoom atau Meet yang diawali https://.",
+      "firstExaminer": "Penguji pertama",
+      "secondExaminer": "Penguji kedua",
+      "examinerHint": "Pembimbing tidak bisa menjadi penguji.",
+      "choose": "Pilih dosen",
+      "busy": "{name} punya jadwal lain pada waktu ini. Pilih waktu atau penguji lain."
+    },
+    "scoreForm": {
+      "add": "Beri nilai sidang",
+      "change": "Ubah nilai sidang",
+      "body": "Nilai bisa diubah sampai hasil sidang dicatat. Mahasiswa melihatnya setelah nilai akhir terbit.",
+      "score": "Nilai",
+      "hint": "0 sampai 100, misalnya 82,5."
+    },
+    "decideForm": {
+      "label": "Catat hasil sidang",
+      "body": "Nilai sidang {total}. Pilih keputusan tim.",
+      "failedBody": "Nilai sidang {total}, di bawah C. Mahasiswa perlu sidang ulang.",
+      "result": "Keputusan",
+      "results": {
+        "failed": "Sidang ulang",
+        "passed": "Lulus",
+        "revisions": "Lulus dengan revisi"
+      },
+      "notes": "Yang harus direvisi",
+      "notesHint": "Mahasiswa melihat catatan ini."
+    },
+    "defense": {
+      "title": "Sidang",
+      "today": "Hari ini, {from}-{to}",
+      "when": "{day}, {from}-{to}",
+      "online": "Online",
+      "examiners": "Penguji: {names}",
+      "attempt": "Sidang ke-{number}",
+      "lecturer": "Dosen",
+      "role": "Peran",
+      "roles": {
+        "supervisor": "Pembimbing (40%)",
+        "examiner": "Penguji (30%)"
+      },
+      "score": "Nilai",
+      "noScore": "Belum ada",
+      "scoresLater": "Nilai terlihat setelah nilai akhir skripsi terbit.",
+      "total": "Nilai sidang {score} ({letter})"
+    },
+    "meetings": {
+      "title": "Catatan bimbingan",
+      "empty": "Belum ada bimbingan yang dicatat.",
+      "emptyOwn": "Belum ada catatan. Catat bimbingan pertama setelah bertemu pembimbing.",
+      "feedback": "Tanggapan pembimbing: {note}",
+      "openDraft": "Buka draf",
+      "openDraftOf": "Buka draf {date}",
+      "changeOne": "Ubah catatan {date}",
+      "return": "Minta perbaikan",
+      "returnOne": "Minta perbaikan catatan {date}",
+      "confirm": "Konfirmasi bimbingan",
+      "confirmOne": "Konfirmasi bimbingan {date}"
+    },
+    "list": {
+      "waiting": "Perlu tindakan Anda",
+      "nothing": "Tidak ada yang menunggu Anda.",
+      "others": "Skripsi lainnya",
+      "emptyLecturer": "Skripsi muncul di sini jika Anda menjadi koordinator, pembimbing, atau penguji.",
+      "emptyAdmin": "Belum ada skripsi. Skripsi muncul setelah mahasiswa mengajukan judul.",
+      "student": "Mahasiswa",
+      "title": "Judul",
+      "status": "Tahap",
+      "task": "Yang perlu dilakukan",
+      "duty": "Peran Anda",
+      "supervisors": "Pembimbing",
+      "noSupervisor": "Belum ada"
+    },
+    "tasks": {
+      "review_title": "Periksa judul",
+      "confirm_meetings": "Konfirmasi bimbingan",
+      "approve_defense": "Setujui sidang",
+      "score": "Beri nilai sidang",
+      "decide": "Catat hasil sidang",
+      "confirm_revisions": "Periksa revisi",
+      "publish": "Terbitkan nilai",
+      "schedule": "Jadwalkan sidang",
+      "schedule_again": "Jadwalkan sidang ulang"
+    },
+    "duties": {
+      "coordinator": "Koordinator",
+      "supervisor": "Pembimbing",
+      "examiner": "Penguji"
+    },
+    "home": {
+      "label": "Skripsi",
+      "open": "Buka skripsi",
+      "review": "Lihat skripsi",
+      "defense": "Sidang skripsi {name} hari ini, {from}-{to}, {place}.",
+      "defenseOwn": "Sidang skripsi Anda hari ini, {from}-{to}, {place}.",
+      "waiting": "{count} skripsi menunggu tindakan Anda.",
+      "toSchedule": "{count} sidang skripsi perlu dijadwalkan.",
+      "next": {
+        "change_title": "Judul skripsi Anda dikembalikan. Perbaiki, lalu ajukan lagi.",
+        "meet": "Skripsi: catat setiap bimbingan. Butuh 8 yang dikonfirmasi untuk sidang.",
+        "register": "Semua syarat sidang terpenuhi. Anda bisa mendaftar.",
+        "revise": "Selesaikan revisi skripsi Anda.",
+        "upload_final": "Unggah naskah akhir skripsi Anda."
+      }
+    }
   },
   "devUi": {
     "title": "Pratinjau tampilan",

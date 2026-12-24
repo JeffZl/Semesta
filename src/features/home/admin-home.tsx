@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { ImportantDates } from "@/features/calendar/important-dates";
 import { getAllKrs } from "@/features/krs/queries";
 import { getActiveSemester } from "@/features/schedule/queries";
+import { ThesisCallout } from "@/features/thesis/callout";
 import { FULL_DATE } from "@/i18n/formats";
 import { addDays, atJakarta, jakartaDate } from "@/lib/academic/dates";
 import { TEACHING_WEEKS, weekNumber } from "@/lib/academic/semester";
@@ -63,6 +64,7 @@ export async function AdminHome() {
         <h1 className="text-xl font-bold">{nav("summary.label")}</h1>
         <p className="text-muted-foreground">{format.dateTime(now, { weekday: "long", ...FULL_DATE })}</p>
       </div>
+      <ThesisCallout role="admin" />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-8">
           <section className="flex flex-col gap-3">

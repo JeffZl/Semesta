@@ -878,6 +878,173 @@ test("final grades are entered, published, and reopened, and only the right peop
   await Promise.all([lecturer, student, admin, parent].map(({ context }) => context.close()));
 });
 
+test("a thesis goes from the title to the grade, and an admin confirms a graduation", async ({ browser }) => {
+  test.slow();
+  const open = async (role: "lecturer" | "finalStudent" | "student" | "admin") => {
+    const context = await browser.newContext({ storageState: authFile(role) });
+    return { context, page: await context.newPage() };
+  };
+  const [lecturer, writer, student, admin] = await Promise.all([
+    open("lecturer"),
+    open("finalStudent"),
+    open("student"),
+    open("admin"),
+  ]);
+  const teacher = lecturer.page;
+  const office = admin.page;
+  /** Opens a thesis from the list by its title. The titles come from the demo generator. */
+  const openThesis = async (page: Page, role: "lecturer" | "admin", title: string) => {
+    await page.goto(`/${role}/thesis`);
+    await page.getByRole("row").filter({ hasText: title }).getByRole("link").click();
+    await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
+  };
+  const press = (page: Page, name: string) => page.locator("main").getByRole("button", { name }).first().click();
+  const send = async (page: Page, name: string) => {
+    await page.getByRole("dialog").getByRole("button", { name }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+  };
+
+  await test.step("a student without the requirements sees which ones are missing", async () => {
+    await student.page.goto("/student/thesis");
+    await expect(student.page.getByRole("heading", { name: "Syarat skripsi" })).toBeVisible();
+    await expect(student.page.getByText(/dari 120 SKS lulus/)).toBeVisible();
+    await expect(student.page.getByRole("link", { name: "Buka KRS" })).toHaveCount(0);
+  });
+
+  await test.step("the supervisor confirms today's meeting", async () => {
+    await teacher.goto("/lecturer");
+    await expect(teacher.getByText(/skripsi menunggu tindakan Anda/)).toBeVisible();
+    await openThesis(teacher, "lecturer", "Prediksi Kelulusan Tepat Waktu dengan Random Forest");
+    await press(teacher, "Konfirmasi bimbingan");
+    await send(teacher, "Konfirmasi bimbingan");
+    await expect(teacher.getByText("Menunggu konfirmasi")).toHaveCount(0);
+    await writer.page.goto("/student/notifications");
+    await expect(writer.page.getByText("Catatan bimbingan Anda dikonfirmasi.").first()).toBeVisible();
+  });
+
+  await test.step("the student logs a meeting with a draft, and changes it when it comes back", async () => {
+    const page = writer.page;
+    await page.goto("/student/thesis");
+    await press(page, "Catat bimbingan");
+    const dialog = page.getByRole("dialog");
+    // Today is already there.
+    await dialog.getByLabel("Catatan", { exact: true }).fill("Membahas bab empat");
+    await dialog.getByRole("button", { name: "Catat bimbingan" }).click();
+    await expect(dialog.getByText("Bimbingan dengan dosen ini pada tanggal itu sudah dicatat.")).toBeVisible();
+    await dialog.getByLabel("Tanggal bimbingan").fill(addDays(jakartaDate(new Date()), -1));
+    await dialog.getByLabel("Draf (opsional)").setInputFiles(file("bab-empat.pdf"));
+    await send(page, "Catat bimbingan");
+    const entry = page.getByRole("listitem").filter({ hasText: "Membahas bab empat" });
+    await expect(entry.getByText("Menunggu konfirmasi")).toBeVisible();
+    const draft = (await entry.getByRole("link", { name: /Buka draf/ }).getAttribute("href"))!;
+    for (const [context, status] of [
+      [writer.context, 200],
+      [lecturer.context, 200],
+      [student.context, 404],
+    ] as const) {
+      expect((await context.request.get(draft)).status()).toBe(status);
+    }
+
+    await teacher.reload();
+    await press(teacher, "Minta perbaikan");
+    await teacher.getByRole("dialog").getByRole("button", { name: "Minta perbaikan" }).click();
+    await expect(teacher.getByRole("dialog").getByText("Tulis catatan agar mahasiswa tahu")).toBeVisible();
+    await teacher.getByRole("dialog").getByLabel("Catatan untuk mahasiswa").fill("Tulis juga hasilnya");
+    await send(teacher, "Minta perbaikan");
+
+    await page.reload();
+    await expect(page.getByText("Tanggapan pembimbing: Tulis juga hasilnya")).toBeVisible();
+    await press(page, "Ubah catatan");
+    await dialog.getByLabel("Catatan", { exact: true }).fill("Membahas bab empat, hasilnya 82%");
+    await send(page, "Kirim lagi");
+    await expect(page.getByText("Membahas bab empat, hasilnya 82%")).toBeVisible();
+  });
+
+  await test.step("the coordinator approves a title with two different supervisors", async () => {
+    await openThesis(teacher, "lecturer", "Visualisasi Data Kualitas Udara Kota untuk Warga");
+    await press(teacher, "Setujui judul");
+    const dialog = teacher.getByRole("dialog");
+    const first = await dialog.getByLabel("Pembimbing pertama").inputValue();
+    await dialog.getByLabel("Pembimbing kedua").selectOption(first);
+    await dialog.getByRole("button", { name: "Setujui judul" }).click();
+    await expect(dialog.getByText("Dua pembimbing harus dosen yang berbeda.")).toBeVisible();
+    await dialog.getByLabel("Pembimbing kedua").selectOption({ label: "Dr. Sari Wulandari" });
+    await send(teacher, "Setujui judul");
+    await expect(teacher.getByText("Belum ada bimbingan yang dicatat.")).toBeVisible();
+  });
+
+  await test.step("an admin plans a sidang only when the panel is free", async () => {
+    await openThesis(office, "admin", "Rekomendasi Buku Perpustakaan dengan Collaborative Filtering");
+    // The demo lecturer examines this one.
+    await press(office, "Ubah jadwal sidang");
+    const planned = office.getByRole("dialog");
+    const date = await planned.getByLabel("Tanggal").inputValue();
+    const from = await planned.getByLabel("Jam mulai").inputValue();
+    const to = await planned.getByLabel("Jam selesai").inputValue();
+    await planned.getByRole("button", { name: "Batal" }).click();
+
+    await openThesis(office, "admin", "Sistem Peringatan Dini Banjir dengan Sensor Berdaya Rendah");
+    await press(office, "Jadwalkan sidang");
+    const dialog = office.getByRole("dialog");
+    await dialog.getByLabel("Tanggal").fill(date);
+    await dialog.getByLabel("Jam mulai").fill(from);
+    await dialog.getByLabel("Jam selesai").fill(to);
+    await dialog.getByLabel("Ruangan").fill("Ruang Sidang Uji");
+    await dialog.getByLabel("Penguji pertama").selectOption({ label: "Dr. Sari Wulandari" });
+    await dialog.getByRole("button", { name: "Jadwalkan sidang" }).click();
+    await expect(dialog.getByText("Pilih dua penguji yang berbeda.")).toBeVisible();
+    const others = await dialog.getByLabel("Penguji kedua").locator("option").allTextContents();
+    const other = others.slice(1).find((label) => label !== "Dr. Sari Wulandari")!;
+    await dialog.getByLabel("Penguji kedua").selectOption({ label: other });
+    await dialog.getByRole("button", { name: "Jadwalkan sidang" }).click();
+    await expect(dialog.getByText("punya jadwal lain pada waktu ini")).toBeVisible();
+    // Nobody teaches on a Sunday.
+    await dialog.getByLabel("Tanggal").fill(addDays(mondayOf(jakartaDate(new Date())), 13));
+    await send(office, "Jadwalkan sidang");
+    await expect(office.getByText("Ruang Sidang Uji")).toBeVisible();
+    await teacher.goto("/lecturer/notifications");
+    await expect(teacher.getByText(/^Sidang skripsi .+/).first()).toBeVisible();
+  });
+
+  await test.step("the supervisor confirms the revisions, and the coordinator publishes a grade", async () => {
+    await openThesis(teacher, "lecturer", "Chatbot Layanan Akademik Berbahasa Indonesia");
+    await press(teacher, "Konfirmasi revisi");
+    await send(teacher, "Konfirmasi revisi");
+    await expect(teacher.getByText(/perlu mengunggah naskah akhir/)).toBeVisible();
+    await expect(teacher.getByRole("button", { name: "Terbitkan nilai" })).toHaveCount(0);
+
+    await openThesis(teacher, "lecturer", "Pengenalan Tulisan Tangan Aksara Jawa dengan Transfer Learning");
+    await press(teacher, "Terbitkan nilai");
+    await send(teacher, "Terbitkan nilai");
+    // 40% of 86, and 30% of 83 and 85.
+    await expect(teacher.getByText("Nilai sidang 84,80 (A-)")).toBeVisible();
+    await expect(teacher.getByText("Nilai skripsi sudah terbit dan masuk ke transkrip.")).toBeVisible();
+  });
+
+  await test.step("an unfinished semester shows as in progress, and an admin confirms who is ready", async () => {
+    await office.goto("/admin/graduation");
+    const ready = office
+      .getByRole("row")
+      .filter({ has: office.getByRole("button", { name: /^Konfirmasi kelulusan/ }) });
+    // One from the generator, and the student whose grade was just published.
+    await expect(ready).toHaveCount(2);
+    const name = (await ready.first().getByRole("link").textContent())!;
+    await ready.first().getByRole("button").click();
+    await send(office, "Konfirmasi lulus");
+    await expect(ready).toHaveCount(1);
+    const graduate = office.getByRole("row").filter({ hasText: name });
+    await expect(graduate.getByText("Lulus", { exact: true })).toBeVisible();
+
+    await office.getByRole("row").filter({ hasText: "Judul dikembalikan" }).getByRole("link").click();
+    await expect(office.getByText("138 dari 144 SKS")).toBeVisible();
+    // Last semester's KHS has only the thesis, without a grade.
+    await office.getByRole("link", { name: "KHS" }).click();
+    await expect(office.getByRole("cell", { name: "Dalam Proses" })).toBeVisible();
+  });
+
+  await Promise.all([lecturer, writer, student, admin].map(({ context }) => context.close()));
+});
+
 test.describe("KRS period", () => {
   const generate = async (browser: Browser, period: "KRS" | "Normal") => {
     const context = await browser.newContext({ storageState: authFile("owner") });

@@ -19,11 +19,15 @@ const PAGES = {
     "/student/grades",
     "/student/grades?view=transcript",
     "/student/grades?view=history",
+    "/student/grades?view=graduation",
+    "/student/thesis",
     "/student/exams",
     "/student/notifications",
   ],
+  finalStudent: ["/student", "/student/thesis", "/student/grades?view=graduation"],
   lecturer: [
     "/lecturer",
+    "/lecturer/thesis",
     "/lecturer/schedule",
     "/lecturer/guidance",
     "/lecturer/classes",
@@ -38,6 +42,8 @@ const PAGES = {
     "/admin/courses",
     "/admin/classes",
     "/admin/krs",
+    "/admin/thesis",
+    "/admin/graduation",
     "/admin/exams",
     "/admin/exams?type=uas",
     "/admin/users",
@@ -109,6 +115,34 @@ for (const role of ["student", "lecturer", "admin"] as const) {
             await expect(page.locator("[role=dialog], [role=alertdialog]")).toBeVisible();
             expect(await layoutProblems(page), `${locale} ${address} dialog`).toEqual([]);
           }
+        }
+      });
+  });
+}
+
+for (const role of ["lecturer", "admin"] as const) {
+  test.describe(`theses of a ${role}`, () => {
+    test.use({ storageState: authFile(role) });
+
+    for (const locale of LOCALES)
+      test(`fit at every step (${locale})`, async ({ page }) => {
+        test.slow();
+        await chooseLanguage(page, locale);
+        await page.goto(`/${role}/thesis`);
+        const links = page.locator("main td a");
+        await expect(links.first()).toBeVisible();
+        const paths = await links.evaluateAll((all) => all.map((link) => link.getAttribute("href")!));
+        // The generator makes one for every step, and an admin sees them all.
+        expect(paths.length).toBeGreaterThanOrEqual(role === "admin" ? 13 : 5);
+        for (const path of paths) {
+          await page.goto(path);
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+          expect(await layoutProblems(page), path).toEqual([]);
+          const opener = page.locator("main button[aria-haspopup=dialog]").first();
+          if ((await opener.count()) === 0) continue;
+          await opener.click();
+          await expect(page.getByRole("dialog")).toBeVisible();
+          expect(await layoutProblems(page), `${path} dialog`).toEqual([]);
         }
       });
   });

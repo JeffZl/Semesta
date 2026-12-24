@@ -13,18 +13,22 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 - **Classes:** materials, assignments, scores, announcements, and online meeting links, visible only to the people in the class.
 - **Final grades and transcripts:** the lecturer sets the weights, enters scores, and publishes. Publishing locks the grades. Students get a semester report (KHS) and a transcript on screen and as a PDF, with every attempt at a repeated course.
 - **Class analytics:** which students need help and why, attendance by session, and which assignment was hard. The rules are plain and always show their reason.
+- **Thesis:** from the title to the grade, with a timeline that says what is needed next. Students log their meetings, supervisors confirm them, and admins plan a defense only when the whole panel, the student, and the room are free. An unfinished thesis continues in the next semester.
+- **Graduation:** every requirement with what is still missing, and a confirmation by an admin that checks them all again.
 - **Exams:** date, room, and seat number, and a clear reason when a student has missed too many classes to sit the final exam.
 - **Leave requests:** a student uploads a letter, and the lecturer approves or rejects it with a note.
 - **Schedule and academic calendar:** day and week views, moved and cancelled sessions with the reason, and a PDF of the calendar.
 - **Demo data:** generated relative to today, so there is always a class to try. It is rebuilt every night.
 
-Thesis, payments, parent pages, and events are still being built.
+Payments, parent pages, and events are still being built.
 
 | Today, for a student | Scan result | Attendance of a class |
 | --- | --- | --- |
 | ![Student home page with today's classes](docs/screenshots/student-today.png) | ![Full-screen confirmation after a scan](docs/screenshots/scan-result.png) | ![Session strip and absences left](docs/screenshots/attendance-student.png) |
 
 ![Class analytics: students who need attention with the exact reason, and attendance by session](docs/screenshots/class-analytics.png)
+
+![Thesis: the next step, the logged meetings, and the timeline to the grade](docs/screenshots/thesis.png)
 
 ## Try QR attendance with one device
 
@@ -98,7 +102,7 @@ You need Node.js 22.12 or newer, pnpm, and a Supabase cloud project for developm
 
 1. `pnpm install`
 2. Copy `.env.example` to `.env.local` and fill it in.
-3. `pnpm exec supabase login`, then `pnpm exec supabase link`
+3. `pnpm exec supabase login`, then `pnpm exec supabase link`. With more than one Supabase account, put an access token in `.env.local` instead of relying on the login.
 4. `pnpm db:push` creates the tables, and `pnpm db:accounts` creates the demo accounts.
 5. `pnpm dev`, then sign in as the owner and choose **Buat Data Demo** on the Demo page.
 

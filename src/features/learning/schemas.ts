@@ -47,7 +47,7 @@ const title = z.string().trim().min(1, { error: "title_required" }).max(200, { e
 const uploadId = z.uuid().nullable();
 
 export const uploadSchema = z.object({
-  bucket: z.enum(["materials", "submissions", "leave-letters"]),
+  bucket: z.enum(["materials", "submissions", "leave-letters", "theses"]),
   targetId: z.uuid(),
   extension: z.enum(FILE_EXTENSIONS, { error: "file_type" }),
 });

@@ -10,7 +10,7 @@ type Uploaded = { ok: true; uploadId: string } | { ok: false; code: LearningErro
 /** Sends a file straight to private storage. The server checks it again before anything uses it. */
 export async function uploadFile(
   file: File,
-  bucket: "materials" | "submissions" | "leave-letters",
+  bucket: "materials" | "submissions" | "leave-letters" | "theses",
   targetId: string,
 ): Promise<Uploaded> {
   const extension = extensionOf(file.name);

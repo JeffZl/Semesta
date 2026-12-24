@@ -11,6 +11,8 @@ export const SEED_FILES = {
   task: { bucket: "materials", path: `${SEED_FOLDER}soal-contoh.pdf`, title: "Contoh soal tugas" },
   answer: { bucket: "submissions", path: `${SEED_FOLDER}tugas-contoh.pdf`, title: "Contoh jawaban tugas" },
   letter: { bucket: "leave-letters", path: `${SEED_FOLDER}surat-contoh.pdf`, title: "Contoh surat izin" },
+  draft: { bucket: "theses", path: `${SEED_FOLDER}draf-contoh.pdf`, title: "Contoh draf skripsi" },
+  thesis: { bucket: "theses", path: `${SEED_FOLDER}skripsi-contoh.pdf`, title: "Contoh naskah akhir skripsi" },
 } as const;
 
 export type LearningClass = {

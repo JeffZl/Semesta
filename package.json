@@ -17,8 +17,8 @@
     "test": "vitest run",
     "check": "pnpm run \"/^(typecheck|lint|test)$/\"",
     "test:e2e": "playwright test",
-    "db:push": "supabase db push --remote",
-    "db:types": "supabase gen types --remote --schema public > src/lib/supabase/database.types.ts",
+    "db:push": "node scripts/supabase.mjs push",
+    "db:types": "node scripts/supabase.mjs types",
     "test:db": "vitest run --config vitest.db.config.mts",
     "db:accounts": "node scripts/db-accounts.mjs"
   },

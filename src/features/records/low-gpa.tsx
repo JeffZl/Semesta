@@ -13,12 +13,12 @@ const GPA = { minimumFractionDigits: 2, maximumFractionDigits: 2 } as const;
 export async function LowGpaCallout({ profileId }: { profileId: string }) {
   const studentId = await getOwnStudentId(profileId);
   const record = studentId ? await getRecord(studentId) : null;
-  const latest = record?.semesters[0];
+  const latest = record?.semesters.find(({ gpa }) => gpa !== null);
   if (!latest || !isLowGpa(latest.gpa)) return null;
   const t = await getTranslations("grades");
   const names = await getTranslations("semester");
   const format = await getFormatter();
-  const { term, year } = latest.results[0]!;
+  const { term, year } = latest;
   return (
     <section className="flex flex-col gap-3 rounded-md border bg-surface p-4 md:flex-row md:items-center md:justify-between">
       <p className="max-w-[70ch]">

@@ -9,8 +9,14 @@ import { canJoin, joinOpensAt, sessionPhase } from "@/lib/academic/session-time"
 
 import type { ScheduleEntry } from "./types";
 
+type Props = {
+  entry: Pick<ScheduleEntry, "mode" | "meetingUrl" | "startsAt" | "endsAt" | "isCancelled">;
+  now: Date;
+  isMain?: boolean;
+};
+
 /** Works from 15 minutes before the start until the end. Before that, it says when it opens. */
-export function JoinButton({ entry, now, isMain = false }: { entry: ScheduleEntry; now: Date; isMain?: boolean }) {
+export function JoinButton({ entry, now, isMain = false }: Props) {
   const t = useTranslations("schedule.join");
   const format = useFormatter();
   if (entry.mode !== "online" || !entry.meetingUrl || ["over", "cancelled"].includes(sessionPhase(entry, now)))

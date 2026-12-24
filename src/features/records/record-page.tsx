@@ -6,6 +6,7 @@ import { DataTable } from "@/components/data-table";
 import { LinkSelect } from "@/components/link-select";
 import { TabLinks } from "@/components/tab-links";
 import { Button } from "@/components/ui/button";
+import { GraduationProgress } from "@/features/graduation/progress";
 import { BackLink } from "@/features/learning/class-frame";
 import { localized } from "@/i18n/localized";
 import { isLowGpa, repeatedCourses } from "@/lib/academic/grades";
@@ -14,7 +15,7 @@ import { Paper } from "./paper";
 import { getFailedCourses, getPendingCourses, getRecord, type StudentRecord } from "./queries";
 import { paperText } from "./text";
 
-const VIEWS = ["khs", "transcript", "history"] as const;
+const VIEWS = ["khs", "transcript", "history", "graduation"] as const;
 export type RecordSearch = Promise<Record<string, string | string[] | undefined>>;
 
 type Props = {
@@ -39,8 +40,8 @@ export async function RecordPage({ studentId, path, backHref, searchParams }: Pr
   const locale = await getLocale();
   const pending = backHref ? [] : await getPendingCourses(studentId);
   const list = new Intl.ListFormat(locale);
-  const semesterName = ({ results }: StudentRecord["semesters"][number]) =>
-    names("name", { term: names(`terms.${results[0]!.term}`), year: results[0]!.year });
+  const semesterName = ({ term, year }: StudentRecord["semesters"][number]) =>
+    names("name", { term: names(`terms.${term}`), year });
 
   return (
     <div className="flex flex-col gap-6">
@@ -59,7 +60,9 @@ export async function RecordPage({ studentId, path, backHref, searchParams }: Pr
             current={view}
             options={VIEWS.map((value) => ({ value, label: t(`views.${value}`), href: `${path}?view=${value}` }))}
           />
-          {view === "history" ? (
+          {view === "graduation" ? (
+            <GraduationProgress studentId={studentId} />
+          ) : view === "history" ? (
             <History record={record} />
           ) : (
             <>
@@ -99,12 +102,12 @@ export async function RecordPage({ studentId, path, backHref, searchParams }: Pr
 }
 
 async function LowGpaNote({ record, isOwn }: { record: StudentRecord; isOwn: boolean }) {
-  const latest = record.semesters[0];
+  const latest = record.semesters.find(({ gpa }) => gpa !== null);
   if (!latest || !isLowGpa(latest.gpa)) return null;
   const t = await getTranslations("grades");
   const names = await getTranslations("semester");
   const format = await getFormatter();
-  const { term, year } = latest.results[0]!;
+  const { term, year } = latest;
   const semester = names("name", { term: names(`terms.${term}`), year });
   const ips = format.number(latest.gpa!, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   return (

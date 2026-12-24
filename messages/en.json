@@ -77,6 +77,30 @@
       "pending": "Waiting",
       "approved": "Leave approved",
       "rejected": "Leave rejected"
+    },
+    "thesis": {
+      "submitted": "Title submitted",
+      "returned": "Title returned",
+      "guidance": "Supervision",
+      "defense": "Defense stage",
+      "revision": "Revisions",
+      "final": "Final file",
+      "finished": "Finished"
+    },
+    "guidance": {
+      "pending": "Waiting for confirmation",
+      "confirmed": "Confirmed",
+      "returned": "Needs changes"
+    },
+    "defense": {
+      "failed": "Another defense needed",
+      "passed": "Passed",
+      "revisions": "Passed with revisions"
+    },
+    "graduation": {
+      "waiting": "Not ready",
+      "ready": "Ready to graduate",
+      "graduated": "Graduated"
     }
   },
   "nav": {
@@ -377,6 +401,45 @@
       "already_sent": "You already sent this student a message today.",
       "not_allowed": "This account may not do this.",
       "unavailable": "Not saved. Check your connection, then try again."
+    },
+    "thesis": {
+      "title_required": "Write a title, up to 300 characters.",
+      "abstract_required": "Write an abstract, up to 5,000 characters.",
+      "supervisor_required": "Choose a supervisor. Two supervisors must be different lecturers.",
+      "note_required": "Write a note, so the student knows what to do.",
+      "notes_required": "Write what you discussed, up to 2,000 characters.",
+      "invalid_date": "Choose a date between the title submission and today.",
+      "meeting_exists": "A meeting with this lecturer on that date is already logged. Change that one.",
+      "already_reviewed": "This has already been decided. Reload the page.",
+      "not_registered": "Take the thesis in this semester's KRS first.",
+      "wrong_step": "This thesis is at another step now. Reload the page.",
+      "seminar_missing": "The proposal seminar must be passed first.",
+      "meetings_missing": "At least 8 confirmed meetings are needed.",
+      "approval_missing": "Every supervisor must approve the defense first.",
+      "invalid_time": "Choose a time in the future, with the end after the start.",
+      "room_required": "Write the name of the room.",
+      "meeting_url_required": "Paste a meeting link that starts with https://.",
+      "examiners_required": "Choose two different examiners.",
+      "examiner_is_supervisor": "A supervisor cannot be an examiner. Choose another lecturer.",
+      "scores_exist": "This defense already has scores, so its time cannot change.",
+      "lecturer_busy": "A supervisor or examiner has something else at this time. Choose another time.",
+      "student_busy": "The student has a class at this time. Choose another time.",
+      "room_busy": "This room is taken at that time. Choose another room or time.",
+      "defense_not_started": "Scores can be given once the defense has started.",
+      "invalid_score": "Write a score from 0 to 100, with at most two decimals.",
+      "scores_missing": "Not every supervisor and examiner has given a score yet.",
+      "result_mismatch": "This result does not fit the scores. Reload the page.",
+      "final_missing": "The student has not uploaded the final file yet.",
+      "file_required": "Choose a file first.",
+      "file_type": "This kind of file cannot be used, or its content does not match its name.",
+      "pdf_only": "The final file must be a PDF.",
+      "file_size": "The file is larger than 20 MB or empty. Choose another one.",
+      "upload_failed": "The upload failed. Check your connection, then try again.",
+      "upload_missing": "The file did not reach the server. Upload it again.",
+      "upload_limit": "The demo account has used all of its uploads for today. Try again tomorrow.",
+      "not_ready": "Not every graduation requirement is met. Reload the page.",
+      "not_allowed": "This account may not do this.",
+      "unavailable": "The change was not saved. Try again in a moment."
     }
   },
   "notReady": {
@@ -1055,7 +1118,25 @@
       "exam_seats": "Your seat numbers for the {type, select, uts {UTS (midterm)} other {UAS (final exam)}} are ready.",
       "grades_published": "Final grades for {course}, class {section}, are published.",
       "grades_reopened": "An admin reopened the grades of {course}, class {section}. Reason: {reason}",
-      "lecturer_message": "Message from your lecturer of {course}, class {section}: {note}"
+      "lecturer_message": "Message from your lecturer of {course}, class {section}: {note}",
+      "thesis_submitted": "{student} submitted a thesis title: {title}",
+      "thesis_approved": "Your thesis title was approved: {title}",
+      "thesis_returned": "Your thesis title was returned. Note: {note}",
+      "thesis_supervisor": "You are now a thesis supervisor of {student}: {title}",
+      "guidance_logged": "{student} logged a meeting and waits for your confirmation.",
+      "guidance_confirmed": "Your meeting log was confirmed.",
+      "guidance_returned": "Your meeting log needs changes. Note: {note}",
+      "seminar_passed": "The proposal seminar of {student} was passed.",
+      "seminar_repeated": "The proposal seminar of {student} must be repeated. Note: {note}",
+      "defense_approved": "A supervisor approved your sign-up for the defense.",
+      "defense_scheduled": "Thesis defense of {student}: {to}.",
+      "defense_passed": "You passed the thesis defense. Upload the final file.",
+      "defense_revisions": "You passed the thesis defense with revisions.",
+      "defense_failed": "The defense score is below C. An admin will plan another defense.",
+      "revisions_confirmed": "Your revisions were confirmed. Upload the final file.",
+      "thesis_final": "{student} uploaded the final thesis file.",
+      "thesis_graded": "Your thesis grade is published: {letter}.",
+      "graduated": "Congratulations, you have graduated."
     }
   },
   "attendance": {
@@ -1179,7 +1260,8 @@
       "label": "Grade views",
       "khs": "KHS (Semester report)",
       "transcript": "Transcript",
-      "history": "History"
+      "history": "History",
+      "graduation": "Graduation"
     },
     "empty": "Grades appear here once a lecturer publishes them.",
     "semester": "Choose a semester",
@@ -1271,7 +1353,8 @@
       "part": "Part",
       "weight": "Weight",
       "score": "Score"
-    }
+    },
+    "inProgress": "In progress"
   },
   "exams": {
     "title": "Exams",
@@ -1359,6 +1442,286 @@
     "reasonsColumn": "Reasons",
     "session": "Session",
     "showTable": "Show as a table"
+  },
+  "progress": {
+    "done": "Done",
+    "current": "Current step",
+    "upcoming": "Not done yet"
+  },
+  "graduation": {
+    "title": "Graduation progress",
+    "ready": "Every requirement is met. An admin only has to confirm the graduation.",
+    "notReady": "An admin confirms the graduation once all of these are met.",
+    "graduated": "The graduation has been confirmed.",
+    "checks": {
+      "sks": "SKS passed",
+      "courses": "Required courses",
+      "gpa": "IPK (cumulative GPA)",
+      "thesis": "Thesis"
+    },
+    "sksDetail": "{have} of {need} SKS",
+    "coursesDetail": "{count, plural, =0 {All are passed} one {# is not passed yet} other {# are not passed yet}}",
+    "gpaDetail": "{have}, at least {need} needed",
+    "noThesis": "Not started",
+    "missing": "Required courses not passed yet",
+    "sks": "{count} SKS",
+    "hint": "Students working on a thesis. Whoever is ready comes first: 144 SKS, every required course, an IPK of at least 2.00, and a published thesis grade.",
+    "empty": "No student is working on a thesis yet.",
+    "of": "{have} of {need}",
+    "columns": {
+      "student": "Student",
+      "nim": "NIM (student number)",
+      "sks": "SKS passed",
+      "gpa": "IPK",
+      "missing": "Required left",
+      "thesis": "Thesis",
+      "status": "Status",
+      "action": "Action"
+    },
+    "confirm": "Confirm graduation",
+    "confirmOne": "Confirm the graduation of {name}",
+    "confirmBody": "The student becomes a graduate and is notified. The requirements are checked once more."
+  },
+  "thesis": {
+    "you": "You",
+    "theStudent": "The student",
+    "back": "Back to the theses",
+    "ofStudent": "Thesis of {name}",
+    "studentLine": "{name}, {nim}, {program}",
+    "nextStep": "Next step",
+    "done": "Thesis finished",
+    "notRegistered": "{who} must take the thesis again in this semester's KRS before going on. The title and the meetings are kept.",
+    "next": {
+      "submit_title": "{who} must submit a title.",
+      "wait_title": "The coordinator reviews this title and assigns the supervisors.",
+      "change_title": "{who} must change the title as the note says, and submit it again.",
+      "meet": "Supervision is under way. Still missing before the defense sign-up:",
+      "register": "Every requirement is met. {who} can sign up for the defense.",
+      "wait_schedule": "The defense sign-up is in. An admin sets the time, the place, and two examiners.",
+      "wait_schedule_again": "The last defense scored below C, so another one is needed. An admin sets a new time.",
+      "attend": "The defense is on {time}.",
+      "wait_result": "The defense has started. The supervisors and examiners give scores, and then a supervisor records the result.",
+      "revise": "{who} must finish the revisions until a supervisor confirms them.",
+      "upload_final": "{who} must upload the final file as a PDF.",
+      "wait_grade": "The final file is there. The coordinator publishes the grade.",
+      "finished": "The thesis grade is published and in the transcript."
+    },
+    "needs": {
+      "seminar": "The proposal seminar must be passed",
+      "meetings": "{have} of {need} meetings confirmed",
+      "meetingsDone": "{have} meetings confirmed",
+      "approvals": "{have} of {need} supervisors approved the defense"
+    },
+    "returnedNote": "Note from the coordinator: {note}",
+    "seminarNote": "The proposal seminar must be repeated. Note: {note}",
+    "revisionNote": "To be revised: {note}",
+    "noteForStudent": "Note for the student",
+    "optional": "This can stay empty.",
+    "progress": "Thesis timeline",
+    "steps": {
+      "title": "Title approved",
+      "guidance": "Supervision",
+      "seminar": "Proposal seminar",
+      "registration": "Defense sign-up",
+      "defense": "Defense",
+      "revision": "Revisions",
+      "final": "Final file and grade"
+    },
+    "noRevisions": "No revisions needed",
+    "supervisors": "Supervisors",
+    "preferred": "Preferred supervisor",
+    "duration": "Time taken",
+    "semesters": "{count, plural, one {# semester} other {# semesters}}",
+    "abstract": "Abstract",
+    "start": {
+      "noCourse": "Your study program has no thesis course yet.",
+      "requirements": "Thesis requirements",
+      "sks": "{have} of {need} SKS passed",
+      "gpa": "IPK {have}, at least {need} needed",
+      "course": "{course} passed",
+      "met": "Met",
+      "notMet": "Not yet",
+      "eligible": "Every requirement is met. Choose the thesis in your KRS. Once the KRS is approved, you can submit a title here.",
+      "notEligible": "You can choose the thesis in your KRS once all of these are met.",
+      "openKrs": "Open KRS",
+      "title": "Submit a title",
+      "titleHint": "The thesis coordinator reviews your title and assigns one or two supervisors."
+    },
+    "titleForm": {
+      "title": "Title",
+      "abstract": "Abstract",
+      "abstractHint": "The problem, how you will work on it, and what you expect to find.",
+      "supervisor": "Preferred supervisor",
+      "supervisorHint": "The coordinator may assign someone else.",
+      "choose": "Choose a lecturer",
+      "submit": "Submit title"
+    },
+    "returnTitle": {
+      "label": "Return title"
+    },
+    "approveTitle": {
+      "label": "Approve title",
+      "body": "The student would like {name} as supervisor.",
+      "first": "First supervisor",
+      "second": "Second supervisor",
+      "choose": "Choose a lecturer",
+      "none": "No second supervisor"
+    },
+    "seminar": {
+      "pass": "Seminar passed",
+      "passBody": "Records the proposal seminar as passed. This cannot be changed later.",
+      "repeat": "Repeat seminar",
+      "repeatHint": "Write what has to change before the next seminar."
+    },
+    "approveDefense": {
+      "label": "Approve defense",
+      "body": "The student can sign up once every supervisor approves, the seminar is passed, and 8 meetings are confirmed."
+    },
+    "register": {
+      "label": "Sign up for the defense",
+      "body": "An admin sets the time, the place, and two examiners after you sign up."
+    },
+    "confirmRevisions": {
+      "label": "Confirm revisions",
+      "body": "After this, the student can upload the final file."
+    },
+    "publish": {
+      "label": "Publish grade",
+      "body": "The grade comes from the defense: supervisors 40%, and each examiner 30%. Once published it is in the KHS and transcript, and cannot be changed."
+    },
+    "finalFile": {
+      "add": "Upload final file",
+      "replace": "Replace final file",
+      "open": "Open final file",
+      "file": "Final file",
+      "hint": "PDF, up to 20 MB."
+    },
+    "meetingForm": {
+      "add": "Log a meeting",
+      "change": "Change log",
+      "save": "Send again",
+      "supervisor": "Supervisor",
+      "choose": "Choose a supervisor",
+      "date": "Date of the meeting",
+      "notes": "Notes",
+      "notesHint": "What you discussed, and what you will do next.",
+      "file": "Draft (optional)"
+    },
+    "scheduleForm": {
+      "add": "Schedule defense",
+      "change": "Change defense schedule",
+      "date": "Date",
+      "startTime": "Start time",
+      "endTime": "End time",
+      "mode": "Defense mode",
+      "onsite": "On campus",
+      "online": "Online",
+      "room": "Room",
+      "meetingUrl": "Meeting link",
+      "meetingUrlHint": "A Zoom or Meet link that starts with https://.",
+      "firstExaminer": "First examiner",
+      "secondExaminer": "Second examiner",
+      "examinerHint": "A supervisor cannot be an examiner.",
+      "choose": "Choose a lecturer",
+      "busy": "{name} has something else at this time. Choose another time or examiner."
+    },
+    "scoreForm": {
+      "add": "Score the defense",
+      "change": "Change defense score",
+      "body": "You can change it until the result is recorded. The student sees it once the grade is published.",
+      "score": "Score",
+      "hint": "0 to 100, such as 82.5."
+    },
+    "decideForm": {
+      "label": "Record the result",
+      "body": "The defense scored {total}. Choose what the panel decided.",
+      "failedBody": "The defense scored {total}, which is below C. The student needs another defense.",
+      "result": "Decision",
+      "results": {
+        "failed": "Another defense",
+        "passed": "Passed",
+        "revisions": "Passed with revisions"
+      },
+      "notes": "What to revise",
+      "notesHint": "The student sees this note."
+    },
+    "defense": {
+      "title": "Defense",
+      "today": "Today, {from}-{to}",
+      "when": "{day}, {from}-{to}",
+      "online": "Online",
+      "examiners": "Examiners: {names}",
+      "attempt": "Defense {number}",
+      "lecturer": "Lecturer",
+      "role": "Role",
+      "roles": {
+        "supervisor": "Supervisor (40%)",
+        "examiner": "Examiner (30%)"
+      },
+      "score": "Score",
+      "noScore": "None yet",
+      "scoresLater": "Scores are shown once the thesis grade is published.",
+      "total": "Defense score {score} ({letter})"
+    },
+    "meetings": {
+      "title": "Meetings",
+      "empty": "No meetings have been logged yet.",
+      "emptyOwn": "Nothing here yet. Log the first meeting after you have seen your supervisor.",
+      "feedback": "Feedback from the supervisor: {note}",
+      "openDraft": "Open draft",
+      "openDraftOf": "Open the draft of {date}",
+      "changeOne": "Change the log of {date}",
+      "return": "Ask for changes",
+      "returnOne": "Ask for changes to the log of {date}",
+      "confirm": "Confirm meeting",
+      "confirmOne": "Confirm the meeting of {date}"
+    },
+    "list": {
+      "waiting": "Waiting for you",
+      "nothing": "Nothing is waiting for you.",
+      "others": "Other theses",
+      "emptyLecturer": "Theses appear here when you are a coordinator, supervisor, or examiner.",
+      "emptyAdmin": "There are no theses yet. They appear once students submit a title.",
+      "student": "Student",
+      "title": "Title",
+      "status": "Stage",
+      "task": "To do",
+      "duty": "Your role",
+      "supervisors": "Supervisors",
+      "noSupervisor": "None yet"
+    },
+    "tasks": {
+      "review_title": "Review the title",
+      "confirm_meetings": "Confirm meetings",
+      "approve_defense": "Approve the defense",
+      "score": "Score the defense",
+      "decide": "Record the result",
+      "confirm_revisions": "Check the revisions",
+      "publish": "Publish the grade",
+      "schedule": "Schedule the defense",
+      "schedule_again": "Schedule another defense"
+    },
+    "duties": {
+      "coordinator": "Coordinator",
+      "supervisor": "Supervisor",
+      "examiner": "Examiner"
+    },
+    "home": {
+      "label": "Thesis",
+      "open": "Open thesis",
+      "review": "See theses",
+      "defense": "Thesis defense of {name} today, {from}-{to}, {place}.",
+      "defenseOwn": "Your thesis defense is today, {from}-{to}, {place}.",
+      "waiting": "{count, plural, one {# thesis is} other {# theses are}} waiting for you.",
+      "toSchedule": "{count, plural, one {# thesis defense has} other {# thesis defenses have}} to be scheduled.",
+      "next": {
+        "change_title": "Your thesis title was returned. Change it, then submit it again.",
+        "meet": "Thesis: log every meeting. You need 8 confirmed ones for the defense.",
+        "register": "You meet every requirement for the defense. You can sign up.",
+        "revise": "Finish the revisions of your thesis.",
+        "upload_final": "Upload the final file of your thesis."
+      }
+    }
   },
   "devUi": {
     "title": "Interface preview",

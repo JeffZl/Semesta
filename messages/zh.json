@@ -77,6 +77,30 @@
       "pending": "待审批",
       "approved": "已批准",
       "rejected": "已拒绝"
+    },
+    "thesis": {
+      "submitted": "题目已提交",
+      "returned": "题目已退回",
+      "guidance": "指导中",
+      "defense": "答辩阶段",
+      "revision": "修改中",
+      "final": "终稿阶段",
+      "finished": "已完成"
+    },
+    "guidance": {
+      "pending": "等待确认",
+      "confirmed": "已确认",
+      "returned": "需要修改"
+    },
+    "defense": {
+      "failed": "需重新答辩",
+      "passed": "通过",
+      "revisions": "修改后通过"
+    },
+    "graduation": {
+      "waiting": "尚未具备条件",
+      "ready": "可以毕业",
+      "graduated": "已毕业"
     }
   },
   "nav": {
@@ -377,6 +401,45 @@
       "already_sent": "您今天已给该学生发送过消息。",
       "not_allowed": "此账户无权执行此操作。",
       "unavailable": "未保存。请检查网络后重试。"
+    },
+    "thesis": {
+      "title_required": "请填写题目，最多 300 个字符。",
+      "abstract_required": "请填写摘要，最多 5,000 个字符。",
+      "supervisor_required": "请选择指导教师。两位指导教师不能是同一人。",
+      "note_required": "请填写说明，让学生知道该做什么。",
+      "notes_required": "请填写讨论内容，最多 2,000 个字符。",
+      "invalid_date": "请选择题目提交之日至今天之间的日期。",
+      "meeting_exists": "该日期与这位教师的指导已有记录。请修改现有记录。",
+      "already_reviewed": "此事项已有决定。请刷新页面。",
+      "not_registered": "请先在本学期的 KRS 中选择论文。",
+      "wrong_step": "该论文已处于其他步骤。请刷新页面。",
+      "seminar_missing": "须先通过开题报告。",
+      "meetings_missing": "至少需要 8 次已确认的指导。",
+      "approval_missing": "须先获得所有指导教师同意。",
+      "invalid_time": "请选择未来的时间，且结束时间晚于开始时间。",
+      "room_required": "请填写地点名称。",
+      "meeting_url_required": "请粘贴以 https:// 开头的会议链接。",
+      "examiners_required": "请选择两位不同的考官。",
+      "examiner_is_supervisor": "指导教师不能担任考官。请选择其他教师。",
+      "scores_exist": "该场答辩已有评分，无法更改时间。",
+      "lecturer_busy": "有指导教师或考官在该时间已有安排。请选择其他时间。",
+      "student_busy": "学生在该时间有课。请选择其他时间。",
+      "room_busy": "该地点在该时间已被占用。请选择其他地点或时间。",
+      "defense_not_started": "答辩开始后才能评分。",
+      "invalid_score": "请填写 0 至 100 的分数，最多两位小数。",
+      "scores_missing": "尚有指导教师或考官未评分。",
+      "result_mismatch": "该结果与分数不符。请刷新页面。",
+      "final_missing": "学生尚未上传终稿。",
+      "file_required": "请先选择文件。",
+      "file_type": "无法使用此类文件，或文件内容与名称不符。",
+      "pdf_only": "终稿必须为 PDF 格式。",
+      "file_size": "文件超过 20 MB 或为空。请选择其他文件。",
+      "upload_failed": "上传失败。请检查网络后重试。",
+      "upload_missing": "文件未送达服务器。请重新上传。",
+      "upload_limit": "演示账号今天的上传次数已用完。请明天再试。",
+      "not_ready": "尚未满足全部毕业条件。请刷新页面。",
+      "not_allowed": "此账号无权执行该操作。",
+      "unavailable": "更改未保存。请稍后重试。"
     }
   },
   "notReady": {
@@ -1055,7 +1118,25 @@
       "exam_seats": "您的 {type, select, uts {UTS（期中考试）} other {UAS（期末考试）}}座位号已公布。",
       "grades_published": "{course} {section} 班的最终成绩已发布。",
       "grades_reopened": "管理员重新开放了 {course} {section} 班的成绩。原因：{reason}",
-      "lecturer_message": "{course} {section} 班教师留言：{note}"
+      "lecturer_message": "{course} {section} 班教师留言：{note}",
+      "thesis_submitted": "{student} 提交了论文题目：{title}",
+      "thesis_approved": "您的论文题目已通过：{title}",
+      "thesis_returned": "您的论文题目已退回。说明：{note}",
+      "thesis_supervisor": "您已成为 {student} 的论文指导教师：{title}",
+      "guidance_logged": "{student} 记录了一次指导，等待您确认。",
+      "guidance_confirmed": "您的指导记录已确认。",
+      "guidance_returned": "您的指导记录需要修改。说明：{note}",
+      "seminar_passed": "{student} 的开题报告已通过。",
+      "seminar_repeated": "{student} 的开题报告需要重做。说明：{note}",
+      "defense_approved": "指导教师已同意您申请答辩。",
+      "defense_scheduled": "{student} 的论文答辩时间：{to}。",
+      "defense_passed": "您已通过论文答辩。请上传终稿。",
+      "defense_revisions": "您的论文答辩已通过，但需要修改。",
+      "defense_failed": "答辩成绩低于 C。管理员将安排重新答辩。",
+      "revisions_confirmed": "您的修改已确认。请上传终稿。",
+      "thesis_final": "{student} 上传了论文终稿。",
+      "thesis_graded": "您的论文成绩已公布：{letter}。",
+      "graduated": "恭喜，您已正式毕业。"
     }
   },
   "attendance": {
@@ -1179,7 +1260,8 @@
       "label": "成绩视图",
       "khs": "KHS（学期成绩单）",
       "transcript": "总成绩单",
-      "history": "修读记录"
+      "history": "修读记录",
+      "graduation": "毕业"
     },
     "empty": "教师发布后，成绩会显示在这里。",
     "semester": "选择学期",
@@ -1271,7 +1353,8 @@
       "part": "部分",
       "weight": "权重",
       "score": "分数"
-    }
+    },
+    "inProgress": "进行中"
   },
   "exams": {
     "title": "考试",
@@ -1359,6 +1442,286 @@
     "reasonsColumn": "原因",
     "session": "课次",
     "showTable": "以表格显示"
+  },
+  "progress": {
+    "done": "已完成",
+    "current": "当前步骤",
+    "upcoming": "尚未完成"
+  },
+  "graduation": {
+    "title": "毕业进度",
+    "ready": "所有条件均已满足，只需管理员确认毕业。",
+    "notReady": "满足以下所有条件后，由管理员确认毕业。",
+    "graduated": "毕业已确认。",
+    "checks": {
+      "sks": "已通过学分（SKS）",
+      "courses": "必修课程",
+      "gpa": "IPK（累计绩点）",
+      "thesis": "毕业论文"
+    },
+    "sksDetail": "{have} / {need} SKS",
+    "coursesDetail": "{count, plural, =0 {全部已通过} other {还有 # 门未通过}}",
+    "gpaDetail": "{have}，最低 {need}",
+    "noThesis": "尚未开始",
+    "missing": "尚未通过的必修课程",
+    "sks": "{count} SKS",
+    "hint": "正在完成论文的学生。符合毕业条件者排在最前：144 SKS、全部必修课程、IPK 不低于 2.00，且论文成绩已公布。",
+    "empty": "目前没有正在完成论文的学生。",
+    "of": "{have} / {need}",
+    "columns": {
+      "student": "学生",
+      "nim": "NIM（学号）",
+      "sks": "已通过 SKS",
+      "gpa": "IPK",
+      "missing": "未通过必修",
+      "thesis": "论文",
+      "status": "状态",
+      "action": "操作"
+    },
+    "confirm": "确认毕业",
+    "confirmOne": "确认 {name} 毕业",
+    "confirmBody": "学生状态将变为“已毕业”，并会收到通知。系统会再次检查条件。"
+  },
+  "thesis": {
+    "you": "您",
+    "theStudent": "学生",
+    "back": "返回论文列表",
+    "ofStudent": "{name} 的论文",
+    "studentLine": "{name}，{nim}，{program}",
+    "nextStep": "下一步",
+    "done": "论文已完成",
+    "notRegistered": "{who}需要在本学期的 KRS 中再次选择论文才能继续。题目和指导记录都会保留。",
+    "next": {
+      "submit_title": "{who}需要提交题目。",
+      "wait_title": "协调教师审核题目并指定指导教师。",
+      "change_title": "{who}需要按说明修改题目，然后重新提交。",
+      "meet": "正在接受指导。申请答辩前还缺少：",
+      "register": "所有条件均已满足。{who}可以申请答辩。",
+      "wait_schedule": "答辩申请已提交。管理员将确定时间、地点和两位考官。",
+      "wait_schedule_again": "上次答辩成绩低于 C，需要重新答辩。管理员将确定新的时间。",
+      "attend": "答辩时间：{time}。",
+      "wait_result": "答辩已开始。指导教师和考官评分后，由指导教师记录结果。",
+      "revise": "{who}需要完成修改，直到指导教师确认。",
+      "upload_final": "{who}需要上传 PDF 格式的终稿。",
+      "wait_grade": "终稿已上传。协调教师将公布成绩。",
+      "finished": "论文成绩已公布并计入成绩单。"
+    },
+    "needs": {
+      "seminar": "开题报告须通过",
+      "meetings": "已确认 {have} / {need} 次指导",
+      "meetingsDone": "已确认 {have} 次指导",
+      "approvals": "{have} / {need} 位指导教师已同意答辩"
+    },
+    "returnedNote": "协调教师说明：{note}",
+    "seminarNote": "开题报告需要重做。说明：{note}",
+    "revisionNote": "需要修改的内容：{note}",
+    "noteForStudent": "给学生的说明",
+    "optional": "可以留空。",
+    "progress": "论文进程",
+    "steps": {
+      "title": "题目通过",
+      "guidance": "指导",
+      "seminar": "开题报告",
+      "registration": "申请答辩",
+      "defense": "答辩",
+      "revision": "修改",
+      "final": "终稿与成绩"
+    },
+    "noRevisions": "无需修改",
+    "supervisors": "指导教师",
+    "preferred": "期望的指导教师",
+    "duration": "所用时间",
+    "semesters": "{count} 个学期",
+    "abstract": "摘要",
+    "start": {
+      "noCourse": "您的专业尚未开设论文课程。",
+      "requirements": "论文要求",
+      "sks": "已通过 {have} / {need} SKS",
+      "gpa": "IPK {have}，最低 {need}",
+      "course": "通过{course}",
+      "met": "已满足",
+      "notMet": "未满足",
+      "eligible": "所有条件均已满足。请在 KRS 中选择论文。KRS 通过后，即可在此提交题目。",
+      "notEligible": "满足以上所有条件后，即可在 KRS 中选择论文。",
+      "openKrs": "打开 KRS",
+      "title": "提交题目",
+      "titleHint": "论文协调教师会审核您的题目，并指定一至两位指导教师。"
+    },
+    "titleForm": {
+      "title": "题目",
+      "abstract": "摘要",
+      "abstractHint": "研究问题、方法以及预期结果。",
+      "supervisor": "期望的指导教师",
+      "supervisorHint": "协调教师可能会指定其他教师。",
+      "choose": "选择教师",
+      "submit": "提交题目"
+    },
+    "returnTitle": {
+      "label": "退回题目"
+    },
+    "approveTitle": {
+      "label": "通过题目",
+      "body": "学生希望由 {name} 担任指导教师。",
+      "first": "第一指导教师",
+      "second": "第二指导教师",
+      "choose": "选择教师",
+      "none": "无第二指导教师"
+    },
+    "seminar": {
+      "pass": "开题通过",
+      "passBody": "将开题报告记录为通过。之后无法更改。",
+      "repeat": "重做开题",
+      "repeatHint": "请写明下次开题前需要改进的内容。"
+    },
+    "approveDefense": {
+      "label": "同意答辩",
+      "body": "所有指导教师同意、开题通过且确认 8 次指导后，学生即可申请答辩。"
+    },
+    "register": {
+      "label": "申请答辩",
+      "body": "申请后，管理员会确定时间、地点和两位考官。"
+    },
+    "confirmRevisions": {
+      "label": "确认修改",
+      "body": "确认后，学生可以上传终稿。"
+    },
+    "publish": {
+      "label": "公布成绩",
+      "body": "成绩来自答辩：指导教师占 40%，每位考官各占 30%。公布后将计入 KHS 和成绩单，且无法更改。"
+    },
+    "finalFile": {
+      "add": "上传终稿",
+      "replace": "更换终稿",
+      "open": "打开终稿",
+      "file": "终稿",
+      "hint": "PDF，最大 20 MB。"
+    },
+    "meetingForm": {
+      "add": "记录指导",
+      "change": "修改记录",
+      "save": "重新提交",
+      "supervisor": "指导教师",
+      "choose": "选择指导教师",
+      "date": "指导日期",
+      "notes": "记录",
+      "notesHint": "讨论的内容以及接下来的工作。",
+      "file": "草稿（可选）"
+    },
+    "scheduleForm": {
+      "add": "安排答辩",
+      "change": "更改答辩安排",
+      "date": "日期",
+      "startTime": "开始时间",
+      "endTime": "结束时间",
+      "mode": "答辩方式",
+      "onsite": "线下",
+      "online": "线上",
+      "room": "地点",
+      "meetingUrl": "会议链接",
+      "meetingUrlHint": "以 https:// 开头的 Zoom 或 Meet 链接。",
+      "firstExaminer": "第一考官",
+      "secondExaminer": "第二考官",
+      "examinerHint": "指导教师不能担任考官。",
+      "choose": "选择教师",
+      "busy": "{name} 在该时间已有安排。请选择其他时间或考官。"
+    },
+    "scoreForm": {
+      "add": "评分",
+      "change": "修改评分",
+      "body": "在记录结果之前可以修改。成绩公布后学生才能看到。",
+      "score": "分数",
+      "hint": "0 至 100，例如 82.5。"
+    },
+    "decideForm": {
+      "label": "记录答辩结果",
+      "body": "答辩成绩为 {total}。请选择答辩组的决定。",
+      "failedBody": "答辩成绩为 {total}，低于 C。学生需要重新答辩。",
+      "result": "决定",
+      "results": {
+        "failed": "重新答辩",
+        "passed": "通过",
+        "revisions": "修改后通过"
+      },
+      "notes": "需要修改的内容",
+      "notesHint": "学生可以看到此说明。"
+    },
+    "defense": {
+      "title": "答辩",
+      "today": "今天 {from}-{to}",
+      "when": "{day} {from}-{to}",
+      "online": "线上",
+      "examiners": "考官：{names}",
+      "attempt": "第 {number} 次答辩",
+      "lecturer": "教师",
+      "role": "角色",
+      "roles": {
+        "supervisor": "指导教师（40%）",
+        "examiner": "考官（30%）"
+      },
+      "score": "分数",
+      "noScore": "暂无",
+      "scoresLater": "论文成绩公布后即可查看分数。",
+      "total": "答辩成绩 {score}（{letter}）"
+    },
+    "meetings": {
+      "title": "指导记录",
+      "empty": "尚无指导记录。",
+      "emptyOwn": "暂无记录。与指导教师见面后，请记录第一次指导。",
+      "feedback": "指导教师反馈：{note}",
+      "openDraft": "打开草稿",
+      "openDraftOf": "打开 {date} 的草稿",
+      "changeOne": "修改 {date} 的记录",
+      "return": "要求修改",
+      "returnOne": "要求修改 {date} 的记录",
+      "confirm": "确认指导",
+      "confirmOne": "确认 {date} 的指导"
+    },
+    "list": {
+      "waiting": "等待您处理",
+      "nothing": "没有等待您处理的事项。",
+      "others": "其他论文",
+      "emptyLecturer": "当您担任协调教师、指导教师或考官时，论文会显示在这里。",
+      "emptyAdmin": "尚无论文。学生提交题目后会显示在这里。",
+      "student": "学生",
+      "title": "题目",
+      "status": "阶段",
+      "task": "待办事项",
+      "duty": "您的角色",
+      "supervisors": "指导教师",
+      "noSupervisor": "暂无"
+    },
+    "tasks": {
+      "review_title": "审核题目",
+      "confirm_meetings": "确认指导",
+      "approve_defense": "同意答辩",
+      "score": "为答辩评分",
+      "decide": "记录答辩结果",
+      "confirm_revisions": "检查修改",
+      "publish": "公布成绩",
+      "schedule": "安排答辩",
+      "schedule_again": "安排重新答辩"
+    },
+    "duties": {
+      "coordinator": "协调教师",
+      "supervisor": "指导教师",
+      "examiner": "考官"
+    },
+    "home": {
+      "label": "论文",
+      "open": "打开论文",
+      "review": "查看论文",
+      "defense": "{name} 今天论文答辩，{from}-{to}，{place}。",
+      "defenseOwn": "您今天论文答辩，{from}-{to}，{place}。",
+      "waiting": "有 {count} 篇论文等待您处理。",
+      "toSchedule": "有 {count} 场论文答辩需要安排。",
+      "next": {
+        "change_title": "您的论文题目已退回。请修改后重新提交。",
+        "meet": "论文：请记录每次指导。答辩需要 8 次已确认的指导。",
+        "register": "您已满足答辩的所有条件，可以申请。",
+        "revise": "请完成论文修改。",
+        "upload_final": "请上传论文终稿。"
+      }
+    }
   },
   "devUi": {
     "title": "界面预览",

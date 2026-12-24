@@ -12,6 +12,7 @@ import {
 } from "@/lib/academic/semester";
 import { SESSION_COUNT, sessionType } from "@/lib/academic/session-strip";
 
+import { DEMO_ACCOUNTS } from "./accounts";
 import { buildAttendance } from "./attendance";
 import { holidaysBetween, KRS_OPENS_DAYS_BEFORE, semesterCalendar } from "./calendar";
 import { COURSES, FACULTIES, OFFERINGS, PROGRAMS, THESIS_COURSE, type FacultyKey, type ProgramKey } from "./curriculum";
@@ -21,6 +22,7 @@ import { buildLearning, type DemoAccounts, type LearningClass } from "./learning
 import { pickNames } from "./names";
 import { PERIOD_WEEK, type Period } from "./periods";
 import { createRandom } from "./random";
+import { buildTheses, FINISHED_STORIES, STORIES } from "./theses";
 import { createTimetable } from "./timetable";
 
 export type DemoInput = {
@@ -37,8 +39,10 @@ const ROOMS: Record<FacultyKey, readonly string[]> = {
   FEB: ["B101", "B102", "B103"],
 };
 /** 80 students in total. */
-const COHORT = { main: 20, lower: 7, final: 2, SI: 17, MN: 17, AK: 17 };
+const COHORT = { main: 20, lower: 7, final: 2, thesis: STORIES.length, SI: 14, MN: 13, AK: 13 };
 const FINAL_YEARS_AGO = 3;
+/** They finished every other course, and only the thesis is left. */
+const THESIS_YEARS_AGO = 4;
 const SATURDAY_OFFSET = 5;
 const MAKE_UP_TIME = "09:00";
 const TODAY_TIME = "13:00";
@@ -118,7 +122,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     };
   };
   // From the first semester of the oldest students to the end of this academic year.
-  const pastCount = studentSemester(academicYear - FINAL_YEARS_AGO, academicYear, term) - 1;
+  const finalSemester = studentSemester(academicYear - FINAL_YEARS_AGO, academicYear, term);
+  const pastCount = studentSemester(academicYear - THESIS_YEARS_AGO, academicYear, term) - 1;
   const semesters = Array.from({ length: pastCount + (term === "ganjil" ? 2 : 1) }, (_, index) =>
     semesterRow(index - pastCount),
   );
@@ -219,7 +224,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     }),
   );
   const facultyLecturers = (faculty: FacultyKey) => lecturers.filter((row) => row.faculty_id === facultyId(faculty));
-  const [demoLecturer, coordinator, ...otherFti] = facultyLecturers("FTI") as [
+  const [demoLecturer, colleague, ...otherFti] = facultyLecturers("FTI") as [
     (typeof lecturers)[number],
     (typeof lecturers)[number],
     ...typeof lecturers,
@@ -245,7 +250,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
         study_program_id: programId(program),
         advisor_id: advisors[Math.floor((index * advisors.length) / count)]!.id,
         entry_year: entryYear,
-        status: "active" as "active" | "on_leave" | "inactive",
+        status: "active" as "active" | "on_leave" | "inactive" | "graduated",
       };
     });
 
@@ -256,15 +261,17 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
 
   // The demo lecturer comes first, so the demo student is one of their advisees.
   const cohorts = {
-    main: makeStudents("IF", COHORT.main, mainEntry, [demoLecturer, coordinator], accounts.student),
+    main: makeStudents("IF", COHORT.main, mainEntry, [demoLecturer, colleague], accounts.student),
     lower: makeStudents("IF", COHORT.lower, lowerEntry, [otherFti[0]!]),
     final: makeStudents("IF", COHORT.final, academicYear - FINAL_YEARS_AGO, [demoLecturer], accounts.finalStudent),
+    thesis: makeStudents("IF", COHORT.thesis, academicYear - THESIS_YEARS_AGO, [demoLecturer, colleague]),
     SI: makeStudents("SI", COHORT.SI, lowerEntry, otherFti.slice(1)),
     MN: makeStudents("MN", COHORT.MN, lowerEntry, facultyLecturers("FEB").slice(0, 3)),
     AK: makeStudents("AK", COHORT.AK, lowerEntry, facultyLecturers("FEB").slice(3)),
   };
   cohorts.SI.at(-1)!.status = "on_leave";
   cohorts.MN.at(-1)!.status = "inactive";
+  cohorts.thesis.at(-1)!.status = "graduated";
   const students = Object.values(cohorts).flat();
   const demoStudent = cohorts.main[0]!;
   // An advisee of the demo lecturer with an IPS below 2.00, who may take only 15 SKS now.
@@ -403,7 +410,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   // At the same time as the main class, so the demo student meets a clash when improving their C.
   addClass({
     code: offering.improvable,
-    lecturer: coordinator,
+    lecturer: colleague,
     students: cohorts.lower,
     audiences: ["lower"],
     fixed: { weekday: mainDay, slot: 2 },
@@ -412,7 +419,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   // Online, and on the same day as the main class, so the Join button can be seen.
   const onlineClass = addClass({
     code: third,
-    lecturer: coordinator,
+    lecturer: colleague,
     students: cohorts.main,
     audiences: ["main"],
     fixed: { weekday: mainDay, slot: 3 },
@@ -432,7 +439,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     const isRetake = code === offering.retake;
     addClass({
       code,
-      lecturer: [coordinator, ...otherFti.slice(0, 2)][index % 3]!,
+      lecturer: [colleague, ...otherFti.slice(0, 2)][index % 3]!,
       students: isRetake ? [demoStudent, ...cohorts.lower] : cohorts.lower,
       audiences: isRetake ? ["lower", "main"] : ["lower"],
     });
@@ -447,7 +454,13 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     const team = teaching[program];
     addClass({ code, lecturer: team[index % team.length]!, students: cohorts[program], audiences: [program] });
   });
-  addClass({ code: THESIS_COURSE, lecturer: coordinator, students: cohorts.final, audiences: ["final"] });
+  // The demo lecturer is the coordinator, so visitors can try that duty too.
+  const thesisClass = addClass({
+    code: THESIS_COURSE,
+    lecturer: demoLecturer,
+    students: [...cohorts.final, ...cohorts.thesis.slice(0, -FINISHED_STORIES)],
+    audiences: ["final"],
+  });
 
   // Earlier semesters ------------------------------------------------------------------------------
 
@@ -457,7 +470,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     current: readonly string[],
     failures: number,
   ): Cohort => ({
-    program: key === "main" || key === "lower" || key === "final" ? "IF" : key,
+    program: key === "SI" || key === "MN" || key === "AK" ? key : "IF",
     semester,
     studentIds: cohorts[key].map(({ id }) => id),
     current,
@@ -469,7 +482,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     cohorts: [
       cohort("main", offering.mainSemester, offering.main, 2),
       cohort("lower", offering.lowerSemester, offering.lower, 1),
-      cohort("final", pastCount + 1, [THESIS_COURSE], 0),
+      cohort("final", finalSemester, [THESIS_COURSE], 0),
+      cohort("thesis", pastCount + 1, [THESIS_COURSE], 0),
       cohort("SI", offering.lowerSemester, othersOf("SI"), 2),
       cohort("MN", offering.lowerSemester, othersOf("MN"), 2),
       cohort("AK", offering.lowerSemester, othersOf("AK"), 2),
@@ -493,12 +507,23 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     retaker: {
       id: cohorts.final[0]!.id,
       code: "IF304",
-      semestersLater: pastCount + 1 - offering.mainSemester,
+      semestersLater: finalSemester - offering.mainSemester,
     },
     strugglingId: struggling.id,
   });
   classes.push(...history.classes);
   enrollments.push(...history.enrollments);
+
+  // Last semester's thesis class. Whoever did not finish takes it again now.
+  const previousThesisClass = random.id();
+  classes.push({
+    ...classes.find(({ id }) => id === thesisClass)!,
+    id: previousThesisClass,
+    semester_id: semesters[pastCount - 1]!.id,
+  });
+  for (const student of cohorts.thesis) {
+    enrollments.push({ id: random.id(), student_id: student.id, class_id: previousThesisClass });
+  }
 
   // KRS --------------------------------------------------------------------------------------------
 
@@ -511,6 +536,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     // These fill section B of the main class.
     if (position >= half) return position % 2 === 0 ? "approved" : "submitted";
     if (position >= 1) return KRS_OF_ADVISEES[position - 1]!;
+    // One of them has not taken the thesis again yet.
+    if (cohorts.thesis.includes(student)) return student === cohorts.thesis[0] ? "draft" : "approved";
     const chance = random.next();
     return chance < 0.5 ? "approved" : chance < 0.75 ? "submitted" : chance < 0.85 ? "draft" : null;
   };
@@ -628,6 +655,25 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     studentName: (studentId) => nameOf.get(profileOf.get(studentId) ?? "") ?? "",
   });
 
+  const finalStudentName = DEMO_ACCOUNTS.find(({ key }) => key === "finalStudent")!.fullName;
+  const theses = buildTheses({
+    random,
+    now,
+    period,
+    startsOn,
+    previousStartsOn: semesters[pastCount - 1]!.starts_on,
+    starters: period === "krs" ? [] : cohorts.final,
+    others: cohorts.thesis,
+    demoLecturer,
+    lecturers: facultyLecturers("FTI"),
+    sessions: class_sessions,
+    classes,
+    enrollments: [previousThesisClass, thesisClass].flatMap((id) =>
+      enrollments.filter(({ class_id }) => class_id === id),
+    ),
+    nameOf: (profileId) => nameOf.get(profileId) ?? finalStudentName,
+  });
+
   const exams = buildExams({
     random,
     now,
@@ -653,13 +699,19 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     class_meetings,
     class_sessions,
     enrollments,
-    grades: [...history.grades, ...exams.grades],
+    grades: [...history.grades, ...exams.grades, ...theses.grades],
     exam_seats: exams.exam_seats,
     krs,
     krs_items,
     ...learning,
     ...attendance,
-    notifications: [...learning.notifications, ...attendance.notifications],
+    theses: theses.theses,
+    thesis_enrollments: theses.thesis_enrollments,
+    thesis_supervisors: theses.thesis_supervisors,
+    thesis_guidance_logs: theses.thesis_guidance_logs,
+    thesis_defenses: theses.thesis_defenses,
+    thesis_scores: theses.thesis_scores,
+    notifications: [...learning.notifications, ...attendance.notifications, ...theses.notifications],
   };
 }
 
