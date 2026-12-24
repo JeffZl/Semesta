@@ -12,5 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Page() {
   const profile = await requireRole("lecturer");
-  return <TodayPage role="lecturer" canStartLiveClass={env.isDemoMode() && profile.is_demo_account} />;
+  return (
+    <TodayPage role="lecturer" profileId={profile.id} canStartLiveClass={env.isDemoMode() && profile.is_demo_account} />
+  );
 }

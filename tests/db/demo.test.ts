@@ -17,7 +17,7 @@ let periodBefore: Period;
 const build = (period: Period, seed: number) => buildDemoData({ now: new Date(), period, seed, accounts: people });
 const replace = (data: Partial<DemoData>, period: Period) =>
   server.rpc("replace_demo_data", { p_payload: data, p_period: period });
-const count = async (table: "students" | "classes" | "class_sessions" | "enrollments") => {
+const count = async (table: "students" | "classes" | "class_sessions" | "enrollments" | "grades" | "krs" | "krs_items") => {
   const { count: total, error } = await server
     .from(table)
     .select("id", { count: "exact", head: true })
@@ -54,6 +54,9 @@ describe("replace_demo_data", () => {
       expect(await count("students")).toBe(80);
       expect(await count("class_sessions")).toBe(data.class_sessions.length);
       expect(await count("enrollments")).toBe(data.enrollments.length);
+      expect(await count("grades")).toBe(data.grades.length);
+      expect(await count("krs")).toBe(data.krs.length);
+      expect(await count("krs_items")).toBe(data.krs_items.length);
     }
     const state = must(await server.from("demo_state").select("*").single());
     expect(state.period).toBe("uts");

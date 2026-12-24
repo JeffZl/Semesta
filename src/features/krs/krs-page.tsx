@@ -1,0 +1,104 @@
+import Link from "next/link";
+import { getFormatter, getTranslations } from "next-intl/server";
+
+import { StatusBadge } from "@/components/status-badge";
+import { Button } from "@/components/ui/button";
+import { FULL_DATE } from "@/i18n/formats";
+
+import { ChosenClasses } from "./chosen-classes";
+import { KrsEditor } from "./krs-editor";
+import { getOwnKrs, isKrsOpen } from "./queries";
+import { ReviewNote } from "./review-note";
+
+/** The student's own KRS: an editor while it can be changed, and a summary afterwards. */
+export async function KrsPage({ profileId }: { profileId: string }) {
+  const t = await getTranslations("krs");
+  const term = await getTranslations("semester");
+  const format = await getFormatter();
+  const data = await getOwnKrs(profileId);
+  if (!data) {
+    return (
+      <div className="flex flex-col gap-4">
+        <h1 className="text-xl font-bold">{t("title")}</h1>
+        <p className="text-muted-foreground">{t("noSemester")}</p>
+      </div>
+    );
+  }
+
+  const { student, semester, offer, names, results, krs, advisorName, ips, limit } = data;
+  const now = new Date();
+  const isOpen = isKrsOpen(semester, now);
+  const advisor = advisorName ?? t("advisorFallback");
+  const date = (moment: string) => format.dateTime(new Date(moment), FULL_DATE);
+  // The period closes at midnight, so the last day is the day before.
+  const lastDay = format.dateTime(new Date(Date.parse(semester.krs_closes_at) - 1), FULL_DATE);
+  const canEdit =
+    isOpen && student.status === "active" && (!krs || krs.status === "draft" || krs.status === "rejected");
+  const chosen = offer.filter(({ id }) => krs?.classIds.includes(id));
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-1">
+        <div className="flex flex-wrap items-center gap-3">
+          <h1 className="text-xl font-bold">{t("title")}</h1>
+          {krs ? <StatusBadge status={`krs.${krs.status}`} /> : null}
+        </div>
+        <p className="text-muted-foreground">
+          {term("name", { term: term(`terms.${semester.term}`), year: semester.academic_year })}
+        </p>
+        <p>
+          {isOpen
+            ? t("openUntil", { date: lastDay })
+            : now < new Date(semester.krs_opens_at)
+              ? t("opensOn", { date: date(semester.krs_opens_at) })
+              : t("closedOn", { date: lastDay })}
+        </p>
+        {canEdit ? (
+          <p className="text-muted-foreground">
+            {ips === null
+              ? t("limitFirst", { limit })
+              : t("limitInfo", {
+                  limit,
+                  ips: format.number(ips, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                })}
+          </p>
+        ) : null}
+      </div>
+
+      {krs && krs.status !== "draft" ? (
+        <div className="flex flex-col gap-3" role="status">
+          <p>{t(`state.${krs.status}`, { advisor })}</p>
+          <ReviewNote krs={krs} />
+        </div>
+      ) : null}
+
+      {student.status !== "active" ? (
+        <p>{t("notActive")}</p>
+      ) : canEdit ? (
+        offer.length > 0 ? (
+          <KrsEditor
+            offer={offer}
+            names={names}
+            attempts={results}
+            limit={limit}
+            chosenIds={krs?.classIds ?? []}
+            advisorName={advisorName}
+          />
+        ) : (
+          <p className="text-muted-foreground">{t("noClasses")}</p>
+        )
+      ) : chosen.length > 0 ? (
+        <>
+          <ChosenClasses classes={chosen} attempts={results} />
+          {krs?.status === "approved" ? (
+            <Button asChild variant="outline" className="self-start">
+              <Link href="/student/schedule">{t("openSchedule")}</Link>
+            </Button>
+          ) : null}
+        </>
+      ) : (
+        <p className="text-muted-foreground">{t("emptyClosed")}</p>
+      )}
+    </div>
+  );
+}

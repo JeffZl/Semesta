@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { navHref, type NavKey } from "@/components/app-shell/navigation";
 import { Button } from "@/components/ui/button";
 import { ImportantDates } from "@/features/calendar/important-dates";
+import { getAllKrs } from "@/features/krs/queries";
 import { getActiveSemester } from "@/features/schedule/queries";
 import { FULL_DATE } from "@/i18n/formats";
 import { addDays, atJakarta, jakartaDate } from "@/lib/academic/dates";
@@ -50,8 +51,9 @@ export async function AdminHome() {
   const t = await getTranslations("home");
   const nav = await getTranslations("nav.items");
   const term = await getTranslations("semester");
+  const krsText = await getTranslations("krs");
   const format = await getFormatter();
-  const [semester, totals] = await Promise.all([getActiveSemester(), getTotals(today)]);
+  const [semester, totals, krs] = await Promise.all([getActiveSemester(), getTotals(today), getAllKrs()]);
   const week = semester ? weekNumber(semester.starts_on, today) : 0;
   const day = (date: string) => atJakarta(date, "12:00");
 
@@ -89,9 +91,22 @@ export async function AdminHome() {
             ) : (
               <p className="text-muted-foreground">{t("noSemester")}</p>
             )}
-            <Button asChild variant="outline" className="self-start">
-              <Link href={navHref("admin", "semesters")}>{t("openSemesters")}</Link>
-            </Button>
+            {semester ? (
+              <p>
+                {krsText("admin.progress", {
+                  approved: krs.filter(({ status }) => status === "approved").length,
+                  total: krs.length,
+                })}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap gap-3">
+              <Button asChild variant="outline">
+                <Link href={navHref("admin", "krs")}>{krsText("home.seeAction")}</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href={navHref("admin", "semesters")}>{t("openSemesters")}</Link>
+              </Button>
+            </div>
           </section>
 
           <section className="flex flex-col gap-3">

@@ -12,6 +12,7 @@ const PAGES = {
     "/admin/faculties",
     "/admin/courses",
     "/admin/classes",
+    "/admin/krs",
     "/admin/users",
     "/admin/calendar",
     "/admin/demo",

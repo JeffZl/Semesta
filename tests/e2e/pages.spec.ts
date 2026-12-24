@@ -13,8 +13,9 @@ const PAGES = {
     "/student/schedule?view=day",
     "/student/calendar",
     "/student/calendar?view=list",
+    "/student/krs",
   ],
-  lecturer: ["/lecturer", "/lecturer/schedule"],
+  lecturer: ["/lecturer", "/lecturer/schedule", "/lecturer/guidance"],
   parent: ["/parent", "/parent/calendar"],
   owner: [
     "/admin",
@@ -22,6 +23,7 @@ const PAGES = {
     "/admin/faculties",
     "/admin/courses",
     "/admin/classes",
+    "/admin/krs",
     "/admin/users",
     "/admin/users?view=lecturers",
     "/admin/calendar",

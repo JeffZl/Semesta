@@ -5,6 +5,7 @@ import {
   SEMESTER_WEEKS,
   semesterStartFor,
   sessionDate,
+  studentSemester,
   termOfStart,
   WEEKS_BETWEEN_STARTS,
   type Term,
@@ -13,6 +14,7 @@ import { SESSION_COUNT, sessionType } from "@/lib/academic/session-strip";
 
 import { holidaysBetween, KRS_OPENS_DAYS_BEFORE, semesterCalendar } from "./calendar";
 import { COURSES, FACULTIES, OFFERINGS, PROGRAMS, THESIS_COURSE, type FacultyKey, type ProgramKey } from "./curriculum";
+import { buildHistory, type Cohort } from "./history";
 import { pickNames } from "./names";
 import { PERIOD_WEEK, type Period } from "./periods";
 import { createRandom } from "./random";
@@ -37,6 +39,18 @@ const FINAL_YEARS_AGO = 3;
 const SATURDAY_OFFSET = 5;
 const MAKE_UP_TIME = "09:00";
 const TODAY_TIME = "13:00";
+/** In the KRS period, for the demo lecturer's other advisees from the demo student's year. */
+const KRS_OF_ADVISEES = [
+  "submitted",
+  "submitted",
+  "approved",
+  "submitted",
+  "rejected",
+  "submitted",
+  "approved",
+  "draft",
+  "submitted",
+] as const;
 
 const TOPICS = [
   "Kontrak kuliah dan pengantar",
@@ -84,20 +98,28 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
 
   // Semesters and calendar -------------------------------------------------------------------------
 
-  const semesterRow = (start: IsoDate, semesterTerm: Term, isActive: boolean) => ({
-    id: random.id(),
-    academic_year: academicYearLabel(academicYear),
-    term: semesterTerm,
-    starts_on: start,
-    ends_on: addDays(start, SEMESTER_WEEKS * 7 - 1),
-    krs_opens_at: atJakarta(addDays(start, -KRS_OPENS_DAYS_BEFORE), "00:00").toISOString(),
-    krs_closes_at: atJakarta(start, "00:00").toISOString(),
-    is_active: isActive,
-  });
-  const otherStart = addDays(startsOn, (term === "ganjil" ? 1 : -1) * WEEKS_BETWEEN_STARTS * 7);
-  const activeSemester = semesterRow(startsOn, term, true);
-  const otherSemester = semesterRow(otherStart, term === "ganjil" ? "genap" : "ganjil", false);
-  const semesters = [activeSemester, otherSemester].sort((a, b) => a.starts_on.localeCompare(b.starts_on));
+  /** The semester this many semesters after the current one. Negative numbers are in the past. */
+  const semesterRow = (offset: number) => {
+    const start = addDays(startsOn, offset * WEEKS_BETWEEN_STARTS * 7);
+    const position = academicYear * 2 + (term === "genap" ? 1 : 0) + offset;
+    const semesterTerm: Term = position % 2 === 0 ? "ganjil" : "genap";
+    return {
+      id: random.id(),
+      academic_year: academicYearLabel(Math.floor(position / 2)),
+      term: semesterTerm,
+      starts_on: start,
+      ends_on: addDays(start, SEMESTER_WEEKS * 7 - 1),
+      krs_opens_at: atJakarta(addDays(start, -KRS_OPENS_DAYS_BEFORE), "00:00").toISOString(),
+      krs_closes_at: atJakarta(start, "00:00").toISOString(),
+      is_active: offset === 0,
+    };
+  };
+  // From the first semester of the oldest students to the end of this academic year.
+  const pastCount = studentSemester(academicYear - FINAL_YEARS_AGO, academicYear, term) - 1;
+  const semesters = Array.from({ length: pastCount + (term === "ganjil" ? 2 : 1) }, (_, index) =>
+    semesterRow(index - pastCount),
+  );
+  const activeSemester = semesters[pastCount]!;
 
   const calendar_items = semesters.flatMap((semester, index) => {
     const next = semesters[index + 1];
@@ -261,7 +283,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     weight_assignment: number;
     weight_uts: number;
     weight_uas: number;
-    grades_published_at: null;
+    grades_published_at: string | null;
   }[] = [];
   const class_meetings: {
     id: string;
@@ -273,6 +295,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   }[] = [];
   const class_sessions: SessionRow[] = [];
   const enrollments: { id: string; student_id: string; class_id: string }[] = [];
+  /** The classes each active student takes this semester. */
+  const choices = new Map<string, string[]>();
 
   type ClassPlan = {
     code: string;
@@ -301,10 +325,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       weight_uas: 40,
       grades_published_at: null,
     });
-    // During the KRS period nobody has classes yet.
-    if (period !== "krs") {
-      for (const student of enrolled) enrollments.push({ id: random.id(), student_id: student.id, class_id: id });
-    }
+    for (const student of enrolled) choices.set(student.id, [...(choices.get(student.id) ?? []), id]);
     if (course.kind === "thesis") return id;
 
     const faculty = PROGRAMS.find(({ code }) => code === plan.code.slice(0, 2))!.faculty;
@@ -362,6 +383,16 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     students: cohorts.main.slice(half),
     audiences: ["main"],
     fixed: { weekday: mainDay, slot: 0 },
+    // Full, so the demo student has to take section A.
+    capacity: half,
+  });
+  // At the same time as the main class, so the demo student meets a clash when improving their C.
+  addClass({
+    code: offering.improvable,
+    lecturer: coordinator,
+    students: cohorts.lower,
+    audiences: ["lower"],
+    fixed: { weekday: mainDay, slot: 2 },
   });
   addClass({ code: second, lecturer: demoLecturer, students: cohorts.main, audiences: ["main"] });
   // Online, and on the same day as the main class, so the Join button can be seen.
@@ -378,6 +409,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     addClass({ code, lecturer: otherFti[index % 2]!, students: cohorts.main, audiences: ["main"] }),
   );
   offering.lower.forEach((code, index) => {
+    if (code === offering.improvable) return;
     const isRetake = code === offering.retake;
     addClass({
       code,
@@ -397,6 +429,107 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     addClass({ code, lecturer: team[index % team.length]!, students: cohorts[program], audiences: [program] });
   });
   addClass({ code: THESIS_COURSE, lecturer: coordinator, students: cohorts.final, audiences: ["final"] });
+
+  // Earlier semesters ------------------------------------------------------------------------------
+
+  const cohort = (
+    key: keyof typeof cohorts,
+    semester: number,
+    current: readonly string[],
+    failures: number,
+  ): Cohort => ({
+    program: key === "main" || key === "lower" || key === "final" ? "IF" : key,
+    semester,
+    studentIds: cohorts[key].map(({ id }) => id),
+    current,
+    failures,
+  });
+  const othersOf = (program: ProgramKey) => offering.others.filter((code) => code.startsWith(program));
+  const history = buildHistory({
+    random,
+    cohorts: [
+      cohort("main", offering.mainSemester, offering.main, 2),
+      cohort("lower", offering.lowerSemester, offering.lower, 1),
+      cohort("final", pastCount + 1, [THESIS_COURSE], 0),
+      cohort("SI", offering.lowerSemester, othersOf("SI"), 2),
+      cohort("MN", offering.lowerSemester, othersOf("MN"), 2),
+      cohort("AK", offering.lowerSemester, othersOf("AK"), 2),
+    ],
+    semesterBefore: (count) => {
+      const semester = semesters[pastCount - count]!;
+      return {
+        id: semester.id,
+        startsOn: semester.starts_on,
+        gradesPublishedAt: atJakarta(addDays(semester.starts_on, (SEMESTER_WEEKS + 1) * 7), "10:00").toISOString(),
+      };
+    },
+    courseId,
+    lecturerIds: {
+      IF: facultyLecturers("FTI").map(({ id }) => id),
+      SI: teaching.SI.map(({ id }) => id),
+      MN: teaching.MN.map(({ id }) => id),
+      AK: teaching.AK.map(({ id }) => id),
+    },
+    demoStudent: { id: demoStudent.id, failed: offering.retake, improvable: offering.improvable },
+  });
+  classes.push(...history.classes);
+  enrollments.push(...history.enrollments);
+
+  // KRS --------------------------------------------------------------------------------------------
+
+  type KrsStatus = "draft" | "submitted" | "approved" | "rejected";
+  /** During the KRS period every status can be seen, and the demo lecturer has work waiting. */
+  const krsStatusOf = (student: (typeof students)[number]): KrsStatus | null => {
+    if (period !== "krs") return "approved";
+    const position = cohorts.main.indexOf(student);
+    if (student === demoStudent || cohorts.final.includes(student)) return "draft";
+    // These fill section B of the main class.
+    if (position >= half) return position % 2 === 0 ? "approved" : "submitted";
+    if (position >= 1) return KRS_OF_ADVISEES[position - 1]!;
+    const chance = random.next();
+    return chance < 0.5 ? "approved" : chance < 0.75 ? "submitted" : chance < 0.85 ? "draft" : null;
+  };
+
+  const krs: {
+    id: string;
+    student_id: string;
+    semester_id: string;
+    status: KrsStatus;
+    submitted_at: string | null;
+    reviewed_by: string | null;
+    reviewed_at: string | null;
+    note: string | null;
+  }[] = [];
+  const krs_items: { id: string; krs_id: string; class_id: string }[] = [];
+  const HOUR = 60 * 60 * 1000;
+  const krsCloses = Date.parse(activeSemester.krs_closes_at);
+  for (const student of students) {
+    const chosen = choices.get(student.id);
+    const status = chosen && krsStatusOf(student);
+    if (!chosen || !status) continue;
+    const id = random.id();
+    const isReviewed = status === "approved" || status === "rejected";
+    // Sent a few days ago, but never before the KRS period opened.
+    const submittedAt = Math.min(now.getTime(), krsCloses) - (30 + Math.floor(random.next() * 100)) * HOUR;
+    krs.push({
+      id,
+      student_id: student.id,
+      semester_id: activeSemester.id,
+      status,
+      submitted_at: status === "draft" ? null : new Date(submittedAt).toISOString(),
+      reviewed_by: isReviewed ? student.advisor_id : null,
+      reviewed_at: isReviewed ? new Date(submittedAt + 20 * HOUR).toISOString() : null,
+      note: status === "rejected" ? "SKS masih terlalu sedikit. Tambah satu atau dua kelas lagi." : null,
+    });
+    // The demo student and the rejected one have only started choosing.
+    const isUnfinished = period === "krs" && (student === demoStudent || status === "rejected");
+    for (const classId of isUnfinished ? chosen.slice(0, 3) : chosen) {
+      krs_items.push({ id: random.id(), krs_id: id, class_id: classId });
+    }
+    if (status === "approved") {
+      for (const classId of chosen) enrollments.push({ id: random.id(), student_id: student.id, class_id: classId });
+    }
+  }
 
   // Changes to single sessions ---------------------------------------------------------------------
 
@@ -443,6 +576,9 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     class_meetings,
     class_sessions,
     enrollments,
+    grades: history.grades,
+    krs,
+    krs_items,
   };
 }
 

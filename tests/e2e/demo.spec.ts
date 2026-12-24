@@ -1,8 +1,11 @@
-import { expect, test, type Page, type Request } from "@playwright/test";
+import { expect, test, type Browser, type Page, type Request } from "@playwright/test";
 
 import { addDays, atJakarta, jakartaDate, mondayOf } from "@/lib/academic/dates";
+import { semesterStartFor, termOfStart } from "@/lib/academic/semester";
+import { COURSES, OFFERINGS } from "@/lib/demo/curriculum";
+import { PERIOD_WEEK } from "@/lib/demo/periods";
 
-import { authFile } from "./helpers";
+import { authFile, chooseLanguage, layoutProblems, LOCALES } from "./helpers";
 
 // These tests replace the demo data, so they run one after another.
 test.describe.configure({ mode: "serial" });
@@ -276,4 +279,143 @@ test("an admin adds, changes, and deletes records, and nobody else can", async (
   await confirm.getByRole("button", { name: "Hapus", exact: true }).click();
   await expect(page.getByText("Libur Uji")).toHaveCount(0);
   await context.close();
+});
+
+test.describe("KRS period", () => {
+  const generate = async (browser: Browser, period: "KRS" | "Normal") => {
+    const context = await browser.newContext({ storageState: authFile("owner") });
+    const page = await context.newPage();
+    await page.goto("/admin/demo");
+    await page.getByRole("radio", { name: new RegExp(`^${period}`) }).check();
+    await replaceData(page, "Buat Data Demo");
+    await expect(page.getByText("Data demo baru sudah siap.")).toBeVisible({ timeout: 20_000 });
+    await context.close();
+  };
+  test.beforeAll(({ browser }) => generate(browser, "KRS"));
+  test.afterAll(({ browser }) => generate(browser, "Normal"));
+
+  const offering = OFFERINGS[termOfStart(semesterStartFor(jakartaDate(new Date()), PERIOD_WEEK.krs))];
+  const nameOf = (code: string) => COURSES.find((course) => course.code === code)!.name.id;
+  const [main, retake, improvable] = [offering.main[0], offering.retake, offering.improvable].map(nameOf) as [
+    string,
+    string,
+    string,
+  ];
+
+  test("fits every screen and language", async ({ browser }) => {
+    test.slow();
+    const sizes = [
+      { width: 360, height: 800 },
+      { width: 768, height: 1024 },
+      { width: 1024, height: 768 },
+      { width: 1440, height: 900 },
+    ];
+    await Promise.all(
+      (["student", "lecturer", "admin"] as const).map(async (role) => {
+        const context = await browser.newContext({ storageState: authFile(role) });
+        const page = await context.newPage();
+        const paths = { student: ["/student", "/student/krs"], lecturer: ["/lecturer"], admin: ["/admin/krs"] }[role];
+        if (role === "lecturer") {
+          await page.goto("/lecturer/guidance");
+          paths.push(
+            (await page
+              .getByRole("link", { name: /^Periksa KRS/ })
+              .first()
+              .getAttribute("href"))!,
+          );
+        }
+        for (const path of paths) {
+          for (const locale of LOCALES) {
+            await chooseLanguage(page, locale);
+            await page.goto(path);
+            await expect(page.locator(`html[lang^="${locale}"]`)).toBeAttached();
+            for (const size of sizes) {
+              await page.setViewportSize(size);
+              await expect
+                .poll(() => layoutProblems(page), { message: `${path} ${locale} ${size.width}`, timeout: 3000 })
+                .toEqual([]);
+            }
+          }
+        }
+        await context.close();
+      }),
+    );
+  });
+
+  test("a student submits, the advisor returns it with a note, and then approves it", async ({ browser }) => {
+    test.slow();
+    const [studentContext, lecturerContext] = await Promise.all([
+      browser.newContext({ storageState: authFile("student") }),
+      browser.newContext({ storageState: authFile("lecturer") }),
+    ]);
+    const [student, lecturer] = await Promise.all([studentContext.newPage(), lecturerContext.newPage()]);
+
+    await student.goto("/student");
+    await student.getByRole("link", { name: "Isi KRS" }).click();
+    await expect(student.getByRole("heading", { level: 1 })).toHaveText("KRS");
+    // The failed course is the first one in the list.
+    await expect(student.locator("main h2").first()).toHaveText("Wajib mengulang");
+    await expect(student.locator("main li").first()).toContainText(retake);
+    await expect(student.getByRole("button", { name: `Ganti ke ${main}, kelas B` })).toBeDisabled();
+    await expect(student.getByText("Kelas penuh.")).toBeVisible();
+    await expect(student.getByText(/^Prasyarat belum lulus: /).first()).toBeVisible();
+
+    const submit = student.getByRole("button", { name: "Ajukan KRS" });
+    const chosen = student.locator("#krs-chosen");
+    await expect(submit).toBeEnabled();
+    await student.getByRole("button", { name: `Pilih ${improvable}, kelas A` }).click();
+    await expect(chosen.getByText(`Bentrok dengan ${main}.`)).toBeVisible();
+    await expect(chosen.locator("[data-slot=mini-week-grid]")).toContainText("Bentrok");
+    await expect(submit).toBeDisabled();
+    await chosen.getByRole("button", { name: `Batal pilih ${improvable}, kelas A` }).click();
+    await expect(submit).toBeEnabled();
+
+    // The button stays in view on a laptop, however many classes are chosen.
+    await expect(submit).toBeInViewport({ ratio: 1 });
+
+    const before = Number((await chosen.getByText(/^\d+ dari 24 SKS$/).textContent())!.split(" ")[0]);
+    await student.getByRole("button", { name: `Pilih ${retake}, kelas A` }).click();
+    await expect(chosen.getByText(`${before + 3} dari 24 SKS`)).toBeVisible();
+    await expect(student.getByText("Tersimpan sebagai draf").first()).toBeVisible();
+    await student.reload();
+    await expect(chosen.getByText(`${before + 3} dari 24 SKS`)).toBeVisible();
+
+    const send = async () => {
+      await submit.click();
+      await student.getByRole("alertdialog").getByRole("button", { name: "Ajukan KRS" }).click();
+      await expect(student.getByText(/^KRS Anda menunggu persetujuan/)).toBeVisible();
+      await expect(submit).toHaveCount(0);
+    };
+    await send();
+
+    await lecturer.goto("/lecturer");
+    await lecturer.getByRole("link", { name: "Periksa KRS" }).click();
+    await lecturer.getByRole("link", { name: "Periksa KRS Raka Pratama" }).click();
+    await expect(lecturer.getByRole("cell", { name: "Mengulang" })).toBeVisible();
+    await lecturer.getByRole("button", { name: "Tolak KRS" }).click();
+    const dialog = lecturer.getByRole("alertdialog");
+    await dialog.getByRole("button", { name: "Tolak KRS" }).click();
+    await expect(dialog.getByText("Tulis alasan agar mahasiswa tahu")).toBeVisible();
+    await dialog.getByLabel("Catatan untuk mahasiswa").fill("Tambah satu kelas lagi");
+    await dialog.getByRole("button", { name: "Tolak KRS" }).click();
+    await expect(lecturer.getByText("Ditolak", { exact: true })).toBeVisible();
+
+    await student.reload();
+    await expect(student.getByText("Tambah satu kelas lagi")).toBeVisible();
+    await send();
+
+    await lecturer.reload();
+    await lecturer.getByRole("button", { name: "Setujui KRS" }).click();
+    await dialog.getByRole("button", { name: "Setujui KRS" }).click();
+    await expect(lecturer.getByText("Disetujui", { exact: true })).toBeVisible();
+    await expect(lecturer.getByRole("button", { name: /Setujui|Tolak/ })).toHaveCount(0);
+
+    await student.reload();
+    await expect(student.getByText(/^KRS Anda sudah disetujui/)).toBeVisible();
+    await student.getByRole("link", { name: "Buka jadwal" }).click();
+    const monday = mondayOf(addDays(jakartaDate(new Date()), 7));
+    await student.goto(`/student/schedule?date=${monday}`);
+    await expect(student.getByRole("link", { name: new RegExp(retake) }).first()).toBeVisible();
+    await Promise.all([studentContext.close(), lecturerContext.close()]);
+  });
 });

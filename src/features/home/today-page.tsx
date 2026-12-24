@@ -4,6 +4,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { ImportantDates } from "@/features/calendar/important-dates";
 import { LiveClassButton } from "@/features/demo/live-class-button";
+import { KrsCallout } from "@/features/krs/krs-callout";
 import { DayTimeline } from "@/features/schedule/day-timeline";
 import { getSchedule } from "@/features/schedule/queries";
 import type { ScheduleRole } from "@/features/schedule/types";
@@ -14,10 +15,10 @@ import { nextSession } from "@/lib/academic/session-time";
 
 const LOOK_AHEAD_DAYS = 14;
 
-type Props = { role: ScheduleRole; canStartLiveClass?: boolean };
+type Props = { role: ScheduleRole; profileId: string; canStartLiveClass?: boolean };
 
 /** Hari Ini for students and lecturers: today first, then what comes next. */
-export async function TodayPage({ role, canStartLiveClass = false }: Props) {
+export async function TodayPage({ role, profileId, canStartLiveClass = false }: Props) {
   const now = new Date();
   const today = jakartaDate(now);
   const isToday = (moment: string | null) => moment !== null && jakartaDate(new Date(moment)) === today;
@@ -40,6 +41,7 @@ export async function TodayPage({ role, canStartLiveClass = false }: Props) {
         <h1 className="text-xl font-bold">{nav("today.label")}</h1>
         <p className="text-muted-foreground">{format.dateTime(now, { weekday: "long", ...FULL_DATE })}</p>
       </div>
+      <KrsCallout role={role} profileId={profileId} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <section className="flex min-w-0 flex-col gap-4">
           <h2 className="text-lg font-bold">{t(role === "student" ? "classesToday" : "teachingToday")}</h2>

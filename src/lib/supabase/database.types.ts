@@ -428,6 +428,163 @@ export type Database = {
         }
         Relationships: []
       }
+      grades: {
+        Row: {
+          assignment_score: number | null
+          created_at: string
+          enrollment_id: string
+          final_score: number | null
+          id: string
+          is_demo: boolean
+          letter: string | null
+          points: number | null
+          uas_score: number | null
+          uts_score: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          assignment_score?: number | null
+          created_at?: string
+          enrollment_id: string
+          final_score?: number | null
+          id?: string
+          is_demo?: boolean
+          letter?: string | null
+          points?: number | null
+          uas_score?: number | null
+          uts_score?: number | null
+        }
+        Update: {
+          assignment_score?: number | null
+          created_at?: string
+          enrollment_id?: string
+          final_score?: number | null
+          id?: string
+          is_demo?: boolean
+          letter?: string | null
+          points?: number | null
+          uas_score?: number | null
+          uts_score?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "grades_enrollment_id_fkey"
+            columns: ["enrollment_id"]
+            isOneToOne: true
+            referencedRelation: "enrollments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      krs: {
+        Row: {
+          created_at: string
+          id: string
+          is_demo: boolean
+          note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          semester_id: string
+          status: Database["public"]["Enums"]["krs_status"]
+          student_id: string
+          submitted_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          is_demo?: boolean
+          note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          semester_id: string
+          status?: Database["public"]["Enums"]["krs_status"]
+          student_id: string
+          submitted_at?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_demo?: boolean
+          note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          semester_id?: string
+          status?: Database["public"]["Enums"]["krs_status"]
+          student_id?: string
+          submitted_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "krs_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "lecturer_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "krs_reviewed_by_fkey"
+            columns: ["reviewed_by"]
+            isOneToOne: false
+            referencedRelation: "lecturers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "krs_semester_id_fkey"
+            columns: ["semester_id"]
+            isOneToOne: false
+            referencedRelation: "semesters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "krs_student_id_fkey"
+            columns: ["student_id"]
+            isOneToOne: false
+            referencedRelation: "students"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      krs_items: {
+        Row: {
+          class_id: string
+          created_at: string
+          id: string
+          is_demo: boolean
+          krs_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          class_id: string
+          created_at?: string
+          id?: string
+          is_demo?: boolean
+          krs_id: string
+        }
+        Update: {
+          class_id?: string
+          created_at?: string
+          id?: string
+          is_demo?: boolean
+          krs_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "krs_items_class_id_fkey"
+            columns: ["class_id"]
+            isOneToOne: false
+            referencedRelation: "classes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "krs_items_krs_id_fkey"
+            columns: ["krs_id"]
+            isOneToOne: false
+            referencedRelation: "krs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lecturers: {
         Row: {
           created_at: string
@@ -727,6 +884,7 @@ export type Database = {
     Functions: {
       activate_semester: { Args: { p_semester_id: string }; Returns: undefined }
       advises: { Args: { p_student_id: string }; Returns: boolean }
+      can_read_grade: { Args: { p_enrollment_id: string }; Returns: boolean }
       cancel_session: {
         Args: { p_reason: string; p_session_id: string }
         Returns: undefined
@@ -737,6 +895,24 @@ export type Database = {
           full_name: string
           nim: string
           student_id: string
+        }[]
+      }
+      class_seats: {
+        Args: { p_semester_id: string }
+        Returns: {
+          class_id: string
+          taken: number
+        }[]
+      }
+      course_results: {
+        Args: { p_student_id: string }
+        Returns: {
+          course_id: string
+          letter: string
+          points: number
+          semester_id: string
+          sks: number
+          starts_on: string
         }[]
       }
       create_class: {
@@ -766,8 +942,29 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: boolean
       }
+      my_advisees: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          entry_year: number
+          full_name: string
+          nim: string
+          status: Database["public"]["Enums"]["student_status"]
+          student_id: string
+          study_program_id: string
+        }[]
+      }
       notify_class: {
         Args: { p_class_id: string; p_message_key: string; p_params: Json }
+        Returns: undefined
+      }
+      notify_person: {
+        Args: {
+          p_href: string
+          p_is_demo: boolean
+          p_message_key: string
+          p_params: Json
+          p_profile_id: string
+        }
         Returns: undefined
       }
       replace_demo_data: {
@@ -787,6 +984,15 @@ export type Database = {
         }
         Returns: undefined
       }
+      review_krs: {
+        Args: {
+          p_decision: Database["public"]["Enums"]["krs_status"]
+          p_krs_id: string
+          p_note?: string
+        }
+        Returns: undefined
+      }
+      save_krs_draft: { Args: { p_class_ids: string[] }; Returns: string }
       save_person: {
         Args: {
           p_advisor_id?: string
@@ -800,10 +1006,34 @@ export type Database = {
         }
         Returns: string
       }
+      seats_taken: {
+        Args: { p_class_id: string; p_except_student_id?: string }
+        Returns: number
+      }
+      sks_limit: {
+        Args: { p_semester_id: string; p_student_id: string }
+        Returns: number
+      }
       start_live_class: {
         Args: { p_lecturer_profile_id: string; p_student_profile_id: string }
         Returns: string
       }
+      student_record: {
+        Args: { p_student_id: string }
+        Returns: {
+          academic_year: string
+          code: string
+          course_id: string
+          letter: string
+          name: Json
+          points: number
+          semester_id: string
+          sks: number
+          starts_on: string
+          term: Database["public"]["Enums"]["semester_term"]
+        }[]
+      }
+      submit_krs: { Args: { p_krs_id: string }; Returns: undefined }
       teaches: { Args: { p_class_id: string }; Returns: boolean }
       update_class: {
         Args: {
@@ -827,6 +1057,7 @@ export type Database = {
         | "graduation"
         | "holiday"
       course_kind: "regular" | "thesis"
+      krs_status: "draft" | "submitted" | "approved" | "rejected"
       semester_term: "ganjil" | "genap"
       session_mode: "onsite" | "online"
       session_status: "scheduled" | "cancelled"
@@ -977,6 +1208,7 @@ export const Constants = {
         "holiday",
       ],
       course_kind: ["regular", "thesis"],
+      krs_status: ["draft", "submitted", "approved", "rejected"],
       semester_term: ["ganjil", "genap"],
       session_mode: ["onsite", "online"],
       session_status: ["scheduled", "cancelled"],

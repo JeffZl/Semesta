@@ -32,12 +32,20 @@ export async function removeTestRows(server: SupabaseClient<Database>, codePatte
   const classIds = classes.map((row) => row.id);
 
   check(await server.from("notifications").delete().in("profile_id", profiles));
+  const students = await idsOf(server.from("students").select("id").in("study_program_id", programs));
+  const krs = await idsOf(server.from("krs").select("id").in("student_id", students));
+  check(await server.from("krs_items").delete().in("krs_id", krs));
+  check(await server.from("krs").delete().in("id", krs));
+  const enrollments = await idsOf(server.from("enrollments").select("id").in("class_id", classIds));
+  check(await server.from("grades").delete().in("enrollment_id", enrollments));
   check(await server.from("enrollments").delete().in("class_id", classIds));
   check(await server.from("class_sessions").delete().in("class_id", classIds));
   check(await server.from("class_meetings").delete().in("class_id", classIds));
   check(await server.from("classes").delete().in("id", classIds));
   check(await server.from("students").delete().in("study_program_id", programs));
   check(await server.from("lecturers").delete().in("faculty_id", faculties));
+  const courses = await idsOf(server.from("courses").select("id").in("study_program_id", programs));
+  check(await server.from("course_prerequisites").delete().in("course_id", courses));
   check(await server.from("courses").delete().in("study_program_id", programs));
   const semesters = classes.map((row) => row.semester_id);
   check(await server.from("semesters").delete().in("id", semesters).eq("is_demo", false));

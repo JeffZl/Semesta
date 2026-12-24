@@ -202,6 +202,8 @@ export const OFFERINGS = {
     lower: ["IF301", "IF302", "IF303", "IF304"],
     /** Failed two semesters ago, and taken again now. */
     retake: "IF303",
+    /** Passed with a C, and offered now, so it can be improved. */
+    improvable: "IF304",
     others: [
       "SI301",
       "SI302",
@@ -223,6 +225,7 @@ export const OFFERINGS = {
     main: ["IF401", "IF402", "IF403", "IF404", "IF405", "IF406"],
     lower: ["IF202", "IF203", "IF204", "IF205"],
     retake: "IF202",
+    improvable: "IF205",
     others: [
       "SI201",
       "SI202",
