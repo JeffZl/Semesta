@@ -1,0 +1,157 @@
+import { randomUUID } from "node:crypto";
+
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import accounts from "@/lib/demo/accounts.json";
+import { buildDemoData, type DemoData } from "@/lib/demo/build";
+import { isPeriod, type Period } from "@/lib/demo/periods";
+
+import { createTestUser, must, removeTestUsers, server, visitor } from "./helpers";
+
+const DENIED = "42501";
+const HOUR = 60 * 60 * 1000;
+
+let people: { student: string; finalStudent: string; lecturer: string };
+let periodBefore: Period;
+
+const build = (period: Period, seed: number) => buildDemoData({ now: new Date(), period, seed, accounts: people });
+const replace = (data: Partial<DemoData>, period: Period) =>
+  server.rpc("replace_demo_data", { p_payload: data, p_period: period });
+const count = async (table: "students" | "classes" | "class_sessions" | "enrollments") => {
+  const { count: total, error } = await server
+    .from(table)
+    .select("id", { count: "exact", head: true })
+    .eq("is_demo", true);
+  if (error) throw new Error(error.message);
+  return total;
+};
+const startLive = () =>
+  server.rpc("start_live_class", { p_lecturer_profile_id: people.lecturer, p_student_profile_id: people.student });
+
+beforeAll(async () => {
+  const rows = must(await server.from("profiles").select("id, email").eq("is_demo_account", true));
+  const profileOf = (key: string) => rows.find((row) => row.email === accounts.find((a) => a.key === key)!.email)!.id;
+  people = { student: profileOf("student"), finalStudent: profileOf("finalStudent"), lecturer: profileOf("lecturer") };
+  const state = must(await server.from("demo_state").select("period").single());
+  periodBefore = isPeriod(state.period) ? state.period : "normal";
+});
+
+// Leaves the development project with fresh data for the period it had.
+afterAll(async () => {
+  await replace(build(periodBefore, Date.now()), periodBefore);
+  await removeTestUsers();
+});
+
+describe("replace_demo_data", () => {
+  it("replaces everything, keeps the logins, and remembers the period", async () => {
+    for (const [seed, period] of [
+      [1, "krs"],
+      [2, "uts"],
+    ] as const) {
+      const data = build(period, seed);
+      const { error } = await replace(data, period);
+      expect(error).toBeNull();
+      expect(await count("students")).toBe(80);
+      expect(await count("class_sessions")).toBe(data.class_sessions.length);
+      expect(await count("enrollments")).toBe(data.enrollments.length);
+    }
+    const state = must(await server.from("demo_state").select("*").single());
+    expect(state.period).toBe("uts");
+    expect(Date.now() - Date.parse(state.generated_at!)).toBeLessThan(60_000);
+    const emails = accounts.map((account) => account.email);
+    expect(must(await server.from("profiles").select("id").in("email", emails))).toHaveLength(5);
+  });
+
+  it("keeps the old data when the new set is incomplete or broken", async () => {
+    const before = must(await server.from("students").select("id").eq("is_demo", true).order("id"));
+    const data = build("normal", 3);
+
+    expect((await replace({ ...data, classes: [] }, "normal")).error?.message).toBe("incomplete_demo_data");
+    const broken = { ...data, enrollments: [{ ...data.enrollments[0]!, student_id: randomUUID() }] };
+    expect((await replace(broken, "normal")).error?.message).toBe("real_rows_in_the_way");
+
+    expect(must(await server.from("students").select("id").eq("is_demo", true).order("id"))).toEqual(before);
+    expect(must(await server.from("demo_state").select("period").single()).period).toBe("uts");
+  });
+
+  it("stops when a real row depends on demo data", async () => {
+    const [program] = must(await server.from("study_programs").select("id").eq("is_demo", true).limit(1));
+    const course = {
+      study_program_id: program!.id,
+      code: `T${randomUUID()}`,
+      name: { id: "Nyata" },
+      sks: 2,
+      recommended_semester: 1,
+    };
+    const { id } = must(await server.from("courses").insert(course).select("id").single());
+    try {
+      expect((await replace(build("normal", 4), "normal")).error?.message).toBe("real_rows_in_the_way");
+      expect(await count("students")).toBe(80);
+    } finally {
+      must(await server.from("courses").delete().eq("id", id).select("id"));
+    }
+  });
+
+  it("removes what visitors added", async () => {
+    const admin = await createTestUser("admin", { isDemoAccount: true });
+    const code = `V${randomUUID()}`;
+    must(
+      await admin.client
+        .from("faculties")
+        .insert({ code, name: { id: "Pengunjung" } })
+        .select("id"),
+    );
+    expect((await replace(build("normal", 5), "normal")).error).toBeNull();
+    expect(must(await server.from("faculties").select("id").eq("code", code))).toEqual([]);
+  });
+});
+
+describe("start_live_class", () => {
+  it("starts one class that is live now, and returns the same one while it runs", async () => {
+    const first = must(await startLive());
+    expect(must(await startLive())).toBe(first);
+
+    const session = must(
+      await server.from("class_sessions").select("*, classes(section, lecturers(profile_id))").eq("id", first).single(),
+    );
+    expect(Date.parse(session.starts_at)).toBeLessThanOrEqual(Date.now());
+    expect(Date.parse(session.ends_at)).toBeGreaterThan(Date.now() + HOUR);
+    expect(session.classes.lecturers.profile_id).toBe(people.lecturer);
+
+    const enrolled = must(
+      await server.from("enrollments").select("students(profile_id)").eq("class_id", session.class_id),
+    );
+    expect(enrolled.map((row) => row.students.profile_id)).toContain(people.student);
+  });
+
+  it("replaces the class after it has ended", async () => {
+    const first = must(await startLive());
+    const over = {
+      starts_at: new Date(Date.now() - 2 * HOUR).toISOString(),
+      ends_at: new Date(Date.now() - HOUR).toISOString(),
+    };
+    must(await server.from("class_sessions").update(over).eq("id", first).select("id"));
+    const second = must(await startLive());
+    expect(second).not.toBe(first);
+    expect(must(await server.from("classes").select("id").eq("section", "LIVE"))).toHaveLength(1);
+  });
+});
+
+describe("who may call the demo functions", () => {
+  it("nobody but the server, not even an admin", async () => {
+    const admin = await createTestUser("admin");
+    for (const client of [admin.client, visitor()]) {
+      const replaced = await client.rpc("replace_demo_data", { p_payload: {}, p_period: "normal" });
+      const started = await client.rpc("start_live_class", {
+        p_lecturer_profile_id: people.lecturer,
+        p_student_profile_id: people.student,
+      });
+      expect(replaced.error?.code).toBe(DENIED);
+      expect(started.error?.code).toBe(DENIED);
+    }
+    expect(
+      (await admin.client.rpc("notify_class", { p_class_id: randomUUID(), p_message_key: "x", p_params: {} })).error
+        ?.code,
+    ).toBe(DENIED);
+  });
+});

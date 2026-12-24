@@ -4,6 +4,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/lib/supabase/database.types";
 
+import { TEST_EMAIL } from "./cleanup";
 import { assertDevelopmentProject, loadEnv, requireEnv } from "../../scripts/lib/env.mjs";
 
 type Client = SupabaseClient<Database>;
@@ -23,8 +24,8 @@ export type TestUser = { client: Client; authUserId: string; profileId: string |
 const created: string[] = [];
 
 /** A signed-in user made only for this test run. Pass null for a login without a profile. */
-export async function createTestUser(role: Role | null): Promise<TestUser> {
-  const email = `test-db-${randomUUID()}@example.com`;
+export async function createTestUser(role: Role | null, { isDemoAccount = false } = {}): Promise<TestUser> {
+  const email = `${TEST_EMAIL}${randomUUID()}@example.com`;
   const password = randomUUID();
 
   const { data, error } = await server.auth.admin.createUser({ email, password, email_confirm: true });
@@ -35,7 +36,7 @@ export async function createTestUser(role: Role | null): Promise<TestUser> {
   if (role) {
     const inserted = await server
       .from("profiles")
-      .insert({ auth_user_id: data.user.id, email, role, full_name: `Test ${role}` })
+      .insert({ auth_user_id: data.user.id, email, role, full_name: `Test ${role}`, is_demo_account: isDemoAccount })
       .select("id")
       .single();
     if (inserted.error) throw inserted.error;
@@ -56,4 +57,11 @@ export async function removeTestUsers() {
   const results = await Promise.all(ids.map((id) => server.auth.admin.deleteUser(id)));
   const failure = error ?? results.find((result) => result.error)?.error;
   if (failure) throw failure;
+}
+
+/** Fails loudly, so a broken setup is not mistaken for a passing rule. */
+export function must<T>({ data, error }: { data: T; error: { message: string } | null }): NonNullable<T> {
+  if (error) throw new Error(error.message);
+  if (data === null || data === undefined) throw new Error("Expected data");
+  return data;
 }

@@ -1,0 +1,52 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
+import type { Database } from "@/lib/supabase/database.types";
+
+export const TEST_EMAIL = "test-db-";
+export const TEST_CODE = "TEST-";
+
+type Result = { error: { message: string } | null };
+const check = ({ error }: Result) => {
+  if (error) throw new Error(`Cleaning up failed: ${error.message}`);
+};
+
+/**
+ * Removes the rows that database tests made, found by their test marker. Runs before and after the
+ * tests, so an interrupted run leaves nothing behind for long. Demo data is never touched.
+ */
+export async function removeTestRows(server: SupabaseClient<Database>, codePattern = `${TEST_CODE}%`) {
+  const idsOf = async (query: PromiseLike<{ data: { id: string }[] | null; error: { message: string } | null }>) => {
+    const { data, error } = await query;
+    if (error) throw new Error(error.message);
+    return (data ?? []).map((row) => row.id);
+  };
+
+  const faculties = await idsOf(server.from("faculties").select("id").like("code", codePattern).eq("is_demo", false));
+  const programs = await idsOf(server.from("study_programs").select("id").in("faculty_id", faculties));
+  const profiles = await idsOf(server.from("profiles").select("id").like("email", `${TEST_EMAIL}%`));
+  const { data: classes, error } = await server
+    .from("classes")
+    .select("id, semester_id, courses!inner(study_program_id)")
+    .in("courses.study_program_id", programs);
+  if (error) throw new Error(error.message);
+  const classIds = classes.map((row) => row.id);
+
+  check(await server.from("notifications").delete().in("profile_id", profiles));
+  check(await server.from("enrollments").delete().in("class_id", classIds));
+  check(await server.from("class_sessions").delete().in("class_id", classIds));
+  check(await server.from("classes").delete().in("id", classIds));
+  check(await server.from("students").delete().in("study_program_id", programs));
+  check(await server.from("lecturers").delete().in("faculty_id", faculties));
+  check(await server.from("courses").delete().in("study_program_id", programs));
+  const semesters = classes.map((row) => row.semester_id);
+  check(await server.from("semesters").delete().in("id", semesters).eq("is_demo", false));
+  check(await server.from("study_programs").delete().in("id", programs));
+  check(await server.from("faculties").delete().in("id", faculties));
+
+  check(await server.from("profiles").delete().in("id", profiles));
+  const { data: logins, error: loginError } = await server.auth.admin.listUsers({ perPage: 1000 });
+  if (loginError) throw loginError;
+  const mine = logins.users.filter((user) => user.email?.startsWith(TEST_EMAIL));
+  for (const result of await Promise.all(mine.map((user) => server.auth.admin.deleteUser(user.id)))) check(result);
+  return { logins: mine.length, classes: classIds.length, faculties: faculties.length };
+}

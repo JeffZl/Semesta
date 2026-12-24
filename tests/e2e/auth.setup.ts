@@ -1,7 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { expect, test as setup } from "@playwright/test";
 
-import { authFile, emailOf, logInWithForm, PASSWORD_ROLES } from "./helpers";
+import { authFile, emailOf, logInWithForm, OWNER_EMAIL, PASSWORD_ROLES } from "./helpers";
 
 setup.describe.configure({ mode: "serial" });
 
@@ -32,3 +32,9 @@ for (const role of PASSWORD_ROLES) {
     await page.context().storageState({ path: authFile(role) });
   });
 }
+
+setup("log in as the owner", async ({ page }) => {
+  await logInWithForm(page, OWNER_EMAIL, process.env.OWNER_PASSWORD!);
+  await expect(page).toHaveURL(/\/admin$/);
+  await page.context().storageState({ path: authFile("owner") });
+});

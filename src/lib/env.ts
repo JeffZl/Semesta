@@ -12,5 +12,7 @@ export const env = {
   supabasePublishableKey: () => required("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY"),
   supabaseSecretKey: () => required("SUPABASE_SECRET_KEY"),
   demoAccountPassword: () => required("DEMO_ACCOUNT_PASSWORD"),
+  /** Undefined until the nightly job is set up. */
+  cronSecret: () => process.env.CRON_SECRET,
   isDemoMode: () => process.env.DEMO_MODE === "true",
 };

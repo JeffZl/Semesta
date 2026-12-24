@@ -238,6 +238,14 @@
       "title": "找不到页面",
       "body": "此地址不存在或已移动。",
       "home": "返回首页"
+    },
+    "demo": {
+      "not_allowed": "此账户无权执行此操作，请以所有者身份登录。",
+      "demo_off": "演示模式已关闭。",
+      "accounts_missing": "演示账户不完整。请运行 pnpm db:accounts 后重试。",
+      "real_rows_in_the_way": "有真实数据与演示数据相关联。请删除或移动这些数据后重试。原有数据没有变化。",
+      "demo_data_missing": "还没有演示数据，请先让所有者生成。",
+      "unavailable": "无法处理数据，原有数据没有变化，请稍后再试。"
     }
   },
   "notReady": {
@@ -246,6 +254,60 @@
     "home": "返回{home}"
   },
   "loading": "正在加载页面",
+  "demoPanel": {
+    "title": "演示面板",
+    "period": "时期",
+    "cancel": "取消",
+    "working": "正在生成数据，需要几秒钟。",
+    "current": {
+      "title": "当前数据",
+      "period": "时期",
+      "generatedAt": "上次生成",
+      "empty": "还没有演示数据。所有者可以在下方生成。"
+    },
+    "periods": {
+      "normal": {
+        "name": "平时",
+        "hint": "第 6 周，正常上课"
+      },
+      "krs": {
+        "name": "KRS（选课）",
+        "hint": "开课前一周，KRS 已开放"
+      },
+      "uts": {
+        "name": "UTS（期中考试）",
+        "hint": "第 8 周，期中考试"
+      },
+      "uas": {
+        "name": "UAS（期末考试）",
+        "hint": "第 16 周，期末考试"
+      }
+    },
+    "replace": {
+      "title": "替换演示数据",
+      "hint": "所有演示数据都会换成新的，包括访客所做的更改。演示账户会保留。",
+      "ownerOnly": "只有 Semesta 的所有者可以生成和重置演示数据。"
+    },
+    "generate": {
+      "button": "生成演示数据",
+      "title": "生成新的演示数据？",
+      "body": "当前所有演示数据将被删除，并替换为“{period}”时期的数据。此操作无法撤销。",
+      "done": "新的演示数据已就绪。"
+    },
+    "reset": {
+      "button": "重置演示数据",
+      "title": "重置演示数据？",
+      "body": "访客的所有更改将被删除，并按“{period}”时期重新生成数据。此操作无法撤销。",
+      "done": "演示数据已重置。"
+    },
+    "live": {
+      "title": "实时课堂",
+      "hint": "为演示教师和学生创建一节正在进行的课。同一时间只有一节实时课堂。",
+      "button": "立即开课",
+      "class": "{course}，{section} 班",
+      "until": "{room}，{time} 结束"
+    }
+  },
   "devUi": {
     "title": "界面预览",
     "intro": "此页面仅在开发时可用。切换语言和外观，检查每个部分。",

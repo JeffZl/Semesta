@@ -21,25 +21,25 @@ export default defineConfig({
     timezoneId: "Asia/Jakarta",
     trace: "retain-on-failure",
   },
-  // Who may open which page does not depend on the screen, so access.spec runs once, on desktop.
+  // Who may open which page does not depend on the screen, so access.spec and demo.spec run once, on desktop.
   projects: [
     { name: "setup", testMatch: /.*\.setup\.ts/ },
     {
       name: "phone",
       dependencies: ["setup"],
-      testIgnore: /access\.spec/,
+      testIgnore: /(access|demo)\.spec/,
       use: { viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true },
     },
     {
       name: "tablet-portrait",
       dependencies: ["setup"],
-      testIgnore: /access\.spec/,
+      testIgnore: /(access|demo)\.spec/,
       use: { viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true },
     },
     {
       name: "tablet-landscape",
       dependencies: ["setup"],
-      testIgnore: /access\.spec/,
+      testIgnore: /(access|demo)\.spec/,
       use: { viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true },
     },
     { name: "desktop", dependencies: ["setup"], use: { viewport: { width: 1440, height: 900 } } },

@@ -1,23 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 
-import { authFile } from "./helpers";
+import { authFile, layoutProblems } from "./helpers";
 
 const LANGUAGES = ["Indonesia", "English", "中文"];
 
 async function expectGoodLayout(page: Page) {
-  const problems = await page.evaluate(() => {
-    const root = document.documentElement;
-    const found: string[] = [];
-    if (root.scrollWidth > root.clientWidth) found.push(`scrolls sideways by ${root.scrollWidth - root.clientWidth}px`);
-    for (const element of document.querySelectorAll<HTMLElement>("a, button, label:has(input[type=radio])")) {
-      if (!element.checkVisibility({ visibilityProperty: true }) || element.getRootNode() !== document) continue;
-      const { width, height } = element.getBoundingClientRect();
-      if (width < 44 || height < 44) found.push(`too small: ${element.textContent} (${width}x${height})`);
-      if (element.scrollWidth > element.clientWidth + 1) found.push(`text cut off: ${element.textContent}`);
-    }
-    return found;
-  });
-  expect(problems).toEqual([]);
+  expect(await layoutProblems(page)).toEqual([]);
 }
 
 const isPhone = (page: Page) => page.viewportSize()!.width < 768;

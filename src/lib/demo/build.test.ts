@@ -1,0 +1,210 @@
+import { describe, expect, it } from "vitest";
+
+import { jakartaDate, weekdayOf } from "@/lib/academic/dates";
+import { studentSemester, weekNumber } from "@/lib/academic/semester";
+
+import { buildDemoData, type DemoData } from "./build";
+import { COURSES } from "./curriculum";
+import { PERIODS, PERIOD_WEEK, type Period } from "./periods";
+
+const accounts = {
+  student: "00000000-0000-4000-a000-000000000001",
+  finalStudent: "00000000-0000-4000-a000-000000000002",
+  lecturer: "00000000-0000-4000-a000-000000000003",
+};
+
+const MOMENTS = {
+  "a weekday": "2026-12-24T10:00:00+07:00",
+  "a Friday": "2026-10-09T08:00:00+07:00",
+  "a Saturday": "2026-12-26T09:00:00+07:00",
+  "a Sunday just before midnight": "2026-12-27T23:59:00+07:00",
+  "New Year's Eve": "2026-12-31T23:30:00+07:00",
+  "New Year's Day": "2027-01-01T00:10:00+07:00",
+  "a day in genap": "2027-04-14T15:00:00+07:00",
+  "a leap day": "2028-02-29T12:00:00+07:00",
+};
+
+const build = (moment: string, period: Period, seed = 1) =>
+  buildDemoData({ now: new Date(moment), period, seed, accounts });
+const cases = Object.entries(MOMENTS).flatMap(([name, moment]) => PERIODS.map((period) => ({ name, moment, period })));
+
+const studentOf = (data: DemoData, profile: string) => data.students.find((row) => row.profile_id === profile)!;
+const lecturerOf = (data: DemoData) => data.lecturers.find((row) => row.profile_id === accounts.lecturer)!;
+const sessionsOfStudent = (data: DemoData, studentId: string) => {
+  const ids = new Set(data.enrollments.filter((row) => row.student_id === studentId).map((row) => row.class_id));
+  return data.class_sessions.filter((row) => ids.has(row.class_id));
+};
+const sessionsOfLecturer = (data: DemoData, lecturerId: string) => {
+  const ids = new Set(data.classes.filter((row) => row.lecturer_id === lecturerId).map((row) => row.id));
+  return data.class_sessions.filter((row) => ids.has(row.class_id));
+};
+
+type Timed = DemoData["class_sessions"][number];
+const clashes = (sessions: Timed[]) => {
+  const sorted = sessions
+    .filter((row) => row.status === "scheduled")
+    .sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  return sorted.filter((row, index) => index > 0 && row.starts_at < sorted[index - 1]!.ends_at);
+};
+
+describe.each(cases)("on $name, period $period", ({ moment, period }) => {
+  const data = build(moment, period);
+  const today = jakartaDate(new Date(moment));
+  const active = data.semesters.find((row) => row.is_active)!;
+
+  it("has the planned size", () => {
+    expect(data.faculties).toHaveLength(2);
+    expect(data.study_programs).toHaveLength(4);
+    expect(data.lecturers).toHaveLength(12);
+    expect(data.students).toHaveLength(80);
+    expect(data.classes).toHaveLength(24);
+  });
+
+  it("puts today in the right week of a semester that starts on a Monday", () => {
+    expect(weekdayOf(active.starts_on)).toBe(1);
+    expect(weekNumber(active.starts_on, today)).toBe(PERIOD_WEEK[period]);
+    expect(active.term).toBe(Number(active.starts_on.slice(5, 7)) >= 7 ? "ganjil" : "genap");
+    expect(data.semesters.map((row) => row.term)).toEqual(["ganjil", "genap"]);
+    expect(new Set(data.semesters.map((row) => row.academic_year)).size).toBe(1);
+  });
+
+  it("has the KRS window open only in the KRS period", () => {
+    const now = new Date(moment).toISOString();
+    expect(active.krs_opens_at <= now && now < active.krs_closes_at).toBe(period === "krs");
+  });
+
+  it("gives the demo student and lecturer something today", () => {
+    const student = studentOf(data, accounts.student);
+    const isToday = (row: Timed) => row.status === "scheduled" && jakartaDate(new Date(row.starts_at)) === today;
+    if (period === "krs") {
+      expect(data.enrollments).toEqual([]);
+      expect(data.class_sessions.every((row) => row.starts_at > new Date(moment).toISOString())).toBe(true);
+      return;
+    }
+    const type = { normal: "lecture", uts: "uts", uas: "uas" }[period];
+    const forStudent = sessionsOfStudent(data, student.id).filter(isToday);
+    const forLecturer = sessionsOfLecturer(data, lecturerOf(data).id).filter(isToday);
+    expect(forStudent.length).toBeGreaterThan(0);
+    expect(forLecturer.length).toBeGreaterThan(0);
+    expect([...forStudent, ...forLecturer].every((row) => row.type === type)).toBe(true);
+    expect(forStudent.some((row) => forLecturer.includes(row))).toBe(true);
+  });
+
+  it("never puts a student, lecturer, or room in two places at once", () => {
+    for (const student of data.students) expect(clashes(sessionsOfStudent(data, student.id))).toEqual([]);
+    for (const lecturer of data.lecturers) expect(clashes(sessionsOfLecturer(data, lecturer.id))).toEqual([]);
+    for (const room of new Set(data.class_sessions.map((row) => row.room))) {
+      if (room) expect(clashes(data.class_sessions.filter((row) => row.room === room))).toEqual([]);
+    }
+  });
+
+  it("gives every regular class 16 sessions with UTS at 8 and UAS at 16, and thesis none", () => {
+    for (const row of data.classes) {
+      const course = data.courses.find(({ id }) => id === row.course_id)!;
+      const sessions = data.class_sessions.filter((session) => session.class_id === row.id);
+      expect(sessions.map(({ number }) => number)).toEqual(
+        course.kind === "thesis" ? [] : Array.from({ length: 16 }, (_, index) => index + 1),
+      );
+      expect(sessions.filter(({ type }) => type === "uts").map(({ number }) => number)).toEqual(
+        sessions.length ? [8] : [],
+      );
+      expect(sessions.every(({ mode, room, meeting_url }) => (mode === "online" ? meeting_url : room))).toBe(true);
+    }
+  });
+
+  it("puts the demo students in the right semester", () => {
+    const year = Number(active.academic_year.slice(0, 4));
+    const semesterOf = (profile: string) => studentSemester(studentOf(data, profile).entry_year, year, active.term);
+    expect(semesterOf(accounts.student)).toBe(active.term === "ganjil" ? 5 : 4);
+    expect(semesterOf(accounts.finalStudent)).toBe(active.term === "ganjil" ? 7 : 8);
+    expect(studentOf(data, accounts.student).advisor_id).toBe(lecturerOf(data).id);
+  });
+
+  it("covers the academic year around today in the calendar", () => {
+    const days = data.calendar_items.flatMap((item) => [item.starts_on, item.ends_on]).sort();
+    expect(days[0]! <= today && today <= days.at(-1)!).toBe(true);
+    expect(new Set(data.calendar_items.map((item) => item.kind)).size).toBe(9);
+    expect(data.calendar_items.every((item) => item.starts_on <= item.ends_on)).toBe(true);
+    const holidays = data.calendar_items.filter((item) => item.kind === "holiday").map((item) => item.starts_on);
+    expect(new Set(holidays).size).toBe(holidays.length);
+  });
+
+  it("only refers to rows that exist, with unique IDs", () => {
+    const everything = Object.values(data).flat() as { id: string }[];
+    const ids = new Set(everything.map((row) => row.id));
+    expect(ids.size).toBe(everything.length);
+    const known = new Set([...ids, ...Object.values(accounts)]);
+    for (const row of everything) {
+      for (const [key, value] of Object.entries(row)) {
+        if (key.endsWith("_id") && value !== null) expect(known.has(value as string), `${key} ${value}`).toBe(true);
+      }
+    }
+  });
+});
+
+describe("demo data", () => {
+  const data = build(MOMENTS["a weekday"], "normal");
+
+  it("is repeatable, and different for another seed", () => {
+    expect(build(MOMENTS["a weekday"], "normal")).toEqual(data);
+    expect(build(MOMENTS["a weekday"], "normal", 2)).not.toEqual(data);
+  });
+
+  it("uses only fake contacts and links", () => {
+    expect(data.profiles.every((row) => row.email.endsWith("@example.com"))).toBe(true);
+    expect(new Set(data.profiles.map((row) => row.email)).size).toBe(data.profiles.length);
+    const links = data.class_sessions.flatMap((row) => row.meeting_url ?? []);
+    expect(links.length).toBeGreaterThan(0);
+    expect(links.every((link) => new URL(link).hostname.endsWith(".example.com"))).toBe(true);
+  });
+
+  it("has a nearly full class and never more students than seats", () => {
+    const free = data.classes.map(
+      (row) => row.capacity - data.enrollments.filter(({ class_id }) => class_id === row.id).length,
+    );
+    expect(Math.min(...free)).toBe(1);
+  });
+
+  it("includes students on leave and inactive, who have no classes", () => {
+    for (const status of ["on_leave", "inactive"]) {
+      const student = data.students.find((row) => row.status === status)!;
+      expect(data.enrollments.some((row) => row.student_id === student.id)).toBe(false);
+    }
+  });
+
+  it("keeps the demo student at 24 SKS or less, including a retake from an earlier semester", () => {
+    const student = studentOf(data, accounts.student);
+    const taken = data.enrollments
+      .filter((row) => row.student_id === student.id)
+      .map((row) => data.classes.find(({ id }) => id === row.class_id)!.course_id)
+      .map((id) => data.courses.find((course) => course.id === id)!);
+    expect(taken.reduce((sum, course) => sum + course.sks, 0)).toBeLessThanOrEqual(24);
+    expect(taken.some((course) => course.recommended_semester < 5)).toBe(true);
+  });
+
+  it("shows a moved and a cancelled session to the demo student", () => {
+    const sessions = sessionsOfStudent(data, studentOf(data, accounts.student).id);
+    const now = new Date(MOMENTS["a weekday"]).toISOString();
+    expect(sessions.some((row) => row.status === "cancelled" && row.starts_at > now)).toBe(true);
+    expect(sessions.some((row) => row.original_starts_at && row.starts_at > now)).toBe(true);
+    expect(
+      sessions.every((row) => (row.original_starts_at || row.status === "cancelled" ? row.change_reason : true)),
+    ).toBe(true);
+  });
+});
+
+describe("curriculum", () => {
+  it("adds up to 144 SKS for Informatics", () => {
+    const total = COURSES.filter(({ code }) => code.startsWith("IF")).reduce((sum, course) => sum + course.sks, 0);
+    expect(total).toBe(144);
+  });
+
+  it("only requires courses from earlier semesters, and names everything in three languages", () => {
+    const semester = new Map(COURSES.map((course) => [course.code, course.semester]));
+    for (const course of COURSES) {
+      for (const required of course.requires) expect(semester.get(required), required).toBeLessThan(course.semester);
+      expect(Object.values(course.name).every(Boolean)).toBe(true);
+    }
+    expect(semester.size).toBe(COURSES.length);
+  });
+});

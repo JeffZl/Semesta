@@ -5,7 +5,9 @@ import accounts from "../../src/lib/demo/accounts.json" with { type: "json" };
 export const PASSWORD_ROLES = ["student", "lecturer", "parent", "admin"] as const;
 export type TestRole = (typeof PASSWORD_ROLES)[number];
 
-export const authFile = (role: TestRole) => `tests/e2e/.auth/${role}.json`;
+export const OWNER_EMAIL = "owner@example.com";
+
+export const authFile = (role: TestRole | "owner") => `tests/e2e/.auth/${role}.json`;
 
 export function emailOf(key: string): string {
   const account = accounts.find((candidate) => candidate.key === key);
@@ -35,4 +37,35 @@ export async function sessionStatus(token: string): Promise<number> {
     headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, authorization: `Bearer ${token}` },
   });
   return response.status;
+}
+
+/** What an element check needs to know about the layout: no sideways scrolling, no tiny or cut-off controls. */
+export async function layoutProblems(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const root = document.documentElement;
+    const found: string[] = [];
+    if (root.scrollWidth > root.clientWidth) found.push(`scrolls sideways by ${root.scrollWidth - root.clientWidth}px`);
+    for (const element of document.querySelectorAll<HTMLElement>("a, button, label:has(input[type=radio])")) {
+      if (!element.checkVisibility({ visibilityProperty: true }) || element.getRootNode() !== document) continue;
+      const { width, height } = element.getBoundingClientRect();
+      if (width < 44 || height < 44) found.push(`too small: ${element.textContent} (${width}x${height})`);
+      if (element.scrollWidth > element.clientWidth + 1) found.push(`text cut off: ${element.textContent}`);
+    }
+    return found;
+  });
+}
+
+export const LANGUAGES = [
+  { name: "Indonesia", lang: "id" },
+  { name: "English", lang: "en" },
+  { name: "中文", lang: "zh-Hans" },
+] as const;
+
+/** Changes the language from the account menu in the header. */
+export async function switchLanguage(page: Page, { name, lang }: (typeof LANGUAGES)[number]) {
+  await page.getByRole("banner").getByRole("button").last().click();
+  await page.getByRole("radio", { name }).check({ force: true });
+  await page.locator(`html[lang="${lang}"]`).waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "detached" });
 }

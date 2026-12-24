@@ -238,6 +238,14 @@
       "title": "Halaman tidak ditemukan",
       "body": "Alamat ini tidak ada atau sudah dipindahkan.",
       "home": "Kembali ke beranda"
+    },
+    "demo": {
+      "not_allowed": "Akun ini tidak boleh melakukan tindakan ini. Masuk sebagai pemilik.",
+      "demo_off": "Mode demo sedang dimatikan.",
+      "accounts_missing": "Akun demo belum lengkap. Jalankan pnpm db:accounts, lalu coba lagi.",
+      "real_rows_in_the_way": "Ada data asli yang terhubung ke data demo. Hapus atau pindahkan data itu, lalu coba lagi. Data lama tidak berubah.",
+      "demo_data_missing": "Data demo belum ada. Minta pemilik membuat data demo dulu.",
+      "unavailable": "Data tidak bisa diproses. Data lama tidak berubah. Coba lagi sebentar lagi."
     }
   },
   "notReady": {
@@ -246,6 +254,60 @@
     "home": "Kembali ke {home}"
   },
   "loading": "Memuat halaman",
+  "demoPanel": {
+    "title": "Panel demo",
+    "period": "Periode",
+    "cancel": "Batal",
+    "working": "Sedang membuat data. Ini perlu beberapa detik.",
+    "current": {
+      "title": "Data saat ini",
+      "period": "Periode",
+      "generatedAt": "Terakhir dibuat",
+      "empty": "Belum ada data demo. Pemilik bisa membuatnya di bawah."
+    },
+    "periods": {
+      "normal": {
+        "name": "Normal",
+        "hint": "Minggu ke-6, perkuliahan berjalan"
+      },
+      "krs": {
+        "name": "KRS",
+        "hint": "Seminggu sebelum kuliah, KRS dibuka"
+      },
+      "uts": {
+        "name": "UTS",
+        "hint": "Minggu ke-8, ujian tengah semester"
+      },
+      "uas": {
+        "name": "UAS",
+        "hint": "Minggu ke-16, ujian akhir semester"
+      }
+    },
+    "replace": {
+      "title": "Ganti data demo",
+      "hint": "Semua data demo diganti dengan yang baru, termasuk perubahan dari pengunjung. Akun demo tetap ada.",
+      "ownerOnly": "Hanya pemilik Semesta yang bisa membuat dan mereset data demo."
+    },
+    "generate": {
+      "button": "Buat Data Demo",
+      "title": "Buat data demo baru?",
+      "body": "Semua data demo saat ini dihapus dan diganti dengan periode {period}. Ini tidak bisa dibatalkan.",
+      "done": "Data demo baru sudah siap."
+    },
+    "reset": {
+      "button": "Reset Data Demo",
+      "title": "Reset data demo?",
+      "body": "Semua perubahan pengunjung dihapus dan data dibuat ulang dengan periode {period}. Ini tidak bisa dibatalkan.",
+      "done": "Data demo sudah direset."
+    },
+    "live": {
+      "title": "Kelas langsung",
+      "hint": "Membuat kelas yang sedang berlangsung sekarang untuk dosen dan mahasiswa demo. Hanya ada satu kelas langsung pada satu waktu.",
+      "button": "Mulai Kelas Sekarang",
+      "class": "{course}, kelas {section}",
+      "until": "{room}, sampai pukul {time}"
+    }
+  },
   "devUi": {
     "title": "Pratinjau tampilan",
     "intro": "Halaman ini hanya ada saat pengembangan. Ganti bahasa dan tampilan untuk memeriksa setiap bagian.",

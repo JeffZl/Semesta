@@ -238,6 +238,14 @@
       "title": "Page not found",
       "body": "This address does not exist or has moved.",
       "home": "Back to home"
+    },
+    "demo": {
+      "not_allowed": "This account may not do this. Log in as the owner.",
+      "demo_off": "Demo mode is turned off.",
+      "accounts_missing": "Some demo accounts are missing. Run pnpm db:accounts, then try again.",
+      "real_rows_in_the_way": "Some real data is connected to demo data. Delete or move it, then try again. The old data has not changed.",
+      "demo_data_missing": "There is no demo data yet. Ask the owner to create it first.",
+      "unavailable": "The data could not be processed. The old data has not changed. Try again in a moment."
     }
   },
   "notReady": {
@@ -246,6 +254,60 @@
     "home": "Back to {home}"
   },
   "loading": "Loading page",
+  "demoPanel": {
+    "title": "Demo panel",
+    "period": "Period",
+    "cancel": "Cancel",
+    "working": "Creating the data. This takes a few seconds.",
+    "current": {
+      "title": "Current data",
+      "period": "Period",
+      "generatedAt": "Last created",
+      "empty": "There is no demo data yet. The owner can create it below."
+    },
+    "periods": {
+      "normal": {
+        "name": "Normal",
+        "hint": "Week 6, classes are running"
+      },
+      "krs": {
+        "name": "KRS",
+        "hint": "One week before classes, KRS is open"
+      },
+      "uts": {
+        "name": "UTS",
+        "hint": "Week 8, midterm exams"
+      },
+      "uas": {
+        "name": "UAS",
+        "hint": "Week 16, final exams"
+      }
+    },
+    "replace": {
+      "title": "Replace demo data",
+      "hint": "All demo data is replaced with a new set, including changes made by visitors. The demo accounts stay.",
+      "ownerOnly": "Only the owner of Semesta can create and reset demo data."
+    },
+    "generate": {
+      "button": "Create demo data",
+      "title": "Create new demo data?",
+      "body": "All current demo data is deleted and replaced with the {period} period. This cannot be undone.",
+      "done": "The new demo data is ready."
+    },
+    "reset": {
+      "button": "Reset demo data",
+      "title": "Reset demo data?",
+      "body": "All changes by visitors are deleted, and the data is created again for the {period} period. This cannot be undone.",
+      "done": "The demo data has been reset."
+    },
+    "live": {
+      "title": "Live class",
+      "hint": "Creates a class that is running right now for the demo lecturer and student. There is only one live class at a time.",
+      "button": "Start a class now",
+      "class": "{course}, class {section}",
+      "until": "{room}, until {time}"
+    }
+  },
   "devUi": {
     "title": "Interface preview",
     "intro": "This page only exists during development. Change the language and appearance to check every part.",
