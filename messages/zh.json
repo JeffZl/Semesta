@@ -101,6 +101,14 @@
       "waiting": "尚未具备条件",
       "ready": "可以毕业",
       "graduated": "已毕业"
+    },
+    "student": {
+      "active": "在读",
+      "on_leave": "休学",
+      "inactive": "未注册",
+      "graduated": "已毕业",
+      "withdrawn": "已退学",
+      "pending": "尚未确定"
     }
   },
   "nav": {
@@ -339,7 +347,9 @@
       "note_required": "请填写原因，让学生知道需要修改什么。",
       "not_allowed": "此账户无权执行此操作。",
       "unavailable": "更改未保存，请稍后重试。",
-      "inClass": "{course}：{message}"
+      "inClass": "{course}：{message}",
+      "bill_overdue": "往期学期有账单已逾期。请先在缴费页面付清。",
+      "registration_unpaid": "本学期注册费尚未支付。请先在缴费页面缴费。"
     },
     "learning": {
       "title_required": "请填写标题，最多 200 字。",
@@ -440,6 +450,38 @@
       "not_ready": "尚未满足全部毕业条件。请刷新页面。",
       "not_allowed": "此账号无权执行该操作。",
       "unavailable": "更改未保存。请稍后重试。"
+    },
+    "payments": {
+      "unavailable": "更改未保存，请稍后再试。",
+      "demo_row_protected": "共享演示账号不能更改此数据。",
+      "not_allowed": "此账号无权执行该操作。",
+      "bank_required": "请先选择银行。",
+      "already_paid": "此账单已付清。请刷新页面查看收据。",
+      "number_expired": "此账号已失效，请生成新账号。",
+      "invalid_amount": "请输入不超过费用的整数金额。",
+      "description_required": "请填写减免名称，例如优秀奖学金。",
+      "demo_off": "模拟缴费仅在演示模式下可用。",
+      "not_found": "此账单已不存在，请刷新页面。"
+    },
+    "status": {
+      "unavailable": "更改未保存，请稍后再试。",
+      "demo_row_protected": "共享演示账号不能更改此数据。",
+      "not_allowed": "此账号无权执行该操作。",
+      "reason_required": "请填写原因，最多 300 个字符。",
+      "has_krs": "该学生的 KRS 已批准，因此不能设为“未注册”。",
+      "krs_open": "KRS 选课期尚未结束，请等待结束后再操作。",
+      "no_semester": "还没有当前学期。请在学期页面选择。"
+    },
+    "parents": {
+      "unavailable": "更改未保存，请稍后再试。",
+      "demo_row_protected": "共享演示账号不能更改此数据。",
+      "not_allowed": "此账号无权执行该操作。",
+      "student_required": "请选择学生。",
+      "relationship_required": "请选择关系。",
+      "parent_required": "请从列表中选择家长，或添加新家长。",
+      "name_required": "请填写家长姓名。",
+      "already_linked": "该家长已与此学生关联。",
+      "not_found": "此关联已不存在，请刷新页面。"
     }
   },
   "notReady": {
@@ -631,8 +673,7 @@
       "lecturers": "教师",
       "classes": "本学期班级",
       "sessions": "今天的课次"
-    },
-    "parentSoon": "家长页面完成后，这里会显示孩子的课表、出勤、成绩和账单。"
+    }
   },
   "admin": {
     "add": {
@@ -701,13 +742,6 @@
     "courseKinds": {
       "regular": "普通课程",
       "thesis": "毕业论文"
-    },
-    "studentStatus": {
-      "active": "在读",
-      "on_leave": "休学",
-      "inactive": "未注册",
-      "graduated": "已毕业",
-      "withdrawn": "已退学"
     },
     "columns": {
       "name": "名称",
@@ -1136,7 +1170,14 @@
       "revisions_confirmed": "您的修改已确认。请上传终稿。",
       "thesis_final": "{student} 上传了论文终稿。",
       "thesis_graded": "您的论文成绩已公布：{letter}。",
-      "graduated": "恭喜，您已正式毕业。"
+      "graduated": "恭喜，您已正式毕业。",
+      "status_changed": "您的学籍状态现为：{status}。",
+      "bill_issued": "{kind, select, registration {注册费} other {SKS 学费}}账单已生成，请在 {day} 前缴费。",
+      "bill_due": "{kind, select, registration {注册费} other {SKS 学费}}尚未支付，截止日期为 {day}。",
+      "child_bill_issued": "{student} 的{kind, select, registration {注册费} other {SKS 学费}}账单已生成，请在 {day} 前缴费。",
+      "child_bill_due": "{student} 的{kind, select, registration {注册费} other {SKS 学费}}尚未支付，截止日期为 {day}。",
+      "child_grades_published": "{student} 的 {course} 期末成绩已发布。",
+      "child_absences": "{student} 在 {course} 已缺勤 {number} 次，上限为 3 次。"
     }
   },
   "attendance": {
@@ -1743,7 +1784,8 @@
       "krs": "KRS（选课）",
       "bill": "账单",
       "assignment": "作业",
-      "leave": "请假"
+      "leave": "请假",
+      "student": "学籍状态"
     },
     "colors": {
       "title": "颜色",
@@ -1776,5 +1818,183 @@
       "destructive": "退回 KRS",
       "disabled": "KRS 已关闭"
     }
+  },
+  "studentStatus": {
+    "title": "学籍状态",
+    "ofStudent": "{name} 的学籍状态",
+    "open": "查看学籍状态",
+    "empty": "入学以来的每个学期都会显示在这里。",
+    "noStudent": "此账号还没有学生资料。请联系管理员。",
+    "number": "第 {number} 学期",
+    "noKrs": "没有已批准的 KRS。",
+    "columns": {
+      "semester": "学期",
+      "status": "状态",
+      "taken": "已修 SKS",
+      "passed": "通过 SKS"
+    },
+    "chart": {
+      "title": "IPS 与 IPK",
+      "empty": "有两个学期的成绩后会显示图表。",
+      "summary": "IPS 最高为 {best}（{bestSemester}），最低为 {lowest}（{lowestSemester}）。",
+      "ips": "该学期 IPS",
+      "ipk": "截至该学期的 IPK",
+      "point": "{semester}：{name} {value}",
+      "axis": "学期"
+    },
+    "admin": {
+      "noSemester": "还没有当前学期。",
+      "filter": "按状态筛选",
+      "all": "全部学生（{count}）",
+      "option": "{status}（{count}）",
+      "change": "更改状态",
+      "changeOne": "更改 {name} 的状态",
+      "changeBody": "适用于当前学期，学生会收到通知。",
+      "save": "保存状态",
+      "status": "状态",
+      "reason": "原因",
+      "reasonHint": "只有“在读”可以不填。家长和导师也能看到。",
+      "close": "结束 KRS 选课期",
+      "closeTitle": "结束 KRS 选课期？",
+      "closeBody": "没有已批准 KRS 的在读学生，本学期状态会变为“未注册”。只等待毕业的学生不受影响。",
+      "closed": "{count, plural, =0 {没有状态变化。} other {{count} 名学生已变为“未注册”。}}"
+    }
+  },
+  "bills": {
+    "simulated": "这里的缴费均为模拟，不会有真实资金往来。",
+    "open": "待缴费",
+    "paid": "已缴费",
+    "nothingOpen": "没有待付账单。",
+    "nothingPaid": "已付账单和收据会显示在这里。",
+    "back": "返回缴费页面",
+    "kinds": {
+      "registration": "注册费",
+      "sks": "SKS 学费"
+    },
+    "items": {
+      "registration": "学期注册费",
+      "sks": "{count} SKS x {fee}"
+    },
+    "dueOn": "截止 {date}",
+    "paidOn": "缴费日期 {date}",
+    "payAction": "支付账单",
+    "payOne": "支付账单：{bill}",
+    "receiptAction": "查看收据",
+    "receiptOf": "查看收据：{bill}",
+    "lines": "明细",
+    "total": "合计",
+    "nothingToPay": "减免已覆盖全部费用，无需缴费。",
+    "columns": {
+      "bill": "账单",
+      "date": "日期",
+      "status": "状态",
+      "amount": "金额",
+      "action": "操作",
+      "student": "学生",
+      "item": "项目"
+    },
+    "banks": {
+      "A": "Bank Demo A",
+      "B": "Bank Demo B"
+    },
+    "pay": {
+      "title": "支付账单",
+      "intro": "选择银行后会生成一个模拟虚拟账号，24 小时内有效。",
+      "expired": "原账号已失效，请生成新账号再缴费。",
+      "chooseBank": "选择银行",
+      "create": "生成虚拟账号",
+      "number": "虚拟账号",
+      "numberAt": "{bank} 虚拟账号",
+      "notReal": "演示 - 非真实账号，请勿转账",
+      "amount": "金额",
+      "validFor": "剩余有效时间",
+      "explain": "在真实的大学里，您会通过银行缴费。在此演示中，点击下方按钮即可模拟已缴费。",
+      "simulate": "模拟缴费",
+      "paying": "处理中...",
+      "change": "更换银行"
+    },
+    "receipt": {
+      "title": "缴费收据",
+      "number": "收据编号",
+      "paidAt": "缴费时间",
+      "bank": "银行",
+      "total": "实付金额",
+      "note": "此缴费为模拟，没有真实资金往来。"
+    },
+    "krs": {
+      "bill_overdue": "往期学期有一笔 {amount} 的账单已逾期。付清后才能提交 KRS。您的选课会保留。",
+      "registration_unpaid": "先支付注册费 {amount}，然后才能提交 KRS。现在已经可以选课。",
+      "notIssued": "本学期注册费账单尚未生成，因此还不能提交 KRS。请联系管理员。"
+    },
+    "discount": {
+      "add": "添加减免",
+      "change": "更改减免",
+      "save": "保存减免",
+      "description": "减免名称",
+      "descriptionHint": "例如：优秀奖学金。",
+      "amount": "金额（Rp）",
+      "amountHint": "留空则删除减免。"
+    },
+    "admin": {
+      "debtors": "{count, plural, =0 {所有学生均已缴费。} other {{count} 名学生尚未缴费。}}",
+      "issue": "生成注册费账单",
+      "issueHint": "面向本学期尚无注册费账单的所有在读学生。",
+      "issued": "{count, plural, =0 {所有在读学生都已有账单。} other {已生成 {count} 份新账单。}}",
+      "remind": "提醒未缴费者",
+      "remindHint": "适用于已逾期或 7 天内到期的账单，每天最多一次。",
+      "reminded": "{count, plural, =0 {没有需要发送的新提醒。} other {已发送 {count} 条提醒。}}",
+      "filter": "按状态筛选",
+      "all": "全部账单（{count}）",
+      "option": "{status}（{count}）",
+      "found": "{count, plural, other {# 份账单}}",
+      "empty": "还没有账单。请先生成注册费账单。",
+      "open": "打开账单",
+      "openOne": "打开 {name} 的账单：{bill}"
+    }
+  },
+  "parents": {
+    "pick": "选择孩子",
+    "noChild": "此账号尚未关联学生。请联系管理员进行关联。",
+    "noClasses": "本学期还没有课程。",
+    "attendanceHint": "14 次课中最多缺勤 3 次才能参加 UAS。已批准的请假不计入。",
+    "noUas": "不能参加 UAS",
+    "openAttendance": "查看出勤",
+    "latestGrades": "最新成绩",
+    "latestLine": "{semester}，IPS {ips}",
+    "noGrades": "教师发布成绩后会显示在这里。",
+    "relationships": {
+      "father": "父亲",
+      "mother": "母亲",
+      "guardian": "监护人"
+    },
+    "admin": {
+      "intro": "家长可以查看孩子的课表、出勤、成绩和账单。学生能看到与自己关联的人。",
+      "link": "关联家长",
+      "student": "学生",
+      "studentOption": "{name}（{nim}）",
+      "relationship": "关系",
+      "parent": "家长",
+      "choose": "请选择",
+      "newParent": "新家长",
+      "name": "家长姓名",
+      "nameHint": "请使用虚构姓名。新添加的人还不能登录。",
+      "unlink": "取消关联",
+      "unlinkOne": "取消 {parent} 与 {student} 的关联",
+      "unlinkBody": "该家长将无法再查看此学生的信息，相关通知也会一并删除。",
+      "empty": "还没有关联的家长。请添加第一位。"
+    }
+  },
+  "profile": {
+    "name": "姓名",
+    "email": "电子邮箱",
+    "entryYear": "入学年份",
+    "status": "状态",
+    "noAdvisor": "暂无",
+    "changeHint": "信息有误？只有管理员可以修改。",
+    "parents": "已关联的家长",
+    "parentsHint": "他们可以查看您的课表、出勤、已发布成绩、学籍状态和账单，但看不到您的文件、教师反馈和请假原因。",
+    "noParents": "还没有家长与您关联。",
+    "children": "已关联的孩子",
+    "noChildren": "还没有关联学生。请联系管理员。"
   }
 }

@@ -16,11 +16,14 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 - **Thesis:** from the title to the grade, with a timeline that says what is needed next. Students log their meetings, supervisors confirm them, and admins plan a defense only when the whole panel, the student, and the room are free. An unfinished thesis continues in the next semester.
 - **Graduation:** every requirement with what is still missing, and a confirmation by an admin that checks them all again.
 - **Exams:** date, room, and seat number, and a clear reason when a student has missed too many classes to sit the final exam.
+- **Enrollment status:** one row for every semester with credits and averages, a small chart, and a PDF.
+- **Payments, simulated:** bills for registration and credits, a dummy virtual account number with a 24-hour countdown, and a receipt as a PDF. No money moves. Pressing pay twice, or from two devices at once, creates one payment. Registration must be paid before a KRS can be submitted.
+- **Parents:** follow the schedule, attendance, published grades, and bills of their children, and can pay a bill. Submitted files, feedback, leave reasons, and meeting links never reach them.
 - **Leave requests:** a student uploads a letter, and the lecturer approves or rejects it with a note.
 - **Schedule and academic calendar:** day and week views, moved and cancelled sessions with the reason, and a PDF of the calendar.
 - **Demo data:** generated relative to today, so there is always a class to try. It is rebuilt every night.
 
-Payments, parent pages, and events are still being built.
+Events are still being built.
 
 | Today, for a student | Scan result | Attendance of a class |
 | --- | --- | --- |

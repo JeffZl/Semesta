@@ -261,6 +261,97 @@ export type Database = {
           },
         ];
       };
+      bill_items: {
+        Row: {
+          amount: number;
+          bill_id: string;
+          created_at: string;
+          description: string | null;
+          id: string;
+          is_demo: boolean;
+          kind: string;
+          quantity: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          bill_id: string;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          kind: string;
+          quantity?: number;
+        };
+        Update: {
+          amount?: number;
+          bill_id?: string;
+          created_at?: string;
+          description?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          kind?: string;
+          quantity?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "bill_items_bill_id_fkey";
+            columns: ["bill_id"];
+            isOneToOne: false;
+            referencedRelation: "bills";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      bills: {
+        Row: {
+          created_at: string;
+          due_at: string;
+          id: string;
+          is_demo: boolean;
+          kind: Database["public"]["Enums"]["bill_kind"];
+          paid_at: string | null;
+          semester_id: string;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          due_at: string;
+          id?: string;
+          is_demo?: boolean;
+          kind: Database["public"]["Enums"]["bill_kind"];
+          paid_at?: string | null;
+          semester_id: string;
+          student_id: string;
+        };
+        Update: {
+          created_at?: string;
+          due_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          kind?: Database["public"]["Enums"]["bill_kind"];
+          paid_at?: string | null;
+          semester_id?: string;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "bills_semester_id_fkey";
+            columns: ["semester_id"];
+            isOneToOne: false;
+            referencedRelation: "semesters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "bills_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       calendar_items: {
         Row: {
           created_at: string;
@@ -1162,6 +1253,108 @@ export type Database = {
           },
         ];
       };
+      parent_links: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          parent_profile_id: string;
+          relationship: string;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          parent_profile_id: string;
+          relationship: string;
+          student_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          parent_profile_id?: string;
+          relationship?: string;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "parent_links_parent_profile_id_fkey";
+            columns: ["parent_profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "parent_links_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      payments: {
+        Row: {
+          amount: number;
+          bill_id: string;
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          paid_at: string;
+          paid_by: string;
+          receipt_number: string;
+          virtual_account_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          bill_id: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          paid_at?: string;
+          paid_by: string;
+          receipt_number: string;
+          virtual_account_id: string;
+        };
+        Update: {
+          amount?: number;
+          bill_id?: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          paid_at?: string;
+          paid_by?: string;
+          receipt_number?: string;
+          virtual_account_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "payments_bill_id_fkey";
+            columns: ["bill_id"];
+            isOneToOne: true;
+            referencedRelation: "bills";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_paid_by_fkey";
+            columns: ["paid_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_virtual_account_id_fkey";
+            columns: ["virtual_account_id"];
+            isOneToOne: true;
+            referencedRelation: "virtual_accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       profiles: {
         Row: {
           auth_user_id: string | null;
@@ -1241,6 +1434,52 @@ export type Database = {
           term?: Database["public"]["Enums"]["semester_term"];
         };
         Relationships: [];
+      };
+      student_semesters: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          reason: string | null;
+          semester_id: string;
+          status: Database["public"]["Enums"]["student_status"];
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          reason?: string | null;
+          semester_id: string;
+          status: Database["public"]["Enums"]["student_status"];
+          student_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          reason?: string | null;
+          semester_id?: string;
+          status?: Database["public"]["Enums"]["student_status"];
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "student_semesters_semester_id_fkey";
+            columns: ["semester_id"];
+            isOneToOne: false;
+            referencedRelation: "semesters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "student_semesters_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       students: {
         Row: {
@@ -1773,6 +2012,48 @@ export type Database = {
           },
         ];
       };
+      virtual_accounts: {
+        Row: {
+          bank_code: string;
+          bill_id: string;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          is_demo: boolean;
+          number: string;
+          replaced_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          bank_code: string;
+          bill_id: string;
+          created_at?: string;
+          expires_at: string;
+          id?: string;
+          is_demo?: boolean;
+          number: string;
+          replaced_at?: string | null;
+        };
+        Update: {
+          bank_code?: string;
+          bill_id?: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          number?: string;
+          replaced_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "virtual_accounts_bill_id_fkey";
+            columns: ["bill_id"];
+            isOneToOne: false;
+            referencedRelation: "bills";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       lecturer_directory: {
@@ -1812,6 +2093,8 @@ export type Database = {
         Returns: number;
       };
       attends_session: { Args: { p_session_id: string }; Returns: boolean };
+      bill_total: { Args: { p_bill_id: string }; Returns: number };
+      can_follow_student: { Args: { p_student_id: string }; Returns: boolean };
       can_read_grade: { Args: { p_enrollment_id: string }; Returns: boolean };
       can_read_material: {
         Args: { p_is_published: boolean; p_session_id: string };
@@ -1823,9 +2106,34 @@ export type Database = {
         Args: { p_defense_id: string };
         Returns: boolean;
       };
+      can_see_bills: { Args: { p_student_id: string }; Returns: boolean };
       cancel_session: {
         Args: { p_reason: string; p_session_id: string };
         Returns: undefined;
+      };
+      child_sessions: {
+        Args: { p_from?: string; p_student_id: string; p_to?: string };
+        Returns: {
+          change_reason: string;
+          class_id: string;
+          course: Json;
+          course_code: string;
+          ends_at: string;
+          id: string;
+          is_closed: boolean;
+          is_open: boolean;
+          lecturer_name: string;
+          mode: Database["public"]["Enums"]["session_mode"];
+          number: number;
+          original_starts_at: string;
+          own_status: Database["public"]["Enums"]["attendance_status"];
+          room: string;
+          section: string;
+          starts_at: string;
+          status: Database["public"]["Enums"]["session_status"];
+          topic: string;
+          type: Database["public"]["Enums"]["session_type"];
+        }[];
       };
       class_analytics: { Args: { p_class_id: string }; Returns: Json };
       class_people: {
@@ -1845,6 +2153,10 @@ export type Database = {
       };
       class_totals: { Args: { p_class_id: string }; Returns: Json };
       close_attendance: { Args: { p_session_id: string }; Returns: undefined };
+      close_krs_period: {
+        Args: { p_semester_id: string; p_study_program_id?: string };
+        Returns: number;
+      };
       confirm_graduation: { Args: { p_student_id: string }; Returns: undefined };
       confirm_revisions: { Args: { p_thesis_id: string }; Returns: undefined };
       confirm_upload: { Args: { p_upload_id: string }; Returns: undefined };
@@ -1881,6 +2193,10 @@ export type Database = {
           p_start_time?: string;
           p_weekday?: number;
         };
+        Returns: string;
+      };
+      create_virtual_account: {
+        Args: { p_bank_code: string; p_bill_id: string };
         Returns: string;
       };
       current_lecturer_id: { Args: Record<PropertyKey, never>; Returns: string };
@@ -1949,13 +2265,43 @@ export type Database = {
       };
       is_enrolled: { Args: { p_class_id: string }; Returns: boolean };
       is_localized: { Args: { value: Json }; Returns: boolean };
+      is_parent_of: { Args: { p_student_id: string }; Returns: boolean };
       is_public_demo_account: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };
+      is_waiting_to_graduate: {
+        Args: { p_student_id: string };
+        Returns: boolean;
+      };
+      issue_bill: {
+        Args: {
+          p_amount: number;
+          p_due_at: string;
+          p_is_demo: boolean;
+          p_kind: Database["public"]["Enums"]["bill_kind"];
+          p_quantity: number;
+          p_semester_id: string;
+          p_student_id: string;
+        };
+        Returns: boolean;
+      };
+      issue_registration_bills: {
+        Args: { p_semester_id: string; p_study_program_id?: string };
+        Returns: number;
+      };
       lecture_absences: {
         Args: { p_class_id: string; p_student_id: string };
         Returns: number;
+      };
+      link_parent: {
+        Args: {
+          p_full_name?: string;
+          p_parent_profile_id?: string;
+          p_relationship: string;
+          p_student_id: string;
+        };
+        Returns: string;
       };
       lock_gradable_class: {
         Args: { p_class_id: string };
@@ -2065,8 +2411,46 @@ export type Database = {
           study_program_id: string;
         }[];
       };
+      my_children: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          full_name: string;
+          nim: string;
+          program: Json;
+          relationship: string;
+          status: Database["public"]["Enums"]["student_status"];
+          student_id: string;
+        }[];
+      };
+      my_parents: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          full_name: string;
+          relationship: string;
+        }[];
+      };
       notify_class: {
         Args: { p_class_id: string; p_message_key: string; p_params: Json };
+        Returns: undefined;
+      };
+      notify_family: {
+        Args: {
+          p_is_demo: boolean;
+          p_message_key: string;
+          p_page: string;
+          p_params: Json;
+          p_student_id: string;
+        };
+        Returns: undefined;
+      };
+      notify_parents: {
+        Args: {
+          p_is_demo: boolean;
+          p_message_key: string;
+          p_page: string;
+          p_params: Json;
+          p_student_id: string;
+        };
         Returns: undefined;
       };
       notify_person: {
@@ -2139,6 +2523,10 @@ export type Database = {
       remind_student: {
         Args: { p_class_id: string; p_note: string; p_student_id: string };
         Returns: undefined;
+      };
+      remind_unpaid_bills: {
+        Args: { p_study_program_id?: string };
+        Returns: number;
       };
       reopen_grades: {
         Args: { p_class_id: string; p_reason: string };
@@ -2318,6 +2706,10 @@ export type Database = {
         Args: { p_class_id: string; p_except_student_id?: string };
         Returns: number;
       };
+      set_bill_discount: {
+        Args: { p_amount: number; p_bill_id: string; p_description: string };
+        Returns: undefined;
+      };
       set_class_weights: {
         Args: {
           p_assignment: number;
@@ -2326,6 +2718,18 @@ export type Database = {
           p_uts: number;
         };
         Returns: undefined;
+      };
+      set_student_status: {
+        Args: {
+          p_reason: string;
+          p_status: Database["public"]["Enums"]["student_status"];
+          p_student_id: string;
+        };
+        Returns: undefined;
+      };
+      simulate_payment: {
+        Args: { p_profile_id: string; p_virtual_account_id: string };
+        Returns: string;
       };
       sks_limit: {
         Args: { p_semester_id: string; p_student_id: string };
@@ -2340,6 +2744,19 @@ export type Database = {
         Returns: {
           path: string;
           upload_id: string;
+        }[];
+      };
+      status_history: {
+        Args: { p_student_id: string };
+        Returns: {
+          academic_year: string;
+          is_active: boolean;
+          reason: string;
+          semester_id: string;
+          sks_taken: number;
+          starts_on: string;
+          status: Database["public"]["Enums"]["student_status"];
+          term: Database["public"]["Enums"]["semester_term"];
         }[];
       };
       student_identity: {
@@ -2437,6 +2854,7 @@ export type Database = {
           waiting_for_me: number;
         }[];
       };
+      unlink_parent: { Args: { p_link_id: string }; Returns: undefined };
       update_class: {
         Args: {
           p_capacity: number;
@@ -2467,6 +2885,7 @@ export type Database = {
       announcement_scope: "class" | "program" | "all";
       attendance_method: "qr" | "manual" | "leave" | "closing";
       attendance_status: "present" | "late" | "excused" | "absent";
+      bill_kind: "registration" | "sks";
       calendar_kind:
         "registration" | "krs" | "lectures" | "uts" | "uas" | "grades" | "thesis_defense" | "graduation" | "holiday";
       course_kind: "regular" | "thesis";
@@ -2602,6 +3021,7 @@ export const Constants = {
       announcement_scope: ["class", "program", "all"],
       attendance_method: ["qr", "manual", "leave", "closing"],
       attendance_status: ["present", "late", "excused", "absent"],
+      bill_kind: ["registration", "sks"],
       calendar_kind: [
         "registration",
         "krs",

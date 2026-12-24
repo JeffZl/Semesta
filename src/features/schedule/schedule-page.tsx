@@ -12,15 +12,22 @@ import { cn } from "@/lib/utils";
 import { DateRow } from "./date-row";
 import { DayTimeline } from "./day-timeline";
 import { getActiveSemester, getSchedule, withOwnStatus } from "./queries";
-import type { ScheduleRole } from "./types";
+import type { ScheduleEntry, TimetableRole } from "./types";
 import { WeekGrid } from "./week-grid";
 
 export type ScheduleSearch = Promise<{ date?: string | string[]; view?: string | string[] }>;
 
 const VIEWS = ["day", "week"] as const;
 
+type Props = {
+  role: TimetableRole;
+  searchParams: ScheduleSearch;
+  /** For parents: whose timetable it is, and where it comes from. */
+  child?: { picker: React.ReactNode; getEntries: (from: Date, to: Date) => Promise<ScheduleEntry[]> };
+};
+
 /** Phones always show one day. Tablets and desktops start with the week and can switch. */
-export async function SchedulePage({ role, searchParams }: { role: ScheduleRole; searchParams: ScheduleSearch }) {
+export async function SchedulePage({ role, searchParams, child }: Props) {
   const params = await searchParams;
   const now = new Date();
   const today = jakartaDate(now);
@@ -31,8 +38,8 @@ export async function SchedulePage({ role, searchParams }: { role: ScheduleRole;
   const t = await getTranslations("schedule");
   const format = await getFormatter();
   const [entries, semester] = await Promise.all([
-    getSchedule(atJakarta(monday, "00:00"), atJakarta(addDays(monday, 7), "00:00")).then((found) =>
-      role === "student" ? withOwnStatus(found) : found,
+    (child?.getEntries ?? getSchedule)(atJakarta(monday, "00:00"), atJakarta(addDays(monday, 7), "00:00")).then(
+      (found) => (role === "student" ? withOwnStatus(found) : found),
     ),
     getActiveSemester(),
   ]);
@@ -62,6 +69,7 @@ export async function SchedulePage({ role, searchParams }: { role: ScheduleRole;
 
   return (
     <div className="flex flex-col gap-6">
+      {child?.picker}
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h1 className="text-xl font-bold">{t("title")}</h1>

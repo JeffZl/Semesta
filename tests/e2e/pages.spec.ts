@@ -22,6 +22,9 @@ const PAGES = {
     "/student/grades?view=graduation",
     "/student/thesis",
     "/student/exams",
+    "/student/status",
+    "/student/payments",
+    "/student/profile",
     "/student/notifications",
   ],
   finalStudent: ["/student", "/student/thesis", "/student/grades?view=graduation"],
@@ -32,9 +35,22 @@ const PAGES = {
     "/lecturer/guidance",
     "/lecturer/classes",
     "/lecturer/leave",
+    "/lecturer/profile",
     "/lecturer/notifications",
   ],
-  parent: ["/parent", "/parent/calendar", "/parent/notifications"],
+  parent: [
+    "/parent",
+    "/parent/schedule",
+    "/parent/schedule?view=day",
+    "/parent/attendance",
+    "/parent/grades",
+    "/parent/grades?view=graduation",
+    "/parent/status",
+    "/parent/payments",
+    "/parent/calendar",
+    "/parent/profile",
+    "/parent/notifications",
+  ],
   owner: [
     "/admin",
     "/admin/semesters",
@@ -47,6 +63,9 @@ const PAGES = {
     "/admin/exams",
     "/admin/exams?type=uas",
     "/admin/users",
+    "/admin/status",
+    "/admin/payments",
+    "/admin/parents",
     "/admin/users?view=lecturers",
     "/admin/calendar",
     "/admin/announcements",
@@ -72,7 +91,7 @@ for (const [role, paths] of Object.entries(PAGES) as [keyof typeof PAGES, readon
           const add = page.locator("main button[aria-haspopup=dialog]").first();
           if (role === "owner" && (await add.count()) > 0) {
             await add.click();
-            await expect(page.getByRole("dialog")).toBeVisible();
+            await expect(page.locator("[role=dialog], [role=alertdialog]")).toBeVisible();
             expect(await layoutProblems(page), `${locale} dialog`).toEqual([]);
           }
         }
@@ -147,6 +166,47 @@ for (const role of ["lecturer", "admin"] as const) {
       });
   });
 }
+
+for (const role of ["parent", "admin"] as const) {
+  test.describe(`bills of a ${role}`, () => {
+    test.use({ storageState: authFile(role) });
+
+    test("fit in every language, open and paid", async ({ page }) => {
+      test.slow();
+      const paths: string[] = [];
+      for (const list of role === "admin" ? ["?view=overdue", "?view=paid"] : [""]) {
+        await page.goto(`/${role}/payments${list}`);
+        const links = page.locator(`main td a[href^='/${role}/payments/']`);
+        await expect(links.first()).toBeVisible();
+        const found = await links.evaluateAll((all) => all.map((link) => link.getAttribute("href")!));
+        paths.push(found[0]!, found.at(-1)!);
+      }
+      for (const locale of LOCALES) {
+        await chooseLanguage(page, locale);
+        for (const path of new Set(paths)) {
+          await page.goto(path);
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+          expect(await layoutProblems(page), `${locale} ${path}`).toEqual([]);
+        }
+      }
+    });
+  });
+}
+
+test.describe("dialogs of an admin", () => {
+  test.use({ storageState: authFile("admin") });
+
+  for (const path of ["/admin/status", "/admin/parents"])
+    test(`${path} fits with its dialog`, async ({ page }) => {
+      for (const locale of LOCALES) {
+        await chooseLanguage(page, locale);
+        await page.goto(path);
+        await page.locator("main button[aria-haspopup=dialog]").last().click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        expect(await layoutProblems(page), locale).toEqual([]);
+      }
+    });
+});
 
 test.describe("student schedule", () => {
   test.use({ storageState: authFile("student") });

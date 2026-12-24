@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Codes from the forms and from save_krs_draft, submit_krs, and review_krs. */
+/** Codes from the forms and from save_krs_draft, submit_krs, and review_krs, and from the check of the registration fee. */
 export const KRS_ERRORS = [
   "krs_closed",
   "krs_empty",
@@ -14,6 +14,8 @@ export const KRS_ERRORS = [
   "clash",
   "class_full",
   "over_limit",
+  "bill_overdue",
+  "registration_unpaid",
   "not_submitted",
   "note_required",
   "not_allowed",

@@ -43,6 +43,15 @@ export async function removeTestRows(server: SupabaseClient<Database>, codePatte
   }
   check(await server.from("file_uploads").delete().in("profile_id", profiles));
   const students = await idsOf(server.from("students").select("id").in("study_program_id", programs));
+  // Parents that a test added through link_parent have no test email.
+  const links = await server.from("parent_links").select("parent_profile_id").in("student_id", students);
+  if (links.error) throw new Error(links.error.message);
+  const parents = links.data.map((row) => row.parent_profile_id);
+  check(await server.from("parent_links").delete().in("student_id", students));
+  check(await server.from("profiles").delete().in("id", parents).like("email", "ortu-%").eq("is_demo", false));
+  check(await server.from("student_semesters").delete().in("student_id", students));
+  // Lines, numbers, and payments go with the bill.
+  check(await server.from("bills").delete().in("student_id", students));
   // Supervisors, meetings, and defenses go with the thesis.
   check(await server.from("theses").delete().in("student_id", students));
   const krs = await idsOf(server.from("krs").select("id").in("student_id", students));

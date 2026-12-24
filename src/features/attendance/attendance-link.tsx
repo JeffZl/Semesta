@@ -6,12 +6,12 @@ import { useTranslations } from "next-intl";
 
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
-import type { ScheduleEntry, ScheduleRole } from "@/features/schedule/types";
+import type { ScheduleEntry, TimetableRole } from "@/features/schedule/types";
 import { canOpenAttendance } from "@/lib/academic/attendance";
 
 import { OpenButton } from "./open-button";
 
-type Props = { entry: ScheduleEntry; role: ScheduleRole; now: Date };
+type Props = { entry: ScheduleEntry; role: TimetableRole; now: Date };
 
 /** On a timetable: "Mulai Presensi" for the lecturer, and "Scan" or the own status for the student. */
 export function AttendanceLink({ entry, role, now }: Props) {
@@ -20,9 +20,9 @@ export function AttendanceLink({ entry, role, now }: Props) {
   const isEnded = now.getTime() >= Date.parse(entry.endsAt);
   if (entry.isCancelled) return null;
 
-  if (role === "student") {
+  if (role !== "lecturer") {
     if (entry.ownStatus) return <StatusBadge status={`attendance.${entry.ownStatus}`} className="self-start" />;
-    if (entry.attendance !== "open" || isEnded) return null;
+    if (role === "parent" || entry.attendance !== "open" || isEnded) return null;
     return (
       <Button asChild className="self-start">
         <Link href="/student/scan">

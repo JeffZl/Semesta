@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
+import { getKrsFeeNotice } from "@/features/payments/bill-parts";
 import { FULL_DATE } from "@/i18n/formats";
 
 import { ChosenClasses } from "./chosen-classes";
@@ -34,6 +35,7 @@ export async function KrsPage({ profileId }: { profileId: string }) {
   const lastDay = format.dateTime(new Date(Date.parse(semester.krs_closes_at) - 1), FULL_DATE);
   const canEdit =
     isOpen && student.status === "active" && (!krs || krs.status === "draft" || krs.status === "rejected");
+  const feeNotice = canEdit ? await getKrsFeeNotice(student.id, semester.id) : null;
   const chosen = offer.filter(({ id }) => krs?.classIds.includes(id));
 
   return (
@@ -72,6 +74,8 @@ export async function KrsPage({ profileId }: { profileId: string }) {
         </div>
       ) : null}
 
+      {feeNotice}
+
       {student.status !== "active" ? (
         <p>{t("notActive")}</p>
       ) : canEdit ? (
@@ -83,6 +87,7 @@ export async function KrsPage({ profileId }: { profileId: string }) {
             limit={limit}
             chosenIds={krs?.classIds ?? []}
             advisorName={advisorName}
+            isBlocked={feeNotice !== null}
           />
         ) : (
           <p className="text-muted-foreground">{t("noClasses")}</p>

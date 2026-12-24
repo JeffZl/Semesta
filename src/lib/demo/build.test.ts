@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { billStatus, billTotal, krsBlock, needsAttention } from "@/lib/academic/bills";
 import { jakartaDate, weekdayOf } from "@/lib/academic/dates";
 import {
   bestAttempts,
@@ -696,5 +697,105 @@ describe("exams", () => {
     expect(open("uas").every((row) => row.uts_score !== null && row.uas_score === null && row.points === null)).toBe(
       true,
     );
+  });
+});
+
+describe.each(cases)("status, bills, and parents in the $period period on $name", ({ moment, period }) => {
+  const data = build(moment, period);
+  const now = new Date(moment);
+  const active = activeOf(data);
+  const itemsOf = (billId: string) => data.bill_items.filter((row) => row.bill_id === billId);
+  const billsOf = (studentId: string) =>
+    data.bills
+      .filter((row) => row.student_id === studentId)
+      .map((row) => ({ ...row, semesterId: row.semester_id, dueAt: row.due_at, paidAt: row.paid_at }));
+
+  it("gives every student a status for each earlier semester, and one now with an approved KRS", () => {
+    const keys = data.student_semesters.map((row) => `${row.student_id} ${row.semester_id}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    const semesters = new Map(data.semesters.map((row) => [row.id, row]));
+    for (const student of data.students) {
+      const rows = data.student_semesters.filter((row) => row.student_id === student.id);
+      const first = data.semesters.filter((row) => Number(row.academic_year.slice(0, 4)) >= student.entry_year);
+      expect(rows.filter((row) => row.semester_id !== active.id)).toHaveLength(
+        first.filter((row) => row.starts_on < active.starts_on).length,
+      );
+      const current = rows.find((row) => row.semester_id === active.id);
+      const isApproved = data.krs.some((row) => row.student_id === student.id && row.status === "approved");
+      expect(current?.status === "active").toBe(isApproved);
+      if (["on_leave", "inactive"].includes(student.status)) expect(current?.status).toBe(student.status);
+      for (const row of rows) expect(semesters.has(row.semester_id)).toBe(true);
+    }
+    for (const status of ["on_leave", "inactive", "graduated"]) {
+      expect(data.student_semesters.filter((row) => row.status === status)).toHaveLength(1);
+    }
+  });
+
+  it("has bills that add up, with one payment and one number for each that is paid", () => {
+    const programs = new Map(data.study_programs.map((row) => [row.id, row]));
+    const students = new Map(data.students.map((row) => [row.id, row]));
+    const classes = new Map(data.classes.map((row) => [row.id, row]));
+    const courses = new Map(data.courses.map((row) => [row.id, row]));
+    const keys = data.bills.map((row) => `${row.student_id} ${row.semester_id} ${row.kind}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    for (const bill of data.bills) {
+      const items = itemsOf(bill.id);
+      const program = programs.get(students.get(bill.student_id)!.study_program_id)!;
+      const sks = data.enrollments
+        .filter((row) => row.student_id === bill.student_id)
+        .map((row) => classes.get(row.class_id)!)
+        .filter((row) => row.semester_id === bill.semester_id)
+        .reduce((sum, row) => sum + courses.get(row.course_id)!.sks, 0);
+      const fee = bill.kind === "sks" ? sks * program.fee_per_sks : program.registration_fee;
+      expect(items.find((row) => row.kind === bill.kind)?.amount).toBe(fee);
+      const payments = data.payments.filter((row) => row.bill_id === bill.id);
+      expect(payments).toHaveLength(bill.paid_at ? 1 : 0);
+      expect(bill.created_at <= now.toISOString()).toBe(true);
+      if (!bill.paid_at) continue;
+      expect(payments[0]).toMatchObject({ amount: billTotal(items), paid_at: bill.paid_at });
+      expect(bill.paid_at >= bill.created_at && bill.paid_at <= now.toISOString()).toBe(true);
+      const account = data.virtual_accounts.find((row) => row.id === payments[0]!.virtual_account_id)!;
+      expect(account.bill_id).toBe(bill.id);
+      expect(account.expires_at > bill.paid_at).toBe(true);
+    }
+    for (const { number } of data.virtual_accounts) expect(number).toMatch(/^0000\d{12}$/);
+    for (const values of [
+      data.virtual_accounts.map(({ number }) => number),
+      data.payments.map((row) => row.receipt_number),
+    ]) {
+      expect(new Set(values).size).toBe(values.length);
+    }
+  });
+
+  it("leaves the demo student one bill to pay within a week, and one other student an overdue one", () => {
+    const own = billsOf(studentOf(data, accounts.student).id);
+    const open = own.filter((bill) => !bill.paidAt);
+    expect(open).toHaveLength(1);
+    expect(open[0]!.kind).toBe(period === "krs" ? "registration" : "sks");
+    expect(billStatus(open[0]!, now)).toBe("unpaid");
+    expect(needsAttention(open[0]!, now)).toBe(true);
+    const overdue = data.bills.filter(
+      (row) => billStatus({ dueAt: row.due_at, paidAt: row.paid_at }, now) === "overdue",
+    );
+    expect(new Set(overdue.map((row) => row.student_id)).size).toBe(1);
+  });
+
+  it("has no KRS from a student who could not send it yet", () => {
+    for (const krs of data.krs.filter(({ status }) => status !== "draft")) {
+      expect(krsBlock(billsOf(krs.student_id), active.id, new Date(krs.submitted_at!))).toBeNull();
+    }
+    const demo = krsBlock(billsOf(studentOf(data, accounts.student).id), active.id, now);
+    expect(demo).toBe(period === "krs" ? "registration_unpaid" : null);
+  });
+
+  it("links the demo parent to two children of different years, who share the family name", () => {
+    const children = data.parent_links
+      .filter((row) => row.parent_profile_id === accounts.parent)
+      .map((row) => data.students.find(({ id }) => id === row.student_id)!);
+    expect(children).toHaveLength(2);
+    expect(children[0]!.profile_id).toBe(accounts.student);
+    expect(children[1]!.entry_year).toBeGreaterThan(children[0]!.entry_year);
+    expect(data.profiles.find(({ id }) => id === children[1]!.profile_id)?.full_name).toBe("Dinda Pratama");
+    expect(data.profiles.filter(({ role }) => role === "parent")).toHaveLength(6);
   });
 });

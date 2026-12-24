@@ -1,5 +1,7 @@
+import { cookies } from "next/headers";
 import { z } from "zod";
 
+import { CHILD_COOKIE, CHILD_COOKIE_OPTIONS } from "@/features/parents/child-cookie";
 import { getProfile } from "@/lib/auth/session";
 import { homePath } from "@/lib/auth/roles";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -21,7 +23,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const { error } = await supabase.from("notifications").update({ read_at: new Date().toISOString() }).eq("id", id);
     if (error) console.error("Could not mark a notification as read:", error.message);
   }
-  // Only pages of this site, whatever the row says.
   const target = new URL(data.href ?? home, request.url);
+  // A message about another child also changes which child the pages show.
+  const child = z.uuid().safeParse(target.searchParams.get("child"));
+  if (profile.role === "parent" && child.success) {
+    (await cookies()).set(CHILD_COOKIE, child.data, CHILD_COOKIE_OPTIONS);
+    target.searchParams.delete("child");
+  }
+  // Only pages of this site, whatever the row says.
   return go(target.origin === new URL(request.url).origin ? `${target.pathname}${target.search}` : home);
 }

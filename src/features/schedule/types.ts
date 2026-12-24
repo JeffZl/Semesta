@@ -28,3 +28,5 @@ export type ScheduleEntry = {
 
 /** The roles with their own timetable. */
 export type ScheduleRole = "student" | "lecturer";
+/** Parents see the same timetable, but there is no page behind a session for them. */
+export type TimetableRole = ScheduleRole | "parent";

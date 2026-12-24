@@ -7,6 +7,12 @@ export type DemoAccount = { key: DemoKey; email: string; role: Role; fullName: s
 
 export const DEMO_ACCOUNTS = accounts as readonly DemoAccount[];
 
-/** Accounts with a login button. Add "parent" in Phase 8, when its pages exist. */
-export const DEMO_LOGINS = ["student", "finalStudent", "lecturer", "admin"] as const satisfies readonly DemoKey[];
+/** Accounts with a login button, in this order. */
+export const DEMO_LOGINS = [
+  "student",
+  "finalStudent",
+  "parent",
+  "lecturer",
+  "admin",
+] as const satisfies readonly DemoKey[];
 export type DemoLogin = (typeof DEMO_LOGINS)[number];

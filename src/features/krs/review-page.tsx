@@ -20,6 +20,7 @@ type Props = { studentId: string; role: "lecturer" | "admin"; listPath: string }
 export async function ReviewPage({ studentId, role, listPath }: Props) {
   const t = await getTranslations("krs.review");
   const grades = await getTranslations("grades");
+  const status = await getTranslations("studentStatus");
   const format = await getFormatter();
   const data = await getStudentKrs(studentId);
   if (!data) notFound();
@@ -59,6 +60,11 @@ export async function ReviewPage({ studentId, role, listPath }: Props) {
         <Button asChild variant="outline" className="self-start">
           <Link href={role === "admin" ? `/admin/users/${student.id}` : `/lecturer/guidance/${student.id}/grades`}>
             {grades("open")}
+          </Link>
+        </Button>
+        <Button asChild variant="outline" className="self-start">
+          <Link href={role === "admin" ? `/admin/status/${student.id}` : `/lecturer/guidance/${student.id}/status`}>
+            {status("open")}
           </Link>
         </Button>
       </section>

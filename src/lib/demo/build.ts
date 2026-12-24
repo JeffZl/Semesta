@@ -17,6 +17,7 @@ import { buildAttendance } from "./attendance";
 import { holidaysBetween, KRS_OPENS_DAYS_BEFORE, semesterCalendar } from "./calendar";
 import { COURSES, FACULTIES, OFFERINGS, PROGRAMS, THESIS_COURSE, type FacultyKey, type ProgramKey } from "./curriculum";
 import { buildExams } from "./exams";
+import { buildFinance } from "./finance";
 import { buildHistory, type Cohort } from "./history";
 import { buildLearning, type DemoAccounts, type LearningClass } from "./learning";
 import { pickNames } from "./names";
@@ -40,6 +41,7 @@ const ROOMS: Record<FacultyKey, readonly string[]> = {
 };
 /** 80 students in total. */
 const COHORT = { main: 20, lower: 7, final: 2, thesis: STORIES.length, SI: 14, MN: 13, AK: 13 };
+const SIBLING_NAME = "Dinda Pratama";
 const FINAL_YEARS_AGO = 3;
 /** They finished every other course, and only the thesis is left. */
 const THESIS_YEARS_AGO = 4;
@@ -188,14 +190,14 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   const profiles: {
     id: string;
     auth_user_id: null;
-    role: "student" | "lecturer";
+    role: "student" | "lecturer" | "parent";
     full_name: string;
     email: string;
     avatar_url: null;
     is_owner: false;
     is_demo_account: false;
   }[] = [];
-  const addProfile = (role: "student" | "lecturer", fullName: string, emailName: string) => {
+  const addProfile = (role: "student" | "lecturer" | "parent", fullName: string, emailName: string) => {
     const id = random.id();
     profiles.push({
       id,
@@ -273,6 +275,10 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   cohorts.MN.at(-1)!.status = "inactive";
   cohorts.thesis.at(-1)!.status = "graduated";
   const students = Object.values(cohorts).flat();
+  // The demo parent has two children here. The younger one gets the family name.
+  const sibling = cohorts.lower[0]!;
+  profiles.find(({ id }) => id === sibling.profile_id)!.full_name = SIBLING_NAME;
+  const debtor = cohorts.SI[0]!;
   const demoStudent = cohorts.main[0]!;
   // An advisee of the demo lecturer with an IPS below 2.00, who may take only 15 SKS now.
   const struggling = cohorts.main[6]!;
@@ -532,7 +538,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   const krsStatusOf = (student: (typeof students)[number]): KrsStatus | null => {
     if (period !== "krs") return "approved";
     const position = cohorts.main.indexOf(student);
-    if (student === demoStudent || cohorts.final.includes(student)) return "draft";
+    if (student === demoStudent || student === debtor || cohorts.final.includes(student)) return "draft";
     // These fill section B of the main class.
     if (position >= half) return position % 2 === 0 ? "approved" : "submitted";
     if (position >= 1) return KRS_OF_ADVISEES[position - 1]!;
@@ -685,6 +691,32 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     demoLecturerId: demoLecturer.id,
   });
 
+  const finance = buildFinance({
+    random,
+    now,
+    period,
+    accounts,
+    semesters,
+    activeSemester,
+    programs: study_programs,
+    courses,
+    classes,
+    sessions: class_sessions,
+    enrollments,
+    attendance: attendance.attendance,
+    krs,
+    students,
+    demoStudent,
+    finalStudent: cohorts.final[0]!,
+    sibling,
+    debtor,
+    // They have nothing left to take.
+    waiting: cohorts.thesis.at(-FINISHED_STORIES)!,
+    nameOf: (profileId) =>
+      nameOf.get(profileId) ?? DEMO_ACCOUNTS.find(({ key }) => accounts[key] === profileId)!.fullName,
+    addParent: (fullName, emailName) => addProfile("parent", fullName, emailName),
+  });
+
   return {
     faculties,
     study_programs,
@@ -711,7 +743,18 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     thesis_guidance_logs: theses.thesis_guidance_logs,
     thesis_defenses: theses.thesis_defenses,
     thesis_scores: theses.thesis_scores,
-    notifications: [...learning.notifications, ...attendance.notifications, ...theses.notifications],
+    student_semesters: finance.student_semesters,
+    bills: finance.bills,
+    bill_items: finance.bill_items,
+    virtual_accounts: finance.virtual_accounts,
+    payments: finance.payments,
+    parent_links: finance.parent_links,
+    notifications: [
+      ...learning.notifications,
+      ...attendance.notifications,
+      ...theses.notifications,
+      ...finance.notifications,
+    ],
   };
 }
 

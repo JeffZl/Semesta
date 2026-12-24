@@ -101,6 +101,14 @@
       "waiting": "Not ready",
       "ready": "Ready to graduate",
       "graduated": "Graduated"
+    },
+    "student": {
+      "active": "Active",
+      "on_leave": "On leave",
+      "inactive": "Inactive",
+      "graduated": "Graduated",
+      "withdrawn": "Withdrawn",
+      "pending": "Not set yet"
     }
   },
   "nav": {
@@ -339,7 +347,9 @@
       "note_required": "Write a reason, so the student knows what to change.",
       "not_allowed": "This account may not do this.",
       "unavailable": "The change was not saved. Try again in a moment.",
-      "inClass": "{course}: {message}"
+      "inClass": "{course}: {message}",
+      "bill_overdue": "A bill from an earlier semester is overdue. Pay it first on the Payments page.",
+      "registration_unpaid": "The registration fee of this semester is not paid. Pay it first on the Payments page."
     },
     "learning": {
       "title_required": "Write a title of at most 200 characters.",
@@ -440,6 +450,38 @@
       "not_ready": "Not every graduation requirement is met. Reload the page.",
       "not_allowed": "This account may not do this.",
       "unavailable": "The change was not saved. Try again in a moment."
+    },
+    "payments": {
+      "unavailable": "The change was not saved. Try again in a moment.",
+      "demo_row_protected": "The shared demo accounts cannot change this.",
+      "not_allowed": "This account is not allowed to do this.",
+      "bank_required": "Choose a bank first.",
+      "already_paid": "This bill is already paid. Reload the page to see the receipt.",
+      "number_expired": "This number is no longer valid. Create a new one.",
+      "invalid_amount": "Enter a whole number that is not larger than the fee.",
+      "description_required": "Enter the name of the discount, for example Merit scholarship.",
+      "demo_off": "Simulated payments only work in demo mode.",
+      "not_found": "This bill no longer exists. Reload the page."
+    },
+    "status": {
+      "unavailable": "The change was not saved. Try again in a moment.",
+      "demo_row_protected": "The shared demo accounts cannot change this.",
+      "not_allowed": "This account is not allowed to do this.",
+      "reason_required": "Enter a reason of at most 300 characters.",
+      "has_krs": "This student has an approved KRS, so the status cannot be Inactive.",
+      "krs_open": "The KRS period is still open. Wait until it is over.",
+      "no_semester": "There is no active semester. Choose one on the Semesters page."
+    },
+    "parents": {
+      "unavailable": "The change was not saved. Try again in a moment.",
+      "demo_row_protected": "The shared demo accounts cannot change this.",
+      "not_allowed": "This account is not allowed to do this.",
+      "student_required": "Choose a student.",
+      "relationship_required": "Choose the relationship.",
+      "parent_required": "Choose a parent from the list, or add a new one.",
+      "name_required": "Enter the name of the parent.",
+      "already_linked": "This parent is already linked to that student.",
+      "not_found": "This link no longer exists. Reload the page."
     }
   },
   "notReady": {
@@ -631,8 +673,7 @@
       "lecturers": "Lecturers",
       "classes": "Classes this semester",
       "sessions": "Sessions today"
-    },
-    "parentSoon": "Your child's schedule, attendance, grades, and bills will appear here once the parent pages are built."
+    }
   },
   "admin": {
     "add": {
@@ -701,13 +742,6 @@
     "courseKinds": {
       "regular": "Regular course",
       "thesis": "Thesis"
-    },
-    "studentStatus": {
-      "active": "Active",
-      "on_leave": "On leave",
-      "inactive": "Inactive",
-      "graduated": "Graduated",
-      "withdrawn": "Withdrawn"
     },
     "columns": {
       "name": "Name",
@@ -1136,7 +1170,14 @@
       "revisions_confirmed": "Your revisions were confirmed. Upload the final file.",
       "thesis_final": "{student} uploaded the final thesis file.",
       "thesis_graded": "Your thesis grade is published: {letter}.",
-      "graduated": "Congratulations, you have graduated."
+      "graduated": "Congratulations, you have graduated.",
+      "status_changed": "Your enrollment status is now: {status}.",
+      "bill_issued": "The {kind, select, registration {registration fee} other {SKS fee}} bill is ready. Pay it by {day}.",
+      "bill_due": "The {kind, select, registration {registration fee} other {SKS fee}} is not paid yet. It is due by {day}.",
+      "child_bill_issued": "The {kind, select, registration {registration fee} other {SKS fee}} bill for {student} is ready. Pay it by {day}.",
+      "child_bill_due": "The {kind, select, registration {registration fee} other {SKS fee}} for {student} is not paid yet. It is due by {day}.",
+      "child_grades_published": "The final grade of {student} for {course} is published.",
+      "child_absences": "{student} has been absent {number} times in {course}. The limit is 3."
     }
   },
   "attendance": {
@@ -1743,7 +1784,8 @@
       "krs": "KRS (Course Registration)",
       "bill": "Bill",
       "assignment": "Assignments",
-      "leave": "Leave"
+      "leave": "Leave",
+      "student": "Student status"
     },
     "colors": {
       "title": "Colors",
@@ -1776,5 +1818,183 @@
       "destructive": "Reject KRS",
       "disabled": "KRS closed"
     }
+  },
+  "studentStatus": {
+    "title": "Enrollment status",
+    "ofStudent": "Enrollment status of {name}",
+    "open": "Open enrollment status",
+    "empty": "Every semester since the first one will appear here.",
+    "noStudent": "This account has no student record yet. Contact an admin.",
+    "number": "Semester number {number}",
+    "noKrs": "No approved KRS.",
+    "columns": {
+      "semester": "Semester",
+      "status": "Status",
+      "taken": "SKS taken",
+      "passed": "SKS passed"
+    },
+    "chart": {
+      "title": "IPS and IPK",
+      "empty": "The chart appears once two semesters have grades.",
+      "summary": "The highest IPS was {best} in {bestSemester}. The lowest was {lowest} in {lowestSemester}.",
+      "ips": "IPS of that semester",
+      "ipk": "IPK up to that semester",
+      "point": "{semester}: {name} {value}",
+      "axis": "Semester number"
+    },
+    "admin": {
+      "noSemester": "There is no active semester yet.",
+      "filter": "Filter by status",
+      "all": "All students ({count})",
+      "option": "{status} ({count})",
+      "change": "Change status",
+      "changeOne": "Change the status of {name}",
+      "changeBody": "This applies to the active semester. The student is notified.",
+      "save": "Save status",
+      "status": "Status",
+      "reason": "Reason",
+      "reasonHint": "Only Active needs no reason. Parents and the advisor can read it too.",
+      "close": "Close the KRS period",
+      "closeTitle": "Close the KRS period?",
+      "closeBody": "Every active student without an approved KRS becomes Inactive for this semester. Students who only wait for graduation do not change.",
+      "closed": "{count, plural, =0 {No status changed.} one {# student is now Inactive.} other {# students are now Inactive.}}"
+    }
+  },
+  "bills": {
+    "simulated": "Every payment here is simulated. No money moves.",
+    "open": "To pay",
+    "paid": "Paid",
+    "nothingOpen": "There is nothing to pay.",
+    "nothingPaid": "Paid bills and their receipts will appear here.",
+    "back": "Back to payments",
+    "kinds": {
+      "registration": "Registration fee",
+      "sks": "SKS fee"
+    },
+    "items": {
+      "registration": "Semester registration fee",
+      "sks": "{count} SKS x {fee}"
+    },
+    "dueOn": "Due by {date}",
+    "paidOn": "Paid on {date}",
+    "payAction": "Pay the bill",
+    "payOne": "Pay the bill: {bill}",
+    "receiptAction": "See the receipt",
+    "receiptOf": "See the receipt: {bill}",
+    "lines": "Details",
+    "total": "Total",
+    "nothingToPay": "The discount covers this bill, so there is nothing to pay.",
+    "columns": {
+      "bill": "Bill",
+      "date": "Date",
+      "status": "Status",
+      "amount": "Amount",
+      "action": "Actions",
+      "student": "Student",
+      "item": "Item"
+    },
+    "banks": {
+      "A": "Bank Demo A",
+      "B": "Bank Demo B"
+    },
+    "pay": {
+      "title": "Pay the bill",
+      "intro": "Choose a bank to get a dummy virtual account number. It is valid for 24 hours.",
+      "expired": "The old number is no longer valid. Create a new one to pay.",
+      "chooseBank": "Choose a bank",
+      "create": "Create a virtual account number",
+      "number": "Virtual account number",
+      "numberAt": "Virtual account number at {bank}",
+      "notReal": "DEMO - not a real number, do not transfer",
+      "amount": "Amount",
+      "validFor": "Valid for",
+      "explain": "At a real university you would pay through your bank. In this demo, press the button below to pretend you did.",
+      "simulate": "Simulate the payment",
+      "paying": "Processing...",
+      "change": "Change the bank"
+    },
+    "receipt": {
+      "title": "Payment receipt",
+      "number": "Receipt number",
+      "paidAt": "Paid at",
+      "bank": "Bank",
+      "total": "Amount paid",
+      "note": "This payment is simulated. No money moved."
+    },
+    "krs": {
+      "bill_overdue": "A bill of {amount} from an earlier semester is overdue. Pay it first, then you can submit your KRS. Your choices stay saved.",
+      "registration_unpaid": "Pay the registration fee of {amount} first, then you can submit your KRS. You can already choose classes.",
+      "notIssued": "The registration bill for this semester is not issued yet, so the KRS cannot be submitted. Contact an admin."
+    },
+    "discount": {
+      "add": "Add a discount",
+      "change": "Change the discount",
+      "save": "Save the discount",
+      "description": "Name of the discount",
+      "descriptionHint": "For example: Merit scholarship.",
+      "amount": "Amount (Rp)",
+      "amountHint": "Leave empty to remove the discount."
+    },
+    "admin": {
+      "debtors": "{count, plural, =0 {Every student has paid.} one {# student has not paid.} other {# students have not paid.}}",
+      "issue": "Issue registration bills",
+      "issueHint": "For every active student without a registration bill for this semester.",
+      "issued": "{count, plural, =0 {Every active student already has a bill.} one {# new bill issued.} other {# new bills issued.}}",
+      "remind": "Remind who has not paid",
+      "remindHint": "For bills that are overdue or due within 7 days. At most once a day.",
+      "reminded": "{count, plural, =0 {There were no new reminders to send.} one {# reminder sent.} other {# reminders sent.}}",
+      "filter": "Filter by status",
+      "all": "All bills ({count})",
+      "option": "{status} ({count})",
+      "found": "{count, plural, one {# bill} other {# bills}}",
+      "empty": "There are no bills yet. Issue the registration bills to start.",
+      "open": "Open the bill",
+      "openOne": "Open the bill: {bill}, {name}"
+    }
+  },
+  "parents": {
+    "pick": "Choose a child",
+    "noChild": "This account is not linked to a student yet. Ask an admin to link it.",
+    "noClasses": "There are no classes in this semester yet.",
+    "attendanceHint": "The limit is 3 absences out of 14 lectures to sit the UAS. Approved leave does not count.",
+    "noUas": "Cannot sit the UAS",
+    "openAttendance": "Open attendance",
+    "latestGrades": "Latest grades",
+    "latestLine": "{semester}, IPS {ips}",
+    "noGrades": "Grades appear here once the lecturers publish them.",
+    "relationships": {
+      "father": "Father",
+      "mother": "Mother",
+      "guardian": "Guardian"
+    },
+    "admin": {
+      "intro": "Parents can see the schedule, attendance, grades, and bills of their child. Students see who is linked to them.",
+      "link": "Link a parent",
+      "student": "Student",
+      "studentOption": "{name} ({nim})",
+      "relationship": "Relationship",
+      "parent": "Parent",
+      "choose": "Choose",
+      "newParent": "A new parent",
+      "name": "Name of the parent",
+      "nameHint": "Use a made-up name. A new person cannot sign in yet.",
+      "unlink": "Unlink",
+      "unlinkOne": "Unlink {parent} from {student}",
+      "unlinkBody": "This parent can no longer see the student. Their notifications about the student are removed too.",
+      "empty": "No parent is linked yet. Link the first one."
+    }
+  },
+  "profile": {
+    "name": "Name",
+    "email": "Email",
+    "entryYear": "Year of entry",
+    "status": "Status",
+    "noAdvisor": "None yet",
+    "changeHint": "Is something wrong? Only an admin can change this.",
+    "parents": "Linked parents",
+    "parentsHint": "They can see your schedule, attendance, published grades, enrollment status, and bills. They cannot see your files, feedback from lecturers, or your reasons for leave.",
+    "noParents": "No parent is linked to you.",
+    "children": "Linked children",
+    "noChildren": "No student is linked yet. Contact an admin."
   }
 }

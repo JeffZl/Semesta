@@ -175,6 +175,17 @@ beforeAll(async () => {
           return { enrollment_id: enrollment[key], final_score: past!, letter, points };
         }),
       ),
+    // Without the registration fee nobody can submit. tests/db/finance.test.ts covers that.
+    () =>
+      server.from("bills").insert(
+        [id.first, id.second].map((student) => ({
+          student_id: student,
+          semester_id: id.now,
+          kind: "registration" as const,
+          due_at: at(HOUR),
+          paid_at: at(-HOUR),
+        })),
+      ),
   ]);
 });
 
@@ -188,6 +199,7 @@ beforeEach(async () => {
   await server.from("krs_items").delete().in("krs_id", krs);
   await server.from("krs").delete().in("id", krs);
   await server.from("enrollments").delete().in("class_id", Object.values(klass));
+  await server.from("bills").delete().in("student_id", [id.first, id.second]).eq("kind", "sks");
   await server
     .from("notifications")
     .delete()
@@ -322,7 +334,8 @@ describe("review_krs", () => {
         .in("class_id", Object.values(klass)),
     );
     expect(enrolled.map((row) => row.class_id).sort()).toEqual([klass.next, klass.failed].sort());
-    expect(must(await first.client.from("notifications").select("message_key"))).toEqual([
+    expect(must(await first.client.from("notifications").select("message_key").order("message_key"))).toEqual([
+      { message_key: "bill_issued" },
       { message_key: "krs_approved" },
     ]);
     expect((await review(advisor, krsId, "rejected", "x")).error?.message).toBe("not_submitted");

@@ -2,15 +2,23 @@ import { getRecord } from "@/features/records/queries";
 import { renderRecordPdf } from "@/features/records/record-pdf";
 import { paperText } from "@/features/records/text";
 import { getProfile } from "@/lib/auth/session";
+import { getStatusHistory } from "@/features/status/queries";
+import { statusPaper } from "@/features/status/text";
 import { pdfResponse } from "@/lib/pdf/paper";
+import { renderTablePaper } from "@/lib/pdf/table-paper";
 
 type Params = Promise<{ studentId: string; paper: string }>;
 const refuse = (code: string, status: number) => Response.json({ code }, { status });
 
-/** A KHS or transcript as a PDF, in the visitor's language. The database decides who may see the student. */
+/** A KHS, transcript, or Status Kuliah as a PDF, in the visitor's language. The database decides who may see the student. */
 export async function GET(request: Request, { params }: { params: Params }) {
   if (!(await getProfile())) return refuse("not_allowed", 401);
   const { studentId, paper } = await params;
+  if (paper === "status") {
+    const history = await getStatusHistory(studentId);
+    if (!history || history.rows.length === 0) return refuse("not_found", 404);
+    return pdfResponse(await renderTablePaper(await statusPaper(history)), `semesta-status-${history.student.nim}.pdf`);
+  }
   if (paper !== "khs" && paper !== "transcript") return refuse("not_found", 404);
 
   const record = await getRecord(studentId);

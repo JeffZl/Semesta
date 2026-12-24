@@ -23,6 +23,16 @@ async function replaceData(page: Page, button: string) {
   return sent;
 }
 
+/** On the page of an open bill: a dummy number, then the simulated payment. */
+async function payBill(page: Page, bank: "Bank Demo A" | "Bank Demo B") {
+  await page.getByRole("radio", { name: bank }).check();
+  await page.getByRole("button", { name: "Buat nomor virtual account" }).click();
+  await expect(page.getByText(/^0000( \d{4}){3}$/)).toBeVisible();
+  await expect(page.getByText("DEMO - bukan nomor asli, jangan transfer")).toBeVisible();
+  await page.getByRole("button", { name: "Simulasikan Pembayaran" }).click();
+  await expect(page.getByRole("heading", { name: "Kuitansi Pembayaran" })).toBeVisible();
+}
+
 test("only the owner can replace the data, even by copying the owner's request", async ({ browser }) => {
   // Three times new data, each a few seconds, and the first pages still have to compile.
   test.slow();
@@ -1045,6 +1055,144 @@ test("a thesis goes from the title to the grade, and an admin confirms a graduat
   await Promise.all([lecturer, writer, student, admin].map(({ context }) => context.close()));
 });
 
+test("a parent follows only the own children, and pays a bill once", async ({ browser, playwright, baseURL }) => {
+  test.slow();
+  const open = async (role: "parent" | "student" | "finalStudent" | "lecturer" | "admin") => {
+    const context = await browser.newContext({ storageState: authFile(role) });
+    return { context, page: await context.newPage() };
+  };
+  const [parent, child, other, advisor, office] = await Promise.all([
+    open("parent"),
+    open("student"),
+    open("finalStudent"),
+    open("lecturer"),
+    open("admin"),
+  ]);
+  const picker = parent.page.getByRole("combobox", { name: "Pilih anak" });
+  const chosen = () => picker.locator("option:checked").textContent();
+
+  await test.step("the child chosen once stays chosen, and a notification changes it", async () => {
+    await parent.page.goto("/parent");
+    expect(await chosen()).toBe("Raka Pratama");
+    await expect(parent.page.getByRole("heading", { name: "Peringatan kehadiran" })).toBeVisible();
+    await picker.selectOption({ label: "Dinda Pratama" });
+    await expect
+      .poll(async () => (await parent.context.cookies()).some(({ name }) => name === "semesta-child"))
+      .toBe(true);
+    await parent.page.goto("/parent/attendance");
+    expect(await chosen()).toBe("Dinda Pratama");
+
+    await parent.page.goto("/parent/notifications");
+    await parent.page.getByRole("link", { name: /^Raka Pratama sudah alpa/ }).click();
+    await expect(parent.page).toHaveURL(/\/parent\/attendance$/);
+    expect(await chosen()).toBe("Raka Pratama");
+  });
+
+  await test.step("nothing leads into a class or a meeting", async () => {
+    for (const path of ["/parent", "/parent/schedule", "/parent/schedule?view=day"]) {
+      await parent.page.goto(path);
+      await expect(parent.page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(parent.page.getByRole("link", { name: /Gabung|Scan/ })).toHaveCount(0);
+      expect(await parent.page.content()).not.toMatch(/meetingUrl":"http/);
+    }
+  });
+
+  await test.step("the student and the parent press pay together, and get one receipt", async () => {
+    await parent.page.goto("/parent/payments");
+    await parent.page.getByRole("link", { name: /^Bayar tagihan: Biaya SKS/ }).click();
+    await parent.page.getByRole("button", { name: "Buat nomor virtual account" }).click();
+    await expect(parent.page.getByText("Pilih salah satu bank dulu.")).toBeVisible();
+    await parent.page.getByRole("radio", { name: "Bank Demo A" }).check();
+    await parent.page.getByRole("button", { name: "Buat nomor virtual account" }).click();
+    await expect(parent.page.getByRole("timer")).toHaveText(/^23:5\d:\d{2}$/);
+    const billPath = new URL(parent.page.url()).pathname.replace("/parent/", "/student/");
+    await child.page.goto(billPath);
+
+    const pages = [parent.page, child.page];
+    await Promise.all(pages.map((page) => page.getByRole("button", { name: "Simulasikan Pembayaran" }).click()));
+    const receipts = await Promise.all(
+      pages.map(async (page) => {
+        await expect(page.getByRole("heading", { name: "Kuitansi Pembayaran" })).toBeVisible();
+        return page.getByText(/^KW-\d{8}-/).textContent();
+      }),
+    );
+    expect(receipts[0]).toBe(receipts[1]);
+
+    const pdf = (await parent.page.getByRole("link", { name: "Unduh PDF" }).getAttribute("href"))!;
+    for (const { page } of [parent, child, office]) {
+      const response = await page.request.get(pdf);
+      expect(response.status()).toBe(200);
+      expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
+    }
+    for (const { page } of [other, advisor]) expect((await page.request.get(pdf)).status()).toBe(404);
+    const visitor = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+    expect((await visitor.get(pdf)).status()).toBe(401);
+    await visitor.dispose();
+    await other.page.goto(billPath);
+    await expect(other.page.getByRole("heading", { name: "Biaya SKS" })).toHaveCount(0);
+  });
+
+  await test.step("Status Kuliah opens for the family and the advisor, and not for another student", async () => {
+    await parent.page.goto("/parent/status");
+    const pdf = (await parent.page.getByRole("link", { name: "Unduh PDF" }).getAttribute("href"))!;
+    for (const { page } of [parent, child, advisor, office]) expect((await page.request.get(pdf)).status()).toBe(200);
+    expect((await other.page.request.get(pdf)).status()).toBe(404);
+    await advisor.page.goto(`/lecturer/guidance/${pdf.split("/")[3]}/status`);
+    await expect(advisor.page.getByRole("heading", { level: 1 })).toHaveText("Status kuliah Raka Pratama");
+
+    await other.page.goto("/student/status");
+    const theirs = (await other.page.getByRole("link", { name: "Unduh PDF" }).getAttribute("href"))!;
+    for (const path of [theirs, theirs.replace(/status$/, "transcript")]) {
+      expect((await parent.page.request.get(path)).status()).toBe(404);
+    }
+  });
+
+  await test.step("an admin links a parent, and the student sees who it is", async () => {
+    await office.page.goto("/admin/parents");
+    await office.page.getByRole("button", { name: "Hubungkan orang tua" }).click();
+    const dialog = office.page.getByRole("dialog");
+    const save = dialog.getByRole("button", { name: "Hubungkan orang tua" });
+    await save.click();
+    await expect(dialog.getByText("Pilih mahasiswa.")).toBeVisible();
+    await dialog.getByLabel("Mahasiswa").selectOption({ label: "Raka Pratama (2410001)" });
+    await dialog.getByLabel("Hubungan").selectOption("guardian");
+    await dialog.getByLabel("Nama orang tua").fill("Wali Percobaan");
+    await save.click();
+    await expect(dialog).toBeHidden();
+    await child.page.goto("/student/profile");
+    await expect(child.page.getByText("Wali Percobaan")).toBeVisible();
+
+    await office.page.getByRole("button", { name: "Putuskan Wali Percobaan dari Raka Pratama" }).click();
+    await dialog.getByRole("button", { name: "Putuskan" }).click();
+    await expect(dialog).toBeHidden();
+    await child.page.reload();
+    await expect(child.page.getByText("Hendra Pratama")).toBeVisible();
+    await expect(child.page.getByText("Wali Percobaan")).toHaveCount(0);
+  });
+
+  await test.step("an admin changes a status with a reason, and sends reminders", async () => {
+    await office.page.goto("/admin/status?view=on_leave");
+    await office.page.getByRole("button", { name: /^Ubah status/ }).click();
+    const dialog = office.page.getByRole("dialog");
+    const save = dialog.getByRole("button", { name: "Simpan status" });
+    await dialog.getByLabel("Status").selectOption("withdrawn");
+    await save.click();
+    await expect(dialog.getByText(/^Tulis alasannya/)).toBeVisible();
+    await dialog.getByLabel("Alasan").fill("Pindah kampus");
+    await save.click();
+    await expect(dialog).toBeHidden();
+    await office.page.goto("/admin/status?view=withdrawn");
+    await expect(office.page.getByText("Pindah kampus")).toBeVisible();
+
+    await office.page.goto("/admin/payments");
+    await office.page.getByRole("button", { name: "Ingatkan yang belum membayar" }).click();
+    await expect(office.page.getByText(/^\d+ pengingat terkirim\.$/)).toBeVisible();
+    await office.page.getByRole("button", { name: "Ingatkan yang belum membayar" }).click();
+    await expect(office.page.getByText("Tidak ada pengingat baru untuk dikirim.")).toBeVisible();
+  });
+  await Promise.all([parent, child, other, advisor, office].map(({ context }) => context.close()));
+});
+
 test.describe("KRS period", () => {
   const generate = async (browser: Browser, period: "KRS" | "Normal") => {
     const context = await browser.newContext({ storageState: authFile("owner") });
@@ -1126,6 +1274,13 @@ test.describe("KRS period", () => {
 
     const submit = student.getByRole("button", { name: "Ajukan KRS" });
     const chosen = student.locator("#krs-chosen");
+    // The registration fee comes first.
+    await expect(student.getByText(/^Bayar biaya registrasi Rp/)).toBeVisible();
+    await expect(submit).toBeDisabled();
+    await student.getByRole("link", { name: "Bayar tagihan" }).click();
+    await payBill(student, "Bank Demo B");
+    await student.goto("/student/krs");
+    await expect(student.getByText(/^Bayar biaya registrasi Rp/)).toHaveCount(0);
     await expect(submit).toBeEnabled();
     await student.getByRole("button", { name: `Pilih ${improvable}, kelas A` }).click();
     await expect(chosen.getByText(`Bentrok dengan ${main}.`)).toBeVisible();
@@ -1180,6 +1335,9 @@ test.describe("KRS period", () => {
     const monday = mondayOf(addDays(jakartaDate(new Date()), 7));
     await student.goto(`/student/schedule?date=${monday}`);
     await expect(student.getByRole("link", { name: new RegExp(retake) }).first()).toBeVisible();
+    // The approval also brings the bill for the SKS.
+    await student.goto("/student/payments");
+    await expect(student.getByRole("link", { name: /^Bayar tagihan: Biaya SKS/ })).toBeVisible();
     await Promise.all([studentContext.close(), lecturerContext.close()]);
   });
 });

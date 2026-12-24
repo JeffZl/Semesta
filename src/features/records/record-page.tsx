@@ -24,11 +24,13 @@ type Props = {
   path: string;
   /** For advisors and admins: where they came from. */
   backHref?: string;
+  /** For parents: which child this is. */
+  picker?: React.ReactNode;
   searchParams: RecordSearch;
 };
 
 /** KHS, transcript, and every attempt of one student. */
-export async function RecordPage({ studentId, path, backHref, searchParams }: Props) {
+export async function RecordPage({ studentId, path, backHref, picker, searchParams }: Props) {
   const record = await getRecord(studentId);
   if (!record) notFound();
   const params = await searchParams;
@@ -38,7 +40,8 @@ export async function RecordPage({ studentId, path, backHref, searchParams }: Pr
   const t = await getTranslations("grades");
   const names = await getTranslations("semester");
   const locale = await getLocale();
-  const pending = backHref ? [] : await getPendingCourses(studentId);
+  const isOwn = !backHref && !picker;
+  const pending = isOwn ? await getPendingCourses(studentId) : [];
   const list = new Intl.ListFormat(locale);
   const semesterName = ({ term, year }: StudentRecord["semesters"][number]) =>
     names("name", { term: names(`terms.${term}`), year });
@@ -46,8 +49,9 @@ export async function RecordPage({ studentId, path, backHref, searchParams }: Pr
   return (
     <div className="flex flex-col gap-6">
       {backHref ? <BackLink href={backHref}>{t("back")}</BackLink> : null}
+      {picker}
       <h1 className="text-xl font-bold">{backHref ? t("ofStudent", { name: record.student.name }) : t("title")}</h1>
-      <LowGpaNote record={record} isOwn={!backHref} />
+      <LowGpaNote record={record} isOwn={isOwn} />
       {pending.length > 0 ? (
         <p className="max-w-[70ch] text-muted-foreground">
           {t("pending", { courses: list.format(pending.map((name) => localized(name, locale))) })}

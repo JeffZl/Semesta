@@ -14,10 +14,10 @@ import { cn } from "@/lib/utils";
 import { AttendanceLink } from "@/features/attendance/attendance-link";
 import { JoinButton } from "./join-button";
 import { SessionLabels, useMoment } from "./session-labels";
-import type { ScheduleEntry, ScheduleRole } from "./types";
+import type { ScheduleEntry, TimetableRole } from "./types";
 
 type Props = {
-  role: ScheduleRole;
+  role: TimetableRole;
   date: IsoDate;
   entries: readonly ScheduleEntry[];
   now: string;
@@ -84,7 +84,7 @@ type ItemProps = {
   entry: ScheduleEntry;
   isHere: boolean;
   time: string;
-  role: ScheduleRole;
+  role: TimetableRole;
   now: Date;
   isNext: boolean;
 };
@@ -114,15 +114,19 @@ function TimelineItem({ entry, isHere, time, role, now, isNext }: ItemProps) {
       >
         <div className="flex flex-col">
           <h3 className={cn(isNext ? "text-lg font-bold" : "font-medium", isOver && "text-muted-foreground")}>
-            <Link
-              href={`/${role}/schedule/${entry.id}`}
-              className={cn(
-                "inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline",
-                (entry.isCancelled || !isHere) && "line-through",
-              )}
-            >
-              {title}
-            </Link>
+            {role === "parent" ? (
+              <span className={cn((entry.isCancelled || !isHere) && "line-through")}>{title}</span>
+            ) : (
+              <Link
+                href={`/${role}/schedule/${entry.id}`}
+                className={cn(
+                  "inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline",
+                  (entry.isCancelled || !isHere) && "line-through",
+                )}
+              >
+                {title}
+              </Link>
+            )}
           </h3>
           <p className="text-sm text-muted-foreground">
             {t("classLine", {
@@ -130,7 +134,7 @@ function TimelineItem({ entry, isHere, time, role, now, isNext }: ItemProps) {
               session:
                 entry.type === "lecture" ? t("sessionNumber", { number: entry.number }) : t(`type.${entry.type}`),
             })}
-            {role === "student" ? <span className="block">{entry.lecturerName}</span> : null}
+            {role !== "lecturer" ? <span className="block">{entry.lecturerName}</span> : null}
           </p>
         </div>
         {isHere ? (

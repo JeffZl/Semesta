@@ -1,6 +1,9 @@
-import { useLocale, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 
+import { LONG_DAY } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
+import { lastDayToPay } from "@/lib/academic/bills";
+import { STUDENT_STATUSES } from "@/lib/academic/status";
 import type { Json } from "@/lib/supabase/database.types";
 
 import { useDayTime } from "./moment";
@@ -40,6 +43,13 @@ export const MESSAGE_KEYS = [
   "thesis_final",
   "thesis_graded",
   "graduated",
+  "status_changed",
+  "bill_issued",
+  "bill_due",
+  "child_bill_issued",
+  "child_bill_due",
+  "child_grades_published",
+  "child_absences",
   "announcement",
   "announcement_class",
 ] as const;
@@ -47,8 +57,10 @@ export const MESSAGE_KEYS = [
 /** Turns a saved message into a sentence in the reader's language. Names people wrote stay as they are. */
 export function useNotificationText() {
   const t = useTranslations("notifications.messages");
+  const statuses = useTranslations("status.student");
   const locale = useLocale();
   const dayTime = useDayTime();
+  const format = useFormatter();
 
   return (key: string, params: Json): string => {
     const known = MESSAGE_KEYS.find((candidate) => candidate === key);
@@ -64,10 +76,14 @@ export function useNotificationText() {
       note: text("note"),
       type: text("type"),
       letter: text("letter"),
+      kind: text("kind"),
+      status: statuses(STUDENT_STATUSES.find((status) => status === params.status) ?? "pending"),
       number: Number(params.number ?? 0),
       sks: Number(params.sks ?? 0),
       to: moment("to"),
       due: moment("due"),
+      // For bills, which are due at the end of a day.
+      day: moment("due") && format.dateTime(lastDayToPay(text("due")), LONG_DAY),
     });
   };
 }

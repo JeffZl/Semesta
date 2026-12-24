@@ -12,11 +12,11 @@ import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 
 import { useMoment } from "./session-labels";
-import type { ScheduleEntry, ScheduleRole } from "./types";
+import type { ScheduleEntry, TimetableRole } from "./types";
 
 const HOUR_HEIGHT = 60;
 
-type Props = { role: ScheduleRole; monday: IsoDate; entries: readonly ScheduleEntry[]; now: string };
+type Props = { role: TimetableRole; monday: IsoDate; entries: readonly ScheduleEntry[]; now: string };
 
 /** The whole week with a time axis, for tablets and desktops. Weekend days appear only when needed. */
 export function WeekGrid({ role, monday, entries, now: initialNow }: Props) {
@@ -124,7 +124,7 @@ function GridBlock({
   isHere,
   now,
 }: {
-  role: ScheduleRole;
+  role: TimetableRole;
   entry: ScheduleEntry;
   isHere: boolean;
   now: Date;
@@ -148,16 +148,14 @@ function GridBlock({
           ? status("rescheduled")
           : null;
 
-  return (
-    <Link
-      href={`/${role}/schedule/${entry.id}`}
-      className={cn(
-        "flex size-full flex-col gap-0.5 overflow-hidden rounded-md border p-1.5 text-xs [overflow-wrap:anywhere] hover:border-foreground",
-        isLive && "border-live bg-live text-live-foreground",
-        isOff ? "border-dashed border-muted-foreground bg-surface text-muted-foreground" : !isLive && "bg-background",
-        phase === "over" && isHere && "text-muted-foreground",
-      )}
-    >
+  const className = cn(
+    "flex size-full flex-col gap-0.5 overflow-hidden rounded-md border p-1.5 text-xs [overflow-wrap:anywhere]",
+    isLive && "border-live bg-live text-live-foreground",
+    isOff ? "border-dashed border-muted-foreground bg-surface text-muted-foreground" : !isLive && "bg-background",
+    phase === "over" && isHere && "text-muted-foreground",
+  );
+  const content = (
+    <>
       <span className="tabular-nums">
         {format.dateTime(new Date(isHere ? entry.startsAt : entry.originalStartsAt!), TIME)}
       </span>
@@ -165,6 +163,13 @@ function GridBlock({
       {label ? <span className={cn("font-medium", !isLive && !isOff && "text-excused")}>{label}</span> : null}
       {entry.type === "lecture" ? null : <span className="font-medium">{t(`type.${entry.type}`)}</span>}
       {isOff ? null : <span>{entry.mode === "online" ? t("online") : entry.room}</span>}
+    </>
+  );
+  return role === "parent" ? (
+    <div className={className}>{content}</div>
+  ) : (
+    <Link href={`/${role}/schedule/${entry.id}`} className={cn(className, "hover:border-foreground")}>
+      {content}
     </Link>
   );
 }

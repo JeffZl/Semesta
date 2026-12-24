@@ -101,6 +101,14 @@
       "waiting": "Belum siap",
       "ready": "Siap lulus",
       "graduated": "Lulus"
+    },
+    "student": {
+      "active": "Aktif",
+      "on_leave": "Cuti",
+      "inactive": "Non-Aktif",
+      "graduated": "Lulus",
+      "withdrawn": "Mengundurkan Diri",
+      "pending": "Belum ditetapkan"
     }
   },
   "nav": {
@@ -339,7 +347,9 @@
       "note_required": "Tulis alasan agar mahasiswa tahu apa yang harus diubah.",
       "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
       "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi.",
-      "inClass": "{course}: {message}"
+      "inClass": "{course}: {message}",
+      "bill_overdue": "Ada tagihan semester lalu yang lewat jatuh tempo. Lunasi dulu di halaman Pembayaran.",
+      "registration_unpaid": "Biaya registrasi semester ini belum dibayar. Bayar dulu di halaman Pembayaran."
     },
     "learning": {
       "title_required": "Tulis judul, paling banyak 200 huruf.",
@@ -440,6 +450,38 @@
       "not_ready": "Belum semua syarat kelulusan terpenuhi. Muat ulang halaman.",
       "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
       "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
+    },
+    "payments": {
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi.",
+      "demo_row_protected": "Akun demo bersama tidak bisa mengubah data ini.",
+      "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
+      "bank_required": "Pilih salah satu bank dulu.",
+      "already_paid": "Tagihan ini sudah lunas. Muat ulang halaman untuk melihat kuitansinya.",
+      "number_expired": "Nomor ini sudah tidak berlaku. Buat nomor baru.",
+      "invalid_amount": "Tulis angka bulat yang tidak lebih besar dari biayanya.",
+      "description_required": "Tulis nama potongannya, misalnya Beasiswa prestasi.",
+      "demo_off": "Pembayaran simulasi hanya ada dalam Mode Demo.",
+      "not_found": "Tagihan ini sudah tidak ada. Muat ulang halaman."
+    },
+    "status": {
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi.",
+      "demo_row_protected": "Akun demo bersama tidak bisa mengubah data ini.",
+      "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
+      "reason_required": "Tulis alasannya, paling panjang 300 huruf.",
+      "has_krs": "KRS mahasiswa ini sudah disetujui, jadi statusnya tidak bisa Non-Aktif.",
+      "krs_open": "Periode KRS masih berjalan. Tunggu sampai ditutup.",
+      "no_semester": "Belum ada semester aktif. Pilih satu di halaman Semester."
+    },
+    "parents": {
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi.",
+      "demo_row_protected": "Akun demo bersama tidak bisa mengubah data ini.",
+      "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
+      "student_required": "Pilih mahasiswa.",
+      "relationship_required": "Pilih hubungannya.",
+      "parent_required": "Pilih orang tua dari daftar, atau tambahkan yang baru.",
+      "name_required": "Tulis nama orang tua.",
+      "already_linked": "Orang tua ini sudah terhubung dengan mahasiswa itu.",
+      "not_found": "Hubungan ini sudah tidak ada. Muat ulang halaman."
     }
   },
   "notReady": {
@@ -631,8 +673,7 @@
       "lecturers": "Dosen",
       "classes": "Kelas semester ini",
       "sessions": "Pertemuan hari ini"
-    },
-    "parentSoon": "Jadwal, kehadiran, nilai, dan tagihan anak Anda akan muncul di sini setelah halaman orang tua selesai dibuat."
+    }
   },
   "admin": {
     "add": {
@@ -701,13 +742,6 @@
     "courseKinds": {
       "regular": "Kuliah biasa",
       "thesis": "Skripsi"
-    },
-    "studentStatus": {
-      "active": "Aktif",
-      "on_leave": "Cuti",
-      "inactive": "Non-Aktif",
-      "graduated": "Lulus",
-      "withdrawn": "Mengundurkan Diri"
     },
     "columns": {
       "name": "Nama",
@@ -1136,7 +1170,14 @@
       "revisions_confirmed": "Revisi Anda dikonfirmasi. Unggah naskah akhir.",
       "thesis_final": "{student} mengunggah naskah akhir skripsi.",
       "thesis_graded": "Nilai skripsi Anda sudah terbit: {letter}.",
-      "graduated": "Selamat, Anda dinyatakan lulus."
+      "graduated": "Selamat, Anda dinyatakan lulus.",
+      "status_changed": "Status kuliah Anda sekarang: {status}.",
+      "bill_issued": "Tagihan {kind, select, registration {biaya registrasi} other {biaya SKS}} terbit. Bayar paling lambat {day}.",
+      "bill_due": "Tagihan {kind, select, registration {biaya registrasi} other {biaya SKS}} belum dibayar. Batasnya {day}.",
+      "child_bill_issued": "Tagihan {kind, select, registration {biaya registrasi} other {biaya SKS}} untuk {student} terbit. Bayar paling lambat {day}.",
+      "child_bill_due": "Tagihan {kind, select, registration {biaya registrasi} other {biaya SKS}} untuk {student} belum dibayar. Batasnya {day}.",
+      "child_grades_published": "Nilai akhir {course} milik {student} sudah terbit.",
+      "child_absences": "{student} sudah alpa {number} kali di {course}. Batasnya 3 kali."
     }
   },
   "attendance": {
@@ -1743,7 +1784,8 @@
       "krs": "KRS",
       "bill": "Tagihan",
       "assignment": "Tugas",
-      "leave": "Izin"
+      "leave": "Izin",
+      "student": "Status mahasiswa"
     },
     "colors": {
       "title": "Warna",
@@ -1776,5 +1818,183 @@
       "destructive": "Tolak KRS",
       "disabled": "KRS ditutup"
     }
+  },
+  "studentStatus": {
+    "title": "Status Kuliah",
+    "ofStudent": "Status kuliah {name}",
+    "open": "Buka status kuliah",
+    "empty": "Setiap semester sejak Anda masuk akan muncul di sini.",
+    "noStudent": "Akun ini belum punya data mahasiswa. Hubungi admin.",
+    "number": "Semester ke-{number}",
+    "noKrs": "Tidak ada KRS yang disetujui.",
+    "columns": {
+      "semester": "Semester",
+      "status": "Status",
+      "taken": "SKS diambil",
+      "passed": "SKS lulus"
+    },
+    "chart": {
+      "title": "IPS dan IPK",
+      "empty": "Grafik muncul setelah ada nilai dari dua semester.",
+      "summary": "IPS tertinggi {best} di {bestSemester}. Terendah {lowest} di {lowestSemester}.",
+      "ips": "IPS semester itu",
+      "ipk": "IPK sampai semester itu",
+      "point": "{semester}: {name} {value}",
+      "axis": "Semester ke"
+    },
+    "admin": {
+      "noSemester": "Belum ada semester aktif.",
+      "filter": "Saring menurut status",
+      "all": "Semua mahasiswa ({count})",
+      "option": "{status} ({count})",
+      "change": "Ubah status",
+      "changeOne": "Ubah status {name}",
+      "changeBody": "Berlaku untuk semester aktif. Mahasiswa mendapat notifikasi.",
+      "save": "Simpan status",
+      "status": "Status",
+      "reason": "Alasan",
+      "reasonHint": "Boleh kosong hanya untuk Aktif. Orang tua dan dosen wali juga bisa membacanya.",
+      "close": "Tutup periode KRS",
+      "closeTitle": "Tutup periode KRS?",
+      "closeBody": "Semua mahasiswa aktif tanpa KRS yang disetujui menjadi Non-Aktif untuk semester ini. Mahasiswa yang tinggal menunggu kelulusan tidak berubah.",
+      "closed": "{count, plural, =0 {Tidak ada status yang berubah.} other {{count} mahasiswa menjadi Non-Aktif.}}"
+    }
+  },
+  "bills": {
+    "simulated": "Semua pembayaran di sini hanya simulasi. Tidak ada uang yang berpindah.",
+    "open": "Belum dibayar",
+    "paid": "Sudah dibayar",
+    "nothingOpen": "Tidak ada tagihan yang harus dibayar.",
+    "nothingPaid": "Tagihan yang sudah dibayar dan kuitansinya akan muncul di sini.",
+    "back": "Kembali ke pembayaran",
+    "kinds": {
+      "registration": "Biaya registrasi",
+      "sks": "Biaya SKS"
+    },
+    "items": {
+      "registration": "Biaya registrasi semester",
+      "sks": "{count} SKS x {fee}"
+    },
+    "dueOn": "Terakhir {date}",
+    "paidOn": "Dibayar {date}",
+    "payAction": "Bayar tagihan",
+    "payOne": "Bayar tagihan: {bill}",
+    "receiptAction": "Lihat kuitansi",
+    "receiptOf": "Lihat kuitansi: {bill}",
+    "lines": "Rincian",
+    "total": "Total tagihan",
+    "nothingToPay": "Tagihan ini lunas karena potongannya sama dengan biayanya.",
+    "columns": {
+      "bill": "Tagihan",
+      "date": "Tanggal",
+      "status": "Status",
+      "amount": "Jumlah",
+      "action": "Tindakan",
+      "student": "Mahasiswa",
+      "item": "Rincian"
+    },
+    "banks": {
+      "A": "Bank Demo A",
+      "B": "Bank Demo B"
+    },
+    "pay": {
+      "title": "Bayar tagihan",
+      "intro": "Pilih bank untuk mendapat nomor virtual account tiruan. Nomornya berlaku 24 jam.",
+      "expired": "Nomor yang lama sudah tidak berlaku. Buat nomor baru untuk membayar.",
+      "chooseBank": "Pilih bank",
+      "create": "Buat nomor virtual account",
+      "number": "Nomor virtual account",
+      "numberAt": "Nomor virtual account {bank}",
+      "notReal": "DEMO - bukan nomor asli, jangan transfer",
+      "amount": "Jumlah",
+      "validFor": "Berlaku selama",
+      "explain": "Di universitas sungguhan, Anda membayar lewat bank. Di demo ini, tekan tombol di bawah untuk berpura-pura sudah membayar.",
+      "simulate": "Simulasikan Pembayaran",
+      "paying": "Memproses...",
+      "change": "Ganti bank"
+    },
+    "receipt": {
+      "title": "Kuitansi Pembayaran",
+      "number": "Nomor kuitansi",
+      "paidAt": "Waktu pembayaran",
+      "bank": "Bank",
+      "total": "Jumlah dibayar",
+      "note": "Pembayaran ini hanya simulasi. Tidak ada uang yang berpindah."
+    },
+    "krs": {
+      "bill_overdue": "Ada tagihan {amount} dari semester lalu yang lewat jatuh tempo. Lunasi dulu agar KRS bisa diajukan. Pilihan kelas tetap tersimpan.",
+      "registration_unpaid": "Bayar biaya registrasi {amount} dulu agar KRS bisa diajukan. Anda sudah bisa memilih kelas sekarang.",
+      "notIssued": "Tagihan registrasi semester ini belum terbit, jadi KRS belum bisa diajukan. Hubungi admin."
+    },
+    "discount": {
+      "add": "Tambah potongan",
+      "change": "Ubah potongan",
+      "save": "Simpan potongan",
+      "description": "Nama potongan",
+      "descriptionHint": "Misalnya: Beasiswa prestasi.",
+      "amount": "Jumlah (Rp)",
+      "amountHint": "Kosongkan untuk menghapus potongan."
+    },
+    "admin": {
+      "debtors": "{count, plural, =0 {Semua mahasiswa sudah membayar.} other {{count} mahasiswa belum membayar.}}",
+      "issue": "Terbitkan tagihan registrasi",
+      "issueHint": "Untuk semua mahasiswa aktif yang belum punya tagihan registrasi semester ini.",
+      "issued": "{count, plural, =0 {Semua mahasiswa aktif sudah punya tagihan.} other {{count} tagihan baru terbit.}}",
+      "remind": "Ingatkan yang belum membayar",
+      "remindHint": "Untuk tagihan yang lewat jatuh tempo atau jatuh tempo dalam 7 hari. Paling banyak sekali sehari.",
+      "reminded": "{count, plural, =0 {Tidak ada pengingat baru untuk dikirim.} other {{count} pengingat terkirim.}}",
+      "filter": "Saring menurut status",
+      "all": "Semua tagihan ({count})",
+      "option": "{status} ({count})",
+      "found": "{count, plural, other {# tagihan}}",
+      "empty": "Belum ada tagihan. Terbitkan tagihan registrasi untuk memulai.",
+      "open": "Buka tagihan",
+      "openOne": "Buka tagihan {bill} milik {name}"
+    }
+  },
+  "parents": {
+    "pick": "Pilih anak",
+    "noChild": "Akun ini belum terhubung ke mahasiswa. Minta admin menghubungkannya.",
+    "noClasses": "Belum ada kelas di semester ini.",
+    "attendanceHint": "Batasnya 3 kali alpa dari 14 kuliah agar bisa ikut UAS. Izin yang disetujui tidak dihitung.",
+    "noUas": "Tidak bisa ikut UAS",
+    "openAttendance": "Buka kehadiran",
+    "latestGrades": "Nilai terbaru",
+    "latestLine": "{semester}, IPS {ips}",
+    "noGrades": "Nilai muncul di sini setelah dosen menerbitkannya.",
+    "relationships": {
+      "father": "Ayah",
+      "mother": "Ibu",
+      "guardian": "Wali"
+    },
+    "admin": {
+      "intro": "Orang tua bisa melihat jadwal, kehadiran, nilai, dan tagihan anaknya. Mahasiswa melihat siapa yang terhubung dengannya.",
+      "link": "Hubungkan orang tua",
+      "student": "Mahasiswa",
+      "studentOption": "{name} ({nim})",
+      "relationship": "Hubungan",
+      "parent": "Orang tua",
+      "choose": "Pilih",
+      "newParent": "Orang tua baru",
+      "name": "Nama orang tua",
+      "nameHint": "Pakai nama fiktif. Orang baru belum bisa masuk.",
+      "unlink": "Putuskan",
+      "unlinkOne": "Putuskan {parent} dari {student}",
+      "unlinkBody": "Orang tua ini tidak bisa lagi melihat data mahasiswa tersebut. Notifikasinya tentang mahasiswa itu ikut dihapus.",
+      "empty": "Belum ada orang tua yang terhubung. Hubungkan yang pertama."
+    }
+  },
+  "profile": {
+    "name": "Nama",
+    "email": "Email",
+    "entryYear": "Tahun masuk",
+    "status": "Status",
+    "noAdvisor": "Belum ada",
+    "changeHint": "Ada yang salah? Hanya admin yang bisa mengubah data ini.",
+    "parents": "Orang tua yang terhubung",
+    "parentsHint": "Mereka bisa melihat jadwal, kehadiran, nilai yang sudah terbit, status kuliah, dan tagihan Anda. Mereka tidak bisa melihat file, umpan balik dosen, atau alasan izin Anda.",
+    "noParents": "Belum ada orang tua yang terhubung dengan Anda.",
+    "children": "Anak yang terhubung",
+    "noChildren": "Belum ada mahasiswa yang terhubung. Hubungi admin."
   }
 }
