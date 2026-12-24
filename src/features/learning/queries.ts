@@ -1,0 +1,293 @@
+import "server-only";
+
+import { cache } from "react";
+import { z } from "zod";
+
+import { getActiveSemester, lecturerNames } from "@/features/schedule/queries";
+import { jakartaDate } from "@/lib/academic/dates";
+import type { AssignmentTiming } from "@/lib/academic/assignments";
+import type { SessionCell } from "@/lib/academic/session-strip";
+import type { Role } from "@/lib/auth/roles";
+import type { Json, Tables } from "@/lib/supabase/database.types";
+import { createServerSupabase } from "@/lib/supabase/server";
+
+type Answer<T> = { data: T | null; error: { code: string } | null };
+
+/** Row Level Security already limits every read. A failed read shows the error page. */
+function read<T>({ data, error }: Answer<T>): T {
+  if (error || data === null) throw new Error(`Could not read class data: ${error?.code ?? "empty"}`);
+  return data;
+}
+
+type SessionRow = Pick<Tables<"class_sessions">, "id" | "number" | "type" | "topic" | "starts_at" | "status">;
+export type ClassSummary = {
+  id: string;
+  code: string;
+  name: Json;
+  section: string;
+  isThesis: boolean;
+  lecturerId: string;
+  lecturerName: string;
+  sessions: SessionRow[];
+};
+
+const CLASS_COLUMNS = `
+  id, section, lecturer_id, courses!inner(code, name, kind),
+  class_sessions(id, number, type, topic, starts_at, status)
+` as const;
+type ClassRow = Pick<Tables<"classes">, "id" | "section" | "lecturer_id"> & {
+  courses: Pick<Tables<"courses">, "code" | "name" | "kind">;
+  class_sessions: SessionRow[];
+};
+const toSummary = (row: ClassRow, names: Map<string, string>): ClassSummary => ({
+  id: row.id,
+  code: row.courses.code,
+  name: row.courses.name,
+  section: row.section,
+  isThesis: row.courses.kind === "thesis",
+  lecturerId: row.lecturer_id,
+  lecturerName: names.get(row.lecturer_id) ?? "",
+  sessions: row.class_sessions.toSorted((a, b) => a.number - b.number),
+});
+
+/** Attendance comes in the next phase, so past sessions are shown as not recorded. */
+export const toCells = (sessions: readonly SessionRow[], now: Date): SessionCell[] =>
+  sessions.map((row) => ({
+    number: row.number,
+    type: row.type,
+    isToday: row.status === "scheduled" && jakartaDate(new Date(row.starts_at)) === jakartaDate(now),
+    state: row.status === "cancelled" ? "cancelled" : new Date(row.starts_at) < now ? "unrecorded" : "upcoming",
+  }));
+
+/** The classes a student takes, or a lecturer teaches, in the active semester. */
+export const getMyClasses = cache(async (role: "student" | "lecturer", profileId: string): Promise<ClassSummary[]> => {
+  const semester = await getActiveSemester();
+  if (!semester) return [];
+  const supabase = await createServerSupabase();
+  const rows: ClassRow[] =
+    role === "student"
+      ? read(
+          await supabase
+            .from("enrollments")
+            .select(`students!inner(profile_id), classes!inner(semester_id, ${CLASS_COLUMNS})`)
+            .eq("students.profile_id", profileId)
+            .eq("classes.semester_id", semester.id),
+        ).map((row) => row.classes)
+      : read(
+          await supabase
+            .from("classes")
+            .select(`lecturers!inner(profile_id), ${CLASS_COLUMNS}`)
+            .eq("lecturers.profile_id", profileId)
+            .eq("semester_id", semester.id),
+        );
+  const names = await lecturerNames([...new Set(rows.map((row) => row.lecturer_id))]);
+  return rows
+    .map((row) => toSummary(row, names))
+    .sort((a, b) => a.code.localeCompare(b.code) || a.section.localeCompare(b.section));
+});
+
+/** One class, only for the people in it. Everyone signed in may read the list of classes, so this checks again. */
+export const getClass = cache(async (classId: string, role: Role, profileId: string): Promise<ClassSummary | null> => {
+  if (!z.uuid().safeParse(classId).success) return null;
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("classes")
+    .select(`${CLASS_COLUMNS}, lecturers!inner(profile_id)`)
+    .eq("id", classId)
+    .maybeSingle();
+  if (error) throw new Error(`Could not read the class: ${error.code}`);
+  if (!data) return null;
+
+  if (role === "lecturer" && data.lecturers.profile_id !== profileId) return null;
+  if (role === "student") {
+    const own = read(
+      await supabase
+        .from("enrollments")
+        .select("id, students!inner(profile_id)")
+        .eq("class_id", classId)
+        .eq("students.profile_id", profileId),
+    );
+    if (own.length === 0) return null;
+  } else if (role === "parent") return null;
+  return toSummary(data, await lecturerNames([data.lecturer_id]));
+});
+
+export type Material = { id: string; sessionId: string; title: string; url: string | null; isPublished: boolean };
+
+export async function getMaterials(classId: string): Promise<Material[]> {
+  const supabase = await createServerSupabase();
+  const rows = read(
+    await supabase
+      .from("materials")
+      .select("id, session_id, title, url, is_published, class_sessions!inner(class_id)")
+      .eq("class_sessions.class_id", classId)
+      .order("created_at"),
+  );
+  return rows.map((row) => ({
+    id: row.id,
+    sessionId: row.session_id,
+    title: row.title,
+    url: row.url,
+    isPublished: row.is_published,
+  }));
+}
+
+export type Submission = {
+  id: string;
+  studentId: string;
+  submittedAt: string;
+  score: number | null;
+  feedback: string;
+};
+export type Assignment = {
+  id: string;
+  classId: string;
+  sessionId: string | null;
+  title: string;
+  instructions: string;
+  dueAt: string;
+  allowLate: boolean;
+  hasAttachment: boolean;
+  scoresPublishedAt: string | null;
+  /** For a student only their own, and for the lecturer everyone's. */
+  submissions: Submission[];
+};
+
+const ASSIGNMENT_COLUMNS = `
+  id, class_id, session_id, title, instructions, due_at, allow_late, attachment_path, scores_published_at,
+  submissions(id, student_id, submitted_at, submission_reviews(score, feedback))
+` as const;
+type AssignmentRow = Omit<Tables<"assignments">, "created_at" | "is_demo"> & {
+  submissions: (Pick<Tables<"submissions">, "id" | "student_id" | "submitted_at"> & {
+    submission_reviews: Pick<Tables<"submission_reviews">, "score" | "feedback"> | null;
+  })[];
+};
+const toAssignment = (row: AssignmentRow): Assignment => ({
+  id: row.id,
+  classId: row.class_id,
+  sessionId: row.session_id,
+  title: row.title,
+  instructions: row.instructions,
+  dueAt: row.due_at,
+  allowLate: row.allow_late,
+  hasAttachment: row.attachment_path !== null,
+  scoresPublishedAt: row.scores_published_at,
+  submissions: row.submissions.map((item) => ({
+    id: item.id,
+    studentId: item.student_id,
+    submittedAt: item.submitted_at,
+    score: item.submission_reviews ? Number(item.submission_reviews.score) : null,
+    feedback: item.submission_reviews?.feedback ?? "",
+  })),
+});
+
+/** How an assignment stands for the student who reads it. */
+export const timingOf = (assignment: Assignment): AssignmentTiming => {
+  const own = assignment.submissions[0];
+  return {
+    dueAt: assignment.dueAt,
+    allowLate: assignment.allowLate,
+    submittedAt: own?.submittedAt ?? null,
+    scoresPublishedAt: assignment.scoresPublishedAt,
+    hasScore: own?.score !== null && own?.score !== undefined,
+  };
+};
+
+export async function getAssignments(classIds: readonly string[]): Promise<Assignment[]> {
+  if (classIds.length === 0) return [];
+  const supabase = await createServerSupabase();
+  return read(
+    await supabase.from("assignments").select(ASSIGNMENT_COLUMNS).in("class_id", classIds).order("due_at"),
+  ).map(toAssignment);
+}
+
+export async function getAssignment(assignmentId: string, classId: string): Promise<Assignment | null> {
+  if (!z.uuid().safeParse(assignmentId).success) return null;
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("assignments")
+    .select(ASSIGNMENT_COLUMNS)
+    .eq("id", assignmentId)
+    .eq("class_id", classId)
+    .maybeSingle();
+  if (error) throw new Error(`Could not read the assignment: ${error.code}`);
+  return data && toAssignment(data);
+}
+
+export type Person = { id: string; name: string; nim: string | null };
+export const getClassPeople = cache(async (classId: string): Promise<Person[]> => {
+  const supabase = await createServerSupabase();
+  return read(await supabase.rpc("class_people", { p_class_id: classId })).map((row) => ({
+    id: row.student_id,
+    name: row.full_name,
+    nim: row.nim,
+  }));
+});
+
+export type Announcement = {
+  id: string;
+  scope: "class" | "program" | "all";
+  title: string;
+  body: string;
+  createdAt: string;
+  /** The course and section, or the study program. */
+  target: { name: Json; section: string | null } | null;
+};
+
+/** The newest first. Without a class, everything this person may read. */
+export async function getAnnouncements({
+  classId,
+  since,
+  limit = 50,
+}: { classId?: string; since?: Date; limit?: number } = {}): Promise<Announcement[]> {
+  const supabase = await createServerSupabase();
+  let query = supabase
+    .from("announcements")
+    .select("id, scope, title, body, created_at, classes(section, courses(name)), study_programs(name)")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (classId) query = query.eq("class_id", classId);
+  if (since) query = query.gte("created_at", since.toISOString());
+  return read(await query).map((row) => ({
+    id: row.id,
+    scope: row.scope,
+    title: row.title,
+    body: row.body,
+    createdAt: row.created_at,
+    target: row.classes
+      ? { name: row.classes.courses.name, section: row.classes.section }
+      : row.study_programs && { name: row.study_programs.name, section: null },
+  }));
+}
+
+export type Notification = { id: string; key: string; params: Json; createdAt: string; isRead: boolean };
+
+export async function getNotifications(profileId: string): Promise<Notification[]> {
+  const supabase = await createServerSupabase();
+  return read(
+    await supabase
+      .from("notifications")
+      .select("id, message_key, params, created_at, read_at")
+      .eq("profile_id", profileId)
+      .order("created_at", { ascending: false })
+      .limit(100),
+  ).map((row) => ({
+    id: row.id,
+    key: row.message_key,
+    params: row.params,
+    createdAt: row.created_at,
+    isRead: row.read_at !== null,
+  }));
+}
+
+/** For the bell. The page still works when counting fails. */
+export async function countUnread(profileId: string): Promise<number> {
+  const supabase = await createServerSupabase();
+  const { count, error } = await supabase
+    .from("notifications")
+    .select("id", { count: "exact", head: true })
+    .eq("profile_id", profileId)
+    .is("read_at", null);
+  if (error) console.error("Could not count notifications:", error.code);
+  return count ?? 0;
+}

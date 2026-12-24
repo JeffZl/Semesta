@@ -15,6 +15,7 @@ import { SESSION_COUNT, sessionType } from "@/lib/academic/session-strip";
 import { holidaysBetween, KRS_OPENS_DAYS_BEFORE, semesterCalendar } from "./calendar";
 import { COURSES, FACULTIES, OFFERINGS, PROGRAMS, THESIS_COURSE, type FacultyKey, type ProgramKey } from "./curriculum";
 import { buildHistory, type Cohort } from "./history";
+import { buildLearning, type DemoAccounts, type LearningClass } from "./learning";
 import { pickNames } from "./names";
 import { PERIOD_WEEK, type Period } from "./periods";
 import { createRandom } from "./random";
@@ -25,7 +26,7 @@ export type DemoInput = {
   period: Period;
   seed: number;
   /** Profile IDs of the permanent demo logins. Their student and lecturer rows are made here. */
-  accounts: { student: string; finalStudent: string; lecturer: string };
+  accounts: DemoAccounts;
 };
 
 const LECTURERS: Record<FacultyKey, number> = { FTI: 6, FEB: 6 };
@@ -297,6 +298,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   const enrollments: { id: string; student_id: string; class_id: string }[] = [];
   /** The classes each active student takes this semester. */
   const choices = new Map<string, string[]>();
+  const learningClasses: LearningClass[] = [];
 
   type ClassPlan = {
     code: string;
@@ -327,6 +329,14 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     });
     for (const student of enrolled) choices.set(student.id, [...(choices.get(student.id) ?? []), id]);
     if (course.kind === "thesis") return id;
+    learningClasses.push({
+      id,
+      name: course.name,
+      section: plan.section ?? "A",
+      lecturerId: plan.lecturer.id,
+      studentIds: enrolled.map((student) => student.id),
+      hasSubmissions: plan.audiences.includes("main"),
+    });
 
     const faculty = PROGRAMS.find(({ code }) => code === plan.code.slice(0, 2))!.faculty;
     const { weekday, startTime, endTime, room } = place(
@@ -562,6 +572,33 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     if (later) move(later, saturdayOf(later.number), MAKE_UP_TIME, "Ruangan dipakai untuk acara fakultas");
   }
 
+  const nameOf = new Map(profiles.map((row) => [row.id, row.full_name]));
+  const learning = buildLearning({
+    random,
+    now,
+    period,
+    classes: learningClasses,
+    sessions: class_sessions,
+    mainClassId: mainClass,
+    demoStudentId: demoStudent.id,
+    demoLecturerId: demoLecturer.id,
+    programId: demoStudent.study_program_id,
+    accounts,
+    waitingKrs: krs
+      .filter((row) => row.status === "submitted")
+      .flatMap((row) => {
+        const student = students.find(({ id }) => id === row.student_id)!;
+        if (student.advisor_id !== demoLecturer.id) return [];
+        const sks = krs_items
+          .filter(({ krs_id }) => krs_id === row.id)
+          .map(({ class_id }) => classes.find(({ id }) => id === class_id)!.course_id)
+          .reduce((sum, id) => sum + courses.find((item) => item.id === id)!.sks, 0);
+        return [
+          { studentId: student.id, name: nameOf.get(student.profile_id) ?? "", sks, submittedAt: row.submitted_at! },
+        ];
+      }),
+  });
+
   return {
     faculties,
     study_programs,
@@ -579,6 +616,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     grades: history.grades,
     krs,
     krs_items,
+    ...learning,
   };
 }
 

@@ -14,9 +14,11 @@ const PAGES = {
     "/student/calendar",
     "/student/calendar?view=list",
     "/student/krs",
+    "/student/classes",
+    "/student/notifications",
   ],
-  lecturer: ["/lecturer", "/lecturer/schedule", "/lecturer/guidance"],
-  parent: ["/parent", "/parent/calendar"],
+  lecturer: ["/lecturer", "/lecturer/schedule", "/lecturer/guidance", "/lecturer/classes", "/lecturer/notifications"],
+  parent: ["/parent", "/parent/calendar", "/parent/notifications"],
   owner: [
     "/admin",
     "/admin/semesters",
@@ -27,6 +29,7 @@ const PAGES = {
     "/admin/users",
     "/admin/users?view=lecturers",
     "/admin/calendar",
+    "/admin/announcements",
   ],
 } as const;
 
@@ -56,6 +59,39 @@ for (const [role, paths] of Object.entries(PAGES) as [keyof typeof PAGES, readon
         expect(errors).toEqual([]);
       });
     }
+  });
+}
+
+for (const role of ["student", "lecturer", "admin"] as const) {
+  test.describe(`a class of a ${role}`, () => {
+    test.use({ storageState: authFile(role) });
+
+    test("fits on every tab, in every language", async ({ page }) => {
+      test.slow();
+      await page.goto(`/${role}/classes`);
+      // The first classes of the active semester are the ones with demo content.
+      const link = page.locator(role === "admin" ? "main a[href^='/admin/classes/']" : "main h2 a").first();
+      const path = (await link.getAttribute("href"))! + (role === "admin" ? "/learning" : "");
+      await page.goto(`${path}?tab=assignments`);
+      const assignment = (await page.locator("main li h2 a").first().getAttribute("href"))!;
+
+      for (const locale of LOCALES) {
+        await chooseLanguage(page, locale);
+        const tabs = ["materials", "assignments", "announcements", "people"].map((tab) => `${path}?tab=${tab}`);
+        for (const address of [...tabs, assignment]) {
+          await page.goto(address);
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+          await expect(page.locator("main [aria-hidden].animate-pulse")).toHaveCount(0);
+          expect(await layoutProblems(page), `${locale} ${address}`).toEqual([]);
+          const opener = page.locator("main button[aria-haspopup=dialog]").first();
+          if (role === "lecturer" && (await opener.count()) > 0) {
+            await opener.click();
+            await expect(page.locator("[role=dialog], [role=alertdialog]")).toBeVisible();
+            expect(await layoutProblems(page), `${locale} ${address} dialog`).toEqual([]);
+          }
+        }
+      }
+    });
   });
 }
 

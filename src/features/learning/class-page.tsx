@@ -1,0 +1,99 @@
+import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+
+import { DataTable } from "@/components/data-table";
+import { SessionStrip } from "@/components/session-strip";
+import { TabLinks } from "@/components/tab-links";
+import { localized } from "@/i18n/localized";
+
+import { AnnouncementDialog } from "./announcement-dialog";
+import { AnnouncementList } from "./announcement-list";
+import { AssignmentsTab } from "./assignments-tab";
+import { BackLink, classPath, type ClassRole } from "./class-frame";
+import { MaterialsTab } from "./materials-tab";
+import { getAnnouncements, getClass, getClassPeople, toCells } from "./queries";
+
+const TABS = ["materials", "assignments", "announcements", "people"] as const;
+
+type Props = {
+  role: ClassRole;
+  profileId: string;
+  classId: string;
+  tab: string | string[] | undefined;
+};
+
+/** Everything about one class. The lecturer manages it, students and admins read it. */
+export async function ClassPage({ role, profileId, classId, tab: wanted }: Props) {
+  const found = await getClass(classId, role, profileId);
+  if (!found) notFound();
+  const t = await getTranslations("learning");
+  const locale = await getLocale();
+  const tab = TABS.find((value) => value === wanted) ?? "materials";
+  const path = classPath(role, classId);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <BackLink href={role === "admin" ? `/admin/classes/${classId}` : `/${role}/classes`}>
+        {t(role === "admin" ? "backToClass" : "back")}
+      </BackLink>
+      <div>
+        <h1 className="text-xl font-bold">{localized(found.name, locale)}</h1>
+        <p className="text-muted-foreground">
+          {t("classLine", { code: found.code, section: found.section })}
+          {role === "lecturer" ? null : <span className="block">{found.lecturerName}</span>}
+        </p>
+      </div>
+      {found.isThesis ? (
+        <p className="text-muted-foreground">{t("thesisClass")}</p>
+      ) : (
+        <SessionStrip size="large" cells={toCells(found.sessions, new Date())} />
+      )}
+      <TabLinks
+        label={t("tabs.label")}
+        current={tab}
+        options={TABS.map((value) => ({ value, label: t(`tabs.${value}`), href: `${path}?tab=${value}` }))}
+      />
+      {tab === "materials" ? <MaterialsTab role={role} found={found} /> : null}
+      {tab === "assignments" ? <AssignmentsTab role={role} found={found} /> : null}
+      {tab === "announcements" ? <AnnouncementsTab role={role} classId={classId} /> : null}
+      {tab === "people" ? <PeopleTab classId={classId} showNim={role !== "student"} /> : null}
+    </div>
+  );
+}
+
+async function AnnouncementsTab({ role, classId }: { role: ClassRole; classId: string }) {
+  const t = await getTranslations("learning.announcements");
+  const items = await getAnnouncements({ classId });
+  return (
+    <div className="flex flex-col gap-4">
+      {role === "lecturer" ? <AnnouncementDialog classId={classId} /> : null}
+      {items.length > 0 ? (
+        <AnnouncementList items={items} canDelete={role !== "student"} />
+      ) : (
+        <p className="text-muted-foreground">{t("empty")}</p>
+      )}
+    </div>
+  );
+}
+
+async function PeopleTab({ classId, showNim }: { classId: string; showNim: boolean }) {
+  const t = await getTranslations("learning");
+  const people = await getClassPeople(classId);
+  if (people.length === 0) return <p className="text-muted-foreground">{t("people.empty")}</p>;
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-muted-foreground">{t("people.count", { count: people.length })}</p>
+      <DataTable
+        label={t("tabs.people")}
+        rows={people}
+        rowKey={(row) => row.id}
+        columns={[
+          { key: "name", label: t("people.name"), isTitle: true, cell: (row) => row.name },
+          ...(showNim
+            ? [{ key: "nim", label: t("people.nim"), isNumber: true, cell: (row: (typeof people)[number]) => row.nim }]
+            : []),
+        ]}
+      />
+    </div>
+  );
+}

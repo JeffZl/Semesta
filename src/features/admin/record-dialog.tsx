@@ -19,6 +19,7 @@ import { Dialog, DialogClose, DialogContent, DialogTitle, DialogTrigger } from "
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
+import { closeWithPage, useSaving } from "@/components/use-saving";
 
 import { activateSemester, deleteRecord, saveRecord } from "./actions";
 import type { Field, FieldName } from "./fields";
@@ -49,7 +50,13 @@ export function RecordDialog({ entity, id, name, fields, values }: Props) {
       </DialogTrigger>
       <DialogContent closeLabel={t("close")}>
         <DialogTitle>{id ? t("editOne", { name: name ?? "" }) : t(`add.${entity}`)}</DialogTitle>
-        <RecordForm entity={entity} id={id} fields={fields} values={values} onSaved={() => setIsOpen(false)} />
+        <RecordForm
+          entity={entity}
+          id={id}
+          fields={fields}
+          values={values}
+          onSaved={() => closeWithPage(() => setIsOpen(false))}
+        />
       </DialogContent>
     </Dialog>
   );
@@ -59,12 +66,13 @@ function RecordForm({ entity, id, fields, values, onSaved }: Omit<Props, "name">
   const t = useTranslations("admin");
   const labels = useTranslations("admin.fields");
   const hints = useTranslations("admin.hints");
+  const { isSaving, onSubmit } = useSaving();
   const errors = useTranslations("errors.admin");
   const {
     register,
     handleSubmit,
     setError,
-    formState: { errors: fieldErrors, isSubmitting },
+    formState: { errors: fieldErrors },
   } = useForm<FormValues>({
     defaultValues: values,
     // The server checks the same schema again, and gets the text exactly as typed.
@@ -91,7 +99,7 @@ function RecordForm({ entity, id, fields, values, onSaved }: Omit<Props, "name">
   };
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={onSubmit(submit)} noValidate className="flex flex-col gap-4">
       <div className="grid grid-cols-2 gap-4">
         {fields.map((field) => (
           <FormField
@@ -134,8 +142,8 @@ function RecordForm({ entity, id, fields, values, onSaved }: Omit<Props, "name">
             {t("cancel")}
           </Button>
         </DialogClose>
-        <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? <LoaderCircle aria-hidden className="animate-spin" /> : null}
+        <Button type="submit" disabled={isSaving}>
+          {isSaving ? <LoaderCircle aria-hidden className="animate-spin" /> : null}
           {id ? t("save") : t(`add.${entity}`)}
         </Button>
       </div>
@@ -163,7 +171,7 @@ function ConfirmButton({ trigger, title, body, action, isDestructive = false, ru
   const confirm = () =>
     startTransition(async () => {
       const result = await run();
-      if (result.ok) setIsOpen(false);
+      if (result.ok) closeWithPage(() => setIsOpen(false));
       else setError(result.code);
     });
 

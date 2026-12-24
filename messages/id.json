@@ -15,7 +15,7 @@
   "sessionStrip": {
     "label": "Kehadiran per pertemuan",
     "summary": "{attended} dari {held} hadir",
-    "summaryEmpty": "Belum ada pertemuan",
+    "summaryEmpty": "Belum ada presensi",
     "session": "Pertemuan {number}: {state}",
     "sessionToday": "Pertemuan {number}, hari ini: {state}",
     "today": "Hari ini",
@@ -61,6 +61,15 @@
       "unpaid": "Belum dibayar",
       "overdue": "Lewat jatuh tempo",
       "paid": "Lunas"
+    },
+    "assignment": {
+      "open": "Belum dikumpulkan",
+      "due_today": "Tenggat hari ini",
+      "late_open": "Lewat tenggat",
+      "missing": "Tidak dikumpulkan",
+      "submitted": "Terkumpul",
+      "submitted_late": "Terkumpul terlambat",
+      "scored": "Dinilai"
     }
   },
   "nav": {
@@ -299,6 +308,32 @@
       "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
       "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi.",
       "inClass": "{course}: {message}"
+    },
+    "learning": {
+      "title_required": "Tulis judul, paling banyak 200 huruf.",
+      "body_required": "Tulis isi pengumuman.",
+      "session_required": "Pilih pertemuan.",
+      "file_or_link": "Pilih berkas atau isi tautan.",
+      "link_invalid": "Tempel tautan lengkap yang diawali https://.",
+      "file_required": "Pilih berkas dulu.",
+      "file_type": "Jenis berkas ini tidak bisa dipakai, atau isinya tidak sesuai namanya. Pakai PDF, Word, PowerPoint, Excel, ZIP, PNG, atau JPG.",
+      "file_size": "Berkas lebih dari 20 MB atau kosong. Pilih berkas lain.",
+      "upload_failed": "Berkas gagal diunggah. Periksa koneksi, lalu coba lagi.",
+      "upload_missing": "Berkas tidak sampai ke server. Unggah lagi.",
+      "upload_limit": "Akun demo ini sudah mencapai batas 30 unggahan per hari. Coba lagi besok.",
+      "due_required": "Pilih tanggal dan jam tenggat.",
+      "due_in_past": "Tenggat harus di masa depan.",
+      "deadline_passed": "Tenggat sudah lewat dan tugas ini tidak menerima yang terlambat.",
+      "already_final": "Tugas ini sudah tidak bisa diganti.",
+      "deadline_not_passed": "Tunggu sampai tenggat lewat sebelum menerbitkan nilai.",
+      "nothing_to_publish": "Beri nilai paling sedikit satu tugas dulu.",
+      "has_submissions": "Sudah ada mahasiswa yang mengumpulkan, jadi tugas ini tidak bisa dihapus.",
+      "invalid_score": "Isi angka dari 0 sampai 100.",
+      "too_long": "Teks terlalu panjang.",
+      "target_required": "Pilih penerima pengumuman.",
+      "not_found": "Data ini sudah tidak ada. Muat ulang halaman.",
+      "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
     }
   },
   "notReady": {
@@ -421,7 +456,8 @@
       "cancelBody": "Mahasiswa di kelas ini akan diberi tahu. Pertemuan yang dibatalkan bisa dijadwalkan ulang nanti.",
       "movedDone": "Jadwal baru tersimpan dan mahasiswa sudah diberi tahu.",
       "cancelledDone": "Pertemuan dibatalkan dan mahasiswa sudah diberi tahu."
-    }
+    },
+    "openClass": "Buka kelas"
   },
   "semester": {
     "name": "Semester {term} {year}",
@@ -789,6 +825,186 @@
     "classLine": "{code}, kelas {section}, {sks} SKS",
     "chosenLine": "Kelas {section}, {sks} SKS"
   },
+  "learning": {
+    "mine": "Kelas saya",
+    "teaching": "Kelas yang saya ajar",
+    "empty": "Belum ada kelas untuk semester ini. Kelas muncul di sini setelah KRS disetujui.",
+    "emptyTeaching": "Anda belum mengajar kelas pada semester ini.",
+    "classLine": "{code}, kelas {section}",
+    "thesisClass": "Kelas skripsi, tanpa pertemuan mingguan",
+    "next": "Berikutnya: {time}",
+    "noNext": "Semua pertemuan sudah selesai",
+    "back": "Kembali ke daftar kelas",
+    "backToClass": "Kembali ke kelas",
+    "tabs": {
+      "label": "Bagian kelas",
+      "materials": "Materi",
+      "assignments": "Tugas",
+      "announcements": "Pengumuman",
+      "people": "Peserta"
+    },
+    "people": {
+      "count": "{count} mahasiswa",
+      "name": "Nama",
+      "nim": "NIM",
+      "empty": "Belum ada mahasiswa di kelas ini."
+    },
+    "session": "Pertemuan {number}",
+    "form": {
+      "cancel": "Batal",
+      "close": "Tutup",
+      "save": "Simpan perubahan",
+      "uploading": "Mengunggah…",
+      "saving": "Menyimpan…",
+      "file": "Berkas",
+      "fileHint": "PDF, Word, PowerPoint, Excel, ZIP, PNG, atau JPG. Paling besar 20 MB.",
+      "keepFile": "Kosongkan jika berkas lama tetap dipakai.",
+      "demoFile": "Ini demo: jangan unggah dokumen pribadi.",
+      "chooseFile": "Pilih berkas",
+      "noFile": "Belum ada berkas"
+    },
+    "materials": {
+      "empty": "Belum ada materi. Materi muncul di sini setelah dosen menerbitkannya.",
+      "emptyLecturer": "Belum ada materi. Tambahkan berkas atau tautan untuk pertemuan pertama.",
+      "add": "Tambah materi",
+      "edit": "Ubah {title}",
+      "delete": "Hapus {title}",
+      "deleteTitle": "Hapus {title}?",
+      "deleteBody": "Mahasiswa tidak bisa membukanya lagi. Ini tidak bisa dibatalkan.",
+      "confirmDelete": "Hapus materi",
+      "draft": "Draf",
+      "file": "Berkas",
+      "link": "Tautan",
+      "session": "Pertemuan",
+      "title": "Judul",
+      "source": "Jenis materi",
+      "url": "Alamat tautan",
+      "urlHint": "Diawali https://",
+      "publish": "Terbitkan untuk mahasiswa",
+      "publishHint": "Tanpa ini, materi disimpan sebagai draf yang tersembunyi."
+    },
+    "assignments": {
+      "empty": "Belum ada tugas di kelas ini.",
+      "add": "Buat tugas",
+      "edit": "Ubah tugas",
+      "delete": "Hapus tugas",
+      "deleteTitle": "Hapus tugas ini?",
+      "deleteBody": "Hanya bisa jika belum ada yang mengumpulkan. Ini tidak bisa dibatalkan.",
+      "due": "Tenggat {time}",
+      "late": "Terlambat masih diterima",
+      "notLate": "Tidak menerima yang terlambat",
+      "handedIn": "{count} dari {total} mengumpulkan",
+      "toGrade": "{count} belum dinilai",
+      "published": "Nilai sudah terbit",
+      "title": "Judul",
+      "instructions": "Petunjuk",
+      "dueDate": "Tanggal tenggat",
+      "dueTime": "Jam",
+      "session": "Pertemuan (opsional)",
+      "noSession": "Tidak terkait pertemuan",
+      "attachment": "Lampiran (opsional)",
+      "removeAttachment": "Hapus lampiran yang ada",
+      "allowLate": "Terima yang terlambat",
+      "allowLateHint": "Yang terlambat diberi label dan tidak bisa diganti.",
+      "openAttachment": "Buka lampiran"
+    },
+    "submission": {
+      "title": "Pengumpulan Anda",
+      "none": "Anda belum mengumpulkan tugas ini.",
+      "on": "Dikumpulkan {time}",
+      "open": "Buka berkas saya",
+      "submit": "Kumpulkan Tugas",
+      "replace": "Ganti berkas",
+      "replaceHint": "Berkas bisa diganti sampai tenggat.",
+      "lateHint": "Tenggat sudah lewat. Anda masih bisa mengumpulkan sekali, dengan label terlambat.",
+      "closed": "Pengumpulan sudah ditutup.",
+      "waiting": "Nilai muncul di sini setelah dosen menerbitkannya.",
+      "done": "Tugas terkumpul.",
+      "score": "Nilai",
+      "outOf": "{score} dari 100",
+      "feedback": "Umpan balik dosen",
+      "noFeedback": "Dosen tidak menulis umpan balik.",
+      "noScore": "Belum ada nilai untuk tugas ini."
+    },
+    "grading": {
+      "title": "Pengumpulan mahasiswa",
+      "student": "Mahasiswa",
+      "time": "Dikumpulkan",
+      "score": "Nilai",
+      "actions": "Tindakan",
+      "none": "Belum mengumpulkan",
+      "late": "Terlambat",
+      "ungraded": "Belum dinilai",
+      "open": "Buka berkas",
+      "openOne": "Buka berkas {name}",
+      "grade": "Beri nilai",
+      "gradeOne": "Beri nilai {name}",
+      "change": "Ubah nilai",
+      "changeOne": "Ubah nilai {name}",
+      "scoreHint": "0 sampai 100",
+      "feedback": "Umpan balik",
+      "save": "Simpan nilai",
+      "publish": "Terbitkan nilai",
+      "publishTitle": "Terbitkan nilai tugas ini?",
+      "publishBody": "{count, plural, =0 {Semua yang terkumpul sudah dinilai.} other {{count} pengumpulan belum dinilai dan tampil tanpa nilai.}} Mahasiswa akan diberi tahu, dan pengumpulan ditutup.",
+      "publishLater": "Nilai bisa diterbitkan setelah tenggat.",
+      "published": "Nilai terbit {time}",
+      "empty": "Belum ada mahasiswa di kelas ini."
+    },
+    "announcements": {
+      "empty": "Belum ada pengumuman.",
+      "add": "Tulis pengumuman",
+      "title": "Judul",
+      "body": "Isi",
+      "post": "Kirim pengumuman",
+      "notifyHint": "Semua penerima mendapat notifikasi.",
+      "delete": "Hapus {title}",
+      "deleteTitle": "Hapus {title}?",
+      "deleteBody": "Pengumuman hilang untuk semua orang. Ini tidak bisa dibatalkan.",
+      "confirmDelete": "Hapus pengumuman",
+      "for": "Untuk",
+      "scope": {
+        "all": "Semua orang",
+        "program": "Satu program studi",
+        "class": "Satu kelas"
+      },
+      "program": "Program studi",
+      "class": "Kelas",
+      "recent": "Pengumuman terbaru"
+    },
+    "home": {
+      "tasks": "Tugas minggu ini",
+      "noTasks": "Tidak ada tugas dalam 7 hari ke depan.",
+      "toGrade": "Perlu dinilai",
+      "nothingToGrade": "Semua tugas sudah dinilai.",
+      "count": "{count} pengumpulan"
+    },
+    "admin": {
+      "open": "Lihat materi dan tugas"
+    }
+  },
+  "notifications": {
+    "title": "Notifikasi",
+    "empty": "Belum ada notifikasi. Perubahan jadwal, tugas, dan nilai akan muncul di sini.",
+    "unread": "{count, plural, =0 {Semua sudah dibaca} other {{count} belum dibaca}}",
+    "new": "Baru",
+    "markAll": "Tandai semua dibaca",
+    "withUnread": "Notifikasi, {count} belum dibaca",
+    "moreUnread": "Lainnya, {count} notifikasi belum dibaca",
+    "messages": {
+      "session_rescheduled": "{course} kelas {section}: pertemuan {number} pindah ke {to}.",
+      "session_cancelled": "{course} kelas {section}: pertemuan {number} dibatalkan. Alasan: {reason}",
+      "krs_submitted": "{student} mengajukan KRS, {sks} SKS.",
+      "krs_approved": "KRS Anda disetujui.",
+      "krs_rejected": "KRS Anda dikembalikan. Catatan: {note}",
+      "material_published": "Materi baru di {course}: {title}",
+      "assignment_posted": "Tugas baru di {course}: {title}. Tenggat {due}.",
+      "scores_published": "Nilai {title} di {course} sudah terbit.",
+      "announcement": "Pengumuman: {title}",
+      "announcement_class": "Pengumuman di {course}: {title}",
+      "unknown": "Ada kabar baru untuk Anda."
+    }
+  },
   "devUi": {
     "title": "Pratinjau tampilan",
     "intro": "Halaman ini hanya ada saat pengembangan. Ganti bahasa dan tampilan untuk memeriksa setiap bagian.",
@@ -807,7 +1023,8 @@
       "attendance": "Kehadiran",
       "session": "Pertemuan",
       "krs": "KRS",
-      "bill": "Tagihan"
+      "bill": "Tagihan",
+      "assignment": "Tugas"
     },
     "colors": {
       "title": "Warna",

@@ -6,10 +6,12 @@ import { LogoutButton } from "@/components/app-shell/header";
 import { NavIcon } from "@/components/app-shell/nav-icon";
 import { NAVIGATION, navHref, type NavKey } from "@/components/app-shell/navigation";
 import type { Role } from "@/lib/auth/roles";
+import { cn } from "@/lib/utils";
 
 /** "Lainnya": every page that does not fit in the phone's bottom bar. */
-export function MorePage({ role }: { role: Role }) {
+export function MorePage({ role, unread }: { role: Role; unread: number }) {
   const t = useTranslations("nav");
+  const notifications = useTranslations("notifications");
   const { groups, account, bottom } = NAVIGATION[role];
   const inBar = new Set<NavKey>(bottom);
   const sections = [...groups, ["account", account] as const]
@@ -29,7 +31,16 @@ export function MorePage({ role }: { role: Role }) {
                   <Link href={navHref(role, key)} className="flex min-h-12 items-center gap-3 rounded-md">
                     <NavIcon name={key} className="text-muted-foreground" />
                     {t(`items.${key}.label`)}
-                    <ChevronRight aria-hidden className="ml-auto size-4 text-muted-foreground" />
+                    {key === "notifications" && unread > 0 ? (
+                      <span className="ml-auto text-sm font-medium">{notifications("unread", { count: unread })}</span>
+                    ) : null}
+                    <ChevronRight
+                      aria-hidden
+                      className={cn(
+                        "size-4 text-muted-foreground",
+                        !(key === "notifications" && unread > 0) && "ml-auto",
+                      )}
+                    />
                   </Link>
                 </li>
               ))}

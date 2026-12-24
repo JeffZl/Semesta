@@ -6,6 +6,7 @@ import { AppShell } from "@/components/app-shell/app-shell";
 import { navKeyForPath } from "@/components/app-shell/navigation";
 import { MorePage } from "@/components/more-page";
 import { NotReady } from "@/components/not-ready";
+import { countUnread } from "@/features/learning/queries";
 import type { Role } from "@/lib/auth/roles";
 import { requireRole } from "@/lib/auth/session";
 
@@ -26,10 +27,14 @@ const findKey = async (role: Role, { params }: PageProps) => {
 
 export function rolePage(role: Role) {
   return async function RolePage(props: PageProps) {
-    await requireRole(role);
+    const profile = await requireRole(role);
     const key = await findKey(role, props);
     if (!key) notFound();
-    return key === "more" ? <MorePage role={role} /> : <NotReady role={role} page={key} />;
+    return key === "more" ? (
+      <MorePage role={role} unread={await countUnread(profile.id)} />
+    ) : (
+      <NotReady role={role} page={key} />
+    );
   };
 }
 

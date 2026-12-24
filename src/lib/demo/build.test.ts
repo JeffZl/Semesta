@@ -13,6 +13,8 @@ const accounts = {
   student: "00000000-0000-4000-a000-000000000001",
   finalStudent: "00000000-0000-4000-a000-000000000002",
   lecturer: "00000000-0000-4000-a000-000000000003",
+  parent: "00000000-0000-4000-a000-000000000004",
+  admin: "00000000-0000-4000-a000-000000000005",
 };
 
 const MOMENTS = {
@@ -90,6 +92,8 @@ const krsClassesOf = (data: DemoData) =>
       ];
     }),
   );
+
+const today = (moment: string) => jakartaDate(new Date(moment));
 
 type Timed = DemoData["class_sessions"][number];
 const clashes = (sessions: Timed[]) => {
@@ -339,6 +343,93 @@ describe("curriculum", () => {
       expect(Object.values(course.name).every(Boolean)).toBe(true);
     }
     expect(semester.size).toBe(COURSES.length);
+  });
+});
+
+describe.each(cases)("materials and assignments on $name, period $period", ({ moment, period }) => {
+  const data = build(moment, period);
+  const time = new Date(moment).getTime();
+  const student = studentOf(data, accounts.student);
+  const classOf = new Map(data.classes.map((row) => [row.id, row]));
+  const mine = new Set(
+    currentEnrollments(data).flatMap((row) => (row.student_id === student.id ? [row.class_id] : [])),
+  );
+  const teaches = (classId: string) => classOf.get(classId)!.lecturer_id === lecturerOf(data).id;
+  const submissionsOf = (id: string) => data.submissions.filter((row) => row.assignment_id === id);
+  const reviewed = new Set(data.submission_reviews.map((row) => row.submission_id));
+
+  it("starts empty in the KRS period, except for announcements and notifications", () => {
+    expect(data.announcements.length).toBeGreaterThanOrEqual(2);
+    const told = (profile: string) => data.notifications.filter((row) => row.profile_id === profile && !row.read_at);
+    expect(told(accounts.lecturer).length).toBeGreaterThan(0);
+    if (period === "krs") {
+      const learning = [
+        data.materials,
+        data.material_views,
+        data.assignments,
+        data.submissions,
+        data.submission_reviews,
+      ];
+      expect(learning.every((rows) => rows.length === 0)).toBe(true);
+      expect(told(accounts.lecturer).some((row) => row.message_key === "krs_submitted")).toBe(true);
+    } else {
+      expect(told(accounts.student).some((row) => row.message_key === "assignment_posted")).toBe(true);
+    }
+  });
+
+  it("has nothing from the future, and every date in order", () => {
+    const sessions = new Map(data.class_sessions.map((row) => [row.id, row]));
+    for (const row of data.materials) {
+      expect(Date.parse(row.created_at)).toBeLessThan(time);
+      if (row.is_published) expect(Date.parse(sessions.get(row.session_id)!.starts_at)).toBeLessThan(time);
+    }
+    const assignments = new Map(data.assignments.map((row) => [row.id, row]));
+    for (const row of data.assignments) {
+      expect(Date.parse(row.created_at)).toBeLessThan(time);
+      expect(row.due_at > row.created_at).toBe(true);
+      if (row.scores_published_at) expect(Date.parse(row.scores_published_at)).toBeLessThan(time);
+    }
+    for (const row of data.submissions) {
+      const { created_at, due_at, allow_late } = assignments.get(row.assignment_id)!;
+      expect(Date.parse(row.submitted_at)).toBeLessThanOrEqual(time);
+      expect(row.submitted_at > created_at).toBe(true);
+      if (!allow_late) expect(row.submitted_at <= due_at).toBe(true);
+    }
+    for (const row of data.notifications) expect(Date.parse(row.created_at)).toBeLessThanOrEqual(time);
+  });
+
+  it("gives the demo accounts work at every stage", () => {
+    if (period === "krs") return;
+    const dueToday = data.assignments.filter(
+      (row) =>
+        mine.has(row.class_id) && jakartaDate(new Date(row.due_at)) === today(moment) && Date.parse(row.due_at) >= time,
+    );
+    expect(dueToday.some((row) => teaches(row.class_id))).toBe(true);
+    expect(dueToday.every((row) => submissionsOf(row.id).every(({ student_id }) => student_id !== student.id))).toBe(
+      true,
+    );
+
+    const toGrade = data.assignments.filter((row) => {
+      const waiting = submissionsOf(row.id).filter(({ id }) => !reviewed.has(id));
+      return teaches(row.class_id) && Date.parse(row.due_at) < time && !row.scores_published_at && waiting.length > 0;
+    });
+    expect(toGrade.length).toBeGreaterThan(0);
+    const published = data.assignments.filter((row) => row.scores_published_at && mine.has(row.class_id));
+    expect(published.length).toBeGreaterThan(0);
+    for (const row of published) {
+      const own = submissionsOf(row.id).find(({ student_id }) => student_id === student.id);
+      expect(own && reviewed.has(own.id)).toBe(true);
+    }
+  });
+
+  it("only has submissions from students of the class", () => {
+    const enrolled = new Set(currentEnrollments(data).map((row) => `${row.class_id}/${row.student_id}`));
+    const assignments = new Map(data.assignments.map((row) => [row.id, row.class_id]));
+    for (const row of data.submissions) {
+      expect(enrolled.has(`${assignments.get(row.assignment_id)}/${row.student_id}`)).toBe(true);
+    }
+    const pairs = data.submissions.map((row) => `${row.assignment_id}/${row.student_id}`);
+    expect(new Set(pairs).size).toBe(pairs.length);
   });
 });
 

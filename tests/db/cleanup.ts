@@ -32,6 +32,15 @@ export async function removeTestRows(server: SupabaseClient<Database>, codePatte
   const classIds = classes.map((row) => row.id);
 
   check(await server.from("notifications").delete().in("profile_id", profiles));
+  check(await server.from("announcements").delete().in("author_id", profiles));
+  check(await server.from("announcements").delete().in("study_program_id", programs));
+  for (const bucket of ["materials", "submissions"]) {
+    const uploads = await server.from("file_uploads").select("path").eq("bucket", bucket).in("profile_id", profiles);
+    if (uploads.error) throw new Error(uploads.error.message);
+    const paths = uploads.data.map((row) => row.path);
+    if (paths.length > 0) check(await server.storage.from(bucket).remove(paths));
+  }
+  check(await server.from("file_uploads").delete().in("profile_id", profiles));
   const students = await idsOf(server.from("students").select("id").in("study_program_id", programs));
   const krs = await idsOf(server.from("krs").select("id").in("student_id", students));
   check(await server.from("krs_items").delete().in("krs_id", krs));

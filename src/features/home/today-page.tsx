@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ImportantDates } from "@/features/calendar/important-dates";
 import { LiveClassButton } from "@/features/demo/live-class-button";
 import { KrsCallout } from "@/features/krs/krs-callout";
+import { HomeAnnouncements, HomeTasks } from "@/features/learning/home-sections";
 import { DayTimeline } from "@/features/schedule/day-timeline";
 import { getSchedule } from "@/features/schedule/queries";
 import type { ScheduleRole } from "@/features/schedule/types";
@@ -43,14 +44,18 @@ export async function TodayPage({ role, profileId, canStartLiveClass = false }: 
       </div>
       <KrsCallout role={role} profileId={profileId} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <section className="flex min-w-0 flex-col gap-4">
-          <h2 className="text-lg font-bold">{t(role === "student" ? "classesToday" : "teachingToday")}</h2>
-          {todays.length > 0 ? (
-            <DayTimeline role={role} date={today} entries={todays} now={now.toISOString()} highlightNext />
-          ) : (
-            <p className="text-muted-foreground">{t("noClasses")}</p>
-          )}
-        </section>
+        <div className="flex min-w-0 flex-col gap-8">
+          <section className="flex min-w-0 flex-col gap-4">
+            <h2 className="text-lg font-bold">{t(role === "student" ? "classesToday" : "teachingToday")}</h2>
+            {todays.length > 0 ? (
+              <DayTimeline role={role} date={today} entries={todays} now={now.toISOString()} highlightNext />
+            ) : (
+              <p className="text-muted-foreground">{t("noClasses")}</p>
+            )}
+          </section>
+          <HomeTasks role={role} profileId={profileId} />
+          <HomeAnnouncements />
+        </div>
 
         <div className="flex min-w-0 flex-col gap-8">
           <section className="flex flex-col gap-3">

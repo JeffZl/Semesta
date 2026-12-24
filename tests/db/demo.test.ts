@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import accounts from "@/lib/demo/accounts.json";
 import { buildDemoData, type DemoData } from "@/lib/demo/build";
+import type { DemoAccounts } from "@/lib/demo/learning";
 import { isPeriod, type Period } from "@/lib/demo/periods";
 
 import { createTestUser, must, removeTestUsers, server, visitor } from "./helpers";
@@ -11,13 +12,13 @@ import { createTestUser, must, removeTestUsers, server, visitor } from "./helper
 const DENIED = "42501";
 const HOUR = 60 * 60 * 1000;
 
-let people: { student: string; finalStudent: string; lecturer: string };
+let people: DemoAccounts;
 let periodBefore: Period;
 
 const build = (period: Period, seed: number) => buildDemoData({ now: new Date(), period, seed, accounts: people });
 const replace = (data: Partial<DemoData>, period: Period) =>
   server.rpc("replace_demo_data", { p_payload: data, p_period: period });
-const count = async (table: "students" | "classes" | "class_sessions" | "enrollments" | "grades" | "krs" | "krs_items") => {
+const count = async (table: keyof DemoData) => {
   const { count: total, error } = await server
     .from(table)
     .select("id", { count: "exact", head: true })
@@ -31,7 +32,13 @@ const startLive = () =>
 beforeAll(async () => {
   const rows = must(await server.from("profiles").select("id, email").eq("is_demo_account", true));
   const profileOf = (key: string) => rows.find((row) => row.email === accounts.find((a) => a.key === key)!.email)!.id;
-  people = { student: profileOf("student"), finalStudent: profileOf("finalStudent"), lecturer: profileOf("lecturer") };
+  people = {
+    student: profileOf("student"),
+    finalStudent: profileOf("finalStudent"),
+    lecturer: profileOf("lecturer"),
+    parent: profileOf("parent"),
+    admin: profileOf("admin"),
+  };
   const state = must(await server.from("demo_state").select("period").single());
   periodBefore = isPeriod(state.period) ? state.period : "normal";
 });
@@ -57,6 +64,17 @@ describe("replace_demo_data", () => {
       expect(await count("grades")).toBe(data.grades.length);
       expect(await count("krs")).toBe(data.krs.length);
       expect(await count("krs_items")).toBe(data.krs_items.length);
+      for (const table of [
+        "materials",
+        "material_views",
+        "assignments",
+        "submissions",
+        "submission_reviews",
+      ] as const) {
+        expect(await count(table), table).toBe(data[table].length);
+      }
+      expect(await count("announcements")).toBe(data.announcements.length);
+      expect(await count("notifications")).toBe(data.notifications.length);
     }
     const state = must(await server.from("demo_state").select("*").single());
     expect(state.period).toBe("uts");

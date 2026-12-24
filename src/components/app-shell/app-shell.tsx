@@ -1,11 +1,12 @@
 import { getTranslations } from "next-intl/server";
 
+import { countUnread } from "@/features/learning/queries";
 import type { Profile } from "@/lib/auth/session";
 import { env } from "@/lib/env";
 
 import { BottomBar } from "./bottom-bar";
 import { Header } from "./header";
-import type { NavKey } from "./navigation";
+import { NAVIGATION, type NavKey } from "./navigation";
 import { Sidebar } from "./sidebar";
 
 /**
@@ -16,6 +17,7 @@ export async function AppShell({ profile, children }: { profile: Profile; childr
   const t = await getTranslations("nav");
   const isDemoMode = env.isDemoMode();
   const hidden: NavKey[] = isDemoMode ? [] : ["demo"];
+  const unread = NAVIGATION[profile.role].account.includes("notifications") ? await countUnread(profile.id) : 0;
 
   return (
     <>
@@ -32,6 +34,7 @@ export async function AppShell({ profile, children }: { profile: Profile; childr
           name={profile.full_name}
           isDemoMode={isDemoMode}
           canSwitchRole={profile.is_demo_account}
+          unread={unread}
         />
         <main
           id="content"
@@ -41,7 +44,7 @@ export async function AppShell({ profile, children }: { profile: Profile; childr
           {children}
         </main>
       </div>
-      <BottomBar role={profile.role} hidden={hidden} />
+      <BottomBar role={profile.role} hidden={hidden} unread={unread} />
     </>
   );
 }

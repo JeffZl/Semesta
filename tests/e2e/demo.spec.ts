@@ -281,6 +281,196 @@ test("an admin adds, changes, and deletes records, and nobody else can", async (
   await context.close();
 });
 
+const PDF = Buffer.from("%PDF-1.4\nBerkas uji\n%%EOF\n");
+const file = (name: string, content: Buffer | string = PDF) => ({
+  name,
+  mimeType: "application/octet-stream",
+  buffer: Buffer.from(content),
+});
+
+test("materials, assignments, scores, and announcements reach only the right people", async ({ browser }) => {
+  test.slow();
+  const open = async (role: "student" | "lecturer" | "admin" | "parent") => {
+    const context = await browser.newContext({ storageState: authFile(role) });
+    return { context, page: await context.newPage() };
+  };
+  const [student, lecturer, admin, parent] = await Promise.all([
+    open("student"),
+    open("lecturer"),
+    open("admin"),
+    open("parent"),
+  ]);
+  const classIds = async (page: Page, role: string) => {
+    await page.goto(`/${role}/classes`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Kelas/);
+    const links = page.locator("main h2 a");
+    await expect(links.first()).toBeVisible();
+    return links.evaluateAll((all) => all.map((link) => link.getAttribute("href")!.split("/").at(-1)!));
+  };
+  const [taken, taught] = await Promise.all([classIds(student.page, "student"), classIds(lecturer.page, "lecturer")]);
+  const shared = taught.find((id) => taken.includes(id))!;
+  const other = taught.find((id) => !taken.includes(id))!;
+  expect([shared, other].every(Boolean)).toBe(true);
+  const dialog = lecturer.page.getByRole("dialog");
+
+  await test.step("a file must really be what its name says", async () => {
+    await lecturer.page.goto(`/lecturer/classes/${shared}`);
+    await lecturer.page.getByRole("button", { name: "Tambah materi" }).click();
+    await dialog.getByRole("button", { name: "Tambah materi" }).click();
+    await expect(dialog.getByText("Tulis judul, paling banyak")).toBeVisible();
+    await dialog.getByLabel("Judul").fill("Materi uji");
+    await dialog.getByRole("button", { name: "Tambah materi" }).click();
+    await expect(dialog.getByText("Pilih berkas dulu.")).toBeVisible();
+    for (const wrong of [file("halaman.html"), file("palsu.pdf", "<script>alert(1)</script>")]) {
+      await dialog.getByLabel("Berkas", { exact: true }).last().setInputFiles(wrong);
+      await dialog.getByRole("button", { name: "Tambah materi" }).click();
+      await expect(dialog.getByText("Jenis berkas ini tidak bisa dipakai")).toBeVisible();
+    }
+    await dialog.getByLabel("Berkas", { exact: true }).last().setInputFiles(file("asli.pdf"));
+    await dialog.getByRole("button", { name: "Tambah materi" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(lecturer.page.getByRole("link", { name: /^Materi uji/ })).toBeVisible();
+  });
+
+  await test.step("the student gets a notification and opens the file", async () => {
+    await student.page.goto("/student");
+    await student.page.getByRole("link", { name: /^Notifikasi, \d+ belum dibaca/ }).click();
+    await student.page.getByRole("link", { name: /^Materi baru di .*: Materi uji/ }).click();
+    await student.page.waitForURL(new RegExp(`/student/classes/${shared}`));
+    const link = student.page.getByRole("link", { name: /^Materi uji/ });
+    const response = await student.context.request.get((await link.getAttribute("href"))!);
+    expect(response.status()).toBe(200);
+    expect((await response.body()).equals(PDF)).toBe(true);
+    await expect(student.page.getByRole("button", { name: /Tambah materi|Ubah|Hapus/ })).toHaveCount(0);
+  });
+
+  await test.step("other classes, drafts, and visitors stay outside", async () => {
+    await lecturer.page.goto(`/lecturer/classes/${other}`);
+    const foreign = (await lecturer.page.locator("main a[href^='/api/files/']").last().getAttribute("href"))!;
+    expect((await lecturer.context.request.get(foreign)).status()).toBe(200);
+    for (const { context } of [student, parent]) {
+      const response = await context.request.get(foreign, { maxRedirects: 0 });
+      expect(response.status()).toBe(404);
+      expect(await response.text()).not.toContain("http");
+    }
+    const visitor = await browser.newContext();
+    expect((await visitor.request.get(foreign, { maxRedirects: 0 })).status()).toBe(401);
+    await visitor.close();
+    await student.page.goto(`/student/classes/${other}`);
+    await expect(student.page.getByRole("navigation", { name: "Bagian kelas" })).toHaveCount(0);
+
+    await lecturer.page.goto(`/lecturer/classes/${shared}`);
+    const drafts = lecturer.page.getByRole("link").filter({ hasText: "Draf" });
+    await expect(drafts).toHaveCount(1);
+    const draft = (await drafts.getAttribute("href"))!;
+    expect((await student.context.request.get(draft, { maxRedirects: 0 })).status()).toBe(404);
+  });
+
+  await test.step("the student hands in work and replaces it", async () => {
+    await student.page.goto(`/student/classes/${shared}?tab=assignments`);
+    await student.page.getByRole("listitem").filter({ hasText: "Tenggat hari ini" }).getByRole("link").click();
+    const section = student.page.locator("main section");
+    await section.getByRole("button", { name: "Kumpulkan Tugas" }).click();
+    await expect(section.getByText("Pilih berkas dulu.")).toBeVisible();
+    await section.getByLabel("Berkas").setInputFiles(file("tugas.pdf"));
+    await section.getByRole("button", { name: "Kumpulkan Tugas" }).click();
+    await expect(section.getByText("Terkumpul", { exact: true })).toBeVisible();
+
+    const second = Buffer.from("%PDF-1.4\nVersi kedua\n");
+    await section.getByLabel("Berkas").setInputFiles(file("tugas.pdf", second));
+    await section.getByRole("button", { name: "Ganti berkas" }).click();
+    await expect(section.getByText("Tugas terkumpul.")).toBeVisible();
+    const href = (await section.getByRole("link", { name: "Buka berkas saya" }).getAttribute("href"))!;
+    expect((await (await student.context.request.get(href)).body()).equals(second)).toBe(true);
+    expect((await parent.context.request.get(href, { maxRedirects: 0 })).status()).toBe(404);
+  });
+
+  await test.step("scores stay hidden until they are published", async () => {
+    await lecturer.page.goto(`/lecturer/classes/${shared}?tab=assignments`);
+    const waiting = lecturer.page.getByRole("listitem").filter({ hasText: /[1-9]\d* belum dinilai/ });
+    // The one that is due today cannot be published yet, so take the older one.
+    const link = waiting.getByRole("link").last();
+    const href = (await link.getAttribute("href"))!;
+    await link.click();
+    await lecturer.page.getByRole("button", { name: "Beri nilai Raka Pratama" }).click();
+    await dialog.getByLabel("Nilai").fill("101");
+    await dialog.getByRole("button", { name: "Simpan nilai" }).click();
+    await expect(dialog.getByText("Isi angka dari 0 sampai 100.")).toBeVisible();
+    await dialog.getByLabel("Nilai").fill("87,5");
+    await dialog.getByLabel("Umpan balik").fill("Analisis sudah runtut");
+    await dialog.getByRole("button", { name: "Simpan nilai" }).click();
+    await expect(dialog).toHaveCount(0);
+    // Opened again at once, the dialog already has the saved values.
+    await lecturer.page.getByRole("button", { name: "Ubah nilai Raka Pratama" }).click();
+    await expect(dialog.getByLabel("Umpan balik")).toHaveValue("Analisis sudah runtut", { timeout: 500 });
+    await dialog.getByRole("button", { name: "Batal" }).click();
+
+    await student.page.goto(href.replace("/lecturer/", "/student/"));
+    await expect(student.page.getByText("Nilai muncul di sini setelah")).toBeVisible();
+    expect(await student.page.content()).not.toContain("Analisis sudah runtut");
+
+    await lecturer.page.getByRole("button", { name: "Terbitkan nilai" }).click();
+    await lecturer.page.getByRole("alertdialog").getByRole("button", { name: "Terbitkan nilai" }).click();
+    await expect(lecturer.page.getByText(/^Nilai terbit /)).toBeVisible();
+
+    await student.page.goto("/student/notifications");
+    await student.page
+      .getByRole("link", { name: /^Nilai .* sudah terbit/ })
+      .first()
+      .click();
+    await expect(student.page.getByText("87,5 dari 100")).toBeVisible();
+    await expect(student.page.getByText("Analisis sudah runtut")).toBeVisible();
+    await expect(student.page.getByRole("button", { name: /Kumpulkan|Ganti/ })).toHaveCount(0);
+  });
+
+  await test.step("a lecturer creates and deletes an assignment", async () => {
+    await lecturer.page.goto(`/lecturer/classes/${other}?tab=assignments`);
+    await lecturer.page.getByRole("button", { name: "Buat tugas" }).click();
+    await dialog.getByLabel("Judul").fill("Tugas uji");
+    const due = await dialog.getByLabel("Tanggal tenggat").inputValue();
+    expect(due).toBe(addDays(jakartaDate(new Date()), 7));
+    await dialog.getByLabel("Tanggal tenggat").fill(addDays(jakartaDate(new Date()), -1));
+    await dialog.getByRole("button", { name: "Buat tugas" }).click();
+    await expect(dialog.getByText("Tenggat harus di masa depan.")).toBeVisible();
+    await dialog.getByLabel("Tanggal tenggat").fill(due);
+    await dialog.getByRole("button", { name: "Buat tugas" }).click();
+    await expect(dialog).toHaveCount(0);
+    await lecturer.page.getByRole("link", { name: "Tugas uji" }).click();
+    await expect(lecturer.page.getByRole("heading", { level: 1 })).toHaveText("Tugas uji");
+    await expect(lecturer.page.getByText(/^Tenggat .*23[.]59$/)).toBeVisible();
+    await lecturer.page.getByRole("button", { name: "Hapus tugas" }).click();
+    await lecturer.page.getByRole("alertdialog").getByRole("button", { name: "Hapus tugas" }).click();
+    await lecturer.page.waitForURL(/tab=assignments/);
+    await expect(lecturer.page.getByRole("link", { name: "Tugas uji" })).toHaveCount(0);
+  });
+
+  await test.step("an announcement for everyone reaches parents too", async () => {
+    await admin.page.goto("/admin/announcements");
+    await admin.page.getByRole("button", { name: "Tulis pengumuman" }).click();
+    const form = admin.page.getByRole("dialog");
+    await form.getByLabel("Untuk").selectOption({ label: "Satu kelas" });
+    await form.getByLabel("Judul").fill("Pengumuman uji");
+    await form.getByLabel("Isi").fill("Isi pengumuman uji");
+    await form.getByRole("button", { name: "Kirim pengumuman" }).click();
+    await expect(form.getByText("Pilih penerima pengumuman.")).toBeVisible();
+    await form.getByLabel("Untuk").selectOption({ label: "Semua orang" });
+    await form.getByRole("button", { name: "Kirim pengumuman" }).click();
+    await expect(form).toHaveCount(0);
+
+    await parent.page.goto("/parent");
+    await expect(parent.page.getByRole("article").filter({ hasText: "Pengumuman uji" })).toBeVisible();
+    await parent.page.goto("/parent/notifications");
+    await expect(parent.page.getByRole("link", { name: /^Pengumuman: Pengumuman uji/ })).toBeVisible();
+    await parent.page.getByRole("button", { name: "Tandai semua dibaca" }).click();
+    await expect(parent.page.getByText("Semua sudah dibaca")).toBeVisible();
+
+    await admin.page.getByRole("button", { name: "Hapus Pengumuman uji" }).click();
+    await admin.page.getByRole("alertdialog").getByRole("button", { name: "Hapus pengumuman" }).click();
+    await expect(admin.page.getByText("Isi pengumuman uji")).toHaveCount(0);
+  });
+  await Promise.all([student, lecturer, admin, parent].map(({ context }) => context.close()));
+});
+
 test.describe("KRS period", () => {
   const generate = async (browser: Browser, period: "KRS" | "Normal") => {
     const context = await browser.newContext({ storageState: authFile("owner") });

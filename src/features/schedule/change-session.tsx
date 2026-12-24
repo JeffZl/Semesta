@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { closeWithPage } from "@/components/use-saving";
 import { jakartaDate, jakartaMinutes } from "@/lib/academic/dates";
 
 import { cancelSession, rescheduleSession } from "./actions";
@@ -165,7 +166,7 @@ function CancelDialog({ sessionId, onDone }: { sessionId: string; onDone: () => 
     startTransition(async () => {
       const result = await cancelSession({ sessionId, reason });
       if (!result.ok) return setError(result.code);
-      setIsOpen(false);
+      closeWithPage(() => setIsOpen(false));
       onDone();
     });
 

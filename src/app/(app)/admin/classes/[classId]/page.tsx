@@ -24,6 +24,7 @@ export default async function Page({ params }: { params: Promise<{ classId: stri
 
   const t = await getTranslations("admin");
   const schedule = await getTranslations("schedule");
+  const learning = await getTranslations("learning");
   const locale = await getLocale();
   const format = await getFormatter();
   const supabase = await createServerSupabase();
@@ -62,6 +63,9 @@ export default async function Page({ params }: { params: Promise<{ classId: stri
             <span className="block">{t("seatsLong", { taken: people.length, total: found.capacity })}</span>
           </p>
         </div>
+        <Button asChild variant="outline" className="self-start">
+          <Link href={`/admin/classes/${classId}/learning`}>{learning("admin.open")}</Link>
+        </Button>
       </div>
 
       <section className="flex flex-col gap-4">

@@ -3,9 +3,24 @@ import { expect, test } from "@playwright/test";
 import { accessToken, authFile, PASSWORD_ROLES, sessionStatus } from "./helpers";
 
 const PAGES = {
-  student: ["/student", "/student/schedule", "/student/calendar", "/student/krs", "/student/more"],
-  lecturer: ["/lecturer", "/lecturer/schedule", "/lecturer/calendar", "/lecturer/guidance"],
-  parent: ["/parent", "/parent/calendar", "/parent/payments"],
+  student: [
+    "/student",
+    "/student/schedule",
+    "/student/classes",
+    "/student/calendar",
+    "/student/krs",
+    "/student/notifications",
+    "/student/more",
+  ],
+  lecturer: [
+    "/lecturer",
+    "/lecturer/schedule",
+    "/lecturer/classes",
+    "/lecturer/calendar",
+    "/lecturer/guidance",
+    "/lecturer/notifications",
+  ],
+  parent: ["/parent", "/parent/calendar", "/parent/payments", "/parent/notifications"],
   admin: [
     "/admin",
     "/admin/semesters",
@@ -15,6 +30,7 @@ const PAGES = {
     "/admin/krs",
     "/admin/users",
     "/admin/calendar",
+    "/admin/announcements",
     "/admin/demo",
   ],
 };

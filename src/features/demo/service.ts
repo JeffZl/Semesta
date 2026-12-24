@@ -10,6 +10,7 @@ import type { Json } from "@/lib/supabase/database.types";
 import { createServiceSupabase } from "@/lib/supabase/service";
 
 import { toDemoError, type DemoError } from "./errors";
+import { ensureSeedFiles, listVisitorFiles, removeFiles } from "./files";
 
 type Failure = { ok: false; code: DemoError };
 export type LiveClass = { course: Json; section: string; room: string | null; endsAt: string };
@@ -20,12 +21,19 @@ export async function replaceDemoData(period: Period, now = new Date()): Promise
   if (!env.isDemoMode()) return { ok: false, code: "demo_off" };
   const service = createServiceSupabase();
 
-  const accounts = await findAccounts(["student", "finalStudent", "lecturer"]);
+  const accounts = await findAccounts(["student", "finalStudent", "lecturer", "parent", "admin"]);
   if (!accounts) return { ok: false, code: "accounts_missing" };
+
+  if (!(await ensureSeedFiles())) return { ok: false, code: "unavailable" };
+  const visitorFiles = await listVisitorFiles();
 
   const data = buildDemoData({ now, period, seed: randomInt(2 ** 31), accounts });
   const { error } = await service.rpc("replace_demo_data", { p_payload: data, p_period: period });
-  if (!error) return { ok: true };
+  if (!error) {
+    // Only after the new data is in place, so a failure keeps the old data complete.
+    await removeFiles(visitorFiles);
+    return { ok: true };
+  }
 
   console.error("replace_demo_data failed:", error.message, error.details);
   return { ok: false, code: toDemoError(error.message) };

@@ -14,6 +14,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { closeWithPage } from "@/components/use-saving";
 import { localized } from "@/i18n/localized";
 import type { Attempt } from "@/lib/academic/grades";
 import { courseStanding, krsProblems, type CourseStanding, type KrsProblem } from "@/lib/academic/krs";
@@ -298,7 +299,7 @@ function SubmitDialog({ chosen, total, canSubmit, advisorName, setFailure }: Sub
   const confirm = () =>
     startTransition(async () => {
       const result = await submitKrs(chosen.map(({ id }) => id));
-      setIsOpen(false);
+      closeWithPage(() => setIsOpen(false));
       setFailure(result.ok ? undefined : result);
     });
 

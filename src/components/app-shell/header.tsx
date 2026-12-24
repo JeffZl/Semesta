@@ -13,6 +13,7 @@ import { DemoLoginButtons } from "@/features/auth/demo-login-buttons";
 import type { Role } from "@/lib/auth/roles";
 
 import { NavIcon } from "./nav-icon";
+import { UnreadMark } from "./unread-mark";
 import { NAVIGATION, navHref } from "./navigation";
 
 type Props = {
@@ -21,13 +22,15 @@ type Props = {
   isDemoMode: boolean;
   /** The owner sees the label only, so one tap cannot end the owner's session. */
   canSwitchRole: boolean;
+  unread: number;
 };
 
-export function Header({ role, name, isDemoMode, canSwitchRole }: Props) {
+export function Header({ role, name, isDemoMode, canSwitchRole, unread }: Props) {
   const app = useTranslations("app");
   const nav = useTranslations("nav");
   const account = useTranslations("account");
   const roles = useTranslations("role");
+  const notifications = useTranslations("notifications");
   const shortcuts = NAVIGATION[role].account;
 
   return (
@@ -39,8 +42,17 @@ export function Header({ role, name, isDemoMode, canSwitchRole }: Props) {
           <div className="flex items-center gap-1">
             {shortcuts.map((key) => (
               <Button key={key} asChild variant="ghost" size="icon" className="max-md:hidden">
-                <Link href={navHref(role, key)} aria-label={nav(`items.${key}.label`)}>
+                <Link
+                  href={navHref(role, key)}
+                  aria-label={
+                    key === "notifications" && unread > 0
+                      ? notifications("withUnread", { count: unread })
+                      : nav(`items.${key}.label`)
+                  }
+                  className="relative"
+                >
                   <NavIcon name={key} />
+                  {key === "notifications" ? <UnreadMark count={unread} /> : null}
                 </Link>
               </Button>
             ))}

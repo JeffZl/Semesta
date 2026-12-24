@@ -58,6 +58,11 @@ export async function SessionPage({ sessionId, canChange, back, schedulePath }: 
             </div>
           ))}
       </dl>
+      {schedulePath ? (
+        <Button asChild variant="outline" className="self-start">
+          <Link href={schedulePath.replace(/schedule$/, `classes/${entry.classId}`)}>{t("openClass")}</Link>
+        </Button>
+      ) : null}
       <SessionNow entry={entry} now={new Date().toISOString()} canChange={canChange} />
     </div>
   );

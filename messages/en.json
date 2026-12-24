@@ -15,7 +15,7 @@
   "sessionStrip": {
     "label": "Attendance by session",
     "summary": "{attended} of {held} attended",
-    "summaryEmpty": "No sessions yet",
+    "summaryEmpty": "No attendance recorded yet",
     "session": "Session {number}: {state}",
     "sessionToday": "Session {number}, today: {state}",
     "today": "Today",
@@ -61,6 +61,15 @@
       "unpaid": "Unpaid",
       "overdue": "Overdue",
       "paid": "Paid"
+    },
+    "assignment": {
+      "open": "Not handed in",
+      "due_today": "Due today",
+      "late_open": "Overdue",
+      "missing": "Missing",
+      "submitted": "Handed in",
+      "submitted_late": "Handed in late",
+      "scored": "Graded"
     }
   },
   "nav": {
@@ -299,6 +308,32 @@
       "not_allowed": "This account may not do this.",
       "unavailable": "The change was not saved. Try again in a moment.",
       "inClass": "{course}: {message}"
+    },
+    "learning": {
+      "title_required": "Write a title of at most 200 characters.",
+      "body_required": "Write the message.",
+      "session_required": "Choose a session.",
+      "file_or_link": "Choose a file or enter a link.",
+      "link_invalid": "Paste a full link that starts with https://.",
+      "file_required": "Choose a file first.",
+      "file_type": "This file type is not accepted, or the content does not match its name. Use PDF, Word, PowerPoint, Excel, ZIP, PNG, or JPG.",
+      "file_size": "The file is larger than 20 MB or empty. Choose another one.",
+      "upload_failed": "The upload failed. Check your connection, then try again.",
+      "upload_missing": "The file did not reach the server. Upload it again.",
+      "upload_limit": "This demo account reached its limit of 30 uploads a day. Try again tomorrow.",
+      "due_required": "Choose a due date and time.",
+      "due_in_past": "The deadline must be in the future.",
+      "deadline_passed": "The deadline has passed and late work is not accepted.",
+      "already_final": "This work can no longer be replaced.",
+      "deadline_not_passed": "Wait until the deadline has passed before publishing scores.",
+      "nothing_to_publish": "Grade at least one submission first.",
+      "has_submissions": "Students already handed in work, so this assignment cannot be deleted.",
+      "invalid_score": "Enter a number from 0 to 100.",
+      "too_long": "The text is too long.",
+      "target_required": "Choose who the announcement is for.",
+      "not_found": "This no longer exists. Reload the page.",
+      "not_allowed": "This account may not do this.",
+      "unavailable": "The change was not saved. Try again in a moment."
     }
   },
   "notReady": {
@@ -421,7 +456,8 @@
       "cancelBody": "Students in this class will be notified. A cancelled session can be rescheduled later.",
       "movedDone": "The new time is saved and students have been notified.",
       "cancelledDone": "The session is cancelled and students have been notified."
-    }
+    },
+    "openClass": "Open class"
   },
   "semester": {
     "name": "{term} semester {year}",
@@ -789,6 +825,186 @@
     "classLine": "{code}, class {section}, {sks} SKS",
     "chosenLine": "Class {section}, {sks} SKS"
   },
+  "learning": {
+    "mine": "My classes",
+    "teaching": "Classes I teach",
+    "empty": "No classes this semester yet. They appear here after your KRS is approved.",
+    "emptyTeaching": "You are not teaching any classes this semester.",
+    "classLine": "{code}, class {section}",
+    "thesisClass": "Thesis class, without weekly sessions",
+    "next": "Next: {time}",
+    "noNext": "All sessions are finished",
+    "back": "Back to classes",
+    "backToClass": "Back to the class",
+    "tabs": {
+      "label": "Class sections",
+      "materials": "Materials",
+      "assignments": "Assignments",
+      "announcements": "Announcements",
+      "people": "People"
+    },
+    "people": {
+      "count": "{count, plural, one {# student} other {# students}}",
+      "name": "Name",
+      "nim": "NIM (Student number)",
+      "empty": "No students in this class yet."
+    },
+    "session": "Session {number}",
+    "form": {
+      "cancel": "Cancel",
+      "close": "Close",
+      "save": "Save changes",
+      "uploading": "Uploading…",
+      "saving": "Saving…",
+      "file": "File",
+      "fileHint": "PDF, Word, PowerPoint, Excel, ZIP, PNG, or JPG. At most 20 MB.",
+      "keepFile": "Leave empty to keep the current file.",
+      "demoFile": "This is a demo: do not upload personal documents.",
+      "chooseFile": "Choose file",
+      "noFile": "No file chosen"
+    },
+    "materials": {
+      "empty": "No materials yet. They appear here once the lecturer publishes them.",
+      "emptyLecturer": "No materials yet. Add a file or link for the first session.",
+      "add": "Add material",
+      "edit": "Edit {title}",
+      "delete": "Delete {title}",
+      "deleteTitle": "Delete {title}?",
+      "deleteBody": "Students can no longer open it. This cannot be undone.",
+      "confirmDelete": "Delete material",
+      "draft": "Draft",
+      "file": "File",
+      "link": "Link",
+      "session": "Session",
+      "title": "Title",
+      "source": "Kind of material",
+      "url": "Link address",
+      "urlHint": "Starts with https://",
+      "publish": "Publish to students",
+      "publishHint": "Without this, it is saved as a hidden draft."
+    },
+    "assignments": {
+      "empty": "No assignments in this class yet.",
+      "add": "Create assignment",
+      "edit": "Edit assignment",
+      "delete": "Delete assignment",
+      "deleteTitle": "Delete this assignment?",
+      "deleteBody": "Only possible while nobody has handed in work. This cannot be undone.",
+      "due": "Due {time}",
+      "late": "Late work is accepted",
+      "notLate": "Late work is not accepted",
+      "handedIn": "{count} of {total} handed in",
+      "toGrade": "{count} to grade",
+      "published": "Scores published",
+      "title": "Title",
+      "instructions": "Instructions",
+      "dueDate": "Due date",
+      "dueTime": "Time",
+      "session": "Session (optional)",
+      "noSession": "Not linked to a session",
+      "attachment": "Attachment (optional)",
+      "removeAttachment": "Remove the current attachment",
+      "allowLate": "Accept late work",
+      "allowLateHint": "Late work is labelled and cannot be replaced.",
+      "openAttachment": "Open attachment"
+    },
+    "submission": {
+      "title": "Your work",
+      "none": "You have not handed in this assignment.",
+      "on": "Handed in {time}",
+      "open": "Open my file",
+      "submit": "Hand in assignment",
+      "replace": "Replace file",
+      "replaceHint": "You can replace the file until the deadline.",
+      "lateHint": "The deadline has passed. You can still hand in once, labelled as late.",
+      "closed": "Handing in is closed.",
+      "waiting": "Your score appears here once the lecturer publishes it.",
+      "done": "Your work is handed in.",
+      "score": "Score",
+      "outOf": "{score} out of 100",
+      "feedback": "Feedback from the lecturer",
+      "noFeedback": "The lecturer wrote no feedback.",
+      "noScore": "There is no score for this assignment."
+    },
+    "grading": {
+      "title": "Student work",
+      "student": "Student",
+      "time": "Handed in",
+      "score": "Score",
+      "actions": "Actions",
+      "none": "Not handed in",
+      "late": "Late",
+      "ungraded": "Not graded",
+      "open": "Open file",
+      "openOne": "Open the file of {name}",
+      "grade": "Grade",
+      "gradeOne": "Grade {name}",
+      "change": "Change score",
+      "changeOne": "Change the score of {name}",
+      "scoreHint": "0 to 100",
+      "feedback": "Feedback",
+      "save": "Save score",
+      "publish": "Publish scores",
+      "publishTitle": "Publish the scores of this assignment?",
+      "publishBody": "{count, plural, =0 {All work is graded.} one {# submission is not graded and will show no score.} other {# submissions are not graded and will show no score.}} Students are notified, and handing in closes.",
+      "publishLater": "Scores can be published after the deadline.",
+      "published": "Scores published {time}",
+      "empty": "No students in this class yet."
+    },
+    "announcements": {
+      "empty": "No announcements yet.",
+      "add": "Write announcement",
+      "title": "Title",
+      "body": "Message",
+      "post": "Post announcement",
+      "notifyHint": "Everyone it is for gets a notification.",
+      "delete": "Delete {title}",
+      "deleteTitle": "Delete {title}?",
+      "deleteBody": "It disappears for everyone. This cannot be undone.",
+      "confirmDelete": "Delete announcement",
+      "for": "For",
+      "scope": {
+        "all": "Everyone",
+        "program": "One study program",
+        "class": "One class"
+      },
+      "program": "Study program",
+      "class": "Class",
+      "recent": "Latest announcements"
+    },
+    "home": {
+      "tasks": "Tasks this week",
+      "noTasks": "No tasks due in the next 7 days.",
+      "toGrade": "To grade",
+      "nothingToGrade": "Everything is graded.",
+      "count": "{count, plural, one {# submission} other {# submissions}}"
+    },
+    "admin": {
+      "open": "See materials and assignments"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "empty": "No notifications yet. Changes to your schedule, assignments, and scores appear here.",
+    "unread": "{count, plural, =0 {All read} other {# unread}}",
+    "new": "New",
+    "markAll": "Mark all as read",
+    "withUnread": "Notifications, {count} unread",
+    "moreUnread": "More, {count} unread notifications",
+    "messages": {
+      "session_rescheduled": "{course}, class {section}: session {number} moved to {to}.",
+      "session_cancelled": "{course}, class {section}: session {number} is cancelled. Reason: {reason}",
+      "krs_submitted": "{student} submitted a KRS with {sks} SKS.",
+      "krs_approved": "Your KRS is approved.",
+      "krs_rejected": "Your KRS was returned. Note: {note}",
+      "material_published": "New material in {course}: {title}",
+      "assignment_posted": "New assignment in {course}: {title}. Due {due}.",
+      "scores_published": "Scores for {title} in {course} are published.",
+      "announcement": "Announcement: {title}",
+      "announcement_class": "Announcement in {course}: {title}",
+      "unknown": "There is something new for you."
+    }
+  },
   "devUi": {
     "title": "Interface preview",
     "intro": "This page only exists during development. Change the language and appearance to check every part.",
@@ -807,7 +1023,8 @@
       "attendance": "Attendance",
       "session": "Session",
       "krs": "KRS (Course Registration)",
-      "bill": "Bill"
+      "bill": "Bill",
+      "assignment": "Assignments"
     },
     "colors": {
       "title": "Colors",

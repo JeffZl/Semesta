@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { Textarea } from "@/components/ui/textarea";
+import { closeWithPage } from "@/components/use-saving";
 
 import { reviewKrs } from "./actions";
 import type { KrsError } from "./schemas";
@@ -44,7 +45,7 @@ function Decision({ krsId, name, decision }: { krsId: string; name: string; deci
     startTransition(async () => {
       const result = await reviewKrs({ krsId, decision, note: isApproval ? "" : note });
       if (!result.ok) return setError(result.code);
-      setIsOpen(false);
+      closeWithPage(() => setIsOpen(false));
     });
 
   return (
