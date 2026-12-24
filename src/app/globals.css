@@ -3,7 +3,7 @@
 @custom-variant dark (&:is(.dark *, .dark));
 
 /*
- * Colors from CLAUDE.md, Part 1 (6.3).
+ * Colors of the design system, in light and dark.
  * shadcn/ui uses "accent" for quiet hover backgrounds. The amber accent of the
  * design is called "live" here, because it only means live now or due today.
  */
@@ -137,5 +137,15 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+/* The sidebar shows full labels on desktop, and on a tablet once it is opened. */
+@custom-variant wide {
+  @media (width >= 64rem) {
+    @slot;
+  }
+  &:is([data-sidebar="open"], [data-sidebar="open"] *) {
+    @slot;
   }
 }

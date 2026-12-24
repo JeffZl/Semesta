@@ -63,6 +63,189 @@
       "paid": "Paid"
     }
   },
+  "nav": {
+    "main": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "menu": "Menu",
+    "skip": "Skip to page content",
+    "groups": {
+      "study": "Study",
+      "academic": "Academic",
+      "finance": "Finance",
+      "campus": "Campus",
+      "account": "Account"
+    },
+    "items": {
+      "today": {
+        "label": "Today",
+        "short": "Today"
+      },
+      "summary": {
+        "label": "Overview",
+        "short": "Overview"
+      },
+      "schedule": {
+        "label": "Schedule",
+        "short": "Schedule"
+      },
+      "classes": {
+        "label": "Classes",
+        "short": "Classes"
+      },
+      "scan": {
+        "label": "Scan attendance",
+        "short": "Scan"
+      },
+      "exams": {
+        "label": "Exams",
+        "short": "Exams"
+      },
+      "krs": {
+        "label": "KRS (Course Registration)",
+        "short": "KRS"
+      },
+      "grades": {
+        "label": "Grades",
+        "short": "Grades"
+      },
+      "thesis": {
+        "label": "Thesis",
+        "short": "Thesis"
+      },
+      "status": {
+        "label": "Enrollment status",
+        "short": "Status"
+      },
+      "payments": {
+        "label": "Payments",
+        "short": "Payments"
+      },
+      "calendar": {
+        "label": "Academic calendar",
+        "short": "Calendar"
+      },
+      "events": {
+        "label": "Events",
+        "short": "Events"
+      },
+      "notifications": {
+        "label": "Notifications",
+        "short": "Alerts"
+      },
+      "profile": {
+        "label": "Profile",
+        "short": "Profile"
+      },
+      "leave": {
+        "label": "Leave requests",
+        "short": "Leave"
+      },
+      "guidance": {
+        "label": "Advising",
+        "short": "Advising"
+      },
+      "attendance": {
+        "label": "Attendance",
+        "short": "Attendance"
+      },
+      "semesters": {
+        "label": "Semesters",
+        "short": "Semesters"
+      },
+      "faculties": {
+        "label": "Faculties and programs",
+        "short": "Faculties"
+      },
+      "courses": {
+        "label": "Courses",
+        "short": "Courses"
+      },
+      "users": {
+        "label": "Users",
+        "short": "Users"
+      },
+      "graduation": {
+        "label": "Graduation",
+        "short": "Graduates"
+      },
+      "parents": {
+        "label": "Parents",
+        "short": "Parents"
+      },
+      "announcements": {
+        "label": "Announcements",
+        "short": "News"
+      },
+      "demo": {
+        "label": "Demo",
+        "short": "Demo"
+      },
+      "more": {
+        "label": "More",
+        "short": "More"
+      }
+    }
+  },
+  "role": {
+    "student": "Student",
+    "lecturer": "Lecturer",
+    "parent": "Parent",
+    "admin": "Admin"
+  },
+  "demo": {
+    "label": "Demo mode",
+    "switchTitle": "Switch demo role",
+    "tryAs": "Try as {account}",
+    "accounts": {
+      "student": "Student",
+      "finalStudent": "Final-year student",
+      "parent": "Parent",
+      "lecturer": "Lecturer",
+      "admin": "Admin"
+    }
+  },
+  "account": {
+    "open": "Open account menu for {name}",
+    "logout": "Log out",
+    "settings": "Settings"
+  },
+  "login": {
+    "title": "Log in to Semesta",
+    "demoTitle": "Try it without an account",
+    "demoHint": "Choose a role. Anything you change is cleared regularly.",
+    "formTitle": "Log in with an account",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Log in"
+  },
+  "errors": {
+    "auth": {
+      "invalid_email": "Enter a full email address, such as name@example.com.",
+      "password_required": "Enter your password.",
+      "invalid_credentials": "The email or password is wrong. Check both and try again.",
+      "too_many_attempts": "Too many attempts. Wait a minute, then try again.",
+      "no_profile": "This account has no data in Semesta yet. Contact an admin.",
+      "demo_off": "Demo mode is turned off. Log in with an account.",
+      "unavailable": "The server is not responding. Try again in a moment."
+    },
+    "page": {
+      "title": "This page could not load",
+      "body": "The data could not be read from the server. Try loading it again.",
+      "retry": "Reload"
+    },
+    "notFound": {
+      "title": "Page not found",
+      "body": "This address does not exist or has moved.",
+      "home": "Back to home"
+    }
+  },
+  "notReady": {
+    "title": "This page is not available yet",
+    "body": "{page} is being built and will appear here.",
+    "home": "Back to {home}"
+  },
+  "loading": "Loading page",
   "devUi": {
     "title": "Interface preview",
     "intro": "This page only exists during development. Change the language and appearance to check every part.",

@@ -1,0 +1,72 @@
+import { expect, test } from "@playwright/test";
+
+import { accessToken, authFile, PASSWORD_ROLES, sessionStatus } from "./helpers";
+
+const PAGES = {
+  student: ["/student", "/student/krs", "/student/more"],
+  lecturer: ["/lecturer", "/lecturer/guidance"],
+  parent: ["/parent", "/parent/payments"],
+  admin: ["/admin", "/admin/users", "/admin/demo"],
+};
+const ALL_PAGES = Object.values(PAGES).flat();
+
+test("without a login, every page leads to the login page", async ({ request }) => {
+  for (const path of ["/", ...ALL_PAGES]) {
+    const response = await request.get(path, { maxRedirects: 0 });
+    expect(response.status(), path).toBe(307);
+    expect(response.headers().location, path).toMatch(/\/login$/);
+  }
+});
+
+for (const role of PASSWORD_ROLES) {
+  test.describe(role, () => {
+    test.use({ storageState: authFile(role) });
+
+    test("opens its own pages and is sent home from all others", async ({ request }) => {
+      for (const path of ALL_PAGES) {
+        const response = await request.get(path, { maxRedirects: 0 });
+        if (path.startsWith(`/${role}`)) {
+          expect(response.status(), path).toBe(200);
+        } else {
+          expect(response.status(), path).toBe(307);
+          expect(response.headers().location, path).toMatch(new RegExp(`/${role}$`));
+        }
+      }
+    });
+
+    test("is sent home from the login page", async ({ request }) => {
+      const response = await request.get("/login", { maxRedirects: 0 });
+      expect(response.status()).toBe(307);
+      expect(response.headers().location).toMatch(new RegExp(`/${role}$`));
+    });
+  });
+}
+
+test("the session cookie is hidden from page scripts", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: authFile("student") });
+  const session = (await context.cookies()).filter(({ name }) => name.startsWith("sb-"));
+  expect(session.length).toBeGreaterThan(0);
+  expect(session.every(({ httpOnly }) => httpOnly)).toBe(true);
+  await context.close();
+});
+
+test("logging out leaves other visitors on the same account signed in", async ({ browser }) => {
+  const [first, second] = await Promise.all([browser.newContext(), browser.newContext()]);
+  const tokens: string[] = [];
+  for (const context of [first, second]) {
+    const page = await context.newPage();
+    await page.goto("/login");
+    await page.getByRole("button", { name: "Coba sebagai Admin" }).click();
+    await expect(page).toHaveURL(/\/admin$/);
+    tokens.push(await accessToken(context));
+  }
+
+  const page = first.pages()[0]!;
+  await page.getByRole("button", { name: /Buka menu akun/ }).click();
+  await page.getByRole("button", { name: "Keluar" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+
+  expect(await sessionStatus(tokens[0]!)).not.toBe(200);
+  expect(await sessionStatus(tokens[1]!)).toBe(200);
+  await Promise.all([first.close(), second.close()]);
+});

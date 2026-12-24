@@ -14,7 +14,8 @@ const CELL_STYLE: Record<SessionState, string> = {
 };
 
 /** UTS and UAS are taller and a little wider, so their labels fit at 360 px. */
-const GRID = "grid grid-cols-[repeat(7,minmax(0,1fr))_minmax(0,1.5fr)_repeat(7,minmax(0,1fr))_minmax(0,1.5fr)] items-end gap-1";
+const GRID =
+  "grid grid-cols-[repeat(7,minmax(0,1fr))_minmax(0,1.5fr)_repeat(7,minmax(0,1fr))_minmax(0,1.5fr)] items-end gap-1";
 
 /** Amber alone is too faint on white, so today also gets a dark line inside it. */
 const TODAY_STYLE = "outline-2 outline-live ring-1 ring-inset ring-foreground";

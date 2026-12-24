@@ -11,4 +11,4 @@ pnpm dev
 
 Interface preview (development only): http://localhost:3000/dev/ui
 
-Features, rules, and the roadmap are in [CLAUDE.md](CLAUDE.md).
+The app is in Indonesian, English, and Simplified Chinese, and works on phones, tablets, and desktops.

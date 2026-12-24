@@ -63,6 +63,189 @@
       "paid": "Lunas"
     }
   },
+  "nav": {
+    "main": "Navigasi utama",
+    "openMenu": "Buka menu",
+    "closeMenu": "Tutup menu",
+    "menu": "Menu",
+    "skip": "Lewati ke isi halaman",
+    "groups": {
+      "study": "Kuliah",
+      "academic": "Akademik",
+      "finance": "Keuangan",
+      "campus": "Kampus",
+      "account": "Akun"
+    },
+    "items": {
+      "today": {
+        "label": "Hari Ini",
+        "short": "Hari Ini"
+      },
+      "summary": {
+        "label": "Ringkasan",
+        "short": "Ringkasan"
+      },
+      "schedule": {
+        "label": "Jadwal",
+        "short": "Jadwal"
+      },
+      "classes": {
+        "label": "Kelas",
+        "short": "Kelas"
+      },
+      "scan": {
+        "label": "Scan kehadiran",
+        "short": "Scan"
+      },
+      "exams": {
+        "label": "Ujian",
+        "short": "Ujian"
+      },
+      "krs": {
+        "label": "KRS",
+        "short": "KRS"
+      },
+      "grades": {
+        "label": "Nilai",
+        "short": "Nilai"
+      },
+      "thesis": {
+        "label": "Skripsi",
+        "short": "Skripsi"
+      },
+      "status": {
+        "label": "Status Kuliah",
+        "short": "Status"
+      },
+      "payments": {
+        "label": "Pembayaran",
+        "short": "Bayar"
+      },
+      "calendar": {
+        "label": "Kalender Akademik",
+        "short": "Kalender"
+      },
+      "events": {
+        "label": "Acara",
+        "short": "Acara"
+      },
+      "notifications": {
+        "label": "Notifikasi",
+        "short": "Notifikasi"
+      },
+      "profile": {
+        "label": "Profil",
+        "short": "Profil"
+      },
+      "leave": {
+        "label": "Permohonan Izin",
+        "short": "Izin"
+      },
+      "guidance": {
+        "label": "Bimbingan",
+        "short": "Bimbingan"
+      },
+      "attendance": {
+        "label": "Kehadiran",
+        "short": "Kehadiran"
+      },
+      "semesters": {
+        "label": "Semester",
+        "short": "Semester"
+      },
+      "faculties": {
+        "label": "Fakultas dan Prodi",
+        "short": "Fakultas"
+      },
+      "courses": {
+        "label": "Mata Kuliah",
+        "short": "Matkul"
+      },
+      "users": {
+        "label": "Pengguna",
+        "short": "Pengguna"
+      },
+      "graduation": {
+        "label": "Kelulusan",
+        "short": "Kelulusan"
+      },
+      "parents": {
+        "label": "Orang Tua",
+        "short": "Orang Tua"
+      },
+      "announcements": {
+        "label": "Pengumuman",
+        "short": "Info"
+      },
+      "demo": {
+        "label": "Demo",
+        "short": "Demo"
+      },
+      "more": {
+        "label": "Lainnya",
+        "short": "Lainnya"
+      }
+    }
+  },
+  "role": {
+    "student": "Mahasiswa",
+    "lecturer": "Dosen",
+    "parent": "Orang Tua",
+    "admin": "Admin"
+  },
+  "demo": {
+    "label": "Mode Demo",
+    "switchTitle": "Ganti peran demo",
+    "tryAs": "Coba sebagai {account}",
+    "accounts": {
+      "student": "Mahasiswa",
+      "finalStudent": "Mahasiswa Tingkat Akhir",
+      "parent": "Orang Tua",
+      "lecturer": "Dosen",
+      "admin": "Admin"
+    }
+  },
+  "account": {
+    "open": "Buka menu akun {name}",
+    "logout": "Keluar",
+    "settings": "Pengaturan"
+  },
+  "login": {
+    "title": "Masuk ke Semesta",
+    "demoTitle": "Coba tanpa akun",
+    "demoHint": "Pilih peran. Data yang Anda ubah akan dibersihkan secara berkala.",
+    "formTitle": "Masuk dengan akun",
+    "email": "Email",
+    "password": "Kata sandi",
+    "submit": "Masuk"
+  },
+  "errors": {
+    "auth": {
+      "invalid_email": "Tulis alamat email lengkap, misalnya nama@example.com.",
+      "password_required": "Tulis kata sandi Anda.",
+      "invalid_credentials": "Email atau kata sandi salah. Periksa lagi, lalu coba masuk.",
+      "too_many_attempts": "Terlalu banyak percobaan. Tunggu satu menit, lalu coba lagi.",
+      "no_profile": "Akun ini belum punya data di Semesta. Hubungi admin.",
+      "demo_off": "Mode demo sedang dimatikan. Masuk dengan akun.",
+      "unavailable": "Server tidak merespons. Coba lagi sebentar lagi."
+    },
+    "page": {
+      "title": "Halaman gagal dimuat",
+      "body": "Data tidak bisa diambil dari server. Coba muat ulang.",
+      "retry": "Muat ulang"
+    },
+    "notFound": {
+      "title": "Halaman tidak ditemukan",
+      "body": "Alamat ini tidak ada atau sudah dipindahkan.",
+      "home": "Kembali ke beranda"
+    }
+  },
+  "notReady": {
+    "title": "Halaman ini belum tersedia",
+    "body": "{page} sedang dibuat dan akan muncul di sini.",
+    "home": "Kembali ke {home}"
+  },
+  "loading": "Memuat halaman",
   "devUi": {
     "title": "Pratinjau tampilan",
     "intro": "Halaman ini hanya ada saat pengembangan. Ganti bahasa dan tampilan untuk memeriksa setiap bagian.",

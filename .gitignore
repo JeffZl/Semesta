@@ -54,3 +54,12 @@ next-env.d.ts
 
 # copied from npm by scripts/copy-fonts.mjs
 /public/fonts/
+
+# local tooling notes
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+.claude/
+
+# saved test logins
+/tests/e2e/.auth/

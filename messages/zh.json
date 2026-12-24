@@ -63,6 +63,189 @@
       "paid": "已缴费"
     }
   },
+  "nav": {
+    "main": "主导航",
+    "openMenu": "打开菜单",
+    "closeMenu": "关闭菜单",
+    "menu": "菜单",
+    "skip": "跳到页面内容",
+    "groups": {
+      "study": "学习",
+      "academic": "教务",
+      "finance": "财务",
+      "campus": "校园",
+      "account": "账户"
+    },
+    "items": {
+      "today": {
+        "label": "今天",
+        "short": "今天"
+      },
+      "summary": {
+        "label": "概览",
+        "short": "概览"
+      },
+      "schedule": {
+        "label": "课表",
+        "short": "课表"
+      },
+      "classes": {
+        "label": "课程",
+        "short": "课程"
+      },
+      "scan": {
+        "label": "扫码签到",
+        "short": "扫码"
+      },
+      "exams": {
+        "label": "考试",
+        "short": "考试"
+      },
+      "krs": {
+        "label": "KRS（选课）",
+        "short": "KRS"
+      },
+      "grades": {
+        "label": "成绩",
+        "short": "成绩"
+      },
+      "thesis": {
+        "label": "毕业论文",
+        "short": "论文"
+      },
+      "status": {
+        "label": "学籍状态",
+        "short": "学籍"
+      },
+      "payments": {
+        "label": "缴费",
+        "short": "缴费"
+      },
+      "calendar": {
+        "label": "校历",
+        "short": "校历"
+      },
+      "events": {
+        "label": "活动",
+        "short": "活动"
+      },
+      "notifications": {
+        "label": "通知",
+        "short": "通知"
+      },
+      "profile": {
+        "label": "个人资料",
+        "short": "资料"
+      },
+      "leave": {
+        "label": "请假申请",
+        "short": "请假"
+      },
+      "guidance": {
+        "label": "指导",
+        "short": "指导"
+      },
+      "attendance": {
+        "label": "出勤",
+        "short": "出勤"
+      },
+      "semesters": {
+        "label": "学期",
+        "short": "学期"
+      },
+      "faculties": {
+        "label": "院系与专业",
+        "short": "院系"
+      },
+      "courses": {
+        "label": "科目",
+        "short": "科目"
+      },
+      "users": {
+        "label": "用户",
+        "short": "用户"
+      },
+      "graduation": {
+        "label": "毕业",
+        "short": "毕业"
+      },
+      "parents": {
+        "label": "家长",
+        "short": "家长"
+      },
+      "announcements": {
+        "label": "公告",
+        "short": "公告"
+      },
+      "demo": {
+        "label": "演示",
+        "short": "演示"
+      },
+      "more": {
+        "label": "更多",
+        "short": "更多"
+      }
+    }
+  },
+  "role": {
+    "student": "学生",
+    "lecturer": "教师",
+    "parent": "家长",
+    "admin": "管理员"
+  },
+  "demo": {
+    "label": "演示模式",
+    "switchTitle": "切换演示角色",
+    "tryAs": "以{account}身份体验",
+    "accounts": {
+      "student": "学生",
+      "finalStudent": "毕业年级学生",
+      "parent": "家长",
+      "lecturer": "教师",
+      "admin": "管理员"
+    }
+  },
+  "account": {
+    "open": "打开{name}的账户菜单",
+    "logout": "退出登录",
+    "settings": "设置"
+  },
+  "login": {
+    "title": "登录 Semesta",
+    "demoTitle": "无需账户即可体验",
+    "demoHint": "请选择角色。您所做的更改会定期清除。",
+    "formTitle": "使用账户登录",
+    "email": "邮箱",
+    "password": "密码",
+    "submit": "登录"
+  },
+  "errors": {
+    "auth": {
+      "invalid_email": "请输入完整的邮箱地址，例如 name@example.com。",
+      "password_required": "请输入密码。",
+      "invalid_credentials": "邮箱或密码错误，请检查后重试。",
+      "too_many_attempts": "尝试次数过多，请一分钟后再试。",
+      "no_profile": "此账户在 Semesta 中还没有资料，请联系管理员。",
+      "demo_off": "演示模式已关闭，请使用账户登录。",
+      "unavailable": "服务器没有响应，请稍后再试。"
+    },
+    "page": {
+      "title": "页面加载失败",
+      "body": "无法从服务器读取数据，请重新加载。",
+      "retry": "重新加载"
+    },
+    "notFound": {
+      "title": "找不到页面",
+      "body": "此地址不存在或已移动。",
+      "home": "返回首页"
+    }
+  },
+  "notReady": {
+    "title": "此页面尚未开放",
+    "body": "“{page}”正在制作中，完成后会显示在这里。",
+    "home": "返回{home}"
+  },
+  "loading": "正在加载页面",
   "devUi": {
     "title": "界面预览",
     "intro": "此页面仅在开发时可用。切换语言和外观，检查每个部分。",

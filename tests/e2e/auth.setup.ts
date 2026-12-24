@@ -1,0 +1,34 @@
+import { createClient } from "@supabase/supabase-js";
+import { expect, test as setup } from "@playwright/test";
+
+import { authFile, emailOf, logInWithForm, PASSWORD_ROLES } from "./helpers";
+
+setup.describe.configure({ mode: "serial" });
+
+setup("demo login repairs a password that a visitor changed", async ({ page }) => {
+  const visitor = createClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
+  );
+  const original = process.env.DEMO_ACCOUNT_PASSWORD!;
+  const signedIn = await visitor.auth.signInWithPassword({ email: emailOf("lecturer"), password: original });
+  expect(signedIn.error).toBeNull();
+  const changed = await visitor.auth.updateUser({ password: `changed-${crypto.randomUUID()}` });
+  expect(changed.error).toBeNull();
+
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Coba sebagai Dosen" }).click();
+  await expect(page).toHaveURL(/\/lecturer$/);
+
+  const again = await visitor.auth.signInWithPassword({ email: emailOf("lecturer"), password: original });
+  expect(again.error).toBeNull();
+});
+
+for (const role of PASSWORD_ROLES) {
+  setup(`log in as ${role}`, async ({ page }) => {
+    await logInWithForm(page, emailOf(role), process.env.DEMO_ACCOUNT_PASSWORD!);
+    await expect(page).toHaveURL(new RegExp(`/${role}$`));
+    await page.context().storageState({ path: authFile(role) });
+  });
+}

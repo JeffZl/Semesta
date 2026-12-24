@@ -15,7 +15,11 @@ export function ThemeSwitcher() {
   const t = useTranslations("theme");
   const { theme, setTheme } = useTheme();
   // The saved theme is only known in the browser, so nothing is selected in the server HTML.
-  const mounted = useSyncExternalStore(subscribe, () => true, () => false);
+  const mounted = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
 
   return (
     <SegmentedControl

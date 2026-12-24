@@ -30,7 +30,7 @@ test.describe("first visit", () => {
   test.use({ locale: "zh-CN" });
 
   test("follows the browser language", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/login");
     await expect(page.locator("html")).toHaveAttribute("lang", "zh-Hans");
   });
 });
@@ -40,7 +40,7 @@ test("the Chinese font loads only on Chinese pages", async ({ page }) => {
   page.on("request", (request) => {
     if (request.url().includes("/fonts/noto-sans-sc/")) requests.push(request.url());
   });
-  await page.goto("/");
+  await page.goto("/login");
   await page.evaluate(() => document.fonts.ready);
   expect(requests).toEqual([]);
 
