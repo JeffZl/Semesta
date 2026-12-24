@@ -62,6 +62,14 @@ const TONES = {
   "bill.unpaid": "neutral",
   "bill.overdue": "absent",
   "bill.paid": "present",
+  "event.open": "neutral",
+  "event.full": "absent",
+  "event.closed": "off",
+  "event.over": "off",
+  "event.registered": "excused",
+  "event.check_in": "live",
+  "event.attended": "present",
+  "event.missed": "absent",
 } as const satisfies Record<string, Tone>;
 
 export type Status = keyof typeof TONES;

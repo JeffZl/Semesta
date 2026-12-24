@@ -13,6 +13,11 @@ export const env = {
   supabaseSecretKey: () => required("SUPABASE_SECRET_KEY"),
   demoAccountPassword: () => required("DEMO_ACCOUNT_PASSWORD"),
   attendanceQrSecret: () => required("ATTENDANCE_QR_SECRET"),
+  /** Null until the keys are set. Then the app works without push messages. */
+  vapid: () => {
+    const { VAPID_PUBLIC_KEY: publicKey, VAPID_PRIVATE_KEY: privateKey, VAPID_SUBJECT: subject } = process.env;
+    return publicKey && privateKey && subject ? { publicKey, privateKey, subject } : null;
+  },
   /** Undefined until the nightly job is set up. */
   cronSecret: () => process.env.CRON_SECRET,
   isDemoMode: () => process.env.DEMO_MODE === "true",

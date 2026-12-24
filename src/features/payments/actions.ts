@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { pushSoon } from "@/features/push/deliver";
 import { BANKS } from "@/lib/academic/bills";
 import type { Role } from "@/lib/auth/roles";
 import { getProfile } from "@/lib/auth/session";
@@ -33,6 +34,7 @@ export async function createNumber(input: unknown): Promise<PaymentResult> {
     p_bank_code: parsed.data.bank,
   });
   if (error) return fail(error.message);
+  pushSoon();
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -49,6 +51,7 @@ export async function simulatePayment(accountId: unknown): Promise<PaymentResult
     p_profile_id: profile.id,
   });
   if (error) return fail(error.message);
+  pushSoon();
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -61,6 +64,7 @@ export async function issueRegistrationBills(semesterId: unknown): Promise<Count
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.rpc("issue_registration_bills", { p_semester_id: id.data });
   if (error) return fail(error.message);
+  pushSoon();
   revalidatePath("/", "layout");
   return { ok: true, count: data };
 }
@@ -70,7 +74,9 @@ export async function remindUnpaid(): Promise<CountResult> {
   if (!(await isAdmin())) return fail("not_allowed");
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.rpc("remind_unpaid_bills");
-  return error ? fail(error.message) : { ok: true, count: data };
+  if (error) return fail(error.message);
+  pushSoon();
+  return { ok: true, count: data };
 }
 
 const discountSchema = z.object({
@@ -95,6 +101,7 @@ export async function setDiscount(input: unknown): Promise<PaymentResult> {
     p_amount: parsed.data.amount,
   });
   if (error) return fail(error.message);
+  pushSoon();
   revalidatePath("/", "layout");
   return { ok: true };
 }

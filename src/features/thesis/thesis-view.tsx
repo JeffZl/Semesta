@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { JoinButton } from "@/features/schedule/join-button";
 import { FULL_DATE, LONG_DAY, TIME } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
-import { atJakarta, jakartaDate, jakartaMinutes } from "@/lib/academic/dates";
+import { atJakarta, jakartaClock, jakartaDate } from "@/lib/academic/dates";
 import { gradeFor } from "@/lib/academic/grades";
 import {
   defenseNeeds,
@@ -55,10 +55,7 @@ import { StepDialog } from "./thesis-dialog";
 
 export type Viewer = "student" | "lecturer" | "admin";
 
-const clock = (moment: string) => {
-  const minutes = jakartaMinutes(new Date(moment));
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-};
+const clock = (moment: string) => jakartaClock(new Date(moment));
 
 /** One thesis: what has to happen next, the timeline, the sidang, and the meetings. The same for every role. */
 export async function ThesisView({ thesis, viewer }: { thesis: Thesis; viewer: Viewer }) {

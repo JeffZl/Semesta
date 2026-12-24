@@ -109,6 +109,16 @@
       "graduated": "已毕业",
       "withdrawn": "已退学",
       "pending": "尚未确定"
+    },
+    "event": {
+      "open": "报名中",
+      "full": "已满",
+      "closed": "报名截止",
+      "over": "已结束",
+      "registered": "已报名",
+      "check_in": "签到中",
+      "attended": "已参加",
+      "missed": "未参加"
     }
   },
   "nav": {
@@ -385,7 +395,7 @@
       "session_cancelled": "本次课已取消，无需请假。"
     },
     "attendance": {
-      "invalid_code": "这不是有效的考勤二维码。请扫描教师屏幕上的二维码。",
+      "invalid_code": "这不是有效的考勤二维码。请扫描教师或主办方屏幕上的二维码。",
       "expired_code": "二维码已更换，请扫描当前显示的二维码。",
       "not_enrolled": "您未选修此班级。",
       "not_open": "本次课尚未开始考勤。",
@@ -398,7 +408,10 @@
       "grades_published": "此班级成绩已发布，仅管理员可更正考勤。",
       "not_allowed": "此账户无权执行此操作。",
       "unavailable": "未保存。请检查网络后重试。",
-      "uas_blocked": "您缺勤超过 3 次，不能参加 UAS（期末考试）。"
+      "uas_blocked": "您缺勤超过 3 次，不能参加 UAS（期末考试）。",
+      "not_registered": "您没有报名该活动。",
+      "check_in_closed": "该活动目前未开放签到。签到时间为开始前一小时至活动结束。",
+      "students_only": "此码用于课堂签到，仅限学生使用。"
     },
     "grades": {
       "weights_not_100": "权重合计必须为 100%。",
@@ -482,6 +495,39 @@
       "name_required": "请填写家长姓名。",
       "already_linked": "该家长已与此学生关联。",
       "not_found": "此关联已不存在，请刷新页面。"
+    },
+    "events": {
+      "title_required": "请填写活动名称，最多 150 个字符。",
+      "description_required": "请填写活动说明。",
+      "location_required": "请填写活动地点。",
+      "date_required": "请填写日期、开始时间和结束时间。",
+      "invalid_time": "请选择未来的时间，且结束时间须晚于开始时间。",
+      "deadline_required": "请填写报名截止日期和时间。",
+      "invalid_deadline": "报名必须在活动开始前截止。",
+      "invalid_quota": "请输入 1 到 5000 之间的数字。",
+      "quota_too_small": "名额不能少于已报名人数。",
+      "too_long": "文字过长。",
+      "file_type": "海报必须是 PNG 或 JPG 图片。",
+      "file_size": "海报超过 5 MB 或为空。请选择其他图片。",
+      "upload_failed": "海报上传失败。请检查网络后重试。",
+      "upload_missing": "服务器未收到海报。请重新上传。",
+      "upload_limit": "该演示账号已达到每天 30 次上传的上限。请明天再试。",
+      "event_over": "活动已结束，无法修改。",
+      "event_has_attendees": "已有参加者签到，无法删除该活动。",
+      "event_full": "最后一个名额刚被他人报名。",
+      "registration_closed": "报名已截止。",
+      "too_early": "活动开始前一小时起才能记录签到。",
+      "demo_row_protected": "共享演示账号无法修改此数据。",
+      "not_found": "该活动已不存在。请刷新页面。",
+      "not_allowed": "该账号无权执行此操作。",
+      "unavailable": "更改未保存。请稍后重试。"
+    },
+    "push": {
+      "push_off": "此服务器尚未配置推送通知。",
+      "push_unsupported": "此浏览器拒绝了通知。请尝试其他浏览器；如使用无痕模式，请改用普通窗口。",
+      "push_failed": "测试通知发送失败。请关闭通知后重新开启。",
+      "not_allowed": "请在此设备上重新开启通知。",
+      "unavailable": "尚未保存。请检查网络后重试。"
     }
   },
   "notReady": {
@@ -1177,8 +1223,11 @@
       "child_bill_issued": "{student} 的{kind, select, registration {注册费} other {SKS 学费}}账单已生成，请在 {day} 前缴费。",
       "child_bill_due": "{student} 的{kind, select, registration {注册费} other {SKS 学费}}尚未支付，截止日期为 {day}。",
       "child_grades_published": "{student} 的 {course} 期末成绩已发布。",
-      "child_absences": "{student} 在 {course} 已缺勤 {number} 次，上限为 3 次。"
-    }
+      "child_absences": "{student} 在 {course} 已缺勤 {number} 次，上限为 3 次。",
+      "event_changed": "活动“{title}”有变更：{to}，地点：{location}。",
+      "event_cancelled": "活动“{title}”已取消。"
+    },
+    "onDevice": "设置此设备的通知"
   },
   "attendance": {
     "title": "考勤",
@@ -1204,7 +1253,7 @@
     "count": "{total} 人中 {here} 人已到",
     "scan": "请在“扫码”页面扫描",
     "qrLabel": "考勤二维码，每 10 秒更换",
-    "waiting": "学生扫码后，姓名会显示在这里。",
+    "waiting": "有人扫码后，姓名会显示在这里。",
     "lost": "连接已断开。恢复后二维码会重新显示。",
     "sessionOver": "课程已结束。请结束考勤以记录缺勤。",
     "list": "考勤名单",
@@ -1244,7 +1293,7 @@
   },
   "scan": {
     "title": "扫码考勤",
-    "aim": "将摄像头对准教师屏幕上的二维码。",
+    "aim": "请将摄像头对准教师或主办方屏幕上的二维码。",
     "starting": "正在打开摄像头…",
     "checking": "正在检查二维码…",
     "denied": "未获摄像头权限。请在浏览器的网站设置中允许摄像头，然后重试。",
@@ -1263,7 +1312,10 @@
     "already": "您的考勤此前已记录。",
     "line": "{course}，{section} 班，第 {number} 次课",
     "done": "返回今天",
-    "open": "扫码考勤"
+    "open": "扫码考勤",
+    "eventTitle": "活动签到",
+    "simulateEventHint": "仅限演示，便于用一台设备体验。校验方式与真实扫码相同。",
+    "backToEvent": "返回活动"
   },
   "leave": {
     "title": "请假申请",
@@ -1785,7 +1837,8 @@
       "bill": "账单",
       "assignment": "作业",
       "leave": "请假",
-      "student": "学籍状态"
+      "student": "学籍状态",
+      "event": "活动"
     },
     "colors": {
       "title": "颜色",
@@ -1996,5 +2049,149 @@
     "noParents": "还没有家长与您关联。",
     "children": "已关联的孩子",
     "noChildren": "还没有关联学生。请联系管理员。"
+  },
+  "events": {
+    "kinds": {
+      "seminar": "讲座",
+      "workshop": "工作坊",
+      "ukm": "学生社团活动"
+    },
+    "views": {
+      "label": "活动列表",
+      "upcoming": "即将举行",
+      "mine": "已报名",
+      "past": "已结束"
+    },
+    "empty": {
+      "upcoming": "暂无即将举行的活动。新活动会显示在这里。",
+      "mine": "您还没有报名任何活动。请在“即将举行”中选择活动并报名。",
+      "past": "已结束的活动及其证书会显示在这里。"
+    },
+    "seatsLeft": "剩余 {count} 个名额",
+    "seatsTaken": "已报名 {taken} / {quota}",
+    "seatsShort": "{taken} / {quota}",
+    "facts": {
+      "date": "日期",
+      "time": "时间",
+      "location": "地点",
+      "speaker": "主讲人",
+      "seats": "参加人数",
+      "deadline": "报名截止"
+    },
+    "back": "返回活动列表",
+    "register": "报名参加",
+    "scan": "扫描签到码",
+    "downloadCertificate": "下载证书",
+    "home": "您的活动",
+    "open": "查看活动",
+    "cancel": {
+      "button": "取消报名",
+      "title": "取消报名？",
+      "body": "您的名额将开放给其他人。如仍有名额，您可以重新报名。"
+    },
+    "hints": {
+      "open": "报名即可获得名额。报名截止前可以取消。",
+      "full": "名额已满。其他人仍可能取消报名，请稍后再查看。",
+      "closed": "报名已截止。",
+      "over": "该活动已结束。",
+      "registered": "您已获得名额。活动开始前一小时开放签到。",
+      "check_in": "签到已开放。到达后请扫描主办方屏幕上的二维码。",
+      "missed": "您已报名，但没有签到记录。",
+      "attended": "您已于 {time} 签到。活动结束后可下载证书。",
+      "certificate": "您已于 {time} 签到。证书现已可以下载。"
+    },
+    "form": {
+      "add": "添加活动",
+      "edit": "修改活动",
+      "save": "保存活动",
+      "title": "活动名称",
+      "kind": "类型",
+      "speakerHint": "选填。请使用虚构姓名。",
+      "startTime": "开始时间",
+      "endTime": "结束时间",
+      "deadlineDate": "报名截止日期",
+      "deadlineTime": "截止时间",
+      "quota": "名额数量",
+      "description": "活动说明",
+      "poster": "海报",
+      "posterTypes": "选填。PNG 或 JPG，最大 5 MB。4:5 比例效果最佳。",
+      "removePoster": "删除当前海报",
+      "changeHint": "时间或地点变更时，参加者会收到通知。"
+    },
+    "delete": {
+      "button": "删除活动",
+      "title": "删除此活动？",
+      "body": "{count, plural, =0 {活动将从列表中消失。} other {{count} 位参加者将收到活动取消的通知。}}此操作无法撤销。"
+    },
+    "checkIn": {
+      "title": "参加者签到",
+      "isOpen": "签到已开放。请在入口处展示二维码，每 10 秒更新一次。",
+      "isOver": "活动已结束。仍可手动更正签到记录。",
+      "opensAt": "签到将于 {time} 开放。",
+      "showQr": "显示签到二维码",
+      "empty": "还没有人报名。",
+      "participants": "参加者名单",
+      "name": "姓名",
+      "role": "身份",
+      "status": "签到情况",
+      "notHere": "尚未签到",
+      "mark": "标记为已到",
+      "markOne": "将 {name} 标记为已到",
+      "undo": "取消签到",
+      "undoOne": "取消 {name} 的签到"
+    },
+    "certificate": {
+      "title": "参加证书",
+      "givenTo": "授予",
+      "attended": "已参加以下活动（{kind}）",
+      "codeLabel": "验证码",
+      "checkAt": "验证地址：{address}"
+    },
+    "verify": {
+      "title": "验证证书",
+      "intro": "请输入证书底部的验证码，或扫描证书上的二维码。",
+      "code": "验证码",
+      "codeHint": "12 位字母和数字，例如 7KQM-2XWB-9TRA。",
+      "badCode": "验证码为 12 位字母和数字，不含 0、1、I 和 O。请重新检查。",
+      "check": "验证证书",
+      "found": "证书记录有效",
+      "foundBody": "请将以下信息与证书内容核对。",
+      "notFound": "未找到该验证码",
+      "notFoundBody": "请重新核对字符。演示数据每晚更新，旧证书将无法再验证。",
+      "name": "姓名",
+      "event": "活动",
+      "demo": "演示：该大学、活动和人物均为虚构。"
+    }
+  },
+  "device": {
+    "title": "此设备",
+    "testBody": "设置成功。您的通知将以这种形式显示。",
+    "install": {
+      "title": "安装应用",
+      "button": "安装 Semesta",
+      "ready": "从主屏幕打开 Semesta，无需浏览器地址栏。",
+      "installed": "Semesta 已安装在此设备上。",
+      "ios": "在 Safari 中点按“共享”按钮，然后选择“添加到主屏幕”。",
+      "manual": "打开浏览器菜单，选择“安装应用”或“添加到主屏幕”。并非所有浏览器都支持。"
+    },
+    "push": {
+      "title": "推送通知",
+      "isOff": "即使没有打开 Semesta，也能收到课表变更、成绩和账单通知。",
+      "isOn": "此设备会接收您的通知。退出登录后停止。",
+      "shared": "演示账号为多人共用，通知会在一小时后自动停止。",
+      "enable": "开启通知",
+      "disable": "关闭通知",
+      "test": "发送测试通知",
+      "sent": "测试通知已发送，稍后显示。",
+      "off": "此服务器尚未配置推送通知。",
+      "unsupported": "此浏览器不支持推送通知。",
+      "install_first": "在 iPhone 和 iPad 上，请先安装应用，然后在应用中打开此页面。",
+      "denied": "此网站的通知已被阻止。请在浏览器的网站设置中允许通知，然后刷新页面。"
+    },
+    "offline": {
+      "title": "无网络连接",
+      "body": "Semesta 需要联网才能显示最新数据。请检查网络后重试。",
+      "retry": "重试"
+    }
   }
 }

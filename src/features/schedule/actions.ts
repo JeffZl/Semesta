@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { pushSoon } from "@/features/push/deliver";
 import { atJakarta } from "@/lib/academic/dates";
 import { getProfile } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -30,6 +31,7 @@ export async function rescheduleSession(input: unknown): Promise<Result> {
     p_reason: reason,
   });
   if (error) return { ok: false, code: toChangeError(error.message) };
+  pushSoon();
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -45,6 +47,7 @@ export async function cancelSession(input: unknown): Promise<Result> {
     p_reason: parsed.data.reason,
   });
   if (error) return { ok: false, code: toChangeError(error.message) };
+  pushSoon();
   revalidatePath("/", "layout");
   return { ok: true };
 }

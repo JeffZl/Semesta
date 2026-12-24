@@ -1,12 +1,11 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 
-import { LONG_DAY } from "@/i18n/formats";
+import { LONG_DAY, TIME } from "@/i18n/formats";
+import type { Locale } from "@/i18n/locales";
 import { localized } from "@/i18n/localized";
 import { lastDayToPay } from "@/lib/academic/bills";
 import { STUDENT_STATUSES } from "@/lib/academic/status";
 import type { Json } from "@/lib/supabase/database.types";
-
-import { useDayTime } from "./moment";
 
 /** Every message the database can save. */
 export const MESSAGE_KEYS = [
@@ -50,23 +49,28 @@ export const MESSAGE_KEYS = [
   "child_bill_due",
   "child_grades_published",
   "child_absences",
+  "event_changed",
+  "event_cancelled",
   "announcement",
   "announcement_class",
 ] as const;
 
-/** Turns a saved message into a sentence in the reader's language. Names people wrote stay as they are. */
-export function useNotificationText() {
-  const t = useTranslations("notifications.messages");
-  const statuses = useTranslations("status.student");
-  const locale = useLocale();
-  const dayTime = useDayTime();
-  const format = useFormatter();
+type Tools = {
+  t: ReturnType<typeof useTranslations<"notifications.messages">>;
+  statuses: ReturnType<typeof useTranslations<"status.student">>;
+  format: ReturnType<typeof useFormatter>;
+  locale: Locale;
+};
 
-  return (key: string, params: Json): string => {
+/** Turns a saved message into a sentence. Names people wrote stay as they are. */
+export const createNotificationText =
+  ({ t, statuses, format, locale }: Tools) =>
+  (key: string, params: Json): string => {
     const known = MESSAGE_KEYS.find((candidate) => candidate === key);
     if (!known || !params || typeof params !== "object" || Array.isArray(params)) return t("unknown");
     const text = (name: string) => (typeof params[name] === "string" ? params[name] : "");
-    const moment = (name: string) => (Number.isNaN(Date.parse(text(name))) ? "" : dayTime(text(name)));
+    const moment = (name: string) =>
+      Number.isNaN(Date.parse(text(name))) ? "" : format.dateTime(new Date(text(name)), { ...LONG_DAY, ...TIME });
     return t(known, {
       course: localized(params.course ?? null, locale),
       section: text("section"),
@@ -77,6 +81,7 @@ export function useNotificationText() {
       type: text("type"),
       letter: text("letter"),
       kind: text("kind"),
+      location: text("location"),
       status: statuses(STUDENT_STATUSES.find((status) => status === params.status) ?? "pending"),
       number: Number(params.number ?? 0),
       sks: Number(params.sks ?? 0),
@@ -86,4 +91,13 @@ export function useNotificationText() {
       day: moment("due") && format.dateTime(lastDayToPay(text("due")), LONG_DAY),
     });
   };
+
+/** The same in the language of the page. */
+export function useNotificationText() {
+  return createNotificationText({
+    t: useTranslations("notifications.messages"),
+    statuses: useTranslations("status.student"),
+    format: useFormatter(),
+    locale: useLocale(),
+  });
 }

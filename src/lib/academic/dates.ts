@@ -33,6 +33,12 @@ export const isWeekend = (date: IsoDate): boolean => weekdayOf(date) > 5;
 export const jakartaMinutes = (instant: Date): number =>
   Math.floor(((instant.getTime() + JAKARTA_OFFSET_MS) % DAY_MS) / 60_000);
 
+/** The time on a clock in Jakarta, such as "13:05". */
+export function jakartaClock(instant: Date): string {
+  const minutes = jakartaMinutes(instant);
+  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
+}
+
 export const isIsoDate = (value: unknown): value is IsoDate =>
   typeof value === "string" &&
   /^\d{4}-\d{2}-\d{2}$/.test(value) &&

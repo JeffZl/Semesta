@@ -16,6 +16,9 @@ const PAGES = {
     "/student/krs",
     "/student/classes",
     "/student/scan",
+    "/student/events",
+    "/student/events?view=mine",
+    "/student/events?view=past",
     "/student/grades",
     "/student/grades?view=transcript",
     "/student/grades?view=history",
@@ -35,6 +38,8 @@ const PAGES = {
     "/lecturer/guidance",
     "/lecturer/classes",
     "/lecturer/leave",
+    "/lecturer/events",
+    "/lecturer/events/scan",
     "/lecturer/profile",
     "/lecturer/notifications",
   ],
@@ -69,6 +74,8 @@ const PAGES = {
     "/admin/users?view=lecturers",
     "/admin/calendar",
     "/admin/announcements",
+    "/admin/events",
+    "/admin/events?view=past",
   ],
 } as const;
 
@@ -192,6 +199,44 @@ for (const role of ["parent", "admin"] as const) {
     });
   });
 }
+
+for (const role of ["student", "lecturer", "admin"] as const) {
+  test.describe(`events of a ${role}`, () => {
+    test.use({ storageState: authFile(role) });
+
+    test("fit in every language, before, during, and after", async ({ page }) => {
+      test.slow();
+      const paths: string[] = [];
+      for (const view of ["upcoming", "past"]) {
+        await page.goto(`/${role}/events?view=${view}`);
+        const links = page.locator(`main a[href^='/${role}/events/']`);
+        await expect(links.first()).toBeVisible();
+        paths.push(...(await links.evaluateAll((all) => all.map((link) => link.getAttribute("href")!))));
+      }
+      // The six that the generator makes.
+      expect(new Set(paths).size).toBeGreaterThanOrEqual(6);
+      for (const locale of LOCALES) {
+        await chooseLanguage(page, locale);
+        for (const path of new Set(paths)) {
+          await page.goto(path);
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+          expect(await layoutProblems(page), `${locale} ${path}`).toEqual([]);
+        }
+      }
+    });
+  });
+}
+
+test("the public certificate page fits in every language", async ({ page }) => {
+  for (const locale of LOCALES) {
+    await chooseLanguage(page, locale);
+    for (const path of ["/verify", "/verify?code=salah", "/verify/222222222222"]) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      expect(await layoutProblems(page), `${locale} ${path}`).toEqual([]);
+    }
+  }
+});
 
 test.describe("dialogs of an admin", () => {
   test.use({ storageState: authFile("admin") });

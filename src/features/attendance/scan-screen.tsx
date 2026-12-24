@@ -19,8 +19,16 @@ type Stage =
   | { name: "camera"; problem: CameraProblem }
   | { name: "result"; result: CheckInResult };
 
+type Props = {
+  canSimulate: boolean;
+  /** When someone came here from an event. The scanner itself reads every code of Semesta. */
+  event?: { id: string; title: string };
+  /** Where to go afterwards. */
+  doneHref: string;
+};
+
 /** Opens the camera at once, and then answers on the whole screen: present, late, or why not. */
-export function ScanScreen({ canSimulate }: { canSimulate: boolean }) {
+export function ScanScreen({ canSimulate, event, doneHref }: Props) {
   const t = useTranslations("scan");
   const [stage, setStage] = useState<Stage>({ name: "starting" });
 
@@ -37,12 +45,16 @@ export function ScanScreen({ canSimulate }: { canSimulate: boolean }) {
   const onProblem = useCallback((problem: CameraProblem) => setStage({ name: "camera", problem }), []);
   const restart = () => setStage({ name: "starting" });
 
-  if (stage.name === "result") return <Result result={stage.result} onRetry={restart} />;
+  if (stage.name === "result")
+    return <Result result={stage.result} isEvent={event !== undefined} doneHref={doneHref} onRetry={restart} />;
   const isCameraOn = stage.name === "starting" || stage.name === "scanning";
 
   return (
     <div className="mx-auto flex w-full max-w-120 flex-col gap-4">
-      <h1 className="text-xl font-bold">{t("title")}</h1>
+      <div>
+        <h1 className="text-xl font-bold">{t(event ? "eventTitle" : "title")}</h1>
+        {event ? <p className="text-muted-foreground">{event.title}</p> : null}
+      </div>
       {stage.name === "camera" ? (
         <div role="alert" className="flex flex-col items-start gap-4 rounded-md border bg-surface p-4">
           <p>{t(stage.problem)}</p>
@@ -62,10 +74,14 @@ export function ScanScreen({ canSimulate }: { canSimulate: boolean }) {
       )}
       {canSimulate ? (
         <div className="flex flex-col items-center gap-2 border-t pt-4 text-center">
-          <Button variant="outline" disabled={stage.name === "checking"} onClick={() => void send(simulateScan)}>
+          <Button
+            variant="outline"
+            disabled={stage.name === "checking"}
+            onClick={() => void send(() => simulateScan(event?.id))}
+          >
             {t("simulate")}
           </Button>
-          <p className="text-sm text-muted-foreground">{t("simulateHint")}</p>
+          <p className="text-sm text-muted-foreground">{t(event ? "simulateEventHint" : "simulateHint")}</p>
         </div>
       ) : null}
     </div>
@@ -79,7 +95,9 @@ const LOOK = {
   absent: { icon: X, color: "bg-absent text-status-foreground" },
 } as const;
 
-function Result({ result, onRetry }: { result: CheckInResult; onRetry: () => void }) {
+type ResultProps = { result: CheckInResult; isEvent: boolean; doneHref: string; onRetry: () => void };
+
+function Result({ result, isEvent, doneHref, onRetry }: ResultProps) {
   const t = useTranslations("scan");
   const errors = useTranslations("errors.attendance");
   const format = useFormatter();
@@ -97,11 +115,13 @@ function Result({ result, onRetry }: { result: CheckInResult; onRetry: () => voi
         <h1 className="text-xl font-bold">{t(result.ok ? result.status : "failed")}</h1>
         {result.ok ? (
           <p className="text-lg">
-            {t("line", {
-              course: localized(result.course, locale),
-              section: result.section,
-              number: result.number,
-            })}
+            {result.kind === "event"
+              ? result.title
+              : t("line", {
+                  course: localized(result.course, locale),
+                  section: result.section,
+                  number: result.number,
+                })}
             {result.checkedInAt ? (
               <span className="block tabular-nums">
                 {t("at", { time: format.dateTime(new Date(result.checkedInAt), TIME) })}
@@ -119,7 +139,7 @@ function Result({ result, onRetry }: { result: CheckInResult; onRetry: () => voi
             </Button>
           )}
           <Button asChild variant="outline" className="border-transparent text-foreground">
-            <Link href="/student">{t("done")}</Link>
+            <Link href={doneHref}>{t(isEvent ? "backToEvent" : "done")}</Link>
           </Button>
         </div>
       </div>

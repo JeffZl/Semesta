@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { closeWithPage, useSaving } from "@/components/use-saving";
-import { jakartaDate, jakartaMinutes } from "@/lib/academic/dates";
+import { jakartaClock, jakartaDate } from "@/lib/academic/dates";
 
 import { saveAssignment } from "./actions";
 import { FileField } from "./file-field";
@@ -32,10 +32,7 @@ type Props = {
   assignment?: Omit<Assignment, "submissions">;
 };
 
-const clock = (moment: string) => {
-  const minutes = jakartaMinutes(new Date(moment));
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-};
+const clock = (moment: string) => jakartaClock(new Date(moment));
 
 export function AssignmentDialog(props: Props) {
   const t = useTranslations("learning");

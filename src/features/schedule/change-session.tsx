@@ -20,7 +20,7 @@ import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { closeWithPage } from "@/components/use-saving";
-import { jakartaDate, jakartaMinutes } from "@/lib/academic/dates";
+import { jakartaClock, jakartaDate } from "@/lib/academic/dates";
 
 import { cancelSession, rescheduleSession } from "./actions";
 import { rescheduleSchema, toChangeError, type ChangeError, type RescheduleInput } from "./change-schemas";
@@ -28,10 +28,7 @@ import type { ScheduleEntry } from "./types";
 
 const MODES = ["onsite", "online"] as const;
 
-const clock = (moment: string) => {
-  const minutes = jakartaMinutes(new Date(moment));
-  return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-};
+const clock = (moment: string) => jakartaClock(new Date(moment));
 
 /** Moves or cancels one session. For the lecturer of the class and admins. */
 export function ChangeSession({ entry }: { entry: ScheduleEntry }) {

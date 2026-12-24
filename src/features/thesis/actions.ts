@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { checkUpload, discardFile } from "@/features/files/storage";
+import { pushSoon } from "@/features/push/deliver";
 import { atJakarta, isIsoDate } from "@/lib/academic/dates";
 import { parseScore } from "@/lib/academic/score";
 import type { Role } from "@/lib/auth/roles";
@@ -35,6 +36,7 @@ async function run<T>(
       ...(error.message === "lecturer_busy" && lecturerId.success ? { lecturerId: lecturerId.data } : {}),
     };
   }
+  pushSoon();
   revalidatePath("/", "layout");
   return { ok: true };
 }

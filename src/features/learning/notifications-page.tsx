@@ -1,5 +1,6 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 import { SHORT_DAY, TIME } from "@/i18n/formats";
@@ -10,7 +11,9 @@ import { useNotificationText } from "./notification-text";
 import { getNotifications, type Notification } from "./queries";
 
 /** Opening a notification marks it as read and goes to the page it is about. */
-export async function NotificationsPage({ profileId }: { profileId: string }) {
+type Props = { profileId: string; role: "student" | "lecturer" | "parent" };
+
+export async function NotificationsPage({ profileId, role }: Props) {
   const t = await getTranslations("notifications");
   const items = await getNotifications(profileId);
   const unread = items.filter(({ isRead }) => !isRead).length;
@@ -39,6 +42,9 @@ export async function NotificationsPage({ profileId }: { profileId: string }) {
       ) : (
         <p className="max-w-[70ch] text-muted-foreground">{t("empty")}</p>
       )}
+      <Button asChild variant="outline" className="self-start">
+        <Link href={`/${role}/profile#device`}>{t("onDevice")}</Link>
+      </Button>
     </div>
   );
 }

@@ -3,34 +3,29 @@
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useFormatter, useTranslations } from "next-intl";
 
-import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { TIME } from "@/i18n/formats";
 
-import { CloseButton } from "./close-button";
 import { QrDisplay } from "./qr-display";
-import type { Mark } from "./types";
 
 type Props = {
-  sessionId: string;
   title: string;
   subtitle: string;
-  names: ReadonlyMap<string, string>;
-  marks: readonly Mark[];
+  /** Everyone who may come. */
+  total: number;
+  arrivals: readonly { id: string; name: string; checkedInAt: string; badge?: React.ReactNode }[];
   code: { code: string; elapsed: number; duration: number } | undefined;
-  isLoading: boolean;
-  isOver: boolean;
+  /** What to say when there is no code. */
+  empty: string | null;
+  action?: React.ReactNode;
   onHide: () => void;
 };
 
 /** The whole screen for the projector: the code as large as the shorter side allows, and who is here. */
-export function LiveScreen({ sessionId, title, subtitle, names, marks, code, isLoading, isOver, onHide }: Props) {
+export function LiveScreen({ title, subtitle, total, arrivals, code, empty, action, onHide }: Props) {
   const t = useTranslations("attendance");
   const format = useFormatter();
-  const here = marks
-    .filter(({ checkedInAt }) => checkedInAt !== null)
-    .toSorted((a, b) => b.checkedInAt!.localeCompare(a.checkedInAt!));
-  const without = names.size - marks.length;
+  const here = arrivals.toSorted((a, b) => b.checkedInAt.localeCompare(a.checkedInAt));
 
   return (
     <DialogPrimitive.Root open onOpenChange={onHide}>
@@ -48,7 +43,7 @@ export function LiveScreen({ sessionId, title, subtitle, names, marks, code, isL
               <Button variant="outline" onClick={onHide}>
                 {t("hideQr")}
               </Button>
-              <CloseButton sessionId={sessionId} remaining={without} />
+              {action}
             </div>
           </div>
 
@@ -61,25 +56,25 @@ export function LiveScreen({ sessionId, title, subtitle, names, marks, code, isL
                   role="status"
                   className="flex aspect-square w-full items-center justify-center rounded-md border bg-surface p-8 text-center"
                 >
-                  {isOver ? t("sessionOver") : isLoading ? null : t("lost")}
+                  {empty}
                 </p>
               )}
             </div>
             <section className="flex min-h-0 w-full flex-1 flex-col gap-3 landscape:h-full">
-              <p className="text-lg font-bold tabular-nums">{t("count", { here: here.length, total: names.size })}</p>
+              <p className="text-lg font-bold tabular-nums">{t("count", { here: here.length, total })}</p>
               {here.length === 0 ? <p className="text-muted-foreground">{t("waiting")}</p> : null}
               <ul aria-live="polite" className="divide-y landscape:min-h-0 landscape:overflow-y-auto">
-                {here.map((mark) => (
+                {here.map(({ id, name, checkedInAt, badge }) => (
                   <li
-                    key={mark.studentId}
+                    key={id}
                     className="flex min-h-12 animate-[check-in_200ms_ease-out] items-center justify-between gap-3 py-1 motion-reduce:animate-none"
                   >
-                    <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{names.get(mark.studentId)}</span>
+                    <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{name}</span>
                     <span className="flex shrink-0 items-center gap-3">
                       <span className="text-sm text-muted-foreground tabular-nums">
-                        {format.dateTime(new Date(mark.checkedInAt!), TIME)}
+                        {format.dateTime(new Date(checkedInAt), TIME)}
                       </span>
-                      <StatusBadge status={`attendance.${mark.status}`} />
+                      {badge}
                     </span>
                   </li>
                 ))}

@@ -109,6 +109,16 @@
       "graduated": "Graduated",
       "withdrawn": "Withdrawn",
       "pending": "Not set yet"
+    },
+    "event": {
+      "open": "Registration open",
+      "full": "Full",
+      "closed": "Registration closed",
+      "over": "Over",
+      "registered": "Registered",
+      "check_in": "Check-in open",
+      "attended": "Attended",
+      "missed": "Did not attend"
     }
   },
   "nav": {
@@ -385,7 +395,7 @@
       "session_cancelled": "This session is cancelled, so leave is not needed."
     },
     "attendance": {
-      "invalid_code": "This is not a valid attendance code. Scan the one on the lecturer's screen.",
+      "invalid_code": "This is not a valid attendance code. Scan the one on the lecturer's or organizer's screen.",
       "expired_code": "The code has changed. Scan the one showing now.",
       "not_enrolled": "You are not enrolled in this class.",
       "not_open": "Attendance for this session is not open yet.",
@@ -398,7 +408,10 @@
       "grades_published": "Grades for this class are published. Only an admin can correct attendance.",
       "not_allowed": "This account may not do this.",
       "unavailable": "Not saved. Check your connection, then try again.",
-      "uas_blocked": "You cannot sit the UAS (final exam), because you were absent more than 3 times."
+      "uas_blocked": "You cannot sit the UAS (final exam), because you were absent more than 3 times.",
+      "not_registered": "You are not registered for this event.",
+      "check_in_closed": "Check-in for this event is not open. It is open from one hour before the start until the end.",
+      "students_only": "This code is for a class, and only students can use it."
     },
     "grades": {
       "weights_not_100": "The weights must total 100%.",
@@ -482,6 +495,39 @@
       "name_required": "Enter the name of the parent.",
       "already_linked": "This parent is already linked to that student.",
       "not_found": "This link no longer exists. Reload the page."
+    },
+    "events": {
+      "title_required": "Write the name of the event, 150 characters at most.",
+      "description_required": "Write a description.",
+      "location_required": "Write the place.",
+      "date_required": "Fill in the date, the start, and the end.",
+      "invalid_time": "Choose a time in the future, with the end after the start.",
+      "deadline_required": "Fill in the date and time registration closes.",
+      "invalid_deadline": "Registration must close before the event starts.",
+      "invalid_quota": "Fill in a number from 1 to 5000.",
+      "quota_too_small": "There cannot be fewer places than people who already registered.",
+      "too_long": "The text is too long.",
+      "file_type": "The poster must be a PNG or JPG picture.",
+      "file_size": "The poster is larger than 5 MB or empty. Choose another picture.",
+      "upload_failed": "The poster could not be uploaded. Check your connection, then try again.",
+      "upload_missing": "The poster did not reach the server. Upload it again.",
+      "upload_limit": "This demo account has reached 30 uploads a day. Try again tomorrow.",
+      "event_over": "The event is over and cannot be changed.",
+      "event_has_attendees": "People already came, so this event cannot be deleted.",
+      "event_full": "Someone else just took the last place.",
+      "registration_closed": "Registration is closed.",
+      "too_early": "Attendance can be recorded from one hour before the event.",
+      "demo_row_protected": "The shared demo account cannot change this.",
+      "not_found": "This event no longer exists. Reload the page.",
+      "not_allowed": "This account is not allowed to do this.",
+      "unavailable": "The change was not saved. Try again in a moment."
+    },
+    "push": {
+      "push_off": "Push notifications are not set up on this server.",
+      "push_unsupported": "This browser refused notifications. Try another browser, or a normal window if you are in private mode.",
+      "push_failed": "The test could not be sent. Turn notifications off, then on again.",
+      "not_allowed": "Turn on notifications on this device again.",
+      "unavailable": "Not saved yet. Check your connection, then try again."
     }
   },
   "notReady": {
@@ -1177,8 +1223,11 @@
       "child_bill_issued": "The {kind, select, registration {registration fee} other {SKS fee}} bill for {student} is ready. Pay it by {day}.",
       "child_bill_due": "The {kind, select, registration {registration fee} other {SKS fee}} for {student} is not paid yet. It is due by {day}.",
       "child_grades_published": "The final grade of {student} for {course} is published.",
-      "child_absences": "{student} has been absent {number} times in {course}. The limit is 3."
-    }
+      "child_absences": "{student} has been absent {number} times in {course}. The limit is 3.",
+      "event_changed": "The event {title} has changed: {to}, at {location}.",
+      "event_cancelled": "The event {title} is cancelled."
+    },
+    "onDevice": "Notifications on this device"
   },
   "attendance": {
     "title": "Attendance",
@@ -1204,7 +1253,7 @@
     "count": "{here} of {total} are here",
     "scan": "Scan from the Scan page",
     "qrLabel": "Attendance QR code, changes every 10 seconds",
-    "waiting": "Names appear here as students scan the code.",
+    "waiting": "Names appear here as people scan the code.",
     "lost": "Connection lost. The code returns once you are back online.",
     "sessionOver": "The session is over. Close attendance to record who was absent.",
     "list": "Attendance list",
@@ -1244,7 +1293,7 @@
   },
   "scan": {
     "title": "Scan attendance",
-    "aim": "Point the camera at the QR code on the lecturer's screen.",
+    "aim": "Point the camera at the QR code on the lecturer's or organizer's screen.",
     "starting": "Opening the camera…",
     "checking": "Checking the code…",
     "denied": "The camera is not allowed. Allow it in the browser's site settings, then try again.",
@@ -1263,7 +1312,10 @@
     "already": "Your attendance was already recorded.",
     "line": "{course}, class {section}, session {number}",
     "done": "Back to Today",
-    "open": "Scan attendance"
+    "open": "Scan attendance",
+    "eventTitle": "Event check-in",
+    "simulateEventHint": "Only in the demo, to try it with one device. The checks are the same as for a real scan.",
+    "backToEvent": "Back to the event"
   },
   "leave": {
     "title": "Leave requests",
@@ -1785,7 +1837,8 @@
       "bill": "Bill",
       "assignment": "Assignments",
       "leave": "Leave",
-      "student": "Student status"
+      "student": "Student status",
+      "event": "Events"
     },
     "colors": {
       "title": "Colors",
@@ -1996,5 +2049,149 @@
     "noParents": "No parent is linked to you.",
     "children": "Linked children",
     "noChildren": "No student is linked yet. Contact an admin."
+  },
+  "events": {
+    "kinds": {
+      "seminar": "Seminar",
+      "workshop": "Workshop",
+      "ukm": "Student club activity"
+    },
+    "views": {
+      "label": "Event lists",
+      "upcoming": "Upcoming",
+      "mine": "Registered",
+      "past": "Past"
+    },
+    "empty": {
+      "upcoming": "No upcoming events yet. New events appear here.",
+      "mine": "You have not registered for an event yet. Choose one under Upcoming, then register.",
+      "past": "Past events appear here, with their certificates."
+    },
+    "seatsLeft": "{count, plural, one {# place left} other {# places left}}",
+    "seatsTaken": "{taken} of {quota} taken",
+    "seatsShort": "{taken} / {quota}",
+    "facts": {
+      "date": "Date",
+      "time": "Time",
+      "location": "Place",
+      "speaker": "Speaker",
+      "seats": "Participants",
+      "deadline": "Registration closes"
+    },
+    "back": "Back to events",
+    "register": "Register for the event",
+    "scan": "Scan the check-in code",
+    "downloadCertificate": "Download the certificate",
+    "home": "Your events",
+    "open": "Open the event",
+    "cancel": {
+      "button": "Cancel registration",
+      "title": "Cancel your registration?",
+      "body": "Someone else can take your place. You can register again while there are places left."
+    },
+    "hints": {
+      "open": "Register to get a place. You can cancel until registration closes.",
+      "full": "All places are taken. Check again later, because people can still cancel.",
+      "closed": "Registration is closed.",
+      "over": "This event is over.",
+      "registered": "You have a place. Check-in opens one hour before the event starts.",
+      "check_in": "Check-in is open. Scan the QR code on the organizer's screen when you arrive.",
+      "missed": "You were registered, but your attendance was not recorded.",
+      "attended": "You checked in on {time}. The certificate is ready after the event ends.",
+      "certificate": "You checked in on {time}. Your certificate is ready."
+    },
+    "form": {
+      "add": "Add an event",
+      "edit": "Change the event",
+      "save": "Save the event",
+      "title": "Name of the event",
+      "kind": "Kind",
+      "speakerHint": "Optional. Use a made-up name.",
+      "startTime": "Starts",
+      "endTime": "Ends",
+      "deadlineDate": "Registration closes on",
+      "deadlineTime": "At",
+      "quota": "Number of places",
+      "description": "Description",
+      "poster": "Poster",
+      "posterTypes": "Optional. PNG or JPG, 5 MB at most. A 4 by 5 shape fits best.",
+      "removePoster": "Remove the current poster",
+      "changeHint": "Participants are told when the time or place changes."
+    },
+    "delete": {
+      "button": "Delete the event",
+      "title": "Delete this event?",
+      "body": "{count, plural, =0 {The event disappears from the list.} one {# participant is told that the event is cancelled.} other {# participants are told that the event is cancelled.}} This cannot be undone."
+    },
+    "checkIn": {
+      "title": "Participant check-in",
+      "isOpen": "Check-in is open. Show the QR code at the entrance. It changes every 10 seconds.",
+      "isOver": "The event is over. You can still correct attendance by hand.",
+      "opensAt": "Check-in opens on {time}.",
+      "showQr": "Show the check-in QR code",
+      "empty": "Nobody has registered yet.",
+      "participants": "Participants",
+      "name": "Name",
+      "role": "Role",
+      "status": "Attendance",
+      "notHere": "Not here yet",
+      "mark": "Mark as present",
+      "markOne": "Mark {name} as present",
+      "undo": "Undo",
+      "undoOne": "Undo the attendance of {name}"
+    },
+    "certificate": {
+      "title": "Certificate of Attendance",
+      "givenTo": "Given to",
+      "attended": "for attending the event ({kind})",
+      "codeLabel": "Verification code",
+      "checkAt": "Check it at {address}"
+    },
+    "verify": {
+      "title": "Check a certificate",
+      "intro": "Type the code at the bottom of the certificate, or scan its QR code.",
+      "code": "Verification code",
+      "codeHint": "12 letters and numbers, such as 7KQM-2XWB-9TRA.",
+      "badCode": "A code has 12 letters and numbers, without 0, 1, I, and O. Check it again.",
+      "check": "Check the certificate",
+      "found": "This certificate is on record",
+      "foundBody": "Compare these details with the certificate.",
+      "notFound": "This code was not found",
+      "notFoundBody": "Check the letters again. The demo data is also replaced every night, so older certificates can no longer be checked.",
+      "name": "Name",
+      "event": "Event",
+      "demo": "DEMO: this university, event, and person are made up."
+    }
+  },
+  "device": {
+    "title": "On this device",
+    "testBody": "It works. Your notifications will look like this.",
+    "install": {
+      "title": "Install the app",
+      "button": "Install Semesta",
+      "ready": "Open Semesta from your home screen, without the browser's address bar.",
+      "installed": "Semesta is installed on this device.",
+      "ios": "In Safari, press the Share button, then choose Add to Home Screen.",
+      "manual": "Open the browser menu, then choose Install app or Add to home screen. Not every browser supports this."
+    },
+    "push": {
+      "title": "Push notifications",
+      "isOff": "Hear about schedule changes, grades, and bills, even when Semesta is closed.",
+      "isOn": "This device gets your notifications. They stop when you log out.",
+      "shared": "Demo accounts are shared, so the notifications stop by themselves after one hour.",
+      "enable": "Turn on notifications",
+      "disable": "Turn off notifications",
+      "test": "Send a test",
+      "sent": "The test was sent. It appears in a moment.",
+      "off": "Push notifications are not set up on this server.",
+      "unsupported": "This browser does not support push notifications.",
+      "install_first": "On an iPhone or iPad, install the app first. Then open this page in the app.",
+      "denied": "Notifications are blocked for this site. Open the site settings in your browser, allow notifications, then reload the page."
+    },
+    "offline": {
+      "title": "No connection",
+      "body": "Semesta needs the internet to show current data. Check your connection, then try again.",
+      "retry": "Try again"
+    }
   }
 }

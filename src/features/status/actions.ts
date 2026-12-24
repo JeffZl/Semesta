@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { pushSoon } from "@/features/push/deliver";
 import { SETTABLE_STATUSES } from "@/lib/academic/status";
 import { getProfile } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -32,6 +33,7 @@ export async function setStatus(input: unknown): Promise<StatusResult> {
     p_reason: reason,
   });
   if (error) return fail(error.message);
+  pushSoon();
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -44,6 +46,7 @@ export async function closeKrsPeriod(semesterId: unknown): Promise<CountResult> 
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.rpc("close_krs_period", { p_semester_id: id.data });
   if (error) return fail(error.message);
+  pushSoon();
   revalidatePath("/", "layout");
   return { ok: true, count: data };
 }

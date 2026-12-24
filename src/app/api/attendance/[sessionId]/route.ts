@@ -1,13 +1,13 @@
 import { z } from "zod";
 
 import { getMarks } from "@/features/attendance/queries";
-import type { LiveAnswer } from "@/features/attendance/types";
-import { createAttendanceCode, WINDOW_SECONDS } from "@/lib/attendance/qr-code";
+import type { LiveAnswer, Mark } from "@/features/attendance/types";
+import { upcomingCodes } from "@/lib/attendance/qr-code";
 import { getProfile } from "@/lib/auth/session";
 import { env } from "@/lib/env";
 import { createServerSupabase } from "@/lib/supabase/server";
 
-const answer = (body: LiveAnswer | { code: string }, status = 200) =>
+const answer = (body: LiveAnswer<Mark> | { code: string }, status = 200) =>
   Response.json(body, { status, headers: { "cache-control": "private, no-store" } });
 
 /** The current code and list, only for the lecturer of the class. */
@@ -35,13 +35,6 @@ export async function GET(_request: Request, { params }: { params: Promise<{ ses
   const now = new Date();
   const { ends_at, status, attendance_windows: window } = session.data;
   const isOpen = window !== null && !window.closed_at && status === "scheduled" && now < new Date(ends_at);
-  const secret = env.attendanceQrSecret();
-  const codes = isOpen
-    ? [0, WINDOW_SECONDS].map((later) => {
-        const { code, endsAt } = createAttendanceCode(sessionId, new Date(now.getTime() + later * 1000), secret);
-        const endsIn = endsAt - now.getTime();
-        return { code, startsIn: endsIn - WINDOW_SECONDS * 1000, endsIn };
-      })
-    : [];
+  const codes = isOpen ? upcomingCodes("attendance", sessionId, now, env.attendanceQrSecret()) : [];
   return answer({ isOpen, marks, codes });
 }

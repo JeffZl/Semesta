@@ -29,5 +29,6 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|fonts/|favicon.ico).*)"],
+  // Files that are the same for everyone need no session.
+  matcher: ["/((?!_next/static|_next/image|fonts/|icons/|sw.js|manifest.webmanifest|offline|favicon.ico).*)"],
 };

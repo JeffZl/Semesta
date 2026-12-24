@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { createAttendanceCode } from "@/lib/attendance/qr-code";
+import { pushSoon } from "@/features/push/deliver";
+import { createCode } from "@/lib/attendance/qr-code";
 import type { Role } from "@/lib/auth/roles";
 import { getProfile } from "@/lib/auth/session";
 import { env } from "@/lib/env";
@@ -19,6 +20,7 @@ const signedInAs = async (...roles: Role[]) => {
 };
 const isId = (value: unknown): value is string => z.uuid().safeParse(value).success;
 const done = (): AttendanceResult => {
+  pushSoon();
   revalidatePath("/", "layout");
   return { ok: true };
 };
@@ -60,19 +62,27 @@ export async function correctAttendance(input: unknown): Promise<AttendanceResul
 }
 
 export async function checkIn(code: string): Promise<CheckInResult> {
-  const profile = await signedInAs("student");
+  const profile = await signedInAs("student", "lecturer");
   if (!profile) return fail("not_allowed");
   // No QR code of ours is this long.
   if (typeof code !== "string" || code.length > 200) return fail("invalid_code");
-  return checkInWithCode(code, profile.id);
+  return checkInWithCode(code, profile);
 }
 
-/** Lets one person try attendance without a second device. Only the camera is skipped. */
-export async function simulateScan(): Promise<CheckInResult> {
-  const profile = await signedInAs("student");
+/**
+ * Lets one person try a check-in without a second device. Only the camera is skipped. With an event it is a
+ * code of that event, and otherwise a code of the class that is open now.
+ */
+export async function simulateScan(eventId?: string): Promise<CheckInResult> {
+  const profile = await signedInAs("student", "lecturer");
   if (!profile || !env.isDemoMode()) return fail("not_allowed");
 
   const now = new Date();
+  const secret = env.attendanceQrSecret();
+  if (eventId !== undefined) {
+    if (!isId(eventId)) return fail("invalid_code");
+    return checkInWithCode(createCode("event", eventId, now, secret).code, profile);
+  }
   const supabase = await createServerSupabase();
   // Row Level Security limits this to the student's own classes.
   const { data, error } = await supabase
@@ -85,5 +95,5 @@ export async function simulateScan(): Promise<CheckInResult> {
   if (error) return fail("unavailable");
   const sessionId = data[0]?.session_id;
   if (!sessionId) return fail("nothing_open");
-  return checkInWithCode(createAttendanceCode(sessionId, now, env.attendanceQrSecret()).code, profile.id);
+  return checkInWithCode(createCode("attendance", sessionId, now, secret).code, profile);
 }

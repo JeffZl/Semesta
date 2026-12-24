@@ -16,6 +16,7 @@ import { DEMO_ACCOUNTS } from "./accounts";
 import { buildAttendance } from "./attendance";
 import { holidaysBetween, KRS_OPENS_DAYS_BEFORE, semesterCalendar } from "./calendar";
 import { COURSES, FACULTIES, OFFERINGS, PROGRAMS, THESIS_COURSE, type FacultyKey, type ProgramKey } from "./curriculum";
+import { buildEvents } from "./events";
 import { buildExams } from "./exams";
 import { buildFinance } from "./finance";
 import { buildHistory, type Cohort } from "./history";
@@ -717,6 +718,13 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     addParent: (fullName, emailName) => addProfile("parent", fullName, emailName),
   });
 
+  const events = buildEvents({
+    random,
+    now,
+    accounts,
+    people: [...students, ...lecturers].map((row) => row.profile_id).filter((id) => nameOf.has(id)),
+  });
+
   return {
     faculties,
     study_programs,
@@ -749,6 +757,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     virtual_accounts: finance.virtual_accounts,
     payments: finance.payments,
     parent_links: finance.parent_links,
+    ...events,
     notifications: [
       ...learning.notifications,
       ...attendance.notifications,

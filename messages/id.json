@@ -109,6 +109,16 @@
       "graduated": "Lulus",
       "withdrawn": "Mengundurkan Diri",
       "pending": "Belum ditetapkan"
+    },
+    "event": {
+      "open": "Pendaftaran dibuka",
+      "full": "Penuh",
+      "closed": "Pendaftaran ditutup",
+      "over": "Selesai",
+      "registered": "Terdaftar",
+      "check_in": "Check-in dibuka",
+      "attended": "Hadir",
+      "missed": "Tidak hadir"
     }
   },
   "nav": {
@@ -385,7 +395,7 @@
       "session_cancelled": "Pertemuan ini dibatalkan, jadi izin tidak diperlukan."
     },
     "attendance": {
-      "invalid_code": "Kode ini bukan kode presensi yang sah. Scan kode di layar dosen.",
+      "invalid_code": "Kode ini bukan kode presensi yang sah. Scan kode di layar dosen atau panitia.",
       "expired_code": "Kode sudah berganti. Scan kode yang sedang tampil.",
       "not_enrolled": "Anda tidak terdaftar di kelas ini.",
       "not_open": "Presensi pertemuan ini belum dibuka.",
@@ -398,7 +408,10 @@
       "grades_published": "Nilai kelas ini sudah terbit. Hanya admin yang bisa memperbaiki kehadiran.",
       "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
       "unavailable": "Belum tersimpan. Periksa koneksi, lalu coba lagi.",
-      "uas_blocked": "Anda tidak bisa ikut UAS karena alpa lebih dari 3 kali."
+      "uas_blocked": "Anda tidak bisa ikut UAS karena alpa lebih dari 3 kali.",
+      "not_registered": "Anda tidak terdaftar di acara ini.",
+      "check_in_closed": "Check-in acara ini sedang tidak dibuka. Check-in dibuka satu jam sebelum mulai sampai acara selesai.",
+      "students_only": "Kode ini untuk presensi kelas, dan hanya mahasiswa yang bisa memakainya."
     },
     "grades": {
       "weights_not_100": "Jumlah bobot harus 100%.",
@@ -482,6 +495,39 @@
       "name_required": "Tulis nama orang tua.",
       "already_linked": "Orang tua ini sudah terhubung dengan mahasiswa itu.",
       "not_found": "Hubungan ini sudah tidak ada. Muat ulang halaman."
+    },
+    "events": {
+      "title_required": "Tulis nama acara, paling banyak 150 huruf.",
+      "description_required": "Tulis penjelasan acara.",
+      "location_required": "Tulis tempat acara.",
+      "date_required": "Isi tanggal, jam mulai, dan jam selesai.",
+      "invalid_time": "Pilih waktu yang belum lewat, dengan jam selesai setelah jam mulai.",
+      "deadline_required": "Isi tanggal dan jam pendaftaran ditutup.",
+      "invalid_deadline": "Pendaftaran harus ditutup sebelum acara mulai.",
+      "invalid_quota": "Isi angka dari 1 sampai 5000.",
+      "quota_too_small": "Jumlah tempat tidak boleh kurang dari jumlah peserta yang sudah terdaftar.",
+      "too_long": "Teks terlalu panjang.",
+      "file_type": "Poster harus berupa gambar PNG atau JPG.",
+      "file_size": "Poster lebih dari 5 MB atau kosong. Pilih gambar lain.",
+      "upload_failed": "Poster gagal diunggah. Periksa koneksi, lalu coba lagi.",
+      "upload_missing": "Poster tidak sampai ke server. Unggah lagi.",
+      "upload_limit": "Akun demo ini sudah mencapai batas 30 unggahan per hari. Coba lagi besok.",
+      "event_over": "Acara sudah selesai dan tidak bisa diubah.",
+      "event_has_attendees": "Sudah ada peserta yang hadir, jadi acara ini tidak bisa dihapus.",
+      "event_full": "Tempat terakhir baru saja diambil orang lain.",
+      "registration_closed": "Pendaftaran sudah ditutup.",
+      "too_early": "Kehadiran bisa dicatat mulai satu jam sebelum acara.",
+      "demo_row_protected": "Akun demo bersama tidak bisa mengubah data ini.",
+      "not_found": "Acara ini sudah tidak ada. Muat ulang halaman.",
+      "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
+    },
+    "push": {
+      "push_off": "Notifikasi di layar belum diatur di server ini.",
+      "push_unsupported": "Browser ini menolak notifikasi. Coba browser lain, atau jendela biasa jika Anda memakai mode penyamaran.",
+      "push_failed": "Percobaan gagal terkirim. Matikan notifikasi, lalu aktifkan lagi.",
+      "not_allowed": "Aktifkan notifikasi lagi di perangkat ini.",
+      "unavailable": "Belum tersimpan. Periksa koneksi, lalu coba lagi."
     }
   },
   "notReady": {
@@ -1177,8 +1223,11 @@
       "child_bill_issued": "Tagihan {kind, select, registration {biaya registrasi} other {biaya SKS}} untuk {student} terbit. Bayar paling lambat {day}.",
       "child_bill_due": "Tagihan {kind, select, registration {biaya registrasi} other {biaya SKS}} untuk {student} belum dibayar. Batasnya {day}.",
       "child_grades_published": "Nilai akhir {course} milik {student} sudah terbit.",
-      "child_absences": "{student} sudah alpa {number} kali di {course}. Batasnya 3 kali."
-    }
+      "child_absences": "{student} sudah alpa {number} kali di {course}. Batasnya 3 kali.",
+      "event_changed": "Acara {title} berubah: {to}, di {location}.",
+      "event_cancelled": "Acara {title} dibatalkan."
+    },
+    "onDevice": "Atur notifikasi di perangkat ini"
   },
   "attendance": {
     "title": "Presensi",
@@ -1204,7 +1253,7 @@
     "count": "{here} dari {total} sudah hadir",
     "scan": "Scan dari halaman Scan",
     "qrLabel": "Kode QR presensi, berganti setiap 10 detik",
-    "waiting": "Nama muncul di sini saat mahasiswa memindai kode.",
+    "waiting": "Nama muncul di sini saat kode dipindai.",
     "lost": "Koneksi terputus. Kode muncul lagi setelah tersambung.",
     "sessionOver": "Pertemuan sudah selesai. Tutup presensi untuk menyimpan yang alpa.",
     "list": "Daftar hadir",
@@ -1244,7 +1293,7 @@
   },
   "scan": {
     "title": "Scan kehadiran",
-    "aim": "Arahkan kamera ke kode QR di layar dosen.",
+    "aim": "Arahkan kamera ke kode QR di layar dosen atau panitia.",
     "starting": "Membuka kamera…",
     "checking": "Memeriksa kode…",
     "denied": "Kamera tidak diizinkan. Buka pengaturan situs di browser, izinkan kamera, lalu coba lagi.",
@@ -1263,7 +1312,10 @@
     "already": "Kehadiran Anda sudah tercatat sebelumnya.",
     "line": "{course}, kelas {section}, pertemuan {number}",
     "done": "Kembali ke Hari Ini",
-    "open": "Scan kehadiran"
+    "open": "Scan kehadiran",
+    "eventTitle": "Check-in acara",
+    "simulateEventHint": "Khusus demo, untuk mencoba dengan satu perangkat. Pemeriksaannya sama dengan scan sungguhan.",
+    "backToEvent": "Kembali ke acara"
   },
   "leave": {
     "title": "Permohonan Izin",
@@ -1785,7 +1837,8 @@
       "bill": "Tagihan",
       "assignment": "Tugas",
       "leave": "Izin",
-      "student": "Status mahasiswa"
+      "student": "Status mahasiswa",
+      "event": "Acara"
     },
     "colors": {
       "title": "Warna",
@@ -1996,5 +2049,149 @@
     "noParents": "Belum ada orang tua yang terhubung dengan Anda.",
     "children": "Anak yang terhubung",
     "noChildren": "Belum ada mahasiswa yang terhubung. Hubungi admin."
+  },
+  "events": {
+    "kinds": {
+      "seminar": "Seminar",
+      "workshop": "Workshop",
+      "ukm": "Kegiatan UKM"
+    },
+    "views": {
+      "label": "Daftar acara",
+      "upcoming": "Akan datang",
+      "mine": "Terdaftar",
+      "past": "Selesai"
+    },
+    "empty": {
+      "upcoming": "Belum ada acara yang akan datang. Acara baru muncul di sini.",
+      "mine": "Anda belum terdaftar di acara mana pun. Pilih acara di Akan datang, lalu daftar.",
+      "past": "Acara yang sudah selesai muncul di sini, bersama sertifikatnya."
+    },
+    "seatsLeft": "Sisa {count} tempat",
+    "seatsTaken": "{taken} dari {quota} terisi",
+    "seatsShort": "{taken} / {quota}",
+    "facts": {
+      "date": "Tanggal",
+      "time": "Waktu",
+      "location": "Tempat",
+      "speaker": "Pembicara",
+      "seats": "Peserta",
+      "deadline": "Pendaftaran ditutup"
+    },
+    "back": "Kembali ke acara",
+    "register": "Daftar acara",
+    "scan": "Scan kode check-in",
+    "downloadCertificate": "Unduh sertifikat",
+    "home": "Acara Anda",
+    "open": "Buka acara",
+    "cancel": {
+      "button": "Batalkan pendaftaran",
+      "title": "Batalkan pendaftaran?",
+      "body": "Tempat Anda bisa diambil orang lain. Anda bisa mendaftar lagi selama masih ada tempat."
+    },
+    "hints": {
+      "open": "Daftar untuk mendapat tempat. Pendaftaran bisa dibatalkan sampai pendaftaran ditutup.",
+      "full": "Semua tempat sudah terisi. Periksa lagi nanti, karena peserta masih bisa membatalkan.",
+      "closed": "Pendaftaran sudah ditutup.",
+      "over": "Acara ini sudah selesai.",
+      "registered": "Anda punya tempat. Check-in dibuka satu jam sebelum acara mulai.",
+      "check_in": "Check-in sedang dibuka. Scan kode QR di layar panitia saat Anda tiba.",
+      "missed": "Anda terdaftar, tetapi kehadiran Anda tidak tercatat.",
+      "attended": "Kehadiran Anda tercatat pada {time}. Sertifikat bisa diunduh setelah acara selesai.",
+      "certificate": "Kehadiran Anda tercatat pada {time}. Sertifikat sudah bisa diunduh."
+    },
+    "form": {
+      "add": "Tambah acara",
+      "edit": "Ubah acara",
+      "save": "Simpan acara",
+      "title": "Nama acara",
+      "kind": "Jenis",
+      "speakerHint": "Opsional. Pakai nama fiktif.",
+      "startTime": "Mulai",
+      "endTime": "Selesai",
+      "deadlineDate": "Pendaftaran ditutup tanggal",
+      "deadlineTime": "Pukul",
+      "quota": "Jumlah tempat",
+      "description": "Penjelasan",
+      "poster": "Poster",
+      "posterTypes": "Opsional. PNG atau JPG, paling besar 5 MB. Ukuran 4 banding 5 paling pas.",
+      "removePoster": "Hapus poster yang sekarang",
+      "changeHint": "Peserta mendapat notifikasi jika waktu atau tempat berubah."
+    },
+    "delete": {
+      "button": "Hapus acara",
+      "title": "Hapus acara ini?",
+      "body": "{count, plural, =0 {Acara ini hilang dari daftar.} other {{count} peserta mendapat kabar bahwa acara ini batal.}} Ini tidak bisa diurungkan."
+    },
+    "checkIn": {
+      "title": "Check-in peserta",
+      "isOpen": "Check-in sedang dibuka. Tampilkan kode QR di pintu masuk. Kodenya berganti setiap 10 detik.",
+      "isOver": "Acara sudah selesai. Kehadiran masih bisa diperbaiki dengan tangan.",
+      "opensAt": "Check-in dibuka {time}.",
+      "showQr": "Tampilkan QR check-in",
+      "empty": "Belum ada peserta yang mendaftar.",
+      "participants": "Daftar peserta",
+      "name": "Nama",
+      "role": "Peran",
+      "status": "Kehadiran",
+      "notHere": "Belum hadir",
+      "mark": "Tandai hadir",
+      "markOne": "Tandai {name} hadir",
+      "undo": "Batalkan hadir",
+      "undoOne": "Batalkan kehadiran {name}"
+    },
+    "certificate": {
+      "title": "Sertifikat Kehadiran",
+      "givenTo": "Diberikan kepada",
+      "attended": "atas kehadirannya pada {kind}",
+      "codeLabel": "Kode verifikasi",
+      "checkAt": "Periksa di {address}"
+    },
+    "verify": {
+      "title": "Periksa sertifikat",
+      "intro": "Ketik kode di bagian bawah sertifikat, atau scan kode QR-nya.",
+      "code": "Kode verifikasi",
+      "codeHint": "12 huruf dan angka, misalnya 7KQM-2XWB-9TRA.",
+      "badCode": "Kode terdiri dari 12 huruf dan angka, tanpa 0, 1, I, dan O. Periksa lagi.",
+      "check": "Periksa sertifikat",
+      "found": "Sertifikat ini terdaftar",
+      "foundBody": "Bandingkan data ini dengan yang tertulis di sertifikat.",
+      "notFound": "Kode ini tidak ditemukan",
+      "notFoundBody": "Periksa lagi hurufnya. Data demo juga diganti setiap malam, jadi sertifikat lama tidak bisa diperiksa lagi.",
+      "name": "Nama",
+      "event": "Acara",
+      "demo": "DEMO: universitas, acara, dan orang ini fiktif."
+    }
+  },
+  "device": {
+    "title": "Di perangkat ini",
+    "testBody": "Berhasil. Notifikasi Anda akan muncul seperti ini.",
+    "install": {
+      "title": "Pasang aplikasi",
+      "button": "Pasang Semesta",
+      "ready": "Buka Semesta dari layar utama, tanpa bilah alamat browser.",
+      "installed": "Semesta sudah terpasang di perangkat ini.",
+      "ios": "Di Safari, tekan tombol Bagikan, lalu pilih Tambah ke Layar Utama.",
+      "manual": "Buka menu browser, lalu pilih Pasang aplikasi atau Tambahkan ke layar utama. Tidak semua browser mendukungnya."
+    },
+    "push": {
+      "title": "Notifikasi di layar",
+      "isOff": "Dapatkan kabar perubahan jadwal, nilai, dan tagihan, juga saat Semesta tidak dibuka.",
+      "isOn": "Perangkat ini mendapat notifikasi Anda. Notifikasi berhenti saat Anda keluar.",
+      "shared": "Akun demo dipakai bersama, jadi notifikasi berhenti sendiri setelah satu jam.",
+      "enable": "Aktifkan notifikasi",
+      "disable": "Matikan notifikasi",
+      "test": "Kirim percobaan",
+      "sent": "Percobaan terkirim. Notifikasi muncul sebentar lagi.",
+      "off": "Notifikasi di layar belum diatur di server ini.",
+      "unsupported": "Browser ini tidak mendukung notifikasi di layar.",
+      "install_first": "Di iPhone dan iPad, pasang aplikasi dulu. Setelah itu, buka halaman ini dari aplikasi.",
+      "denied": "Notifikasi diblokir untuk situs ini. Buka pengaturan situs di browser, izinkan notifikasi, lalu muat ulang halaman."
+    },
+    "offline": {
+      "title": "Tidak ada koneksi",
+      "body": "Semesta butuh internet untuk menampilkan data terbaru. Periksa koneksi, lalu coba lagi.",
+      "retry": "Coba lagi"
+    }
   }
 }

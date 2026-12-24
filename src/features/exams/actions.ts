@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { pushSoon } from "@/features/push/deliver";
 import { getProfile } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -18,6 +19,7 @@ export async function assignSeats(input: unknown): Promise<number | null> {
     p_type: parsed.data.type,
   });
   if (error) return null;
+  pushSoon();
   revalidatePath("/", "layout");
   return data;
 }

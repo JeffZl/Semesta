@@ -16,7 +16,7 @@ import { CorrectDialog } from "./correct-dialog";
 import { LiveScreen } from "./live-screen";
 import { OpenButton } from "./open-button";
 import type { Mark } from "./types";
-import { useLiveAttendance } from "./use-live-attendance";
+import { useLiveCodes } from "./use-live-codes";
 
 type Props = {
   role: "lecturer" | "admin";
@@ -46,10 +46,9 @@ export function AttendancePanel(props: Props) {
   const isEnded = now.getTime() >= Date.parse(session.endsAt);
   const isOpen = isLecturer && window !== null && !window.closedAt && !session.isCancelled && !isEnded;
   const reload = useCallback(() => router.refresh(), [router]);
-  const live = useLiveAttendance(session.id, isOpen, reload);
+  const live = useLiveCodes<Mark>(`/api/attendance/${session.id}`, isOpen, reload);
   const marks = live.marks ?? saved;
 
-  const names = useMemo(() => new Map(people.map(({ id, name }) => [id, name])), [people]);
   const rows = useMemo(() => {
     const byStudent = new Map(marks.map((mark) => [mark.studentId, mark]));
     return people.map((person) => ({ ...person, mark: byStudent.get(person.id) }));
@@ -91,14 +90,24 @@ export function AttendancePanel(props: Props) {
 
       {isOpen && !isHidden ? (
         <LiveScreen
-          sessionId={session.id}
           title={title}
           subtitle={subtitle}
-          names={names}
-          marks={marks}
+          total={people.length}
+          arrivals={rows.flatMap(({ id, name, mark }) =>
+            mark?.checkedInAt
+              ? [
+                  {
+                    id,
+                    name,
+                    checkedInAt: mark.checkedInAt,
+                    badge: <StatusBadge status={`attendance.${mark.status}`} />,
+                  },
+                ]
+              : [],
+          )}
           code={live.code}
-          isLoading={!live.marks}
-          isOver={live.isOver}
+          empty={live.isOver ? t("sessionOver") : live.marks ? t("lost") : null}
+          action={<CloseButton sessionId={session.id} remaining={remaining} />}
           onHide={() => setIsHidden(true)}
         />
       ) : null}

@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { pushSoon } from "@/features/push/deliver";
 import type { Role } from "@/lib/auth/roles";
 import { getProfile } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -25,6 +26,7 @@ async function run<T>(
   if (!parsed.success) return fail(parsed.error.issues[0]?.message);
   const { error } = await save(await createServerSupabase(), parsed.data);
   if (error) return fail(error.message);
+  pushSoon();
   revalidatePath("/", "layout");
   return { ok: true };
 }

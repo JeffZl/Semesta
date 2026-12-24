@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { checkUpload, discardFile, startUpload, type UploadTicket } from "@/features/files/storage";
+import { pushSoon } from "@/features/push/deliver";
 import { atJakarta } from "@/lib/academic/dates";
 import type { Role } from "@/lib/auth/roles";
 import { getProfile, type Profile } from "@/lib/auth/session";
@@ -31,6 +32,7 @@ const signedInAs = async (...roles: Role[]): Promise<Profile | null> => {
   return profile && roles.includes(profile.role) ? profile : null;
 };
 const done = (): LearningResult => {
+  pushSoon();
   revalidatePath("/", "layout");
   return { ok: true };
 };
@@ -39,7 +41,7 @@ const done = (): LearningResult => {
 export async function requestUpload(
   input: unknown,
 ): Promise<{ ok: true; ticket: UploadTicket } | { ok: false; code: LearningError }> {
-  if (!(await signedInAs("student", "lecturer"))) return fail("not_allowed");
+  if (!(await signedInAs("student", "lecturer", "admin"))) return fail("not_allowed");
   const parsed = uploadSchema.safeParse(input);
   if (!parsed.success) return firstIssue(parsed.error);
   const { bucket, targetId, extension } = parsed.data;

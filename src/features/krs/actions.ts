@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { pushSoon } from "@/features/push/deliver";
 import { getProfile } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -37,6 +38,7 @@ export async function submitKrs(input: unknown): Promise<KrsResult> {
   if (saved.error) return failure(saved.error);
   const { error } = await supabase.rpc("submit_krs", { p_krs_id: saved.data });
   // Also after a refusal: someone else may have taken the last seat, and the page should show it.
+  pushSoon();
   revalidatePath("/", "layout");
   return error ? failure(error) : { ok: true };
 }
@@ -51,6 +53,7 @@ export async function reviewKrs(input: unknown): Promise<KrsResult> {
   const supabase = await createServerSupabase();
   const { error } = await supabase.rpc("review_krs", { p_krs_id: krsId, p_decision: decision, p_note: note });
   if (error) return failure(error);
+  pushSoon();
   revalidatePath("/", "layout");
   return { ok: true };
 }

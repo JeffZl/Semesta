@@ -2,9 +2,12 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { StatusBadge } from "@/components/status-badge";
 import { getChildren, getMyParents, type Relationship } from "@/features/parents/queries";
+import { getDevice } from "@/features/push/device";
+import { DeviceSettings } from "@/features/pwa/device-settings";
 import { getOwnStudentId, getRecord } from "@/features/records/queries";
 import { localized } from "@/i18n/localized";
 import { requireRole } from "@/lib/auth/session";
+import { env } from "@/lib/env";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 type Fact = { key: string; label: string; value: React.ReactNode };
@@ -40,6 +43,11 @@ export async function ProfilePage({ role }: { role: "student" | "lecturer" | "pa
       ) : role === "parent" ? (
         <People title={t("children")} empty={t("noChildren")} people={await childPeople()} />
       ) : null}
+      <DeviceSettings
+        publicKey={env.vapid()?.publicKey ?? null}
+        isOn={(await getDevice(profile.id)) !== null}
+        isShared={profile.is_demo_account}
+      />
     </div>
   );
 }

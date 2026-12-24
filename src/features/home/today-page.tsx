@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { AttendanceWarnings, LeaveCallout } from "@/features/attendance/home-warnings";
 import { ImportantDates } from "@/features/calendar/important-dates";
 import { LiveClassButton } from "@/features/demo/live-class-button";
+import { HomeEvents } from "@/features/events/home-events";
 import { KrsCallout } from "@/features/krs/krs-callout";
 import { HomeAnnouncements, HomeTasks } from "@/features/learning/home-sections";
 import { OpenBills } from "@/features/payments/bill-parts";
@@ -64,6 +65,7 @@ export async function TodayPage({ role, profileId, canStartLiveClass = false }: 
           </section>
           {studentId ? <OpenBills studentId={studentId} path="/student/payments" /> : null}
           {role === "student" ? <AttendanceWarnings profileId={profileId} /> : null}
+          <HomeEvents role={role} profileId={profileId} />
           <HomeTasks role={role} profileId={profileId} />
           <HomeAnnouncements />
         </div>

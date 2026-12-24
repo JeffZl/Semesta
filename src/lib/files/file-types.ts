@@ -21,6 +21,8 @@ export const FILE_TYPES = {
 export type FileExtension = keyof typeof FILE_TYPES;
 export const FILE_EXTENSIONS = Object.keys(FILE_TYPES) as [FileExtension, ...FileExtension[]];
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
+/** Posters load on every list of events. Their bucket has the same limit. */
+export const MAX_POSTER_BYTES = 5 * 1024 * 1024;
 /** Enough of the start of a file to recognize it. */
 export const SIGNATURE_BYTES = 8;
 /** For the accept attribute of a file field. */

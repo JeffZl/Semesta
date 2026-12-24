@@ -1,7 +1,8 @@
 import "server-only";
 
-import { verifyAttendanceCode } from "@/lib/attendance/qr-code";
+import { verifyCode } from "@/lib/attendance/qr-code";
 import type { AttendanceStatus } from "@/lib/academic/session-strip";
+import type { Role } from "@/lib/auth/roles";
 import { env } from "@/lib/env";
 import type { Json } from "@/lib/supabase/database.types";
 import { createServiceSupabase } from "@/lib/supabase/service";
@@ -11,6 +12,7 @@ import { toAttendanceError, type AttendanceError } from "./errors";
 export type CheckInResult =
   | {
       ok: true;
+      kind: "attendance";
       status: AttendanceStatus;
       isNew: boolean;
       checkedInAt: string | null;
@@ -18,24 +20,28 @@ export type CheckInResult =
       section: string;
       number: number;
     }
+  | { ok: true; kind: "event"; status: "present"; isNew: boolean; checkedInAt: string; title: string }
   | { ok: false; code: AttendanceError };
 
-/**
- * The only way to check in. The signature and its time are checked here, and the database checks the
- * enrollment and that attendance is open. A simulated scan goes through the same function.
- */
-export async function checkInWithCode(code: string, profileId: string, now = new Date()): Promise<CheckInResult> {
-  const checked = verifyAttendanceCode(code, now, env.attendanceQrSecret());
-  if (!checked.ok) return { ok: false, code: checked.reason };
+type Person = { id: string; role: Role };
 
+/**
+ * The only way to check in, for a class and for an event. The signature and its time are checked here, and
+ * the database checks the rest. A simulated scan goes through the same function.
+ */
+export async function checkInWithCode(code: string, person: Person, now = new Date()): Promise<CheckInResult> {
+  const checked = verifyCode(code, now, env.attendanceQrSecret());
+  if (!checked.ok) return { ok: false, code: checked.reason };
+  if (checked.kind === "event") return checkInToEvent(checked.id, person.id);
+  return person.role === "student" ? checkInToClass(checked.id, person.id) : { ok: false, code: "students_only" };
+}
+
+/** The database checks the enrollment and that attendance is open. */
+async function checkInToClass(sessionId: string, profileId: string): Promise<CheckInResult> {
   const service = createServiceSupabase();
   const [recorded, session] = await Promise.all([
-    service.rpc("record_check_in", { p_session_id: checked.sessionId, p_profile_id: profileId }),
-    service
-      .from("class_sessions")
-      .select("number, classes(section, courses(name))")
-      .eq("id", checked.sessionId)
-      .maybeSingle(),
+    service.rpc("record_check_in", { p_session_id: sessionId, p_profile_id: profileId }),
+    service.from("class_sessions").select("number, classes(section, courses(name))").eq("id", sessionId).maybeSingle(),
   ]);
   const row = recorded.data?.[0];
   if (recorded.error || !row || !session.data) {
@@ -43,11 +49,33 @@ export async function checkInWithCode(code: string, profileId: string, now = new
   }
   return {
     ok: true,
+    kind: "attendance",
     status: row.status,
     isNew: row.is_new,
     checkedInAt: row.checked_in_at,
     course: session.data.classes.courses.name,
     section: session.data.classes.section,
     number: session.data.number,
+  };
+}
+
+/** The database checks the registration and the time of the event. */
+async function checkInToEvent(eventId: string, profileId: string): Promise<CheckInResult> {
+  const service = createServiceSupabase();
+  const [recorded, event] = await Promise.all([
+    service.rpc("record_event_check_in", { p_event_id: eventId, p_profile_id: profileId }),
+    service.from("events").select("title").eq("id", eventId).maybeSingle(),
+  ]);
+  const row = recorded.data?.[0];
+  if (recorded.error || !row || !event.data) {
+    return { ok: false, code: toAttendanceError(recorded.error?.message) };
+  }
+  return {
+    ok: true,
+    kind: "event",
+    status: "present",
+    isNew: row.is_new,
+    checkedInAt: row.checked_in_at,
+    title: event.data.title,
   };
 }

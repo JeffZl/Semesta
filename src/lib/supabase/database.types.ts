@@ -741,6 +741,101 @@ export type Database = {
           },
         ];
       };
+      event_registrations: {
+        Row: {
+          certificate_code: string | null;
+          checked_in_at: string | null;
+          created_at: string;
+          event_id: string;
+          id: string;
+          is_demo: boolean;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          certificate_code?: string | null;
+          checked_in_at?: string | null;
+          created_at?: string;
+          event_id: string;
+          id?: string;
+          is_demo?: boolean;
+          profile_id: string;
+        };
+        Update: {
+          certificate_code?: string | null;
+          checked_in_at?: string | null;
+          created_at?: string;
+          event_id?: string;
+          id?: string;
+          is_demo?: boolean;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "event_registrations_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: false;
+            referencedRelation: "events";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "event_registrations_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      events: {
+        Row: {
+          created_at: string;
+          description: string;
+          ends_at: string;
+          id: string;
+          is_demo: boolean;
+          kind: Database["public"]["Enums"]["event_kind"];
+          location: string;
+          poster_path: string | null;
+          quota: number;
+          registration_closes_at: string;
+          speaker: string | null;
+          starts_at: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          description: string;
+          ends_at: string;
+          id?: string;
+          is_demo?: boolean;
+          kind: Database["public"]["Enums"]["event_kind"];
+          location: string;
+          poster_path?: string | null;
+          quota: number;
+          registration_closes_at: string;
+          speaker?: string | null;
+          starts_at: string;
+          title: string;
+        };
+        Update: {
+          created_at?: string;
+          description?: string;
+          ends_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          kind?: Database["public"]["Enums"]["event_kind"];
+          location?: string;
+          poster_path?: string | null;
+          quota?: number;
+          registration_closes_at?: string;
+          speaker?: string | null;
+          starts_at?: string;
+          title?: string;
+        };
+        Relationships: [];
+      };
       exam_seats: {
         Row: {
           created_at: string;
@@ -1220,6 +1315,7 @@ export type Database = {
           message_key: string;
           params: NonNullable<Json>;
           profile_id: string;
+          pushed_at: string | null;
           read_at: string | null;
         };
         ComputedFields: never;
@@ -1231,6 +1327,7 @@ export type Database = {
           message_key: string;
           params?: NonNullable<Json>;
           profile_id: string;
+          pushed_at?: string | null;
           read_at?: string | null;
         };
         Update: {
@@ -1241,6 +1338,7 @@ export type Database = {
           message_key?: string;
           params?: NonNullable<Json>;
           profile_id?: string;
+          pushed_at?: string | null;
           read_at?: string | null;
         };
         Relationships: [
@@ -1394,6 +1492,48 @@ export type Database = {
           role?: Database["public"]["Enums"]["user_role"];
         };
         Relationships: [];
+      };
+      push_subscriptions: {
+        Row: {
+          auth: string;
+          created_at: string;
+          endpoint: string;
+          id: string;
+          is_demo: boolean;
+          locale: string;
+          p256dh: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          auth: string;
+          created_at?: string;
+          endpoint: string;
+          id?: string;
+          is_demo?: boolean;
+          locale: string;
+          p256dh: string;
+          profile_id: string;
+        };
+        Update: {
+          auth?: string;
+          created_at?: string;
+          endpoint?: string;
+          id?: string;
+          is_demo?: boolean;
+          locale?: string;
+          p256dh?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       semesters: {
         Row: {
@@ -2107,6 +2247,10 @@ export type Database = {
         Returns: boolean;
       };
       can_see_bills: { Args: { p_student_id: string }; Returns: boolean };
+      cancel_event_registration: {
+        Args: { p_event_id: string };
+        Returns: undefined;
+      };
       cancel_session: {
         Args: { p_reason: string; p_session_id: string };
         Returns: undefined;
@@ -2220,8 +2364,16 @@ export type Database = {
       };
       delete_assignment: { Args: { p_assignment_id: string }; Returns: string };
       delete_class: { Args: { p_class_id: string }; Returns: undefined };
+      delete_event: { Args: { p_event_id: string }; Returns: string };
       delete_material: { Args: { p_material_id: string }; Returns: string };
       delete_person: { Args: { p_profile_id: string }; Returns: undefined };
+      event_seats: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          event_id: string;
+          taken: number;
+        }[];
+      };
       examines_thesis: { Args: { p_thesis_id: string }; Returns: boolean };
       grade_for: {
         Args: { p_score: number };
@@ -2429,8 +2581,21 @@ export type Database = {
           relationship: string;
         }[];
       };
+      new_certificate_code: {
+        Args: Record<PropertyKey, never>;
+        Returns: string;
+      };
       notify_class: {
         Args: { p_class_id: string; p_message_key: string; p_params: Json };
+        Returns: undefined;
+      };
+      notify_event: {
+        Args: {
+          p_event_id: string;
+          p_has_page: boolean;
+          p_message_key: string;
+          p_params: Json;
+        };
         Returns: undefined;
       };
       notify_family: {
@@ -2511,6 +2676,13 @@ export type Database = {
         Args: { p_defense_id: string; p_score: number };
         Returns: undefined;
       };
+      record_event_check_in: {
+        Args: { p_event_id: string; p_profile_id: string };
+        Returns: {
+          checked_in_at: string;
+          is_new: boolean;
+        }[];
+      };
       record_material_view: {
         Args: { p_material_id: string };
         Returns: undefined;
@@ -2520,6 +2692,7 @@ export type Database = {
         Returns: undefined;
       };
       register_defense: { Args: { p_thesis_id: string }; Returns: undefined };
+      register_event: { Args: { p_event_id: string }; Returns: undefined };
       remind_student: {
         Args: { p_class_id: string; p_note: string; p_student_id: string };
         Returns: undefined;
@@ -2651,6 +2824,23 @@ export type Database = {
           unused_path: string;
         }[];
       };
+      save_event: {
+        Args: {
+          p_description: string;
+          p_ends_at: string;
+          p_event_id: string;
+          p_kind: Database["public"]["Enums"]["event_kind"];
+          p_location: string;
+          p_quota: number;
+          p_registration_closes_at: string;
+          p_remove_poster: boolean;
+          p_speaker: string;
+          p_starts_at: string;
+          p_title: string;
+          p_upload_id: string;
+        };
+        Returns: string;
+      };
       save_grades: {
         Args: { p_class_id: string; p_scores: Json };
         Returns: undefined;
@@ -2691,6 +2881,16 @@ export type Database = {
         };
         Returns: string;
       };
+      save_push_subscription: {
+        Args: {
+          p_auth: string;
+          p_endpoint: string;
+          p_locale: string;
+          p_p256dh: string;
+          p_profile_id: string;
+        };
+        Returns: string;
+      };
       schedule_defense: {
         Args: {
           p_ends_at: string;
@@ -2717,6 +2917,10 @@ export type Database = {
           p_uas: number;
           p_uts: number;
         };
+        Returns: undefined;
+      };
+      set_event_presence: {
+        Args: { p_is_present: boolean; p_registration_id: string };
         Returns: undefined;
       };
       set_student_status: {
@@ -2805,6 +3009,19 @@ export type Database = {
         Returns: string;
       };
       supervises_thesis: { Args: { p_thesis_id: string }; Returns: boolean };
+      take_push_messages: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          auth: string;
+          endpoint: string;
+          locale: string;
+          message_key: string;
+          notification_id: string;
+          p256dh: string;
+          params: Json;
+          subscription_id: string;
+        }[];
+      };
       teaches: { Args: { p_class_id: string }; Returns: boolean };
       teaches_assignment: {
         Args: { p_assignment_id: string };
@@ -2868,6 +3085,16 @@ export type Database = {
         Args: { p_bucket: string; p_target_id: string; p_upload_id: string };
         Returns: string;
       };
+      verify_certificate: {
+        Args: { p_code: string };
+        Returns: {
+          full_name: string;
+          kind: Database["public"]["Enums"]["event_kind"];
+          location: string;
+          starts_at: string;
+          title: string;
+        }[];
+      };
       write_audit: {
         Args: {
           p_action: string;
@@ -2890,6 +3117,7 @@ export type Database = {
         "registration" | "krs" | "lectures" | "uts" | "uas" | "grades" | "thesis_defense" | "graduation" | "holiday";
       course_kind: "regular" | "thesis";
       defense_result: "failed" | "passed" | "revisions";
+      event_kind: "seminar" | "workshop" | "ukm";
       guidance_status: "pending" | "confirmed" | "returned";
       krs_status: "draft" | "submitted" | "approved" | "rejected";
       leave_status: "pending" | "approved" | "rejected";
@@ -3035,6 +3263,7 @@ export const Constants = {
       ],
       course_kind: ["regular", "thesis"],
       defense_result: ["failed", "passed", "revisions"],
+      event_kind: ["seminar", "workshop", "ukm"],
       guidance_status: ["pending", "confirmed", "returned"],
       krs_status: ["draft", "submitted", "approved", "rejected"],
       leave_status: ["pending", "approved", "rejected"],

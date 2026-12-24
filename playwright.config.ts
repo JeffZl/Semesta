@@ -24,26 +24,27 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   // demo.spec replaces the demo data, so it runs alone and first. Every other test then starts from fresh data.
-  // Who may open which page does not depend on the screen, so access.spec runs once, on desktop.
+  // Who may open which page does not depend on the screen, and neither do the service worker and push messages,
+  // so access.spec and device.spec run once, on desktop.
   projects: [
     { name: "setup", testMatch: /.*\.setup\.ts/ },
     { name: "demo-data", dependencies: ["setup"], testMatch: /demo\.spec/ },
     {
       name: "phone",
       dependencies: ["demo-data"],
-      testIgnore: /(access|demo)\.spec/,
+      testIgnore: /(access|demo|device)\.spec/,
       use: { viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true },
     },
     {
       name: "tablet-portrait",
       dependencies: ["demo-data"],
-      testIgnore: /(access|demo)\.spec/,
+      testIgnore: /(access|demo|device)\.spec/,
       use: { viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true },
     },
     {
       name: "tablet-landscape",
       dependencies: ["demo-data"],
-      testIgnore: /(access|demo)\.spec/,
+      testIgnore: /(access|demo|device)\.spec/,
       use: { viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true },
     },
     {

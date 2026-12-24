@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { eventState, hasCertificate } from "@/lib/academic/events";
 import { billStatus, billTotal, krsBlock, needsAttention } from "@/lib/academic/bills";
 import { jakartaDate, weekdayOf } from "@/lib/academic/dates";
 import {
@@ -786,6 +787,46 @@ describe.each(cases)("status, bills, and parents in the $period period on $name"
     }
     const demo = krsBlock(billsOf(studentOf(data, accounts.student).id), active.id, now);
     expect(demo).toBe(period === "krs" ? "registration_unpaid" : null);
+  });
+
+  it("has six events around today, with rows that the database accepts", () => {
+    expect(data.events).toHaveLength(6);
+    expect(new Set(data.events.map(({ kind }) => kind)).size).toBe(3);
+    const registrations = data.event_registrations;
+    for (const event of data.events) {
+      expect(event.registration_closes_at <= event.starts_at && event.starts_at < event.ends_at).toBe(true);
+      const people = registrations.filter((row) => row.event_id === event.id);
+      expect(people.length).toBeLessThanOrEqual(event.quota);
+      expect(new Set(people.map((row) => row.profile_id)).size).toBe(people.length);
+      for (const row of people) {
+        expect(row.created_at <= now.toISOString() && row.created_at <= event.registration_closes_at).toBe(true);
+        expect(row.checked_in_at === null).toBe(row.certificate_code === null);
+        if (row.checked_in_at) expect(row.checked_in_at <= now.toISOString()).toBe(true);
+      }
+    }
+    const codes = registrations.flatMap((row) => row.certificate_code ?? []);
+    expect(new Set(codes).size).toBe(codes.length);
+    for (const code of codes) expect(code).toMatch(/^[2-9A-HJ-NP-Z]{12}$/);
+  });
+
+  it("lets the demo student try every part of an event", () => {
+    const states = data.events.map((row) => {
+      const people = data.event_registrations.filter(({ event_id }) => event_id === row.id);
+      const mine = people.find(({ profile_id }) => profile_id === accounts.student);
+      const event = {
+        startsAt: row.starts_at,
+        endsAt: row.ends_at,
+        registrationClosesAt: row.registration_closes_at,
+        quota: row.quota,
+        taken: people.length,
+      };
+      const own = mine ? { checkedInAt: mine.checked_in_at } : null;
+      return hasCertificate(event, own, now) ? "certificate" : eventState(event, own, now);
+    });
+    expect(states.filter((state) => state === "open")).toHaveLength(2);
+    expect(states.filter((state) => state === "full")).toHaveLength(1);
+    expect(states.filter((state) => state === "certificate")).toHaveLength(1);
+    expect(states.filter((state) => state === "registered" || state === "check_in")).toHaveLength(1);
   });
 
   it("links the demo parent to two children of different years, who share the family name", () => {

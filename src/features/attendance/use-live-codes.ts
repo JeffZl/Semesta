@@ -7,26 +7,26 @@ import type { LiveAnswer } from "./types";
 const POLL_MS = 2000;
 
 type Shown = { code: string; elapsed: number; duration: number };
-type Live = { answer: LiveAnswer; receivedAt: number };
+type Live<Item> = { answer: LiveAnswer<Item>; receivedAt: number };
 
 /**
- * Asks the server for the code and the list every two seconds while attendance is open. The server's
+ * Asks the server for the code and the list every two seconds while check-in is open. The server's
  * clock decides; this device only counts the milliseconds since the answer.
  */
-export function useLiveAttendance(sessionId: string, isActive: boolean, onClosed: () => void) {
-  const [live, setLive] = useState<Live>();
+export function useLiveCodes<Item>(url: string, isActive: boolean, onClosed: () => void) {
+  const [live, setLive] = useState<Live<Item>>();
   const [code, setCode] = useState<Shown>();
 
   const refresh = useCallback(async () => {
     try {
-      const response = await fetch(`/api/attendance/${sessionId}`, { cache: "no-store" });
+      const response = await fetch(url, { cache: "no-store" });
       if (!response.ok) return;
-      const answer = (await response.json()) as LiveAnswer;
+      const answer = (await response.json()) as LiveAnswer<Item>;
       setLive({ answer, receivedAt: performance.now() });
     } catch {
       // Offline. The code disappears by itself when its time is over, and the next try may work.
     }
-  }, [sessionId]);
+  }, [url]);
 
   useEffect(() => {
     if (!isActive) return;

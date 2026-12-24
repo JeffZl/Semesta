@@ -21,15 +21,17 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 - **Parents:** follow the schedule, attendance, published grades, and bills of their children, and can pay a bill. Submitted files, feedback, leave reasons, and meeting links never reach them.
 - **Leave requests:** a student uploads a letter, and the lecturer approves or rejects it with a note.
 - **Schedule and academic calendar:** day and week views, moved and cancelled sessions with the reason, and a PDF of the calendar.
+- **Events:** seminars, workshops, and student club activities with a poster and a limited number of places. Two people can never get the same last place. Check-in uses the same rotating QR code as a class, and everyone who came gets a certificate with a code that anyone can check at `/verify`.
+- **Installable app:** works from the home screen, with push messages in the language of each device. They stop when someone logs out.
 - **Demo data:** generated relative to today, so there is always a class to try. It is rebuilt every night.
-
-Events are still being built.
 
 | Today, for a student | Scan result | Attendance of a class |
 | --- | --- | --- |
 | ![Student home page with today's classes](docs/screenshots/student-today.png) | ![Full-screen confirmation after a scan](docs/screenshots/scan-result.png) | ![Session strip and absences left](docs/screenshots/attendance-student.png) |
 
 ![Class analytics: students who need attention with the exact reason, and attendance by session](docs/screenshots/class-analytics.png)
+
+![Events with their posters, places left, and registration status](docs/screenshots/events.png)
 
 ![Thesis: the next step, the logged meetings, and the timeline to the grade](docs/screenshots/thesis.png)
 
@@ -49,9 +51,11 @@ A fixed QR code could be photographed once and used all semester. Here each code
 SEMESTA1.<session>.<10-second window>.<signature>
 ```
 
+Events use the same code with their own prefix, so a code for an event never works for a class.
+
 The signature is an HMAC-SHA256 of the session and the window, made with a secret that never leaves the server. When a student scans, the server checks, in this order:
 
-1. The person is signed in as a student.
+1. The person is signed in, as a student for a class, or as a student or lecturer for an event.
 2. The signature is right. A code that was edited, or made by someone else, fails here.
 3. The window is the current one or the one before it. Older codes fail.
 4. The student is enrolled in that class.
@@ -85,6 +89,8 @@ flowchart LR
 - **Supabase Postgres.** Row Level Security is on for every table, so hiding a button is never the only protection. Steps that must not half-finish, such as submitting a KRS or closing attendance, are Postgres functions in one transaction.
 - **Academic rules** (credit limits, grades, absences, clashes) are pure functions in `src/lib/academic`, with unit tests. The current time is always passed in.
 - **Polling instead of a live socket.** Session cookies are hidden from page scripts, so the browser never holds a database login. The lecturer's screen asks the server every 2 seconds while it is visible.
+- **Nothing private stays on the device.** The service worker stores one page, "No connection", which is the same for everyone. Schedules, grades, and bills always come from the server, so the next person on a shared computer finds nothing.
+- **Push messages.** The database hands out each notification once, and the server sends it after the page has answered. It sends only to the push services of the known browsers. Every login and logout removes the browser's subscription.
 - **Private files.** Uploads go straight to storage through signed addresses. The server checks each file's size and first bytes before anything can use it, and links last 60 seconds.
 - **Demo generator.** `buildDemoData({ now, period, seed })` is a pure function. The result replaces the old data in one transaction.
 
@@ -106,6 +112,7 @@ You need Node.js 22.12 or newer, pnpm, and a Supabase cloud project for developm
 1. `pnpm install`
 2. Copy `.env.example` to `.env.local` and fill it in.
 3. `pnpm exec supabase login`, then `pnpm exec supabase link`. With more than one Supabase account, put an access token in `.env.local` instead of relying on the login.
+   Push messages are optional: `pnpm exec web-push generate-vapid-keys` makes the keys for them.
 4. `pnpm db:push` creates the tables, and `pnpm db:accounts` creates the demo accounts.
 5. `pnpm dev`, then sign in as the owner and choose **Buat Data Demo** on the Demo page.
 
@@ -115,4 +122,4 @@ You need Node.js 22.12 or newer, pnpm, and a Supabase cloud project for developm
 | `pnpm test:db` | Access rules and database functions, on the development project |
 | `pnpm test:e2e` | Browser tests on phone, tablet, and desktop sizes |
 
-The browser tests hold a real QR code in front of a simulated camera, and prove that expired, edited, and wrong-class codes are refused.
+The browser tests hold a real QR code in front of a simulated camera, and prove that expired, edited, and wrong-class codes are refused. They also prove that nothing private is stored in the browser after logging out.

@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 
+import { forgetDevice } from "@/features/push/device";
 import { homePath } from "@/lib/auth/roles";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -19,6 +20,7 @@ export async function login(input: unknown): Promise<Failure> {
 
   const result = await signIn(parsed.data);
   if (!result.ok) return result;
+  await forgetDevice();
   redirect(homePath(result.role));
 }
 
@@ -29,6 +31,7 @@ export async function loginToDemo(key: unknown): Promise<Failure> {
 
   const result = await signInToDemo(parsed.data);
   if (!result.ok) return result;
+  await forgetDevice();
   redirect(homePath(result.role));
 }
 
@@ -36,5 +39,6 @@ export async function logout(): Promise<void> {
   const supabase = await createServerSupabase();
   // "local" ends only this session. The default would sign out every visitor sharing the account.
   await supabase.auth.signOut({ scope: "local" });
+  await forgetDevice();
   redirect("/login");
 }

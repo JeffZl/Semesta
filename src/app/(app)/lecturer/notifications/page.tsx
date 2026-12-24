@@ -6,5 +6,5 @@ export const generateMetadata = navMetadata("notifications");
 
 export default async function Page() {
   const profile = await requireRole("lecturer");
-  return <NotificationsPage profileId={profile.id} />;
+  return <NotificationsPage profileId={profile.id} role="lecturer" />;
 }

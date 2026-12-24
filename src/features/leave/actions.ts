@@ -5,11 +5,13 @@ import { z } from "zod";
 
 import { checkUpload } from "@/features/files/storage";
 import { toLearningError, type LearningResult } from "@/features/learning/schemas";
+import { pushSoon } from "@/features/push/deliver";
 import { getProfile } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 const fail = (value: unknown): LearningResult => ({ ok: false, code: toLearningError(value) });
 const done = (): LearningResult => {
+  pushSoon();
   revalidatePath("/", "layout");
   return { ok: true };
 };
