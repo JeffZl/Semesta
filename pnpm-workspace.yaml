@@ -1,0 +1,6 @@
+# These packages ship ready-made binaries, so their build scripts are not needed.
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false
+  sharp: false
+  unrs-resolver: false

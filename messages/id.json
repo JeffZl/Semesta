@@ -1,0 +1,118 @@
+{
+  "app": {
+    "name": "Semesta",
+    "tagline": "Sistem kuliah dan akademik untuk satu universitas. Ini demo portofolio, semua datanya fiktif."
+  },
+  "language": {
+    "label": "Bahasa"
+  },
+  "theme": {
+    "label": "Tampilan",
+    "light": "Terang",
+    "dark": "Gelap",
+    "system": "Ikuti perangkat"
+  },
+  "sessionStrip": {
+    "label": "Kehadiran per pertemuan",
+    "summary": "{attended} dari {held} hadir",
+    "summaryEmpty": "Belum ada pertemuan",
+    "session": "Pertemuan {number}: {state}",
+    "sessionToday": "Pertemuan {number}, hari ini: {state}",
+    "today": "Hari ini",
+    "exam": {
+      "uts": "UTS",
+      "uas": "UAS"
+    },
+    "state": {
+      "present": "Hadir",
+      "late": "Terlambat",
+      "excused": "Izin",
+      "absent": "Alpa",
+      "upcoming": "Belum berlangsung",
+      "unrecorded": "Belum dicatat",
+      "cancelled": "Dibatalkan"
+    },
+    "letter": {
+      "present": "H",
+      "late": "T",
+      "excused": "I",
+      "absent": "A"
+    }
+  },
+  "status": {
+    "attendance": {
+      "present": "Hadir",
+      "late": "Terlambat",
+      "excused": "Izin",
+      "absent": "Alpa"
+    },
+    "session": {
+      "live": "Sedang berlangsung",
+      "rescheduled": "Dijadwal ulang",
+      "cancelled": "Dibatalkan"
+    },
+    "krs": {
+      "draft": "Draf",
+      "submitted": "Diajukan",
+      "approved": "Disetujui",
+      "rejected": "Ditolak"
+    },
+    "bill": {
+      "unpaid": "Belum dibayar",
+      "overdue": "Lewat jatuh tempo",
+      "paid": "Lunas"
+    }
+  },
+  "devUi": {
+    "title": "Pratinjau tampilan",
+    "intro": "Halaman ini hanya ada saat pengembangan. Ganti bahasa dan tampilan untuk memeriksa setiap bagian.",
+    "strip": {
+      "title": "Strip pertemuan",
+      "large": "Versi besar",
+      "small": "Versi kecil",
+      "languages": "Dalam semua bahasa",
+      "midSemester": "Tengah semester, pertemuan 11 hari ini",
+      "finished": "Semester selesai",
+      "notStarted": "Belum dimulai",
+      "withCancelled": "Dengan pertemuan batal dan belum dicatat"
+    },
+    "badges": {
+      "title": "Label status",
+      "attendance": "Kehadiran",
+      "session": "Pertemuan",
+      "krs": "KRS",
+      "bill": "Tagihan"
+    },
+    "colors": {
+      "title": "Warna",
+      "background": "Latar",
+      "surface": "Permukaan",
+      "border": "Garis",
+      "text": "Teks",
+      "muted": "Teks sekunder",
+      "primary": "Utama",
+      "accent": "Aksen",
+      "present": "Hadir",
+      "late": "Terlambat",
+      "excused": "Izin",
+      "absent": "Alpa dan galat"
+    },
+    "type": {
+      "title": "Huruf",
+      "size": "{size} px",
+      "sample": "Jadwal kuliah minggu ini",
+      "regular": "Biasa",
+      "medium": "Sedang",
+      "bold": "Tebal",
+      "numbers": "Angka sejajar"
+    },
+    "buttons": {
+      "title": "Tombol",
+      "primary": "Kumpulkan tugas",
+      "secondary": "Simpan draf",
+      "quiet": "Batal",
+      "destructive": "Tolak KRS",
+      "disabled": "KRS ditutup"
+    }
+  }
+}

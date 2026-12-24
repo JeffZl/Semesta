@@ -1,0 +1,54 @@
+{
+  "name": "semesta",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "postinstall": "node scripts/copy-fonts.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "next typegen && tsc --noEmit",
+    "lint": "eslint --max-warnings 0",
+    "test": "vitest run",
+    "check": "pnpm run \"/^(typecheck|lint|test)$/\"",
+    "test:e2e": "playwright test",
+    "db:push": "supabase db push --remote",
+    "db:types": "supabase gen types --remote --schema public > src/lib/supabase/database.types.ts"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "^7.0.26",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.5.2",
+    "lucide-react": "^1.95.0",
+    "next": "16.5.3",
+    "next-intl": "^4.17.4",
+    "next-themes": "^0.4.6",
+    "radix-ui": "^1.9.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-hook-form": "^7.94.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@fontsource-variable/noto-sans-sc": "^5.3.2",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "16.5.3",
+    "supabase": "3.8.0",
+    "tailwindcss": "4.3.3",
+    "typescript": "6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

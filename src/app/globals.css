@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *, .dark));
+
+/*
+ * Colors from CLAUDE.md, Part 1 (6.3).
+ * shadcn/ui uses "accent" for quiet hover backgrounds. The amber accent of the
+ * design is called "live" here, because it only means live now or due today.
+ */
+:root,
+.light {
+  color-scheme: light;
+  --background: #fafaf9;
+  --surface: #ffffff;
+  --border: #e7e5e4;
+  --foreground: #1c1917;
+  --muted-foreground: #57534e;
+  --primary: #14532d;
+  --primary-foreground: #ffffff;
+  --live: #f59e0b;
+  --live-foreground: #1c1917;
+  --present: #15803d;
+  --late: #c2410c;
+  --excused: #1d4ed8;
+  --absent: #b91c1c;
+  --status-foreground: #ffffff;
+  --radius: 0.5rem;
+}
+
+.dark {
+  color-scheme: dark;
+  --background: #0c0f0d;
+  --surface: #151a17;
+  --border: #29312c;
+  --foreground: #f5f5f4;
+  --muted-foreground: #a8a29e;
+  --primary: #4ade80;
+  --primary-foreground: #0c0f0d;
+  --live: #fbbf24;
+  --live-foreground: #0c0f0d;
+  --present: #4ade80;
+  --late: #fb923c;
+  --excused: #93c5fd;
+  --absent: #fca5a5;
+  --status-foreground: #0c0f0d;
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), var(--font-chinese, ui-sans-serif), ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-live: var(--live);
+  --color-live-foreground: var(--live-foreground);
+  --color-present: var(--present);
+  --color-late: var(--late);
+  --color-excused: var(--excused);
+  --color-absent: var(--absent);
+  --color-status-foreground: var(--status-foreground);
+
+  /* Names that shadcn/ui components expect, mapped to the colors above. */
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--foreground);
+  --color-secondary: var(--border);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--border);
+  --color-accent: var(--border);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--absent);
+  --color-destructive-foreground: var(--status-foreground);
+  --color-input: var(--border);
+  --color-ring: var(--primary);
+
+  /* One radius everywhere. Session cells are the only exception. */
+  --radius-sm: var(--radius);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: var(--radius);
+  --radius-cell: 3px;
+}
+
+@theme {
+  /* Only the sizes in 6.4: 12, 14, 16, 20, 28 px. */
+  --text-*: initial;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.75rem;
+  --text-xl--line-height: 2.25rem;
+
+  /* Only the weights in 6.4. shadcn/ui asks for semibold, so it maps to 700. */
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 700;
+  --font-weight-bold: 700;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  :lang(zh) {
+    --font-chinese: "Noto Sans SC Variable";
+  }
+
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

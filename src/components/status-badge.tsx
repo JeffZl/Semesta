@@ -1,0 +1,54 @@
+import { useTranslations } from "next-intl";
+
+import { cn } from "@/lib/utils";
+
+type Tone = "present" | "late" | "excused" | "absent" | "neutral" | "off" | "live";
+
+/** The mark is a session cell, so a badge and the strip read as one system. */
+const MARK: Record<Tone, string> = {
+  present: "bg-present",
+  late: "bg-late",
+  excused: "bg-excused",
+  absent: "bg-absent",
+  neutral: "border border-muted-foreground",
+  off: "border border-dashed border-muted-foreground",
+  live: "bg-live-foreground",
+};
+
+const TONES = {
+  "attendance.present": "present",
+  "attendance.late": "late",
+  "attendance.excused": "excused",
+  "attendance.absent": "absent",
+  "session.live": "live",
+  "session.rescheduled": "excused",
+  "session.cancelled": "off",
+  "krs.draft": "neutral",
+  "krs.submitted": "excused",
+  "krs.approved": "present",
+  "krs.rejected": "absent",
+  "bill.unpaid": "neutral",
+  "bill.overdue": "absent",
+  "bill.paid": "present",
+} as const satisfies Record<string, Tone>;
+
+export type Status = keyof typeof TONES;
+export const STATUSES = Object.keys(TONES) as Status[];
+
+export function StatusBadge({ status, className }: { status: Status; className?: string }) {
+  const t = useTranslations("status");
+  const tone = TONES[status];
+
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-2 rounded-md border px-2 py-1 text-xs font-medium whitespace-nowrap",
+        tone === "live" ? "border-live bg-live text-live-foreground" : "bg-surface text-foreground",
+        className,
+      )}
+    >
+      <span aria-hidden className={cn("size-3 shrink-0 rounded-cell", MARK[tone])} />
+      {t(status)}
+    </span>
+  );
+}

@@ -1,0 +1,118 @@
+{
+  "app": {
+    "name": "Semesta",
+    "tagline": "Classes and academic records for one university. This is a portfolio demo, and all of its data is made up."
+  },
+  "language": {
+    "label": "Language"
+  },
+  "theme": {
+    "label": "Appearance",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "Match device"
+  },
+  "sessionStrip": {
+    "label": "Attendance by session",
+    "summary": "{attended} of {held} attended",
+    "summaryEmpty": "No sessions yet",
+    "session": "Session {number}: {state}",
+    "sessionToday": "Session {number}, today: {state}",
+    "today": "Today",
+    "exam": {
+      "uts": "UTS",
+      "uas": "UAS"
+    },
+    "state": {
+      "present": "Present",
+      "late": "Late",
+      "excused": "Excused",
+      "absent": "Absent",
+      "upcoming": "Upcoming",
+      "unrecorded": "Not recorded",
+      "cancelled": "Cancelled"
+    },
+    "letter": {
+      "present": "P",
+      "late": "L",
+      "excused": "E",
+      "absent": "A"
+    }
+  },
+  "status": {
+    "attendance": {
+      "present": "Present",
+      "late": "Late",
+      "excused": "Excused",
+      "absent": "Absent"
+    },
+    "session": {
+      "live": "Live now",
+      "rescheduled": "Rescheduled",
+      "cancelled": "Cancelled"
+    },
+    "krs": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "bill": {
+      "unpaid": "Unpaid",
+      "overdue": "Overdue",
+      "paid": "Paid"
+    }
+  },
+  "devUi": {
+    "title": "Interface preview",
+    "intro": "This page only exists during development. Change the language and appearance to check every part.",
+    "strip": {
+      "title": "Session strip",
+      "large": "Large version",
+      "small": "Small version",
+      "languages": "In every language",
+      "midSemester": "Mid-semester, session 11 is today",
+      "finished": "Semester finished",
+      "notStarted": "Not started",
+      "withCancelled": "With cancelled and unrecorded sessions"
+    },
+    "badges": {
+      "title": "Status labels",
+      "attendance": "Attendance",
+      "session": "Session",
+      "krs": "KRS (Course Registration)",
+      "bill": "Bill"
+    },
+    "colors": {
+      "title": "Colors",
+      "background": "Background",
+      "surface": "Surface",
+      "border": "Border",
+      "text": "Text",
+      "muted": "Muted text",
+      "primary": "Primary",
+      "accent": "Accent",
+      "present": "Present",
+      "late": "Late",
+      "excused": "Excused",
+      "absent": "Absent and errors"
+    },
+    "type": {
+      "title": "Type",
+      "size": "{size} px",
+      "sample": "This week's class schedule",
+      "regular": "Regular",
+      "medium": "Medium",
+      "bold": "Bold",
+      "numbers": "Aligned numbers"
+    },
+    "buttons": {
+      "title": "Buttons",
+      "primary": "Submit assignment",
+      "secondary": "Save draft",
+      "quiet": "Cancel",
+      "destructive": "Reject KRS",
+      "disabled": "KRS closed"
+    }
+  }
+}

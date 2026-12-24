@@ -1,0 +1,118 @@
+{
+  "app": {
+    "name": "Semesta",
+    "tagline": "一所大学的课程与教务系统。本项目为作品集演示，所有数据均为虚构。"
+  },
+  "language": {
+    "label": "语言"
+  },
+  "theme": {
+    "label": "外观",
+    "light": "浅色",
+    "dark": "深色",
+    "system": "跟随设备"
+  },
+  "sessionStrip": {
+    "label": "各次课出勤情况",
+    "summary": "{held} 次课中出勤 {attended} 次",
+    "summaryEmpty": "尚未开课",
+    "session": "第 {number} 次课：{state}",
+    "sessionToday": "第 {number} 次课（今天）：{state}",
+    "today": "今天",
+    "exam": {
+      "uts": "UTS",
+      "uas": "UAS"
+    },
+    "state": {
+      "present": "出勤",
+      "late": "迟到",
+      "excused": "请假",
+      "absent": "缺勤",
+      "upcoming": "未开始",
+      "unrecorded": "未记录",
+      "cancelled": "已取消"
+    },
+    "letter": {
+      "present": "到",
+      "late": "迟",
+      "excused": "假",
+      "absent": "缺"
+    }
+  },
+  "status": {
+    "attendance": {
+      "present": "出勤",
+      "late": "迟到",
+      "excused": "请假",
+      "absent": "缺勤"
+    },
+    "session": {
+      "live": "正在上课",
+      "rescheduled": "已改期",
+      "cancelled": "已取消"
+    },
+    "krs": {
+      "draft": "草稿",
+      "submitted": "已提交",
+      "approved": "已批准",
+      "rejected": "已退回"
+    },
+    "bill": {
+      "unpaid": "未缴费",
+      "overdue": "已逾期",
+      "paid": "已缴费"
+    }
+  },
+  "devUi": {
+    "title": "界面预览",
+    "intro": "此页面仅在开发时可用。切换语言和外观，检查每个部分。",
+    "strip": {
+      "title": "课次条",
+      "large": "大尺寸",
+      "small": "小尺寸",
+      "languages": "所有语言",
+      "midSemester": "学期中，今天是第 11 次课",
+      "finished": "学期结束",
+      "notStarted": "尚未开始",
+      "withCancelled": "含已取消和未记录的课次"
+    },
+    "badges": {
+      "title": "状态标签",
+      "attendance": "考勤",
+      "session": "课次",
+      "krs": "KRS（选课）",
+      "bill": "账单"
+    },
+    "colors": {
+      "title": "颜色",
+      "background": "背景",
+      "surface": "表面",
+      "border": "边框",
+      "text": "正文",
+      "muted": "次要文字",
+      "primary": "主色",
+      "accent": "强调色",
+      "present": "出勤",
+      "late": "迟到",
+      "excused": "请假",
+      "absent": "缺勤与错误"
+    },
+    "type": {
+      "title": "字体",
+      "size": "{size} px",
+      "sample": "本周课程表",
+      "regular": "常规",
+      "medium": "中等",
+      "bold": "粗体",
+      "numbers": "等宽数字"
+    },
+    "buttons": {
+      "title": "按钮",
+      "primary": "提交作业",
+      "secondary": "保存草稿",
+      "quiet": "取消",
+      "destructive": "退回 KRS",
+      "disabled": "KRS 已关闭"
+    }
+  }
+}
