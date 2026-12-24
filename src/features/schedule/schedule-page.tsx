@@ -1,0 +1,105 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { getFormatter, getTranslations } from "next-intl/server";
+
+import { Button } from "@/components/ui/button";
+import { ViewLinks } from "@/components/view-links";
+import { FULL_DATE, LONG_DAY } from "@/i18n/formats";
+import { addDays, atJakarta, isIsoDate, jakartaDate, mondayOf } from "@/lib/academic/dates";
+import { TEACHING_WEEKS, weekNumber } from "@/lib/academic/semester";
+import { cn } from "@/lib/utils";
+
+import { DateRow } from "./date-row";
+import { DayTimeline } from "./day-timeline";
+import { getActiveSemester, getSchedule } from "./queries";
+import type { ScheduleRole } from "./types";
+import { WeekGrid } from "./week-grid";
+
+export type ScheduleSearch = Promise<{ date?: string | string[]; view?: string | string[] }>;
+
+const VIEWS = ["day", "week"] as const;
+
+/** Phones always show one day. Tablets and desktops start with the week and can switch. */
+export async function SchedulePage({ role, searchParams }: { role: ScheduleRole; searchParams: ScheduleSearch }) {
+  const params = await searchParams;
+  const now = new Date();
+  const today = jakartaDate(now);
+  const date = isIsoDate(params.date) ? params.date : today;
+  const view = params.view === "day" ? "day" : "week";
+  const monday = mondayOf(date);
+
+  const t = await getTranslations("schedule");
+  const format = await getFormatter();
+  const [entries, semester] = await Promise.all([
+    getSchedule(atJakarta(monday, "00:00"), atJakarta(addDays(monday, 7), "00:00")),
+    getActiveSemester(),
+  ]);
+
+  const basePath = `/${role}/schedule`;
+  const query = view === "day" ? "&view=day" : "";
+  const href = (target: string, targetView: string = view) =>
+    `${basePath}?date=${target}${targetView === "day" ? "&view=day" : ""}`;
+  const busy = [
+    ...new Set(entries.filter((entry) => !entry.isCancelled).map((entry) => jakartaDate(new Date(entry.startsAt)))),
+  ];
+  const week = semester ? weekNumber(semester.starts_on, monday) : 0;
+  const isEmptyDay = !entries.some((entry) =>
+    [entry.startsAt, entry.originalStartsAt].some((moment) => moment && jakartaDate(new Date(moment)) === date),
+  );
+
+  const day = (
+    <div className="flex flex-col gap-4">
+      <DateRow monday={monday} selected={date} today={today} busy={busy} basePath={basePath} query={query} />
+      <h2 className="text-lg font-bold">{format.dateTime(atJakarta(date, "12:00"), LONG_DAY)}</h2>
+      {isEmptyDay ? <p className="text-muted-foreground">{t("emptyDay")}</p> : null}
+      {isEmptyDay && date !== today ? null : (
+        <DayTimeline role={role} date={date} entries={entries} now={now.toISOString()} />
+      )}
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="text-xl font-bold">{t("title")}</h1>
+          <p className="text-muted-foreground">
+            {format.dateTimeRange(atJakarta(monday, "12:00"), atJakarta(addDays(monday, 6), "12:00"), FULL_DATE)}
+            {week >= 1 && week <= TEACHING_WEEKS ? <span className="block">{t("week", { week })}</span> : null}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <ViewLinks
+            label={t("view.label")}
+            current={view}
+            options={VIEWS.map((value) => ({ value, label: t(`view.${value}`), href: href(date, value) }))}
+            className="hidden md:flex"
+          />
+          <Button asChild variant="outline" size="icon">
+            <Link href={href(addDays(date, -7))} aria-label={t("previousWeek")} scroll={false}>
+              <ChevronLeft aria-hidden />
+            </Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href={href(today)} scroll={false}>
+              {t("today")}
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="icon">
+            <Link href={href(addDays(date, 7))} aria-label={t("nextWeek")} scroll={false}>
+              <ChevronRight aria-hidden />
+            </Link>
+          </Button>
+        </div>
+      </div>
+
+      <div className={cn(view === "week" && "md:hidden")}>{day}</div>
+      {view === "week" ? (
+        <div className="hidden flex-col gap-4 md:flex">
+          {entries.length === 0 ? <p className="text-muted-foreground">{t("emptyWeek")}</p> : null}
+          <WeekGrid role={role} monday={monday} entries={entries} now={now.toISOString()} />
+        </div>
+      ) : null}
+    </div>
+  );
+}

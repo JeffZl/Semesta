@@ -34,6 +34,7 @@ export async function removeTestRows(server: SupabaseClient<Database>, codePatte
   check(await server.from("notifications").delete().in("profile_id", profiles));
   check(await server.from("enrollments").delete().in("class_id", classIds));
   check(await server.from("class_sessions").delete().in("class_id", classIds));
+  check(await server.from("class_meetings").delete().in("class_id", classIds));
   check(await server.from("classes").delete().in("id", classIds));
   check(await server.from("students").delete().in("study_program_id", programs));
   check(await server.from("lecturers").delete().in("faculty_id", faculties));

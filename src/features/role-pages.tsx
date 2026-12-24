@@ -9,7 +9,7 @@ import { NotReady } from "@/components/not-ready";
 import type { Role } from "@/lib/auth/roles";
 import { requireRole } from "@/lib/auth/session";
 
-type PageProps = { params: Promise<{ slug?: string[] }> };
+type PageProps = { params: Promise<{ slug: string[] }> };
 
 /** The layout, "Lainnya", and not-yet-built pages are the same for all four roles. */
 export function roleLayout(role: Role) {
@@ -20,7 +20,7 @@ export function roleLayout(role: Role) {
 }
 
 const findKey = async (role: Role, { params }: PageProps) => {
-  const { slug = [] } = await params;
+  const { slug } = await params;
   return slug.length > 1 ? undefined : navKeyForPath(role, `/${role}/${slug[0] ?? ""}`);
 };
 

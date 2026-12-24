@@ -28,3 +28,13 @@ export const weekdayOf = (date: IsoDate): Weekday => (((new Date(asUtc(date)).ge
 export const mondayOf = (date: IsoDate): IsoDate => addDays(date, 1 - weekdayOf(date));
 
 export const isWeekend = (date: IsoDate): boolean => weekdayOf(date) > 5;
+
+/** Minutes since midnight on a clock in Jakarta. */
+export const jakartaMinutes = (instant: Date): number =>
+  Math.floor(((instant.getTime() + JAKARTA_OFFSET_MS) % DAY_MS) / 60_000);
+
+export const isIsoDate = (value: unknown): value is IsoDate =>
+  typeof value === "string" &&
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  !Number.isNaN(asUtc(value)) &&
+  fromUtc(asUtc(value)) === value;

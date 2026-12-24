@@ -1,5 +1,7 @@
 import { expect, test, type Page, type Request } from "@playwright/test";
 
+import { addDays, atJakarta, jakartaDate, mondayOf } from "@/lib/academic/dates";
+
 import { authFile } from "./helpers";
 
 // These tests replace the demo data, so they run one after another.
@@ -80,4 +82,198 @@ test("the nightly address is closed without the secret", async ({ request }) => 
   for (const headers of [undefined, { authorization: "Bearer salah" }, { authorization: "Bearer undefined" }]) {
     expect((await request.get("/api/cron/demo-reset", { headers })).status()).toBe(401);
   }
+});
+
+test("a lecturer moves and cancels a session, and the student sees both", async ({ browser }) => {
+  const [lecturerContext, studentContext] = await Promise.all([
+    browser.newContext({ storageState: authFile("lecturer") }),
+    browser.newContext({ storageState: authFile("student") }),
+  ]);
+  const [lecturer, student] = await Promise.all([lecturerContext.newPage(), studentContext.newPage()]);
+  // Three weeks ahead, moved to a Sunday morning when nothing else happens.
+  const monday = addDays(mondayOf(jakartaDate(new Date())), 21);
+  const sunday = addDays(monday, 6);
+
+  await lecturer.goto(`/lecturer/schedule?date=${monday}`);
+  const session = lecturer.locator("main ul a:visible").first();
+  const path = (await session.getAttribute("href"))!;
+  await session.click();
+  await lecturer.getByRole("button", { name: "Jadwalkan ulang" }).click();
+  await lecturer.getByRole("button", { name: "Simpan jadwal baru" }).click();
+  await expect(lecturer.getByText("Tulis alasan singkat")).toBeVisible();
+
+  await lecturer.getByLabel("Tanggal").fill(sunday);
+  await lecturer.getByLabel("Mulai").fill("06:00");
+  await lecturer.getByLabel("Selesai").fill("07:30");
+  await lecturer.getByLabel("Ruangan").fill("Ruang Uji");
+  await lecturer.getByLabel("Alasan").fill("Uji pindah jadwal");
+  await lecturer.getByRole("button", { name: "Simpan jadwal baru" }).click();
+  await expect(lecturer.getByText("Jadwal baru tersimpan")).toBeVisible();
+
+  const studentPath = path.replace("/lecturer/", "/student/");
+  // The demo lecturer also teaches a section that the demo student does not take.
+  await student.goto(studentPath);
+  const isEnrolled = (await student.getByRole("link", { name: "Kembali ke jadwal" }).count()) > 0;
+  if (isEnrolled) {
+    await expect(student.getByText("Dijadwal ulang")).toBeVisible();
+    await expect(student.getByText("Alasan: Uji pindah jadwal")).toBeVisible();
+    await expect(student.getByText("Ruang Uji")).toBeVisible();
+    await expect(student.getByRole("button", { name: "Jadwalkan ulang" })).toHaveCount(0);
+    await student.goto(`/student/schedule?date=${sunday}&view=day`);
+    await expect(student.getByRole("article").filter({ hasText: "Ruang Uji" })).toBeVisible();
+  }
+
+  await lecturer.getByRole("button", { name: "Batalkan pertemuan" }).click();
+  const dialog = lecturer.getByRole("alertdialog");
+  await dialog.getByLabel("Alasan").fill("Uji batal");
+  await dialog.getByRole("button", { name: "Batalkan pertemuan" }).click();
+  await expect(lecturer.getByText("Pertemuan dibatalkan dan mahasiswa")).toBeVisible();
+  await expect(lecturer.getByText("Dibatalkan", { exact: true })).toBeVisible();
+  if (isEnrolled) {
+    await student.goto(studentPath);
+    await expect(student.getByText("Alasan: Uji batal")).toBeVisible();
+  }
+  await Promise.all([lecturerContext.close(), studentContext.close()]);
+});
+
+test("the Join button opens 15 minutes early and closes at the end", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: authFile("student") });
+  const page = await context.newPage();
+  const today = jakartaDate(new Date());
+  // The online class is on today's weekday, or on Thursday when today is in the weekend.
+  let entry = page.getByRole("article").filter({ has: page.getByText("Online", { exact: true }) });
+  for (const date of [today, addDays(mondayOf(today), 3)]) {
+    await page.goto(`/student/schedule?date=${date}&view=day`);
+    if ((await entry.count()) > 0) break;
+  }
+  const row = page.getByRole("listitem").filter({ has: entry }).last();
+  const [start, end] = (await row.innerText()).match(/\d{2}\.\d{2}/g)!.map((time) => time.replace(".", ":"));
+  await entry.getByRole("link").first().click();
+  await page.waitForURL(/schedule\/[0-9a-f-]{36}/);
+  const day = new URL((await page.getByRole("link", { name: "Kembali ke jadwal" }).getAttribute("href"))!, page.url());
+  const at = (time: string, minutes: number, seconds = 0) =>
+    new Date(atJakarta(day.searchParams.get("date")!, time).getTime() + minutes * 60_000 + seconds * 1000);
+  entry = page.locator("main");
+
+  const join = page.getByRole("link", { name: "Gabung" });
+  await page.clock.setFixedTime(at(start!, -15, -1));
+  await page.reload();
+  await expect(page.getByRole("button", { name: /Bisa digabung mulai/ })).toBeDisabled();
+  await expect(join).toHaveCount(0);
+
+  await page.clock.setFixedTime(at(start!, -15));
+  await page.reload();
+  await expect(join).toHaveAttribute("href", /^https:\/\/meet\.example\.com\//);
+  await expect(join).toHaveAttribute("rel", /noopener/);
+
+  await page.clock.setFixedTime(at(end!, 0));
+  await page.reload();
+  await expect(join).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Bisa digabung/ })).toHaveCount(0);
+  await context.close();
+});
+
+test("an admin adds, changes, and deletes records, and nobody else can", async ({ browser }) => {
+  const context = await browser.newContext({ storageState: authFile("admin") });
+  const page = await context.newPage();
+  const dialog = page.getByRole("dialog");
+  const row = (text: string) => page.getByRole("row").filter({ hasText: text });
+
+  await page.goto("/admin/faculties");
+  await page.getByRole("button", { name: "Tambah fakultas" }).click();
+  await dialog.getByRole("button", { name: "Tambah fakultas" }).click();
+  await expect(dialog.getByText("Bagian ini wajib diisi.")).toHaveCount(2);
+  await dialog.getByLabel("Kode").fill("FTI");
+  await dialog.getByLabel("Nama (Indonesia)").fill("Fakultas Uji");
+  await dialog.getByRole("button", { name: "Tambah fakultas" }).click();
+  await expect(dialog.getByText("Ini sudah dipakai.")).toBeVisible();
+  await dialog.getByLabel("Kode").fill("UJI");
+  const sent = page.waitForRequest(isAction);
+  await dialog.getByRole("button", { name: "Tambah fakultas" }).click();
+  const request = await sent;
+  await expect(dialog).toHaveCount(0);
+  await expect(row("Fakultas Uji")).toBeVisible();
+
+  // The same request from a student is refused.
+  const studentContext = await browser.newContext({ storageState: authFile("student") });
+  const response = await studentContext.request.post(request.url(), {
+    headers: {
+      "next-action": request.headers()["next-action"]!,
+      "content-type": request.headers()["content-type"]!,
+      accept: request.headers().accept!,
+      origin: new URL(request.url()).origin,
+    },
+    data: request.postData()!.replace("UJI", "UJI2"),
+  });
+  expect(await response.text()).toContain('"code":"not_allowed"');
+  await studentContext.close();
+
+  await page.getByRole("button", { name: "Ubah Fakultas Uji" }).click();
+  await dialog.getByLabel("Nama (Inggris)").fill("Test Faculty");
+  await dialog.getByRole("button", { name: "Simpan perubahan" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("button", { name: "Ubah Fakultas Uji" }).click();
+  await expect(dialog.getByLabel("Nama (Inggris)")).toHaveValue("Test Faculty");
+  await page.keyboard.press("Escape");
+
+  const confirm = page.getByRole("alertdialog");
+  await page.getByRole("button", { name: "Hapus Fakultas Teknologi Informasi" }).click();
+  await confirm.getByRole("button", { name: "Hapus", exact: true }).click();
+  await expect(confirm.getByText("masih dipakai data lain")).toBeVisible();
+  await confirm.getByRole("button", { name: "Batal" }).click();
+  await page.getByRole("button", { name: "Hapus Fakultas Uji" }).click();
+  await confirm.getByRole("button", { name: "Hapus", exact: true }).click();
+  await expect(row("Fakultas Uji")).toHaveCount(0);
+
+  await page.goto("/admin/classes");
+  await page.getByRole("button", { name: "Tambah kelas" }).click();
+  await dialog.getByLabel("Mata kuliah").selectOption({ index: 1 });
+  await dialog.getByLabel("Dosen").selectOption({ index: 1 });
+  await dialog.getByLabel("Kelas").fill("UJI");
+  await dialog.getByRole("button", { name: "Tambah kelas" }).click();
+  await expect(dialog.getByText("Pilih hari dan jam")).toBeVisible();
+  await dialog.getByLabel("Hari").selectOption({ label: "Minggu" });
+  await dialog.getByLabel("Ruangan").fill("Ruang Uji 2");
+  await dialog.getByLabel("Jam mulai").fill("05:00");
+  await dialog.getByLabel("Jam selesai").fill("05:50");
+  await dialog.getByRole("button", { name: "Tambah kelas" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("link", { name: /kelas UJI/ }).click();
+  await expect(page.getByRole("table", { name: "Pertemuan" }).getByRole("row")).toHaveCount(17);
+  await page.getByRole("link", { name: "Kembali ke daftar kelas" }).click();
+  await page.getByRole("button", { name: /^Hapus .*kelas UJI/ }).click();
+  await confirm.getByRole("button", { name: "Hapus", exact: true }).click();
+  await expect(page.getByRole("link", { name: /kelas UJI/ })).toHaveCount(0);
+
+  await page.goto("/admin/users");
+  await page.getByRole("button", { name: "Tambah mahasiswa" }).click();
+  await dialog.getByLabel("Nama lengkap").fill("Uji Coba Orang");
+  await dialog.getByLabel("Nomor (NIM atau NIDN)").fill("UJI-0001");
+  await dialog.getByLabel("Tahun masuk").fill("2026");
+  await dialog.getByLabel("Program studi").selectOption({ index: 1 });
+  await dialog.getByRole("button", { name: "Tambah mahasiswa" }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("searchbox").fill("uji-0001");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("1 orang")).toBeVisible();
+  await page.getByRole("button", { name: "Hapus Uji Coba Orang" }).click();
+  await confirm.getByRole("button", { name: "Hapus", exact: true }).click();
+  await expect(page.getByText("Tidak ada yang cocok")).toBeVisible();
+
+  await page.goto("/admin/calendar?view=list");
+  await page.getByRole("button", { name: "Tambah tanggal" }).click();
+  await dialog.getByLabel("Jenis").selectOption({ label: "Hari libur" });
+  await dialog.getByLabel("Nama (Indonesia)").fill("Libur Uji");
+  await dialog.getByLabel("Mulai").fill("2026-12-28");
+  await dialog.getByLabel("Selesai").fill("2026-12-27");
+  await dialog.getByRole("button", { name: "Tambah tanggal" }).click();
+  await expect(dialog.getByText("Tanggal selesai harus setelah")).toBeVisible();
+  await dialog.getByLabel("Selesai").fill("2026-12-29");
+  await dialog.getByRole("button", { name: "Tambah tanggal" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByText("Libur Uji")).toBeVisible();
+  await page.getByRole("button", { name: "Hapus Libur Uji" }).click();
+  await confirm.getByRole("button", { name: "Hapus", exact: true }).click();
+  await expect(page.getByText("Libur Uji")).toHaveCount(0);
+  await context.close();
 });

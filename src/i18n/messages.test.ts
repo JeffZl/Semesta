@@ -16,7 +16,15 @@ function flatten(tree: Tree, prefix = ""): Map<string, string> {
 }
 
 const load = (locale: string) => flatten(JSON.parse(readFileSync(new URL(`${locale}.json`, DIRECTORY), "utf8")));
-const placeholders = (text: string) => [...text.matchAll(/\{\s*(\w+)/g)].map((match) => match[1]).sort();
+/** A placeholder is followed by "}" or by a type, as in {days, plural, ...}. Words inside a plural form are not. */
+const placeholders = (text: string) =>
+  [
+    ...new Set(
+      [...text.matchAll(/\{\s*(\w+)\s*(?:\}|,\s*(?:plural|select|selectordinal|number|date|time)\b)/g)].map(
+        (match) => match[1],
+      ),
+    ),
+  ].sort();
 
 describe("messages", () => {
   const reference = load("id");

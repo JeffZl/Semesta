@@ -155,3 +155,22 @@ describe("who may call the demo functions", () => {
     ).toBe(DENIED);
   });
 });
+
+// Here and not in admin.test.ts, because the files run side by side and the demo data needs its active semester.
+describe("activate_semester", () => {
+  it("keeps exactly one active semester", async () => {
+    const admin = await createTestUser("admin");
+    const semesters = must(await server.from("semesters").select("id, is_active").eq("is_demo", true));
+    const before = semesters.find((row) => row.is_active)!;
+    const other = semesters.find((row) => !row.is_active)!;
+    const active = async () => must(await server.from("semesters").select("id").eq("is_active", true));
+
+    expect((await admin.client.rpc("activate_semester", { p_semester_id: other.id })).error).toBeNull();
+    expect(await active()).toEqual([{ id: other.id }]);
+    const unknown = await admin.client.rpc("activate_semester", { p_semester_id: randomUUID() });
+    expect(unknown.error?.message).toBe("not_found");
+    expect(await active()).toEqual([{ id: other.id }]);
+    expect((await admin.client.rpc("activate_semester", { p_semester_id: before.id })).error).toBeNull();
+    expect(await active()).toEqual([{ id: before.id }]);
+  });
+});

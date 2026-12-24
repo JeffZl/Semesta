@@ -1,0 +1,88 @@
+import Link from "next/link";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+
+import { Button } from "@/components/ui/button";
+import { ImportantDates } from "@/features/calendar/important-dates";
+import { LiveClassButton } from "@/features/demo/live-class-button";
+import { DayTimeline } from "@/features/schedule/day-timeline";
+import { getSchedule } from "@/features/schedule/queries";
+import type { ScheduleRole } from "@/features/schedule/types";
+import { FULL_DATE, LONG_DAY, TIME } from "@/i18n/formats";
+import { localized } from "@/i18n/localized";
+import { addDays, atJakarta, jakartaDate } from "@/lib/academic/dates";
+import { nextSession } from "@/lib/academic/session-time";
+
+const LOOK_AHEAD_DAYS = 14;
+
+type Props = { role: ScheduleRole; canStartLiveClass?: boolean };
+
+/** Hari Ini for students and lecturers: today first, then what comes next. */
+export async function TodayPage({ role, canStartLiveClass = false }: Props) {
+  const now = new Date();
+  const today = jakartaDate(now);
+  const isToday = (moment: string | null) => moment !== null && jakartaDate(new Date(moment)) === today;
+
+  const t = await getTranslations("home");
+  const nav = await getTranslations("nav.items");
+  const format = await getFormatter();
+  const locale = await getLocale();
+  const entries = await getSchedule(atJakarta(today, "00:00"), atJakarta(addDays(today, LOOK_AHEAD_DAYS), "00:00"));
+
+  const todays = entries.filter((entry) => isToday(entry.startsAt) || isToday(entry.originalStartsAt));
+  const upcoming = nextSession(
+    entries.filter((entry) => !isToday(entry.startsAt)),
+    now,
+  );
+
+  return (
+    <div className="flex flex-col gap-8">
+      <div>
+        <h1 className="text-xl font-bold">{nav("today.label")}</h1>
+        <p className="text-muted-foreground">{format.dateTime(now, { weekday: "long", ...FULL_DATE })}</p>
+      </div>
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <section className="flex min-w-0 flex-col gap-4">
+          <h2 className="text-lg font-bold">{t(role === "student" ? "classesToday" : "teachingToday")}</h2>
+          {todays.length > 0 ? (
+            <DayTimeline role={role} date={today} entries={todays} now={now.toISOString()} highlightNext />
+          ) : (
+            <p className="text-muted-foreground">{t("noClasses")}</p>
+          )}
+        </section>
+
+        <div className="flex min-w-0 flex-col gap-8">
+          <section className="flex flex-col gap-3">
+            <h2 className="text-lg font-bold">{t("nextClass")}</h2>
+            {upcoming ? (
+              <div className="flex flex-col">
+                <Link
+                  href={`/${role}/schedule/${upcoming.id}`}
+                  className="flex min-h-11 min-w-11 items-center font-medium underline-offset-4 hover:underline"
+                >
+                  {localized(upcoming.course, locale)}
+                </Link>
+                <p className="text-sm text-muted-foreground tabular-nums">
+                  {format.dateTime(new Date(upcoming.startsAt), { ...LONG_DAY, ...TIME })}
+                  <span className="block">{upcoming.mode === "online" ? t("online") : upcoming.room}</span>
+                </p>
+              </div>
+            ) : (
+              <p className="text-muted-foreground">{t("noNextClass")}</p>
+            )}
+            <Button asChild variant="outline" className="self-start">
+              <Link href={`/${role}/schedule`}>{t("openSchedule")}</Link>
+            </Button>
+          </section>
+          <ImportantDates calendarHref={`/${role}/calendar`} />
+          {canStartLiveClass ? (
+            <section className="flex flex-col gap-3">
+              <h2 className="text-lg font-bold">{t("tryLive")}</h2>
+              <p className="text-muted-foreground">{t("tryLiveHint")}</p>
+              <LiveClassButton />
+            </section>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}

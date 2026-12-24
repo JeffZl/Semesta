@@ -21,28 +21,35 @@ export default defineConfig({
     timezoneId: "Asia/Jakarta",
     trace: "retain-on-failure",
   },
-  // Who may open which page does not depend on the screen, so access.spec and demo.spec run once, on desktop.
+  // demo.spec replaces the demo data, so it runs alone and first. Every other test then starts from fresh data.
+  // Who may open which page does not depend on the screen, so access.spec runs once, on desktop.
   projects: [
     { name: "setup", testMatch: /.*\.setup\.ts/ },
+    { name: "demo-data", dependencies: ["setup"], testMatch: /demo\.spec/ },
     {
       name: "phone",
-      dependencies: ["setup"],
+      dependencies: ["demo-data"],
       testIgnore: /(access|demo)\.spec/,
       use: { viewport: { width: 360, height: 800 }, hasTouch: true, isMobile: true },
     },
     {
       name: "tablet-portrait",
-      dependencies: ["setup"],
+      dependencies: ["demo-data"],
       testIgnore: /(access|demo)\.spec/,
       use: { viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true },
     },
     {
       name: "tablet-landscape",
-      dependencies: ["setup"],
+      dependencies: ["demo-data"],
       testIgnore: /(access|demo)\.spec/,
       use: { viewport: { width: 1024, height: 768 }, hasTouch: true, isMobile: true },
     },
-    { name: "desktop", dependencies: ["setup"], use: { viewport: { width: 1440, height: 900 } } },
+    {
+      name: "desktop",
+      dependencies: ["demo-data"],
+      testIgnore: /demo\.spec/,
+      use: { viewport: { width: 1440, height: 900 } },
+    },
   ],
   webServer: {
     command: `pnpm exec next dev --port ${PORT}`,

@@ -69,3 +69,9 @@ export async function switchLanguage(page: Page, { name, lang }: (typeof LANGUAG
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "detached" });
 }
+
+/** Opens the next pages in this language, as if the visitor had chosen it. */
+export async function chooseLanguage(page: Page, locale: "id" | "en" | "zh") {
+  await page.context().addCookies([{ name: "semesta-locale", value: locale, url: "http://localhost:3000" }]);
+}
+export const LOCALES = ["id", "en", "zh"] as const;

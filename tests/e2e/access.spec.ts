@@ -3,10 +3,19 @@ import { expect, test } from "@playwright/test";
 import { accessToken, authFile, PASSWORD_ROLES, sessionStatus } from "./helpers";
 
 const PAGES = {
-  student: ["/student", "/student/krs", "/student/more"],
-  lecturer: ["/lecturer", "/lecturer/guidance"],
-  parent: ["/parent", "/parent/payments"],
-  admin: ["/admin", "/admin/users", "/admin/demo"],
+  student: ["/student", "/student/schedule", "/student/calendar", "/student/krs", "/student/more"],
+  lecturer: ["/lecturer", "/lecturer/schedule", "/lecturer/calendar", "/lecturer/guidance"],
+  parent: ["/parent", "/parent/calendar", "/parent/payments"],
+  admin: [
+    "/admin",
+    "/admin/semesters",
+    "/admin/faculties",
+    "/admin/courses",
+    "/admin/classes",
+    "/admin/users",
+    "/admin/calendar",
+    "/admin/demo",
+  ],
 };
 const ALL_PAGES = Object.values(PAGES).flat();
 

@@ -5,7 +5,8 @@ import { authFile, layoutProblems } from "./helpers";
 const LANGUAGES = ["Indonesia", "English", "中文"];
 
 async function expectGoodLayout(page: Page) {
-  expect(await layoutProblems(page)).toEqual([]);
+  // Retries for a moment, because the sidebar changes width with a short animation.
+  await expect.poll(() => layoutProblems(page), { timeout: 2000 }).toEqual([]);
 }
 
 const isPhone = (page: Page) => page.viewportSize()!.width < 768;
