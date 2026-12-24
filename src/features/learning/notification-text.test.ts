@@ -10,13 +10,14 @@ it("has a sentence for every message that the migrations send", () => {
   const sql = readdirSync(folder)
     .map((name) => readFileSync(`${folder}/${name}`, "utf8"))
     .join("\n");
-  const sent = MESSAGE_KEYS.filter(
-    (key) => sql.includes(`'${key}'`) || (key.startsWith("krs_") && sql.includes("'krs_' ||")),
-  );
+  // Decisions are sent as 'krs_' or 'leave_' with the decision behind it.
+  const isDecision = (key: string) =>
+    ["krs_", "leave_"].some((prefix) => key.startsWith(prefix) && sql.includes(`'${prefix}' ||`));
+  const sent = MESSAGE_KEYS.filter((key) => sql.includes(`'${key}'`) || isDecision(key));
   expect(sent).toEqual([...MESSAGE_KEYS]);
   // The first text in each call, such as perform public.notify_students(id, 'scores_published', ...).
   const calls = [...sql.matchAll(/perform public\.notify_\w+\([^']*'([a-z_]+)'/g)].map((match) => match[1]!);
   expect(calls.length).toBeGreaterThanOrEqual(7);
-  for (const key of calls) if (key !== "krs_") expect(MESSAGE_KEYS as readonly string[]).toContain(key);
+  for (const key of calls) if (!key.endsWith("_")) expect(MESSAGE_KEYS as readonly string[]).toContain(key);
   expect(Object.keys(messages.notifications.messages).sort()).toEqual([...MESSAGE_KEYS, "unknown"].sort());
 });

@@ -4,8 +4,8 @@ export const UAS_SESSION = 16;
 
 export type AttendanceStatus = "present" | "late" | "excused" | "absent";
 
-/** What one cell shows. The last three have no attendance status. */
-export type SessionState = AttendanceStatus | "upcoming" | "unrecorded" | "cancelled";
+/** What one cell shows. "recorded" is for lecturers: the list of that session is finished. */
+export type SessionState = AttendanceStatus | "recorded" | "upcoming" | "unrecorded" | "cancelled";
 
 export type SessionType = "lecture" | "uts" | "uas";
 
@@ -36,4 +36,11 @@ export function summarizeSessions(cells: readonly SessionCell[]): { attended: nu
   const recorded = cells.filter((cell) => cell.type === "lecture" && isRecorded(cell.state));
   const attended = recorded.filter((cell) => cell.state === "present" || cell.state === "late");
   return { attended: attended.length, held: recorded.length };
+}
+
+/** For lecturers: how many past lectures have a finished list. */
+export function summarizeRecorded(cells: readonly SessionCell[]): { recorded: number; held: number } {
+  const lectures = cells.filter((cell) => cell.type === "lecture");
+  const recorded = lectures.filter((cell) => cell.state === "recorded").length;
+  return { recorded, held: recorded + lectures.filter((cell) => cell.state === "unrecorded").length };
 }

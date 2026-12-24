@@ -13,6 +13,7 @@ export const CHANGE_ERRORS = [
   "lecturer_busy",
   "room_busy",
   "session_over",
+  "attendance_started",
   "not_allowed",
   "unavailable",
 ] as const;

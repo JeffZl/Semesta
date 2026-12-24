@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { DateRow } from "./date-row";
 import { DayTimeline } from "./day-timeline";
-import { getActiveSemester, getSchedule } from "./queries";
+import { getActiveSemester, getSchedule, withOwnStatus } from "./queries";
 import type { ScheduleRole } from "./types";
 import { WeekGrid } from "./week-grid";
 
@@ -31,7 +31,9 @@ export async function SchedulePage({ role, searchParams }: { role: ScheduleRole;
   const t = await getTranslations("schedule");
   const format = await getFormatter();
   const [entries, semester] = await Promise.all([
-    getSchedule(atJakarta(monday, "00:00"), atJakarta(addDays(monday, 7), "00:00")),
+    getSchedule(atJakarta(monday, "00:00"), atJakarta(addDays(monday, 7), "00:00")).then((found) =>
+      role === "student" ? withOwnStatus(found) : found,
+    ),
     getActiveSemester(),
   ]);
 

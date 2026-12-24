@@ -11,6 +11,7 @@ import { nextSession } from "@/lib/academic/session-time";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 
+import { AttendanceLink } from "@/features/attendance/attendance-link";
 import { JoinButton } from "./join-button";
 import { SessionLabels, useMoment } from "./session-labels";
 import type { ScheduleEntry, ScheduleRole } from "./types";
@@ -147,6 +148,7 @@ function TimelineItem({ entry, isHere, time, role, now, isNext }: ItemProps) {
             <SessionLabels entry={entry} now={now} />
             <div className="empty:hidden">
               <JoinButton entry={entry} now={now} isMain={isNext} />
+              <AttendanceLink entry={entry} role={role} now={now} />
             </div>
           </>
         ) : (

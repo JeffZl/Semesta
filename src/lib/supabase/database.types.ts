@@ -125,6 +125,142 @@ export type Database = {
           },
         ];
       };
+      attendance: {
+        Row: {
+          checked_in_at: string | null;
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          method: Database["public"]["Enums"]["attendance_method"];
+          session_id: string;
+          status: Database["public"]["Enums"]["attendance_status"];
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          checked_in_at?: string | null;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          method: Database["public"]["Enums"]["attendance_method"];
+          session_id: string;
+          status: Database["public"]["Enums"]["attendance_status"];
+          student_id: string;
+        };
+        Update: {
+          checked_in_at?: string | null;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          method?: Database["public"]["Enums"]["attendance_method"];
+          session_id?: string;
+          status?: Database["public"]["Enums"]["attendance_status"];
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attendance_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "class_sessions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "attendance_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      attendance_windows: {
+        Row: {
+          closed_at: string | null;
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          late_after: string;
+          opened_at: string;
+          session_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          closed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          late_after: string;
+          opened_at?: string;
+          session_id: string;
+        };
+        Update: {
+          closed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          late_after?: string;
+          opened_at?: string;
+          session_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "attendance_windows_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: true;
+            referencedRelation: "class_sessions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      audit_logs: {
+        Row: {
+          action: string;
+          actor_id: string;
+          after: Json | null;
+          before: Json | null;
+          created_at: string;
+          entity: string;
+          entity_id: string;
+          id: string;
+          is_demo: boolean;
+          reason: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          action: string;
+          actor_id: string;
+          after?: Json | null;
+          before?: Json | null;
+          created_at?: string;
+          entity: string;
+          entity_id: string;
+          id?: string;
+          is_demo?: boolean;
+          reason?: string | null;
+        };
+        Update: {
+          action?: string;
+          actor_id?: string;
+          after?: Json | null;
+          before?: Json | null;
+          created_at?: string;
+          entity?: string;
+          entity_id?: string;
+          id?: string;
+          is_demo?: boolean;
+          reason?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "audit_logs_actor_id_fkey";
+            columns: ["actor_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       calendar_items: {
         Row: {
           created_at: string;
@@ -741,6 +877,78 @@ export type Database = {
           },
         ];
       };
+      leave_requests: {
+        Row: {
+          created_at: string;
+          file_path: string;
+          id: string;
+          is_demo: boolean;
+          note: string | null;
+          reason: string;
+          reviewed_at: string | null;
+          reviewed_by: string | null;
+          session_id: string;
+          status: Database["public"]["Enums"]["leave_status"];
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          file_path: string;
+          id?: string;
+          is_demo?: boolean;
+          note?: string | null;
+          reason: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          session_id: string;
+          status?: Database["public"]["Enums"]["leave_status"];
+          student_id: string;
+        };
+        Update: {
+          created_at?: string;
+          file_path?: string;
+          id?: string;
+          is_demo?: boolean;
+          note?: string | null;
+          reason?: string;
+          reviewed_at?: string | null;
+          reviewed_by?: string | null;
+          session_id?: string;
+          status?: Database["public"]["Enums"]["leave_status"];
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "leave_requests_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "lecturer_directory";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "leave_requests_reviewed_by_fkey";
+            columns: ["reviewed_by"];
+            isOneToOne: false;
+            referencedRelation: "lecturers";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "leave_requests_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "class_sessions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "leave_requests_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       lecturers: {
         Row: {
           created_at: string;
@@ -1224,6 +1432,7 @@ export type Database = {
     Functions: {
       activate_semester: { Args: { p_semester_id: string }; Returns: undefined };
       advises: { Args: { p_student_id: string }; Returns: boolean };
+      attends_session: { Args: { p_session_id: string }; Returns: boolean };
       can_read_grade: { Args: { p_enrollment_id: string }; Returns: boolean };
       can_read_material: {
         Args: { p_is_published: boolean; p_session_id: string };
@@ -1249,7 +1458,17 @@ export type Database = {
           taken: number;
         }[];
       };
+      close_attendance: { Args: { p_session_id: string }; Returns: undefined };
       confirm_upload: { Args: { p_upload_id: string }; Returns: undefined };
+      correct_attendance: {
+        Args: {
+          p_reason: string;
+          p_session_id: string;
+          p_status: Database["public"]["Enums"]["attendance_status"];
+          p_student_id: string;
+        };
+        Returns: undefined;
+      };
       course_results: {
         Args: { p_student_id: string };
         Returns: {
@@ -1294,6 +1513,32 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };
+      lock_own_session: {
+        Args: { p_session_id: string };
+        Returns: {
+          change_reason: string | null;
+          class_id: string;
+          created_at: string;
+          ends_at: string;
+          id: string;
+          is_demo: boolean;
+          meeting_url: string | null;
+          mode: Database["public"]["Enums"]["session_mode"];
+          number: number;
+          original_starts_at: string | null;
+          room: string | null;
+          starts_at: string;
+          status: Database["public"]["Enums"]["session_status"];
+          topic: string | null;
+          type: Database["public"]["Enums"]["session_type"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "class_sessions";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       my_advisees: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -1328,6 +1573,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      open_attendance: { Args: { p_session_id: string }; Returns: undefined };
       post_announcement: {
         Args: {
           p_body: string;
@@ -1339,6 +1585,14 @@ export type Database = {
         Returns: string;
       };
       publish_scores: { Args: { p_assignment_id: string }; Returns: undefined };
+      record_check_in: {
+        Args: { p_profile_id: string; p_session_id: string };
+        Returns: {
+          checked_in_at: string;
+          is_new: boolean;
+          status: Database["public"]["Enums"]["attendance_status"];
+        }[];
+      };
       record_material_view: {
         Args: { p_material_id: string };
         Returns: undefined;
@@ -1347,7 +1601,37 @@ export type Database = {
         Args: { p_payload: Json; p_period: string };
         Returns: undefined;
       };
+      request_leave: {
+        Args: { p_reason: string; p_session_id: string; p_upload_id: string };
+        Returns: string;
+      };
       require_admin: { Args: Record<PropertyKey, never>; Returns: undefined };
+      require_can_request_leave: {
+        Args: { p_session_id: string };
+        Returns: {
+          change_reason: string | null;
+          class_id: string;
+          created_at: string;
+          ends_at: string;
+          id: string;
+          is_demo: boolean;
+          meeting_url: string | null;
+          mode: Database["public"]["Enums"]["session_mode"];
+          number: number;
+          original_starts_at: string | null;
+          room: string | null;
+          starts_at: string;
+          status: Database["public"]["Enums"]["session_status"];
+          topic: string | null;
+          type: Database["public"]["Enums"]["session_type"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "class_sessions";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       require_can_submit: {
         Args: { p_assignment_id: string };
         Returns: {
@@ -1387,6 +1671,14 @@ export type Database = {
           p_decision: Database["public"]["Enums"]["krs_status"];
           p_krs_id: string;
           p_note?: string;
+        };
+        Returns: undefined;
+      };
+      review_leave: {
+        Args: {
+          p_decision: Database["public"]["Enums"]["leave_status"];
+          p_note: string;
+          p_request_id: string;
         };
         Returns: undefined;
       };
@@ -1481,6 +1773,7 @@ export type Database = {
         Args: { p_assignment_id: string };
         Returns: boolean;
       };
+      teaches_session: { Args: { p_session_id: string }; Returns: boolean };
       update_class: {
         Args: {
           p_capacity: number;
@@ -1494,13 +1787,28 @@ export type Database = {
         Args: { p_bucket: string; p_target_id: string; p_upload_id: string };
         Returns: string;
       };
+      write_audit: {
+        Args: {
+          p_action: string;
+          p_after: Json;
+          p_before: Json;
+          p_entity: string;
+          p_entity_id: string;
+          p_is_demo: boolean;
+          p_reason: string;
+        };
+        Returns: undefined;
+      };
     };
     Enums: {
       announcement_scope: "class" | "program" | "all";
+      attendance_method: "qr" | "manual" | "leave" | "closing";
+      attendance_status: "present" | "late" | "excused" | "absent";
       calendar_kind:
         "registration" | "krs" | "lectures" | "uts" | "uas" | "grades" | "thesis_defense" | "graduation" | "holiday";
       course_kind: "regular" | "thesis";
       krs_status: "draft" | "submitted" | "approved" | "rejected";
+      leave_status: "pending" | "approved" | "rejected";
       semester_term: "ganjil" | "genap";
       session_mode: "onsite" | "online";
       session_status: "scheduled" | "cancelled";
@@ -1625,6 +1933,8 @@ export const Constants = {
   public: {
     Enums: {
       announcement_scope: ["class", "program", "all"],
+      attendance_method: ["qr", "manual", "leave", "closing"],
+      attendance_status: ["present", "late", "excused", "absent"],
       calendar_kind: [
         "registration",
         "krs",
@@ -1638,6 +1948,7 @@ export const Constants = {
       ],
       course_kind: ["regular", "thesis"],
       krs_status: ["draft", "submitted", "approved", "rejected"],
+      leave_status: ["pending", "approved", "rejected"],
       semester_term: ["ganjil", "genap"],
       session_mode: ["onsite", "online"],
       session_status: ["scheduled", "cancelled"],

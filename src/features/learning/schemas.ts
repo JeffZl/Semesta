@@ -26,6 +26,13 @@ export const LEARNING_ERRORS = [
   "nothing_to_publish",
   "has_submissions",
   "invalid_score",
+  "reason_required",
+  "note_required",
+  "leave_too_late",
+  "leave_exists",
+  "already_present",
+  "already_reviewed",
+  "session_cancelled",
   "not_found",
   "not_allowed",
   "unavailable",
@@ -40,7 +47,7 @@ const title = z.string().trim().min(1, { error: "title_required" }).max(200, { e
 const uploadId = z.uuid().nullable();
 
 export const uploadSchema = z.object({
-  bucket: z.enum(["materials", "submissions"]),
+  bucket: z.enum(["materials", "submissions", "leave-letters"]),
   targetId: z.uuid(),
   extension: z.enum(FILE_EXTENSIONS, { error: "file_type" }),
 });

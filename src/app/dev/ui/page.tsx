@@ -14,7 +14,7 @@ import { LanguageSamples } from "./language-samples";
 import { SAMPLES } from "./samples";
 
 const STRIPS = ["midSemester", "finished", "notStarted", "withCancelled"] as const;
-const BADGE_GROUPS = ["attendance", "session", "krs", "assignment", "bill"] as const;
+const BADGE_GROUPS = ["attendance", "session", "krs", "leave", "assignment", "bill"] as const;
 const COLORS = [
   ["background", "bg-background"],
   ["surface", "bg-surface"],

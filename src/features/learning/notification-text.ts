@@ -15,6 +15,9 @@ export const MESSAGE_KEYS = [
   "material_published",
   "assignment_posted",
   "scores_published",
+  "leave_requested",
+  "leave_approved",
+  "leave_rejected",
   "announcement",
   "announcement_class",
 ] as const;

@@ -70,6 +70,9 @@ describe("replace_demo_data", () => {
         "assignments",
         "submissions",
         "submission_reviews",
+        "attendance_windows",
+        "attendance",
+        "leave_requests",
       ] as const) {
         expect(await count(table), table).toBe(data[table].length);
       }

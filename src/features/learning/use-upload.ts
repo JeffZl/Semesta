@@ -8,7 +8,11 @@ import type { LearningError } from "./schemas";
 type Uploaded = { ok: true; uploadId: string } | { ok: false; code: LearningError };
 
 /** Sends a file straight to private storage. The server checks it again before anything uses it. */
-export async function uploadFile(file: File, bucket: "materials" | "submissions", targetId: string): Promise<Uploaded> {
+export async function uploadFile(
+  file: File,
+  bucket: "materials" | "submissions" | "leave-letters",
+  targetId: string,
+): Promise<Uploaded> {
   const extension = extensionOf(file.name);
   if (!extension) return { ok: false, code: "file_type" };
   if (file.size === 0 || file.size > MAX_FILE_BYTES) return { ok: false, code: "file_size" };

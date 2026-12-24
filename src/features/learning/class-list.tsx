@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { getSessionStates } from "@/features/attendance/queries";
 import { SessionStrip } from "@/components/session-strip";
 import { localized } from "@/i18n/localized";
 
@@ -12,6 +13,7 @@ export async function ClassList({ role, profileId }: { role: "student" | "lectur
   const t = await getTranslations("learning");
   const locale = await getLocale();
   const classes = await getMyClasses(role, profileId);
+  const states = await getSessionStates(role, classes.map(({ id }) => id).join(","));
   const now = new Date();
 
   return (
@@ -41,7 +43,7 @@ export async function ClassList({ role, profileId }: { role: "student" | "lectur
                 <p className="text-sm text-muted-foreground">{t("thesisClass")}</p>
               ) : (
                 <>
-                  <SessionStrip cells={toCells(item.sessions, now)} />
+                  <SessionStrip cells={toCells(item.sessions, states, now)} />
                   <NextSession sessions={item.sessions} now={now} />
                 </>
               )}

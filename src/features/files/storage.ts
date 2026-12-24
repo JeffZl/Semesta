@@ -14,7 +14,7 @@ import {
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createServiceSupabase } from "@/lib/supabase/service";
 
-export type Bucket = "materials" | "submissions";
+export type Bucket = "materials" | "submissions" | "leave-letters";
 export type UploadTicket = { uploadId: string; url: string; contentType: string };
 
 /** Long enough to start a download, and too short to pass around. */

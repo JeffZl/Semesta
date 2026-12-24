@@ -4,7 +4,7 @@ import { fileLink } from "@/features/files/storage";
 import { getProfile } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
 
-const KINDS = z.enum(["material", "attachment", "submission"]);
+const KINDS = z.enum(["material", "attachment", "submission", "leave"]);
 const PRIVATE = { "cache-control": "private, no-store" };
 const refuse = (code: "not_allowed" | "not_found", status: number) =>
   Response.json({ code }, { status, headers: PRIVATE });
@@ -38,6 +38,10 @@ async function findLink(kind: z.infer<typeof KINDS>, id: string): Promise<string
   if (kind === "attachment") {
     const { data } = await supabase.from("assignments").select("title, attachment_path").eq("id", id).maybeSingle();
     return data?.attachment_path ? fileLink("materials", data.attachment_path, data.title) : null;
+  }
+  if (kind === "leave") {
+    const { data } = await supabase.from("leave_requests").select("file_path").eq("id", id).maybeSingle();
+    return data ? fileLink("leave-letters", data.file_path, "Surat izin") : null;
   }
   const { data } = await supabase
     .from("submissions")

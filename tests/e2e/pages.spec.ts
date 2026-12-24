@@ -15,9 +15,17 @@ const PAGES = {
     "/student/calendar?view=list",
     "/student/krs",
     "/student/classes",
+    "/student/scan",
     "/student/notifications",
   ],
-  lecturer: ["/lecturer", "/lecturer/schedule", "/lecturer/guidance", "/lecturer/classes", "/lecturer/notifications"],
+  lecturer: [
+    "/lecturer",
+    "/lecturer/schedule",
+    "/lecturer/guidance",
+    "/lecturer/classes",
+    "/lecturer/leave",
+    "/lecturer/notifications",
+  ],
   parent: ["/parent", "/parent/calendar", "/parent/notifications"],
   owner: [
     "/admin",
@@ -66,19 +74,25 @@ for (const role of ["student", "lecturer", "admin"] as const) {
   test.describe(`a class of a ${role}`, () => {
     test.use({ storageState: authFile(role) });
 
-    test("fits on every tab, in every language", async ({ page }) => {
-      test.slow();
-      await page.goto(`/${role}/classes`);
-      // The first classes of the active semester are the ones with demo content.
-      const link = page.locator(role === "admin" ? "main a[href^='/admin/classes/']" : "main h2 a").first();
-      const path = (await link.getAttribute("href"))! + (role === "admin" ? "/learning" : "");
-      await page.goto(`${path}?tab=assignments`);
-      const assignment = (await page.locator("main li h2 a").first().getAttribute("href"))!;
+    for (const locale of LOCALES)
+      test(`fits on every tab (${locale})`, async ({ page }) => {
+        test.slow();
+        await page.goto(`/${role}/classes`);
+        // The first classes of the active semester are the ones with demo content.
+        const link = page.locator(role === "admin" ? "main a[href^='/admin/classes/']" : "main h2 a").first();
+        const path = (await link.getAttribute("href"))! + (role === "admin" ? "/learning" : "");
+        await page.goto(`${path}?tab=assignments`);
+        const details = [(await page.locator("main li h2 a").first().getAttribute("href"))!];
+        if (role !== "student") {
+          await page.goto(`${path}?tab=attendance`);
+          details.push((await page.locator("main td a").first().getAttribute("href"))!);
+        }
 
-      for (const locale of LOCALES) {
         await chooseLanguage(page, locale);
-        const tabs = ["materials", "assignments", "announcements", "people"].map((tab) => `${path}?tab=${tab}`);
-        for (const address of [...tabs, assignment]) {
+        const tabs = ["materials", "assignments", "attendance", "announcements", "people"].map(
+          (tab) => `${path}?tab=${tab}`,
+        );
+        for (const address of [...tabs, ...details]) {
           await page.goto(address);
           await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
           await expect(page.locator("main [aria-hidden].animate-pulse")).toHaveCount(0);
@@ -90,8 +104,7 @@ for (const role of ["student", "lecturer", "admin"] as const) {
             expect(await layoutProblems(page), `${locale} ${address} dialog`).toEqual([]);
           }
         }
-      }
-    });
+      });
   });
 }
 

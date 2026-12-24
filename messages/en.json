@@ -30,14 +30,16 @@
       "absent": "Absent",
       "upcoming": "Upcoming",
       "unrecorded": "Not recorded",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "recorded": "Recorded"
     },
     "letter": {
       "present": "P",
       "late": "L",
       "excused": "E",
       "absent": "A"
-    }
+    },
+    "summaryRecorded": "{recorded} of {held} sessions recorded"
   },
   "status": {
     "attendance": {
@@ -70,6 +72,11 @@
       "submitted": "Handed in",
       "submitted_late": "Handed in late",
       "scored": "Graded"
+    },
+    "leave": {
+      "pending": "Waiting",
+      "approved": "Leave approved",
+      "rejected": "Leave rejected"
     }
   },
   "nav": {
@@ -267,7 +274,8 @@
       "room_busy": "This room is already in use at that time. Choose another room or time.",
       "session_over": "This session has ended and cannot be changed.",
       "not_allowed": "Only the lecturer of this class and admins can change sessions.",
-      "unavailable": "The change was not saved. Try again in a moment."
+      "unavailable": "The change was not saved. Try again in a moment.",
+      "attendance_started": "Attendance was opened, so this session can no longer move or be cancelled."
     },
     "admin": {
       "required": "This field is required.",
@@ -333,7 +341,29 @@
       "target_required": "Choose who the announcement is for.",
       "not_found": "This no longer exists. Reload the page.",
       "not_allowed": "This account may not do this.",
-      "unavailable": "The change was not saved. Try again in a moment."
+      "unavailable": "The change was not saved. Try again in a moment.",
+      "reason_required": "Write a reason of at most 1000 characters.",
+      "note_required": "Write why, so the student knows.",
+      "leave_too_late": "Leave can be requested up to 7 days after the session.",
+      "leave_exists": "You already requested leave for this session.",
+      "already_present": "The student is already recorded as present.",
+      "already_reviewed": "This request is already decided. Reload the page.",
+      "session_cancelled": "This session is cancelled, so leave is not needed."
+    },
+    "attendance": {
+      "invalid_code": "This is not a valid attendance code. Scan the one on the lecturer's screen.",
+      "expired_code": "The code has changed. Scan the one showing now.",
+      "not_enrolled": "You are not enrolled in this class.",
+      "not_open": "Attendance for this session is not open yet.",
+      "nothing_open": "None of your classes has attendance open. Switch to the Lecturer role, then press Start attendance on a class that is running.",
+      "closed": "Attendance is closed. Contact the lecturer if you were there.",
+      "too_early": "Attendance can be opened from 15 minutes before the session.",
+      "session_over": "The session is over. Set the statuses by hand.",
+      "session_cancelled": "This session is cancelled.",
+      "reason_required": "Write a reason of at most 300 characters.",
+      "grades_published": "Grades for this class are published. Only an admin can correct attendance.",
+      "not_allowed": "This account may not do this.",
+      "unavailable": "Not saved. Check your connection, then try again."
     }
   },
   "notReady": {
@@ -841,7 +871,8 @@
       "materials": "Materials",
       "assignments": "Assignments",
       "announcements": "Announcements",
-      "people": "People"
+      "people": "People",
+      "attendance": "Attendance"
     },
     "people": {
       "count": "{count, plural, one {# student} other {# students}}",
@@ -1002,8 +1033,124 @@
       "scores_published": "Scores for {title} in {course} are published.",
       "announcement": "Announcement: {title}",
       "announcement_class": "Announcement in {course}: {title}",
-      "unknown": "There is something new for you."
+      "unknown": "There is something new for you.",
+      "leave_requested": "{student} requested leave for {course}, class {section}, session {number}.",
+      "leave_approved": "Your leave for {course}, session {number}, is approved.",
+      "leave_rejected": "Your leave for {course}, session {number}, was rejected. Note: {note}"
     }
+  },
+  "attendance": {
+    "title": "Attendance",
+    "start": "Start attendance",
+    "continue": "Continue attendance",
+    "view": "See attendance",
+    "record": "Record attendance",
+    "reopen": "Open again",
+    "showQr": "Show QR code",
+    "hideQr": "Show the list",
+    "close": "Close attendance",
+    "closeRest": "Mark the rest absent",
+    "closeTitle": "Close attendance?",
+    "closeBody": "{count, plural, =0 {Every student has a status.} one {# student without a status will be marked absent.} other {# students without a status will be marked absent.}} You can still correct a status.",
+    "opensAt": "Attendance can be opened from {time}.",
+    "startHint": "The QR code changes every 10 seconds. Students scan it in this app.",
+    "isOpen": "Attendance is open.",
+    "closedAt": "Attendance closed {time}.",
+    "notClosed": "The session is over, but attendance is not closed yet.",
+    "notTaken": "Attendance was not opened for this session. Set each status, then mark the rest absent.",
+    "cancelled": "This session is cancelled, so there is no attendance.",
+    "future": "Student statuses appear here once attendance opens.",
+    "count": "{here} of {total} are here",
+    "scan": "Scan from the Scan page",
+    "qrLabel": "Attendance QR code, changes every 10 seconds",
+    "waiting": "Names appear here as students scan the code.",
+    "lost": "Connection lost. The code returns once you are back online.",
+    "sessionOver": "The session is over. Close attendance to record who was absent.",
+    "list": "Attendance list",
+    "student": "Student",
+    "status": "Status",
+    "time": "Time",
+    "actions": "Actions",
+    "noStatus": "None yet",
+    "emptyClass": "No students in this class yet.",
+    "correct": {
+      "button": "Correct",
+      "one": "Correct the status of {name}",
+      "reason": "Reason",
+      "optional": "Optional. Every correction is logged.",
+      "required": "Required for admins. Every correction is logged.",
+      "save": "Save status"
+    },
+    "sessions": {
+      "title": "Attendance by session",
+      "session": "Session",
+      "date": "Date",
+      "counts": "{present} present, {late} late, {excused} on leave, {absent} absent",
+      "none": "Not recorded",
+      "upcoming": "Upcoming",
+      "result": "Result",
+      "empty": "Sessions appear here once the class has a schedule."
+    },
+    "standing": {
+      "left": "{left, plural, =0 {No absences left} one {# absence left} other {# absences left}}",
+      "body": "You were absent {absences, plural, one {# time} other {# times}}. The limit is 3 of 14 lectures to sit the UAS (final exam). Approved leave does not count.",
+      "blocked": "You cannot sit the UAS (final exam)",
+      "blockedBody": "You were absent {absences} times, more than the limit of 3. The UAS needs at least 75% attendance.",
+      "warnings": "Attendance warnings",
+      "warning": "{absences, plural, one {# absence} other {# absences}}, {left} left."
+    }
+  },
+  "scan": {
+    "title": "Scan attendance",
+    "aim": "Point the camera at the QR code on the lecturer's screen.",
+    "starting": "Opening the camera…",
+    "checking": "Checking the code…",
+    "denied": "The camera is not allowed. Allow it in the browser's site settings, then try again.",
+    "missing": "No camera was found, or another app is using it.",
+    "insecure": "The camera only works on an https address.",
+    "retry": "Try again",
+    "again": "Scan again",
+    "simulate": "Simulate a scan",
+    "simulateHint": "Demo only, to try it with one device. The lecturer must have opened attendance.",
+    "present": "Present",
+    "late": "Late",
+    "excused": "On leave",
+    "absent": "Absent",
+    "failed": "Not recorded",
+    "at": "Recorded at {time}",
+    "already": "Your attendance was already recorded.",
+    "line": "{course}, class {section}, session {number}",
+    "done": "Back to Today",
+    "open": "Scan attendance"
+  },
+  "leave": {
+    "title": "Leave requests",
+    "ask": "Request leave",
+    "askOne": "Request leave for {session}",
+    "reason": "Reason",
+    "letter": "Letter",
+    "letterHint": "PDF, PNG, or JPG. At most 20 MB.",
+    "send": "Send request",
+    "after": "The lecturer decides. Approved leave does not count as an absence.",
+    "openLetter": "Open letter",
+    "openLetterOf": "Open the letter of {name}",
+    "waiting": "Waiting for a decision",
+    "decided": "Decided",
+    "empty": "No requests are waiting.",
+    "emptyDecided": "No requests decided yet.",
+    "line": "{course}, class {section}, session {number}",
+    "sentAt": "Sent {time}",
+    "sessionAt": "Session on {time}",
+    "note": "Note: {note}",
+    "noteLabel": "Note for the student",
+    "noteOptional": "Optional",
+    "approve": "Approve leave",
+    "reject": "Reject leave",
+    "approveOne": "Approve the leave of {name}",
+    "rejectOne": "Reject the leave of {name}",
+    "cancel": "Cancel",
+    "home": "{count, plural, one {# leave request is waiting} other {# leave requests are waiting}}",
+    "review": "Review requests"
   },
   "devUi": {
     "title": "Interface preview",
@@ -1024,7 +1171,8 @@
       "session": "Session",
       "krs": "KRS (Course Registration)",
       "bill": "Bill",
-      "assignment": "Assignments"
+      "assignment": "Assignments",
+      "leave": "Leave"
     },
     "colors": {
       "title": "Colors",

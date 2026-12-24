@@ -8,14 +8,16 @@ import { FULL_DATE, TIME } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
 import { jakartaDate } from "@/lib/academic/dates";
 
-import { getSession } from "./queries";
+import { getSession, withOwnStatus } from "./queries";
 import { SessionNow } from "./session-now";
 
 type Props = { sessionId: string; canChange: boolean; back?: { href: string; label: string }; schedulePath?: string };
 
 export async function SessionPage({ sessionId, canChange, back, schedulePath }: Props) {
-  const entry = await getSession(sessionId);
-  if (!entry) notFound();
+  const found = await getSession(sessionId);
+  if (!found) notFound();
+  const role = schedulePath?.startsWith("/student") ? "student" : schedulePath ? "lecturer" : undefined;
+  const entry = role === "student" ? (await withOwnStatus([found]))[0]! : found;
 
   const t = await getTranslations("schedule");
   const format = await getFormatter();
@@ -63,7 +65,7 @@ export async function SessionPage({ sessionId, canChange, back, schedulePath }: 
           <Link href={schedulePath.replace(/schedule$/, `classes/${entry.classId}`)}>{t("openClass")}</Link>
         </Button>
       ) : null}
-      <SessionNow entry={entry} now={new Date().toISOString()} canChange={canChange} />
+      <SessionNow entry={entry} now={new Date().toISOString()} canChange={canChange} role={role} />
     </div>
   );
 }

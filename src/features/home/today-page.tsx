@@ -2,12 +2,13 @@ import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
+import { AttendanceWarnings, LeaveCallout } from "@/features/attendance/home-warnings";
 import { ImportantDates } from "@/features/calendar/important-dates";
 import { LiveClassButton } from "@/features/demo/live-class-button";
 import { KrsCallout } from "@/features/krs/krs-callout";
 import { HomeAnnouncements, HomeTasks } from "@/features/learning/home-sections";
 import { DayTimeline } from "@/features/schedule/day-timeline";
-import { getSchedule } from "@/features/schedule/queries";
+import { getSchedule, withOwnStatus } from "@/features/schedule/queries";
 import type { ScheduleRole } from "@/features/schedule/types";
 import { FULL_DATE, LONG_DAY, TIME } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
@@ -28,7 +29,8 @@ export async function TodayPage({ role, profileId, canStartLiveClass = false }: 
   const nav = await getTranslations("nav.items");
   const format = await getFormatter();
   const locale = await getLocale();
-  const entries = await getSchedule(atJakarta(today, "00:00"), atJakarta(addDays(today, LOOK_AHEAD_DAYS), "00:00"));
+  const planned = await getSchedule(atJakarta(today, "00:00"), atJakarta(addDays(today, LOOK_AHEAD_DAYS), "00:00"));
+  const entries = role === "student" ? await withOwnStatus(planned) : planned;
 
   const todays = entries.filter((entry) => isToday(entry.startsAt) || isToday(entry.originalStartsAt));
   const upcoming = nextSession(
@@ -43,6 +45,7 @@ export async function TodayPage({ role, profileId, canStartLiveClass = false }: 
         <p className="text-muted-foreground">{format.dateTime(now, { weekday: "long", ...FULL_DATE })}</p>
       </div>
       <KrsCallout role={role} profileId={profileId} />
+      {role === "lecturer" ? <LeaveCallout /> : null}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-8">
           <section className="flex min-w-0 flex-col gap-4">
@@ -53,6 +56,7 @@ export async function TodayPage({ role, profileId, canStartLiveClass = false }: 
               <p className="text-muted-foreground">{t("noClasses")}</p>
             )}
           </section>
+          {role === "student" ? <AttendanceWarnings profileId={profileId} /> : null}
           <HomeTasks role={role} profileId={profileId} />
           <HomeAnnouncements />
         </div>

@@ -1,6 +1,12 @@
 import { useTranslations } from "next-intl";
 
-import { isRecorded, summarizeSessions, type SessionCell, type SessionState } from "@/lib/academic/session-strip";
+import {
+  isRecorded,
+  summarizeRecorded,
+  summarizeSessions,
+  type SessionCell,
+  type SessionState,
+} from "@/lib/academic/session-strip";
 import { cn } from "@/lib/utils";
 
 const CELL_STYLE: Record<SessionState, string> = {
@@ -8,6 +14,7 @@ const CELL_STYLE: Record<SessionState, string> = {
   late: "bg-late text-status-foreground",
   excused: "bg-excused text-status-foreground",
   absent: "bg-absent text-status-foreground",
+  recorded: "bg-muted-foreground",
   upcoming: "border bg-surface",
   unrecorded: "bg-border",
   cancelled: "border border-dashed border-muted-foreground bg-surface",
@@ -25,6 +32,7 @@ const LEGEND_ORDER: readonly SessionState[] = [
   "late",
   "excused",
   "absent",
+  "recorded",
   "unrecorded",
   "cancelled",
   "upcoming",
@@ -47,6 +55,7 @@ export function SessionStrip({ cells, size = "small", className }: Props) {
 function useSummary(cells: readonly SessionCell[]) {
   const t = useTranslations("sessionStrip");
   const totals = summarizeSessions(cells);
+  if (cells.some((cell) => cell.state === "recorded")) return t("summaryRecorded", summarizeRecorded(cells));
   return totals.held === 0 ? t("summaryEmpty") : t("summary", totals);
 }
 

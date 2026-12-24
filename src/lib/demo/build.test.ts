@@ -433,6 +433,72 @@ describe.each(cases)("materials and assignments on $name, period $period", ({ mo
   });
 });
 
+describe.each(cases)("attendance on $name, $period", ({ moment, period }) => {
+  const data = build(moment, period);
+  const now = Date.parse(moment);
+  const sessions = new Map(data.class_sessions.map((row) => [row.id, row]));
+  const enrolled = new Set(data.enrollments.map((row) => `${row.class_id} ${row.student_id}`));
+
+  it("covers every student in every session that is over, and nothing else", () => {
+    const over = data.class_sessions.filter(
+      (row) => row.status === "scheduled" && period !== "krs" && Date.parse(row.ends_at) <= now,
+    );
+    expect(new Set(data.attendance_windows.map((row) => row.session_id))).toEqual(new Set(over.map(({ id }) => id)));
+    expect(data.attendance.length === 0).toBe(over.length === 0);
+    const expected = over.reduce(
+      (sum, session) => sum + data.enrollments.filter((row) => row.class_id === session.class_id).length,
+      0,
+    );
+    expect(data.attendance).toHaveLength(expected);
+    expect(new Set(data.attendance.map((row) => `${row.session_id} ${row.student_id}`)).size).toBe(expected);
+    for (const row of [...data.attendance, ...data.leave_requests]) {
+      expect(enrolled.has(`${sessions.get(row.session_id)!.class_id} ${row.student_id}`)).toBe(true);
+    }
+  });
+
+  it("agrees with the late limit, the leave requests, and the clock", () => {
+    const windows = new Map(data.attendance_windows.map((row) => [row.session_id, row]));
+    for (const row of data.attendance) {
+      const window = windows.get(row.session_id)!;
+      if (row.status === "present") expect(row.checked_in_at! <= window.late_after).toBe(true);
+      if (row.status === "late") expect(row.checked_in_at! > window.late_after).toBe(true);
+      if (row.checked_in_at) expect(row.checked_in_at < window.closed_at).toBe(true);
+      expect(row.method === "qr").toBe(row.checked_in_at !== null);
+    }
+    const key = (row: { session_id: string; student_id: string }) => `${row.session_id} ${row.student_id}`;
+    const approved = data.leave_requests.filter(({ status }) => status === "approved").map(key);
+    expect(approved.sort()).toEqual(
+      data.attendance
+        .filter(({ status }) => status === "excused")
+        .map(key)
+        .sort(),
+    );
+    for (const row of data.leave_requests) expect(Date.parse(row.created_at)).toBeLessThanOrEqual(now);
+    for (const row of data.notifications) expect(Date.parse(row.created_at)).toBeLessThanOrEqual(now);
+  });
+
+  it("gives the demo lecturer a request to decide, and shows the limit", () => {
+    if (period === "krs") return expect(data.leave_requests).toEqual([]);
+    const lecturer = lecturerOf(data);
+    const own = new Set(data.classes.filter((row) => row.lecturer_id === lecturer.id).map(({ id }) => id));
+    const pending = data.leave_requests.filter(({ status }) => status === "pending");
+    expect(pending.length).toBeGreaterThan(0);
+    expect(pending.every((row) => own.has(sessions.get(row.session_id)!.class_id))).toBe(true);
+
+    const absences = new Map<string, number>();
+    for (const row of data.attendance) {
+      const session = sessions.get(row.session_id)!;
+      if (row.status !== "absent" || session.type !== "lecture") continue;
+      const key = `${session.class_id} ${row.student_id}`;
+      absences.set(key, (absences.get(key) ?? 0) + 1);
+    }
+    const student = studentOf(data, accounts.student);
+    const mine = [...absences].filter(([key]) => key.endsWith(student.id)).map(([, count]) => count);
+    expect(Math.max(...mine)).toBe(2);
+    expect(Math.max(...absences.values())).toBe(period === "normal" ? 3 : period === "uts" ? 3 : 4);
+  });
+});
+
 describe("past grades", () => {
   const data = build(MOMENTS["a weekday"], "normal");
   const attempts = attemptsOf(data);

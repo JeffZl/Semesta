@@ -10,6 +10,7 @@ export const SEED_FILES = {
   slides: { bucket: "materials", path: `${SEED_FOLDER}materi-contoh.pdf`, title: "Contoh materi kuliah" },
   task: { bucket: "materials", path: `${SEED_FOLDER}soal-contoh.pdf`, title: "Contoh soal tugas" },
   answer: { bucket: "submissions", path: `${SEED_FOLDER}tugas-contoh.pdf`, title: "Contoh jawaban tugas" },
+  letter: { bucket: "leave-letters", path: `${SEED_FOLDER}surat-contoh.pdf`, title: "Contoh surat izin" },
 } as const;
 
 export type LearningClass = {

@@ -1,3 +1,5 @@
+import type { AttendanceState } from "@/features/attendance/types";
+import type { AttendanceStatus } from "@/lib/academic/session-strip";
 import type { Json } from "@/lib/supabase/database.types";
 
 export type ScheduleEntry = {
@@ -19,6 +21,9 @@ export type ScheduleEntry = {
   /** Set when the session was moved. */
   originalStartsAt: string | null;
   changeReason: string | null;
+  attendance: AttendanceState;
+  /** Only filled for students, with withOwnStatus. */
+  ownStatus: AttendanceStatus | null;
 };
 
 /** The roles with their own timetable. */

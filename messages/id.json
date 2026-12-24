@@ -30,14 +30,16 @@
       "absent": "Alpa",
       "upcoming": "Belum berlangsung",
       "unrecorded": "Belum dicatat",
-      "cancelled": "Dibatalkan"
+      "cancelled": "Dibatalkan",
+      "recorded": "Tercatat"
     },
     "letter": {
       "present": "H",
       "late": "T",
       "excused": "I",
       "absent": "A"
-    }
+    },
+    "summaryRecorded": "{recorded} dari {held} pertemuan tercatat"
   },
   "status": {
     "attendance": {
@@ -70,6 +72,11 @@
       "submitted": "Terkumpul",
       "submitted_late": "Terkumpul terlambat",
       "scored": "Dinilai"
+    },
+    "leave": {
+      "pending": "Menunggu",
+      "approved": "Izin disetujui",
+      "rejected": "Izin ditolak"
     }
   },
   "nav": {
@@ -267,7 +274,8 @@
       "room_busy": "Ruangan ini sudah dipakai pada waktu itu. Pilih ruangan atau waktu lain.",
       "session_over": "Pertemuan ini sudah selesai dan tidak bisa diubah.",
       "not_allowed": "Hanya dosen kelas ini dan admin yang bisa mengubah pertemuan.",
-      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi.",
+      "attendance_started": "Presensi sudah dibuka, jadi pertemuan ini tidak bisa dipindah atau dibatalkan."
     },
     "admin": {
       "required": "Bagian ini wajib diisi.",
@@ -333,7 +341,29 @@
       "target_required": "Pilih penerima pengumuman.",
       "not_found": "Data ini sudah tidak ada. Muat ulang halaman.",
       "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
-      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi.",
+      "reason_required": "Tulis alasan, paling banyak 1000 huruf.",
+      "note_required": "Tulis alasan penolakan agar mahasiswa tahu.",
+      "leave_too_late": "Izin hanya bisa diajukan sampai 7 hari setelah pertemuan.",
+      "leave_exists": "Anda sudah mengajukan izin untuk pertemuan ini.",
+      "already_present": "Mahasiswa sudah tercatat hadir di pertemuan ini.",
+      "already_reviewed": "Permohonan ini sudah diputuskan. Muat ulang halaman.",
+      "session_cancelled": "Pertemuan ini dibatalkan, jadi izin tidak diperlukan."
+    },
+    "attendance": {
+      "invalid_code": "Kode ini bukan kode presensi yang sah. Scan kode di layar dosen.",
+      "expired_code": "Kode sudah berganti. Scan kode yang sedang tampil.",
+      "not_enrolled": "Anda tidak terdaftar di kelas ini.",
+      "not_open": "Presensi pertemuan ini belum dibuka.",
+      "nothing_open": "Belum ada presensi yang dibuka di kelas Anda. Ganti ke peran Dosen, lalu tekan Mulai Presensi pada kelas yang berlangsung.",
+      "closed": "Presensi sudah ditutup. Hubungi dosen jika Anda hadir.",
+      "too_early": "Presensi bisa dibuka mulai 15 menit sebelum pertemuan.",
+      "session_over": "Pertemuan sudah selesai. Isi status dengan tangan.",
+      "session_cancelled": "Pertemuan ini dibatalkan.",
+      "reason_required": "Tulis alasan, paling banyak 300 huruf.",
+      "grades_published": "Nilai kelas ini sudah terbit. Hanya admin yang bisa memperbaiki kehadiran.",
+      "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
+      "unavailable": "Belum tersimpan. Periksa koneksi, lalu coba lagi."
     }
   },
   "notReady": {
@@ -841,7 +871,8 @@
       "materials": "Materi",
       "assignments": "Tugas",
       "announcements": "Pengumuman",
-      "people": "Peserta"
+      "people": "Peserta",
+      "attendance": "Kehadiran"
     },
     "people": {
       "count": "{count} mahasiswa",
@@ -1002,8 +1033,124 @@
       "scores_published": "Nilai {title} di {course} sudah terbit.",
       "announcement": "Pengumuman: {title}",
       "announcement_class": "Pengumuman di {course}: {title}",
-      "unknown": "Ada kabar baru untuk Anda."
+      "unknown": "Ada kabar baru untuk Anda.",
+      "leave_requested": "{student} mengajukan izin untuk {course} kelas {section}, pertemuan {number}.",
+      "leave_approved": "Izin Anda untuk {course}, pertemuan {number}, disetujui.",
+      "leave_rejected": "Izin Anda untuk {course}, pertemuan {number}, ditolak. Catatan: {note}"
     }
+  },
+  "attendance": {
+    "title": "Presensi",
+    "start": "Mulai Presensi",
+    "continue": "Lanjutkan presensi",
+    "view": "Lihat presensi",
+    "record": "Catat presensi",
+    "reopen": "Buka lagi",
+    "showQr": "Tampilkan QR",
+    "hideQr": "Lihat daftar",
+    "close": "Tutup presensi",
+    "closeRest": "Tandai sisanya alpa",
+    "closeTitle": "Tutup presensi?",
+    "closeBody": "{count, plural, =0 {Semua mahasiswa sudah punya status.} other {{count} mahasiswa tanpa status akan ditandai alpa.}} Status masih bisa diperbaiki.",
+    "opensAt": "Presensi bisa dibuka mulai {time}.",
+    "startHint": "Kode QR berganti setiap 10 detik. Mahasiswa memindainya dari aplikasi ini.",
+    "isOpen": "Presensi sedang dibuka.",
+    "closedAt": "Presensi ditutup {time}.",
+    "notClosed": "Pertemuan sudah selesai, tetapi presensi belum ditutup.",
+    "notTaken": "Presensi pertemuan ini tidak dibuka. Isi status satu per satu, lalu tandai sisanya alpa.",
+    "cancelled": "Pertemuan ini dibatalkan, jadi tidak ada presensi.",
+    "future": "Status mahasiswa muncul di sini setelah presensi dibuka.",
+    "count": "{here} dari {total} sudah hadir",
+    "scan": "Scan dari halaman Scan",
+    "qrLabel": "Kode QR presensi, berganti setiap 10 detik",
+    "waiting": "Nama muncul di sini saat mahasiswa memindai kode.",
+    "lost": "Koneksi terputus. Kode muncul lagi setelah tersambung.",
+    "sessionOver": "Pertemuan sudah selesai. Tutup presensi untuk menyimpan yang alpa.",
+    "list": "Daftar hadir",
+    "student": "Mahasiswa",
+    "status": "Status",
+    "time": "Waktu",
+    "actions": "Tindakan",
+    "noStatus": "Belum ada",
+    "emptyClass": "Belum ada mahasiswa di kelas ini.",
+    "correct": {
+      "button": "Perbaiki",
+      "one": "Perbaiki status {name}",
+      "reason": "Alasan",
+      "optional": "Opsional. Setiap perbaikan dicatat.",
+      "required": "Wajib untuk admin. Setiap perbaikan dicatat.",
+      "save": "Simpan status"
+    },
+    "sessions": {
+      "title": "Presensi per pertemuan",
+      "session": "Pertemuan",
+      "date": "Tanggal",
+      "counts": "{present} hadir, {late} terlambat, {excused} izin, {absent} alpa",
+      "none": "Belum dicatat",
+      "upcoming": "Belum berlangsung",
+      "result": "Hasil",
+      "empty": "Pertemuan muncul di sini setelah jadwal kelas dibuat."
+    },
+    "standing": {
+      "left": "{left, plural, =0 {Tidak ada sisa alpa} other {Sisa {left} kali alpa}}",
+      "body": "Anda alpa {absences} kali. Batasnya 3 kali dari 14 kuliah agar bisa ikut UAS. Izin yang disetujui tidak dihitung.",
+      "blocked": "Anda tidak bisa ikut UAS",
+      "blockedBody": "Anda alpa {absences} kali, lebih dari batas 3 kali. Kehadiran minimal untuk UAS adalah 75%.",
+      "warnings": "Peringatan kehadiran",
+      "warning": "Alpa {absences} kali, sisa {left}."
+    }
+  },
+  "scan": {
+    "title": "Scan kehadiran",
+    "aim": "Arahkan kamera ke kode QR di layar dosen.",
+    "starting": "Membuka kamera…",
+    "checking": "Memeriksa kode…",
+    "denied": "Kamera tidak diizinkan. Buka pengaturan situs di browser, izinkan kamera, lalu coba lagi.",
+    "missing": "Kamera tidak ditemukan, atau sedang dipakai aplikasi lain.",
+    "insecure": "Kamera hanya bisa dipakai lewat alamat https.",
+    "retry": "Coba lagi",
+    "again": "Scan lagi",
+    "simulate": "Simulasikan Scan",
+    "simulateHint": "Khusus demo, untuk mencoba dengan satu perangkat. Presensi harus sudah dibuka oleh dosen.",
+    "present": "Hadir",
+    "late": "Terlambat",
+    "excused": "Izin",
+    "absent": "Alpa",
+    "failed": "Belum tercatat",
+    "at": "Tercatat pukul {time}",
+    "already": "Kehadiran Anda sudah tercatat sebelumnya.",
+    "line": "{course}, kelas {section}, pertemuan {number}",
+    "done": "Kembali ke Hari Ini",
+    "open": "Scan kehadiran"
+  },
+  "leave": {
+    "title": "Permohonan Izin",
+    "ask": "Ajukan izin",
+    "askOne": "Ajukan izin untuk {session}",
+    "reason": "Alasan",
+    "letter": "Surat",
+    "letterHint": "PDF, PNG, atau JPG. Paling besar 20 MB.",
+    "send": "Kirim permohonan",
+    "after": "Dosen memutuskan permohonan ini. Izin yang disetujui tidak dihitung alpa.",
+    "openLetter": "Buka surat",
+    "openLetterOf": "Buka surat {name}",
+    "waiting": "Menunggu keputusan",
+    "decided": "Sudah diputuskan",
+    "empty": "Tidak ada permohonan yang menunggu.",
+    "emptyDecided": "Belum ada permohonan yang diputuskan.",
+    "line": "{course}, kelas {section}, pertemuan {number}",
+    "sentAt": "Dikirim {time}",
+    "sessionAt": "Pertemuan {time}",
+    "note": "Catatan: {note}",
+    "noteLabel": "Catatan untuk mahasiswa",
+    "noteOptional": "Opsional",
+    "approve": "Setujui izin",
+    "reject": "Tolak izin",
+    "approveOne": "Setujui izin {name}",
+    "rejectOne": "Tolak izin {name}",
+    "cancel": "Batal",
+    "home": "{count} permohonan izin menunggu",
+    "review": "Periksa permohonan"
   },
   "devUi": {
     "title": "Pratinjau tampilan",
@@ -1024,7 +1171,8 @@
       "session": "Pertemuan",
       "krs": "KRS",
       "bill": "Tagihan",
-      "assignment": "Tugas"
+      "assignment": "Tugas",
+      "leave": "Izin"
     },
     "colors": {
       "title": "Warna",

@@ -8,7 +8,7 @@ import type { ScheduleEntry } from "./types";
 
 const COLUMNS = `
   id, class_id, number, type, topic, starts_at, ends_at, mode, room, meeting_url, status, original_starts_at, change_reason,
-  classes!inner(section, lecturer_id, courses!inner(code, name))
+  classes!inner(section, lecturer_id, courses!inner(code, name)), attendance_windows(closed_at)
 ` as const;
 
 type Filter = { from: Date; to: Date; classId?: undefined } | { classId: string } | { sessionId: string };
@@ -49,6 +49,8 @@ async function readSessions(filter: Filter): Promise<ScheduleEntry[]> {
     isCancelled: row.status === "cancelled",
     originalStartsAt: row.original_starts_at,
     changeReason: row.change_reason,
+    attendance: row.attendance_windows ? (row.attendance_windows.closed_at ? "closed" : "open") : "none",
+    ownStatus: null,
   }));
 }
 
@@ -61,6 +63,17 @@ export async function lecturerNames(ids: readonly string[]): Promise<Map<string,
 }
 
 export const getSchedule = (from: Date, to: Date) => readSessions({ from, to });
+
+/** The same entries with the student's own attendance. */
+export async function withOwnStatus(entries: ScheduleEntry[]): Promise<ScheduleEntry[]> {
+  const started = entries.filter((entry) => entry.attendance !== "none").map(({ id }) => id);
+  if (started.length === 0) return entries;
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.from("attendance").select("session_id, status").in("session_id", started);
+  if (error) throw new Error(`Could not read attendance: ${error.code}`);
+  const statuses = new Map(data.map((row) => [row.session_id, row.status]));
+  return entries.map((entry) => ({ ...entry, ownStatus: statuses.get(entry.id) ?? null }));
+}
 export const getClassSessions = (classId: string) => readSessions({ classId });
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;

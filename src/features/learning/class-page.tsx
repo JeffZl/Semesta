@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { DataTable } from "@/components/data-table";
+import { AttendanceTab } from "@/features/attendance/attendance-tab";
+import { getSessionStates } from "@/features/attendance/queries";
 import { SessionStrip } from "@/components/session-strip";
 import { TabLinks } from "@/components/tab-links";
 import { localized } from "@/i18n/localized";
@@ -13,7 +15,7 @@ import { BackLink, classPath, type ClassRole } from "./class-frame";
 import { MaterialsTab } from "./materials-tab";
 import { getAnnouncements, getClass, getClassPeople, toCells } from "./queries";
 
-const TABS = ["materials", "assignments", "announcements", "people"] as const;
+const TABS = ["materials", "assignments", "attendance", "announcements", "people"] as const;
 
 type Props = {
   role: ClassRole;
@@ -30,6 +32,7 @@ export async function ClassPage({ role, profileId, classId, tab: wanted }: Props
   const locale = await getLocale();
   const tab = TABS.find((value) => value === wanted) ?? "materials";
   const path = classPath(role, classId);
+  const states = await getSessionStates(role, classId);
 
   return (
     <div className="flex flex-col gap-6">
@@ -46,7 +49,7 @@ export async function ClassPage({ role, profileId, classId, tab: wanted }: Props
       {found.isThesis ? (
         <p className="text-muted-foreground">{t("thesisClass")}</p>
       ) : (
-        <SessionStrip size="large" cells={toCells(found.sessions, new Date())} />
+        <SessionStrip size="large" cells={toCells(found.sessions, states, new Date())} />
       )}
       <TabLinks
         label={t("tabs.label")}
@@ -55,6 +58,7 @@ export async function ClassPage({ role, profileId, classId, tab: wanted }: Props
       />
       {tab === "materials" ? <MaterialsTab role={role} found={found} /> : null}
       {tab === "assignments" ? <AssignmentsTab role={role} found={found} /> : null}
+      {tab === "attendance" ? <AttendanceTab role={role} found={found} /> : null}
       {tab === "announcements" ? <AnnouncementsTab role={role} classId={classId} /> : null}
       {tab === "people" ? <PeopleTab classId={classId} showNim={role !== "student"} /> : null}
     </div>

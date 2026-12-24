@@ -12,6 +12,7 @@ import {
 } from "@/lib/academic/semester";
 import { SESSION_COUNT, sessionType } from "@/lib/academic/session-strip";
 
+import { buildAttendance } from "./attendance";
 import { holidaysBetween, KRS_OPENS_DAYS_BEFORE, semesterCalendar } from "./calendar";
 import { COURSES, FACULTIES, OFFERINGS, PROGRAMS, THESIS_COURSE, type FacultyKey, type ProgramKey } from "./curriculum";
 import { buildHistory, type Cohort } from "./history";
@@ -599,6 +600,20 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       }),
   });
 
+  const profileOf = new Map(students.map((row) => [row.id, row.profile_id]));
+  const attendance = buildAttendance({
+    random,
+    now,
+    period,
+    classes: learningClasses,
+    sessions: class_sessions,
+    mainClassId: mainClass,
+    demoStudentId: demoStudent.id,
+    demoLecturerId: demoLecturer.id,
+    accounts,
+    studentName: (studentId) => nameOf.get(profileOf.get(studentId) ?? "") ?? "",
+  });
+
   return {
     faculties,
     study_programs,
@@ -617,6 +632,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     krs,
     krs_items,
     ...learning,
+    ...attendance,
+    notifications: [...learning.notifications, ...attendance.notifications],
   };
 }
 

@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getActiveSemester, lecturerNames } from "@/features/schedule/queries";
 import { jakartaDate } from "@/lib/academic/dates";
 import type { AssignmentTiming } from "@/lib/academic/assignments";
-import type { SessionCell } from "@/lib/academic/session-strip";
+import type { SessionCell, SessionState } from "@/lib/academic/session-strip";
 import type { Role } from "@/lib/auth/roles";
 import type { Json, Tables } from "@/lib/supabase/database.types";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -19,7 +19,10 @@ function read<T>({ data, error }: Answer<T>): T {
   return data;
 }
 
-type SessionRow = Pick<Tables<"class_sessions">, "id" | "number" | "type" | "topic" | "starts_at" | "status">;
+type SessionRow = Pick<
+  Tables<"class_sessions">,
+  "id" | "number" | "type" | "topic" | "starts_at" | "ends_at" | "status"
+>;
 export type ClassSummary = {
   id: string;
   code: string;
@@ -33,7 +36,7 @@ export type ClassSummary = {
 
 const CLASS_COLUMNS = `
   id, section, lecturer_id, courses!inner(code, name, kind),
-  class_sessions(id, number, type, topic, starts_at, status)
+  class_sessions(id, number, type, topic, starts_at, ends_at, status)
 ` as const;
 type ClassRow = Pick<Tables<"classes">, "id" | "section" | "lecturer_id"> & {
   courses: Pick<Tables<"courses">, "code" | "name" | "kind">;
@@ -50,13 +53,20 @@ const toSummary = (row: ClassRow, names: Map<string, string>): ClassSummary => (
   sessions: row.class_sessions.toSorted((a, b) => a.number - b.number),
 });
 
-/** Attendance comes in the next phase, so past sessions are shown as not recorded. */
-export const toCells = (sessions: readonly SessionRow[], now: Date): SessionCell[] =>
+/** Past sessions without a status are shown as not recorded. */
+export const toCells = (
+  sessions: readonly SessionRow[],
+  states: ReadonlyMap<string, SessionState>,
+  now: Date,
+): SessionCell[] =>
   sessions.map((row) => ({
     number: row.number,
     type: row.type,
     isToday: row.status === "scheduled" && jakartaDate(new Date(row.starts_at)) === jakartaDate(now),
-    state: row.status === "cancelled" ? "cancelled" : new Date(row.starts_at) < now ? "unrecorded" : "upcoming",
+    state:
+      row.status === "cancelled"
+        ? "cancelled"
+        : (states.get(row.id) ?? (new Date(row.starts_at) < now ? "unrecorded" : "upcoming")),
   }));
 
 /** The classes a student takes, or a lecturer teaches, in the active semester. */

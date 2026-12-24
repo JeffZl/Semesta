@@ -30,14 +30,16 @@
       "absent": "缺勤",
       "upcoming": "未开始",
       "unrecorded": "未记录",
-      "cancelled": "已取消"
+      "cancelled": "已取消",
+      "recorded": "已记录"
     },
     "letter": {
       "present": "到",
       "late": "迟",
       "excused": "假",
       "absent": "缺"
-    }
+    },
+    "summaryRecorded": "{held} 次课中 {recorded} 次已记录"
   },
   "status": {
     "attendance": {
@@ -70,6 +72,11 @@
       "submitted": "已提交",
       "submitted_late": "迟交",
       "scored": "已评分"
+    },
+    "leave": {
+      "pending": "待审批",
+      "approved": "已批准",
+      "rejected": "已拒绝"
     }
   },
   "nav": {
@@ -267,7 +274,8 @@
       "room_busy": "该教室在此时间已被占用，请选择其他教室或时间。",
       "session_over": "此课次已结束，无法更改。",
       "not_allowed": "只有本班教师和管理员可以更改课次。",
-      "unavailable": "更改未保存，请稍后再试。"
+      "unavailable": "更改未保存，请稍后再试。",
+      "attendance_started": "已开始考勤，本次课无法再改期或取消。"
     },
     "admin": {
       "required": "此项必填。",
@@ -333,7 +341,29 @@
       "target_required": "请选择公告接收者。",
       "not_found": "该数据已不存在，请刷新页面。",
       "not_allowed": "此账户无权执行此操作。",
-      "unavailable": "更改未保存，请稍后重试。"
+      "unavailable": "更改未保存，请稍后重试。",
+      "reason_required": "请填写原因，最多 1000 字。",
+      "note_required": "请填写拒绝原因，以便学生了解。",
+      "leave_too_late": "请假最迟可在课后 7 天内申请。",
+      "leave_exists": "您已为本次课申请请假。",
+      "already_present": "该学生本次课已记录为出勤。",
+      "already_reviewed": "此申请已审批，请刷新页面。",
+      "session_cancelled": "本次课已取消，无需请假。"
+    },
+    "attendance": {
+      "invalid_code": "这不是有效的考勤二维码。请扫描教师屏幕上的二维码。",
+      "expired_code": "二维码已更换，请扫描当前显示的二维码。",
+      "not_enrolled": "您未选修此班级。",
+      "not_open": "本次课尚未开始考勤。",
+      "nothing_open": "您的班级都未开放考勤。请切换到教师角色，在进行中的课程上点击“开始考勤”。",
+      "closed": "考勤已结束。如您到课，请联系教师。",
+      "too_early": "课前 15 分钟起可开始考勤。",
+      "session_over": "课程已结束，请手动设置状态。",
+      "session_cancelled": "本次课已取消。",
+      "reason_required": "请填写原因，最多 300 字。",
+      "grades_published": "此班级成绩已发布，仅管理员可更正考勤。",
+      "not_allowed": "此账户无权执行此操作。",
+      "unavailable": "未保存。请检查网络后重试。"
     }
   },
   "notReady": {
@@ -841,7 +871,8 @@
       "materials": "资料",
       "assignments": "作业",
       "announcements": "公告",
-      "people": "成员"
+      "people": "成员",
+      "attendance": "考勤"
     },
     "people": {
       "count": "{count} 名学生",
@@ -1002,8 +1033,124 @@
       "scores_published": "{course} 的 {title} 成绩已发布。",
       "announcement": "公告：{title}",
       "announcement_class": "{course} 公告：{title}",
-      "unknown": "您有一条新消息。"
+      "unknown": "您有一条新消息。",
+      "leave_requested": "{student} 申请 {course} {section} 班第 {number} 次课的请假。",
+      "leave_approved": "您 {course} 第 {number} 次课的请假已获批准。",
+      "leave_rejected": "您 {course} 第 {number} 次课的请假被拒绝。备注：{note}"
     }
+  },
+  "attendance": {
+    "title": "考勤",
+    "start": "开始考勤",
+    "continue": "继续考勤",
+    "view": "查看考勤",
+    "record": "记录考勤",
+    "reopen": "重新开放",
+    "showQr": "显示二维码",
+    "hideQr": "查看名单",
+    "close": "结束考勤",
+    "closeRest": "其余标为缺勤",
+    "closeTitle": "结束考勤？",
+    "closeBody": "{count, plural, =0 {所有学生都已有状态。} other {{count} 名没有状态的学生将标为缺勤。}}之后仍可更正。",
+    "opensAt": "{time} 起可开始考勤。",
+    "startHint": "二维码每 10 秒更换一次。学生在本应用中扫描。",
+    "isOpen": "考勤进行中。",
+    "closedAt": "考勤已于 {time} 结束。",
+    "notClosed": "课程已结束，但考勤尚未关闭。",
+    "notTaken": "本次课未开放考勤。请逐一设置状态，然后将其余标为缺勤。",
+    "cancelled": "本次课已取消，无需考勤。",
+    "future": "开始考勤后，学生状态会显示在这里。",
+    "count": "{total} 人中 {here} 人已到",
+    "scan": "请在“扫码”页面扫描",
+    "qrLabel": "考勤二维码，每 10 秒更换",
+    "waiting": "学生扫码后，姓名会显示在这里。",
+    "lost": "连接已断开。恢复后二维码会重新显示。",
+    "sessionOver": "课程已结束。请结束考勤以记录缺勤。",
+    "list": "考勤名单",
+    "student": "学生",
+    "status": "状态",
+    "time": "时间",
+    "actions": "操作",
+    "noStatus": "暂无",
+    "emptyClass": "此班级还没有学生。",
+    "correct": {
+      "button": "更正",
+      "one": "更正 {name} 的状态",
+      "reason": "原因",
+      "optional": "可选。每次更正都会记录。",
+      "required": "管理员必填。每次更正都会记录。",
+      "save": "保存状态"
+    },
+    "sessions": {
+      "title": "各次课考勤",
+      "session": "课次",
+      "date": "日期",
+      "counts": "出勤 {present}，迟到 {late}，请假 {excused}，缺勤 {absent}",
+      "none": "未记录",
+      "upcoming": "未开始",
+      "result": "结果",
+      "empty": "班级排课后，课次会显示在这里。"
+    },
+    "standing": {
+      "left": "{left, plural, =0 {已无剩余缺勤次数} other {剩余 {left} 次缺勤}}",
+      "body": "您已缺勤 {absences} 次。14 次课中最多缺勤 3 次才能参加 UAS（期末考试）。已批准的请假不计入。",
+      "blocked": "您不能参加 UAS（期末考试）",
+      "blockedBody": "您已缺勤 {absences} 次，超过 3 次的上限。参加 UAS 需至少 75% 的出勤率。",
+      "warnings": "考勤提醒",
+      "warning": "缺勤 {absences} 次，剩余 {left} 次。"
+    }
+  },
+  "scan": {
+    "title": "扫码考勤",
+    "aim": "将摄像头对准教师屏幕上的二维码。",
+    "starting": "正在打开摄像头…",
+    "checking": "正在检查二维码…",
+    "denied": "未获摄像头权限。请在浏览器的网站设置中允许摄像头，然后重试。",
+    "missing": "未找到摄像头，或其他应用正在使用。",
+    "insecure": "摄像头仅可在 https 地址下使用。",
+    "retry": "重试",
+    "again": "再次扫描",
+    "simulate": "模拟扫码",
+    "simulateHint": "仅限演示，可用一台设备体验。需教师已开始考勤。",
+    "present": "出勤",
+    "late": "迟到",
+    "excused": "请假",
+    "absent": "缺勤",
+    "failed": "未记录",
+    "at": "记录于 {time}",
+    "already": "您的考勤此前已记录。",
+    "line": "{course}，{section} 班，第 {number} 次课",
+    "done": "返回今天",
+    "open": "扫码考勤"
+  },
+  "leave": {
+    "title": "请假申请",
+    "ask": "申请请假",
+    "askOne": "为{session}申请请假",
+    "reason": "原因",
+    "letter": "证明文件",
+    "letterHint": "PDF、PNG 或 JPG，最大 20 MB。",
+    "send": "提交申请",
+    "after": "由教师审批。已批准的请假不计为缺勤。",
+    "openLetter": "打开证明",
+    "openLetterOf": "打开 {name} 的证明",
+    "waiting": "待审批",
+    "decided": "已审批",
+    "empty": "没有待审批的申请。",
+    "emptyDecided": "还没有已审批的申请。",
+    "line": "{course}，{section} 班，第 {number} 次课",
+    "sentAt": "提交于 {time}",
+    "sessionAt": "上课时间：{time}",
+    "note": "备注：{note}",
+    "noteLabel": "给学生的备注",
+    "noteOptional": "可选",
+    "approve": "批准请假",
+    "reject": "拒绝请假",
+    "approveOne": "批准 {name} 的请假",
+    "rejectOne": "拒绝 {name} 的请假",
+    "cancel": "取消",
+    "home": "{count} 份请假申请待审批",
+    "review": "审批申请"
   },
   "devUi": {
     "title": "界面预览",
@@ -1024,7 +1171,8 @@
       "session": "课次",
       "krs": "KRS（选课）",
       "bill": "账单",
-      "assignment": "作业"
+      "assignment": "作业",
+      "leave": "请假"
     },
     "colors": {
       "title": "颜色",

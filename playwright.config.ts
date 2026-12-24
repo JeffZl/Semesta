@@ -15,6 +15,8 @@ export default defineConfig({
   workers: 4,
   forbidOnly: Boolean(process.env.CI),
   reporter: [["list"]],
+  // An upload makes several trips to the cloud, and the first one also waits for the page to compile.
+  expect: { timeout: 10_000 },
   use: {
     baseURL: `http://localhost:${PORT}`,
     locale: "id-ID",

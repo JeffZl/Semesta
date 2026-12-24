@@ -1,14 +1,106 @@
 # Semesta
 
-A university LMS and academic information system. This is a portfolio demo: no real university uses it, and all data is made up.
+A university LMS and academic information system for the web, in Indonesian, English, and Simplified Chinese. It works on phones, tablets, and desktops.
 
-Requires Node.js 22.12 or newer and pnpm.
+This is a portfolio demo. No real university uses it, and every name, grade, and class in it is made up.
+
+![The lecturer's attendance screen: a large QR code with a countdown ring, and the students who have checked in](docs/screenshots/attendance-lecturer.png)
+
+## What it does
+
+- **QR attendance:** the lecturer shows a code that changes every 10 seconds, students scan it, and names appear on the lecturer's screen within seconds.
+- **Course registration (KRS):** checks the credit limit, prerequisites, schedule clashes, and seats, and says exactly why a class cannot be taken. Two students can never get the same last seat.
+- **Classes:** materials, assignments, scores, announcements, and online meeting links, visible only to the people in the class.
+- **Leave requests:** a student uploads a letter, and the lecturer approves or rejects it with a note.
+- **Schedule and academic calendar:** day and week views, moved and cancelled sessions with the reason, and a PDF of the calendar.
+- **Demo data:** generated relative to today, so there is always a class to try. It is rebuilt every night.
+
+Final grades, exams, thesis, payments, parent pages, and events are still being built.
+
+| Today, for a student | Scan result | Attendance of a class |
+| --- | --- | --- |
+| ![Student home page with today's classes](docs/screenshots/student-today.png) | ![Full-screen confirmation after a scan](docs/screenshots/scan-result.png) | ![Session strip and absences left](docs/screenshots/attendance-student.png) |
+
+## Try QR attendance with one device
+
+1. On the login page, choose **Coba sebagai Dosen**, then press **Mulai Kelas Sekarang**. This starts a class that is running now.
+2. Press **Mulai Presensi** on that class. The QR code appears.
+3. Switch to **Mahasiswa** from the **Mode Demo** menu, open **Scan**, and press **Simulasikan Scan**.
+
+With a second device, sign in as Mahasiswa there and scan the code with its camera. The camera needs an `https` address or `localhost`. The simulated scan skips only the camera: the server runs the same check for both.
+
+## How the QR code prevents cheating
+
+A fixed QR code could be photographed once and used all semester. Here each code contains three things:
 
 ```
-pnpm install
-pnpm dev
+SEMESTA1.<session>.<10-second window>.<signature>
 ```
 
-Interface preview (development only): http://localhost:3000/dev/ui
+The signature is an HMAC-SHA256 of the session and the window, made with a secret that never leaves the server. When a student scans, the server checks, in this order:
 
-The app is in Indonesian, English, and Simplified Chinese, and works on phones, tablets, and desktops.
+1. The person is signed in as a student.
+2. The signature is right. A code that was edited, or made by someone else, fails here.
+3. The window is the current one or the one before it. Older codes fail.
+4. The student is enrolled in that class.
+5. The lecturer has opened attendance and has not closed it.
+
+The database records the check-in in one transaction, with one row per student and session, so scanning twice changes nothing. Students cannot write attendance themselves: the function that records it can only be called by the server. Only the lecturer of the class can fetch codes, and every correction by hand is logged with who made it.
+
+**What it does not prevent.** A photo sent to a friend within about 10 to 20 seconds can still work, and so can lending someone your account. The live list with names helps the lecturer notice both. A location check for onsite classes would make it harder, and is not built.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    L[Lecturer screen]
+    S[Student scanner]
+  end
+  subgraph Server[Next.js server]
+    C[Code endpoint]
+    A[Check-in action]
+  end
+  D[(Supabase Postgres)]
+  L -- asks every 2 seconds --> C
+  C -- signed code and names --> L
+  S -- scanned text --> A
+  A -- verified session --> D
+  C -- reads the list --> D
+```
+
+- **Next.js App Router and TypeScript.** Pages are Server Components. Changes go through Server Actions that validate the input and check the role.
+- **Supabase Postgres.** Row Level Security is on for every table, so hiding a button is never the only protection. Steps that must not half-finish, such as submitting a KRS or closing attendance, are Postgres functions in one transaction.
+- **Academic rules** (credit limits, grades, absences, clashes) are pure functions in `src/lib/academic`, with unit tests. The current time is always passed in.
+- **Polling instead of a live socket.** Session cookies are hidden from page scripts, so the browser never holds a database login. The lecturer's screen asks the server every 2 seconds while it is visible.
+- **Private files.** Uploads go straight to storage through signed addresses. The server checks each file's size and first bytes before anything can use it, and links last 60 seconds.
+- **Demo generator.** `buildDemoData({ now, period, seed })` is a pure function. The result replaces the old data in one transaction.
+
+```
+src/app/            pages, one folder per role
+src/features/       actions, queries, and components per feature
+src/lib/academic/   academic rules
+src/lib/attendance/ signed QR codes
+src/lib/demo/       demo data generator
+supabase/migrations database schema, policies, and functions
+messages/           texts in three languages
+tests/              database and browser tests
+```
+
+## Run it locally
+
+You need Node.js 22.12 or newer, pnpm, and a Supabase cloud project for development.
+
+1. `pnpm install`
+2. Copy `.env.example` to `.env.local` and fill it in.
+3. `pnpm exec supabase login`, then `pnpm exec supabase link`
+4. `pnpm db:push` creates the tables, and `pnpm db:accounts` creates the demo accounts.
+5. `pnpm dev`, then sign in as the owner and choose **Buat Data Demo** on the Demo page.
+
+| Command | What it does |
+| --- | --- |
+| `pnpm check` | Types, lint, and unit tests |
+| `pnpm test:db` | Access rules and database functions, on the development project |
+| `pnpm test:e2e` | Browser tests on phone, tablet, and desktop sizes |
+
+The browser tests hold a real QR code in front of a simulated camera, and prove that expired, edited, and wrong-class codes are refused.
