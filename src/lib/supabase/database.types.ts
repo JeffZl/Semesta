@@ -650,6 +650,49 @@ export type Database = {
           },
         ];
       };
+      exam_seats: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          seat_number: number;
+          session_id: string;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          seat_number: number;
+          session_id: string;
+          student_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          seat_number?: number;
+          session_id?: string;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "exam_seats_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: false;
+            referencedRelation: "class_sessions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "exam_seats_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       faculties: {
         Row: {
           code: string;
@@ -1431,7 +1474,21 @@ export type Database = {
     };
     Functions: {
       activate_semester: { Args: { p_semester_id: string }; Returns: undefined };
+      advisee_results: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          results: Json;
+          student_id: string;
+        }[];
+      };
       advises: { Args: { p_student_id: string }; Returns: boolean };
+      assign_exam_seats: {
+        Args: {
+          p_semester_id: string;
+          p_type: Database["public"]["Enums"]["session_type"];
+        };
+        Returns: number;
+      };
       attends_session: { Args: { p_session_id: string }; Returns: boolean };
       can_read_grade: { Args: { p_enrollment_id: string }; Returns: boolean };
       can_read_material: {
@@ -1443,6 +1500,7 @@ export type Database = {
         Args: { p_reason: string; p_session_id: string };
         Returns: undefined;
       };
+      class_analytics: { Args: { p_class_id: string }; Returns: Json };
       class_people: {
         Args: { p_class_id: string };
         Returns: {
@@ -1458,6 +1516,7 @@ export type Database = {
           taken: number;
         }[];
       };
+      class_totals: { Args: { p_class_id: string }; Returns: Json };
       close_attendance: { Args: { p_session_id: string }; Returns: undefined };
       confirm_upload: { Args: { p_upload_id: string }; Returns: undefined };
       correct_attendance: {
@@ -1507,11 +1566,45 @@ export type Database = {
       delete_class: { Args: { p_class_id: string }; Returns: undefined };
       delete_material: { Args: { p_material_id: string }; Returns: string };
       delete_person: { Args: { p_profile_id: string }; Returns: undefined };
+      grade_for: {
+        Args: { p_score: number };
+        Returns: {
+          letter: string;
+          points: number;
+        }[];
+      };
       is_enrolled: { Args: { p_class_id: string }; Returns: boolean };
       is_localized: { Args: { value: Json }; Returns: boolean };
       is_public_demo_account: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
+      };
+      lecture_absences: {
+        Args: { p_class_id: string; p_student_id: string };
+        Returns: number;
+      };
+      lock_gradable_class: {
+        Args: { p_class_id: string };
+        Returns: {
+          capacity: number;
+          course_id: string;
+          created_at: string;
+          grades_published_at: string | null;
+          id: string;
+          is_demo: boolean;
+          lecturer_id: string;
+          section: string;
+          semester_id: string;
+          weight_assignment: number;
+          weight_uas: number;
+          weight_uts: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "classes";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       lock_own_session: {
         Args: { p_session_id: string };
@@ -1584,6 +1677,7 @@ export type Database = {
         };
         Returns: string;
       };
+      publish_grades: { Args: { p_class_id: string }; Returns: undefined };
       publish_scores: { Args: { p_assignment_id: string }; Returns: undefined };
       record_check_in: {
         Args: { p_profile_id: string; p_session_id: string };
@@ -1595,6 +1689,14 @@ export type Database = {
       };
       record_material_view: {
         Args: { p_material_id: string };
+        Returns: undefined;
+      };
+      remind_student: {
+        Args: { p_class_id: string; p_note: string; p_student_id: string };
+        Returns: undefined;
+      };
+      reopen_grades: {
+        Args: { p_class_id: string; p_reason: string };
         Returns: undefined;
       };
       replace_demo_data: {
@@ -1703,6 +1805,10 @@ export type Database = {
           unused_path: string;
         }[];
       };
+      save_grades: {
+        Args: { p_class_id: string; p_scores: Json };
+        Returns: undefined;
+      };
       save_krs_draft: { Args: { p_class_ids: string[] }; Returns: string };
       save_material: {
         Args: {
@@ -1732,6 +1838,15 @@ export type Database = {
         Args: { p_class_id: string; p_except_student_id?: string };
         Returns: number;
       };
+      set_class_weights: {
+        Args: {
+          p_assignment: number;
+          p_class_id: string;
+          p_uas: number;
+          p_uts: number;
+        };
+        Returns: undefined;
+      };
       sks_limit: {
         Args: { p_semester_id: string; p_student_id: string };
         Returns: number;
@@ -1745,6 +1860,18 @@ export type Database = {
         Returns: {
           path: string;
           upload_id: string;
+        }[];
+      };
+      student_identity: {
+        Args: { p_student_id: string };
+        Returns: {
+          advisor: string;
+          degree: string;
+          entry_year: number;
+          faculty: Json;
+          full_name: string;
+          nim: string;
+          program: Json;
         }[];
       };
       student_record: {

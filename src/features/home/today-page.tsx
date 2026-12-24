@@ -7,6 +7,7 @@ import { ImportantDates } from "@/features/calendar/important-dates";
 import { LiveClassButton } from "@/features/demo/live-class-button";
 import { KrsCallout } from "@/features/krs/krs-callout";
 import { HomeAnnouncements, HomeTasks } from "@/features/learning/home-sections";
+import { LowGpaCallout } from "@/features/records/low-gpa";
 import { DayTimeline } from "@/features/schedule/day-timeline";
 import { getSchedule, withOwnStatus } from "@/features/schedule/queries";
 import type { ScheduleRole } from "@/features/schedule/types";
@@ -45,7 +46,7 @@ export async function TodayPage({ role, profileId, canStartLiveClass = false }: 
         <p className="text-muted-foreground">{format.dateTime(now, { weekday: "long", ...FULL_DATE })}</p>
       </div>
       <KrsCallout role={role} profileId={profileId} />
-      {role === "lecturer" ? <LeaveCallout /> : null}
+      {role === "lecturer" ? <LeaveCallout /> : <LowGpaCallout profileId={profileId} />}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-8">
           <section className="flex min-w-0 flex-col gap-4">

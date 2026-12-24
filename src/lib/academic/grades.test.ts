@@ -1,13 +1,20 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  assignmentAverage,
+  blockedCourses,
   canImprove,
   cumulativeGpa,
+  DEFAULT_WEIGHTS,
+  finalScore,
   gradeFor,
+  isLowGpa,
   isPassed,
   passedSks,
   previousGpa,
+  repeatedCourses,
   semesterGpa,
+  semesterSummaries,
   type Attempt,
 } from "./grades";
 
@@ -89,5 +96,91 @@ describe("IPS and IPK", () => {
   it("does not lose a limit to rounding", () => {
     const attempts = [3.3, 3.3, 2.7, 2.7].map((points, index) => attempt(`c${index}`, points));
     expect(semesterGpa(attempts, "2025-08-04")).toBe(3);
+  });
+});
+
+describe("final score", () => {
+  it("weighs the three parts", () => {
+    expect(finalScore({ assignment: 80, uts: 70, uas: 90 }, DEFAULT_WEIGHTS)).toBe(81);
+    expect(finalScore({ assignment: 80, uts: 70, uas: 90 }, { assignment: 0, uts: 0, uas: 100 })).toBe(90);
+  });
+
+  it("rounds to two decimals, halves up", () => {
+    expect(finalScore({ assignment: 84.99, uts: 84.99, uas: 85.01 }, DEFAULT_WEIGHTS)).toBe(85);
+    expect(finalScore({ assignment: 0.05, uts: 0, uas: 0 }, { assignment: 10, uts: 50, uas: 40 })).toBe(0.01);
+  });
+
+  it("counts a UAS that was not allowed as 0, and still counts the rest", () => {
+    expect(finalScore({ assignment: 90, uts: 80, uas: 0 }, DEFAULT_WEIGHTS)).toBe(51);
+  });
+
+  it("is unknown while a part is missing", () => {
+    expect(finalScore({ assignment: 80, uts: null, uas: 90 }, DEFAULT_WEIGHTS)).toBeNull();
+  });
+});
+
+describe("average of the assignments", () => {
+  it("counts missing work as 0", () => {
+    expect(assignmentAverage([80, 70], 3)).toBe(50);
+    expect(assignmentAverage([], 2)).toBe(0);
+  });
+  it("is unknown before the first deadline", () => {
+    expect(assignmentAverage([], 0)).toBeNull();
+  });
+});
+
+describe("semester summaries", () => {
+  it("skips semesters without grades, and lets the IPK follow a retake", () => {
+    const attempts = [
+      attempt("os", 1, "2024-08-05"),
+      attempt("web", 3, "2024-08-05"),
+      // Nothing in 2025: a semester on leave.
+      attempt("os", 4, "2026-01-05"),
+    ];
+    expect(semesterSummaries(attempts)).toEqual([
+      { startsOn: "2024-08-05", sks: 6, passedSks: 3, gpa: 2, cumulativeGpa: 2 },
+      { startsOn: "2026-01-05", sks: 3, passedSks: 3, gpa: 4, cumulativeGpa: 3.5 },
+    ]);
+    expect(semesterSummaries([])).toEqual([]);
+  });
+
+  it("keeps the better grade when a retake goes worse", () => {
+    const [, second] = semesterSummaries([attempt("os", 2.3, "2024-08-05"), attempt("os", 1, "2025-01-06")]);
+    expect(second).toMatchObject({ gpa: 1, cumulativeGpa: 2.3 });
+  });
+
+  it.each([
+    [null, false],
+    [2, false],
+    [1.99, true],
+    [0, true],
+  ])("an IPS of %s is low: %s", (gpa, isLow) => {
+    expect(isLowGpa(gpa)).toBe(isLow);
+  });
+});
+
+describe("attempts and blocked courses", () => {
+  it("lists only courses taken again, oldest attempt first", () => {
+    const later = attempt("os", 3, "2026-01-05");
+    const first = attempt("os", 1, "2025-08-04");
+    expect(repeatedCourses([later, attempt("web", 4), first])).toEqual([[first, later]]);
+  });
+
+  const rules = [
+    { courseId: "network", requiredCourseId: "os" },
+    { courseId: "security", requiredCourseId: "network" },
+    { courseId: "mobile", requiredCourseId: "web" },
+  ];
+  it("follows the chain of a failed course", () => {
+    expect(blockedCourses([attempt("os", 1), attempt("web", 3)], rules)).toEqual([
+      { courseId: "os", blocks: ["network", "security"] },
+    ]);
+  });
+  it("is empty once the course is passed", () => {
+    expect(blockedCourses([attempt("os", 1), attempt("os", 2, "2026-01-05")], rules)).toEqual([]);
+  });
+  it("survives rules that point at each other", () => {
+    const loop = [...rules, { courseId: "os", requiredCourseId: "security" }];
+    expect(blockedCourses([attempt("os", 0)], loop)[0]!.blocks).toEqual(["network", "security"]);
   });
 });

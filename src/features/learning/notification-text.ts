@@ -18,6 +18,10 @@ export const MESSAGE_KEYS = [
   "leave_requested",
   "leave_approved",
   "leave_rejected",
+  "exam_seats",
+  "grades_published",
+  "grades_reopened",
+  "lecturer_message",
   "announcement",
   "announcement_class",
 ] as const;
@@ -40,6 +44,7 @@ export function useNotificationText() {
       student: text("student"),
       reason: text("reason"),
       note: text("note"),
+      type: text("type"),
       number: Number(params.number ?? 0),
       sks: Number(params.sks ?? 0),
       to: moment("to"),

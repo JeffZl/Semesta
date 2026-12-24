@@ -2,8 +2,10 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { DataTable } from "@/components/data-table";
+import { AnalyticsTab } from "@/features/analytics/analytics-tab";
 import { AttendanceTab } from "@/features/attendance/attendance-tab";
 import { getSessionStates } from "@/features/attendance/queries";
+import { GradesTab } from "@/features/grades/grades-tab";
 import { SessionStrip } from "@/components/session-strip";
 import { TabLinks } from "@/components/tab-links";
 import { localized } from "@/i18n/localized";
@@ -15,7 +17,7 @@ import { BackLink, classPath, type ClassRole } from "./class-frame";
 import { MaterialsTab } from "./materials-tab";
 import { getAnnouncements, getClass, getClassPeople, toCells } from "./queries";
 
-const TABS = ["materials", "assignments", "attendance", "announcements", "people"] as const;
+const TABS = ["materials", "assignments", "attendance", "grades", "analytics", "announcements", "people"] as const;
 
 type Props = {
   role: ClassRole;
@@ -30,7 +32,9 @@ export async function ClassPage({ role, profileId, classId, tab: wanted }: Props
   if (!found) notFound();
   const t = await getTranslations("learning");
   const locale = await getLocale();
-  const tab = TABS.find((value) => value === wanted) ?? "materials";
+  // Students never see analytics, and a thesis class has no sessions to look at.
+  const tabs = TABS.filter((value) => value !== "analytics" || (role !== "student" && !found.isThesis));
+  const tab = tabs.find((value) => value === wanted) ?? "materials";
   const path = classPath(role, classId);
   const states = await getSessionStates(role, classId);
 
@@ -54,11 +58,13 @@ export async function ClassPage({ role, profileId, classId, tab: wanted }: Props
       <TabLinks
         label={t("tabs.label")}
         current={tab}
-        options={TABS.map((value) => ({ value, label: t(`tabs.${value}`), href: `${path}?tab=${value}` }))}
+        options={tabs.map((value) => ({ value, label: t(`tabs.${value}`), href: `${path}?tab=${value}` }))}
       />
       {tab === "materials" ? <MaterialsTab role={role} found={found} /> : null}
       {tab === "assignments" ? <AssignmentsTab role={role} found={found} /> : null}
       {tab === "attendance" ? <AttendanceTab role={role} found={found} /> : null}
+      {tab === "grades" ? <GradesTab role={role} found={found} /> : null}
+      {tab === "analytics" && role !== "student" ? <AnalyticsTab role={role} found={found} /> : null}
       {tab === "announcements" ? <AnnouncementsTab role={role} classId={classId} /> : null}
       {tab === "people" ? <PeopleTab classId={classId} showNim={role !== "student"} /> : null}
     </div>

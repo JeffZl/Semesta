@@ -16,6 +16,10 @@ const PAGES = {
     "/student/krs",
     "/student/classes",
     "/student/scan",
+    "/student/grades",
+    "/student/grades?view=transcript",
+    "/student/grades?view=history",
+    "/student/exams",
     "/student/notifications",
   ],
   lecturer: [
@@ -34,6 +38,8 @@ const PAGES = {
     "/admin/courses",
     "/admin/classes",
     "/admin/krs",
+    "/admin/exams",
+    "/admin/exams?type=uas",
     "/admin/users",
     "/admin/users?view=lecturers",
     "/admin/calendar",
@@ -89,9 +95,9 @@ for (const role of ["student", "lecturer", "admin"] as const) {
         }
 
         await chooseLanguage(page, locale);
-        const tabs = ["materials", "assignments", "attendance", "announcements", "people"].map(
-          (tab) => `${path}?tab=${tab}`,
-        );
+        const names = ["materials", "assignments", "attendance", "grades", "announcements", "people"];
+        if (role !== "student") names.push("analytics");
+        const tabs = names.map((tab) => `${path}?tab=${tab}`);
         for (const address of [...tabs, ...details]) {
           await page.goto(address);
           await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
@@ -177,4 +183,42 @@ test.describe("academic calendar", () => {
 test("the calendar PDF needs a login", async ({ request }) => {
   const response = await request.get("/api/calendar/00000000-0000-4000-a000-000000000000");
   expect(response.status()).toBe(401);
+});
+
+test.describe("results of a student", () => {
+  test.use({ storageState: authFile("student") });
+
+  test("download as PDF, only for people who may see them", async ({ page, browser, playwright, baseURL }) => {
+    await page.goto("/student/grades");
+    const khs = (await page.getByRole("link", { name: "Unduh PDF" }).getAttribute("href"))!;
+    await page.goto("/student/grades?view=transcript");
+    const transcript = (await page.getByRole("link", { name: "Unduh PDF" }).getAttribute("href"))!;
+    for (const [address, name] of [
+      [khs, "khs"],
+      [transcript, "transcript"],
+    ] as const) {
+      const response = await page.request.get(address);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["cache-control"]).toContain("no-store");
+      expect(response.headers()["content-disposition"]).toMatch(new RegExp(`semesta-${name}-\\d+\\.pdf`));
+      expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
+    }
+    expect((await page.request.get(khs.split("?")[0]!)).status()).toBe(404);
+
+    // Without this, the new context would quietly use the login of this test.
+    const visitor = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
+    expect((await visitor.get(transcript)).status()).toBe(401);
+    await visitor.dispose();
+
+    // The advisor and admins may open it. Another student's results stay closed to this student.
+    const admin = await browser.newContext({ storageState: authFile("admin") });
+    const users = await admin.newPage();
+    await users.goto("/admin/users");
+    expect((await users.request.get(transcript)).status()).toBe(200);
+    const own = transcript.split("/")[3]!;
+    const others = await users.locator("main td a").evaluateAll((links) => links.map((a) => a.getAttribute("href")!));
+    const other = others.map((href) => href.split("/").at(-1)!).find((id) => id !== own)!;
+    expect((await page.request.get(`/api/records/${other}/transcript`)).status()).toBe(404);
+    await admin.close();
+  });
 });

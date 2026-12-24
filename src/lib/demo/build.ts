@@ -15,6 +15,7 @@ import { SESSION_COUNT, sessionType } from "@/lib/academic/session-strip";
 import { buildAttendance } from "./attendance";
 import { holidaysBetween, KRS_OPENS_DAYS_BEFORE, semesterCalendar } from "./calendar";
 import { COURSES, FACULTIES, OFFERINGS, PROGRAMS, THESIS_COURSE, type FacultyKey, type ProgramKey } from "./curriculum";
+import { buildExams } from "./exams";
 import { buildHistory, type Cohort } from "./history";
 import { buildLearning, type DemoAccounts, type LearningClass } from "./learning";
 import { pickNames } from "./names";
@@ -266,6 +267,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   cohorts.MN.at(-1)!.status = "inactive";
   const students = Object.values(cohorts).flat();
   const demoStudent = cohorts.main[0]!;
+  // An advisee of the demo lecturer with an IPS below 2.00, who may take only 15 SKS now.
+  const struggling = cohorts.main[6]!;
 
   // Classes and their weekly times -----------------------------------------------------------------
 
@@ -417,7 +420,12 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     isOnline: true,
   });
   const restClasses = rest.map((code, index) =>
-    addClass({ code, lecturer: otherFti[index % 2]!, students: cohorts.main, audiences: ["main"] }),
+    addClass({
+      code,
+      lecturer: otherFti[index % 2]!,
+      students: index === 0 ? cohorts.main.filter((student) => student !== struggling) : cohorts.main,
+      audiences: ["main"],
+    }),
   );
   offering.lower.forEach((code, index) => {
     if (code === offering.improvable) return;
@@ -482,6 +490,12 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       AK: teaching.AK.map(({ id }) => id),
     },
     demoStudent: { id: demoStudent.id, failed: offering.retake, improvable: offering.improvable },
+    retaker: {
+      id: cohorts.final[0]!.id,
+      code: "IF304",
+      semestersLater: pastCount + 1 - offering.mainSemester,
+    },
+    strugglingId: struggling.id,
   });
   classes.push(...history.classes);
   enrollments.push(...history.enrollments);
@@ -614,6 +628,17 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     studentName: (studentId) => nameOf.get(profileOf.get(studentId) ?? "") ?? "",
   });
 
+  const exams = buildExams({
+    random,
+    now,
+    period,
+    classes: learningClasses,
+    sessions: class_sessions,
+    enrollments,
+    demoStudentId: demoStudent.id,
+    demoLecturerId: demoLecturer.id,
+  });
+
   return {
     faculties,
     study_programs,
@@ -628,7 +653,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     class_meetings,
     class_sessions,
     enrollments,
-    grades: history.grades,
+    grades: [...history.grades, ...exams.grades],
+    exam_seats: exams.exam_seats,
     krs,
     krs_items,
     ...learning,

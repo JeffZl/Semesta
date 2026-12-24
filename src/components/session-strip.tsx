@@ -21,7 +21,7 @@ const CELL_STYLE: Record<SessionState, string> = {
 };
 
 /** UTS and UAS are taller and a little wider, so their labels fit at 360 px. */
-const GRID =
+export const STRIP_GRID =
   "grid grid-cols-[repeat(7,minmax(0,1fr))_minmax(0,1.5fr)_repeat(7,minmax(0,1fr))_minmax(0,1.5fr)] items-end gap-1";
 
 /** Amber alone is too faint on white, so today also gets a dark line inside it. */
@@ -64,7 +64,7 @@ function SmallStrip({ cells, className }: Omit<Props, "size">) {
 
   return (
     <div className={cn("flex max-w-80 flex-col gap-2", className)}>
-      <div aria-hidden className={GRID}>
+      <div aria-hidden className={STRIP_GRID}>
         {cells.map((cell) => (
           <span
             key={cell.number}
@@ -91,7 +91,7 @@ function LargeStrip({ cells, className }: Omit<Props, "size">) {
   return (
     <div className={cn("flex flex-col gap-3", className)}>
       <p className="font-medium">{summary}</p>
-      <ol aria-label={t("label")} className={GRID}>
+      <ol aria-label={t("label")} className={STRIP_GRID}>
         {cells.map((cell) => (
           <li key={cell.number} className="flex min-w-0 flex-col items-center gap-1">
             <span className="sr-only">

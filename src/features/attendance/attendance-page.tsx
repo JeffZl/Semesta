@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
+import { getSeats } from "@/features/exams/queries";
 import { BackLink, classPath } from "@/features/learning/class-frame";
 import { getClassPeople } from "@/features/learning/queries";
 import { getSession } from "@/features/schedule/queries";
@@ -21,10 +22,11 @@ export async function AttendancePage({ role, classId, sessionId }: Props) {
   const schedule = await getTranslations("schedule");
   const locale = await getLocale();
   const format = await getFormatter();
-  const [people, marks, window] = await Promise.all([
+  const [people, marks, window, seats] = await Promise.all([
     getClassPeople(classId),
     getMarks(sessionId),
     getWindow(sessionId),
+    entry.type === "lecture" ? null : getSeats(sessionId),
   ]);
   const title = localized(entry.course, locale);
   const subtitle = schedule("classLine", {
@@ -54,6 +56,7 @@ export async function AttendancePage({ role, classId, sessionId }: Props) {
         people={people.map(({ id, name }) => ({ id, name }))}
         marks={marks}
         window={window}
+        seats={seats}
         now={new Date().toISOString()}
       />
     </div>

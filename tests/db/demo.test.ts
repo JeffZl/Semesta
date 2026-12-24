@@ -58,13 +58,15 @@ describe("replace_demo_data", () => {
       const data = build(period, seed);
       const { error } = await replace(data, period);
       expect(error).toBeNull();
-      expect(await count("students")).toBe(80);
-      expect(await count("class_sessions")).toBe(data.class_sessions.length);
-      expect(await count("enrollments")).toBe(data.enrollments.length);
-      expect(await count("grades")).toBe(data.grades.length);
-      expect(await count("krs")).toBe(data.krs.length);
-      expect(await count("krs_items")).toBe(data.krs_items.length);
-      for (const table of [
+      expect(data.students).toHaveLength(80);
+      // Together, because one after another the trips to the cloud take longer than the replacing itself.
+      const tables = [
+        "students",
+        "class_sessions",
+        "enrollments",
+        "grades",
+        "krs",
+        "krs_items",
         "materials",
         "material_views",
         "assignments",
@@ -73,11 +75,12 @@ describe("replace_demo_data", () => {
         "attendance_windows",
         "attendance",
         "leave_requests",
-      ] as const) {
-        expect(await count(table), table).toBe(data[table].length);
-      }
-      expect(await count("announcements")).toBe(data.announcements.length);
-      expect(await count("notifications")).toBe(data.notifications.length);
+        "exam_seats",
+        "announcements",
+        "notifications",
+      ] as const;
+      const saved = await Promise.all(tables.map(async (table) => [table, await count(table)]));
+      expect(saved).toEqual(tables.map((table) => [table, data[table].length]));
     }
     const state = must(await server.from("demo_state").select("*").single());
     expect(state.period).toBe("uts");

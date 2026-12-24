@@ -23,6 +23,29 @@ export function gradeFor(score: number): (typeof GRADE_SCALE)[number] {
   return grade;
 }
 
+/** The three parts of a final grade. Null when it is not entered yet. */
+export type ScoreParts<Value = number | null> = { assignment: Value; uts: Value; uas: Value };
+export const DEFAULT_WEIGHTS: ScoreParts<number> = { assignment: 30, uts: 30, uas: 40 };
+
+/** The weighted score with two decimals, or null while a part is missing. */
+export function finalScore(scores: ScoreParts, weights: ScoreParts<number>): number | null {
+  const { assignment, uts, uas } = scores;
+  if (assignment === null || uts === null || uas === null) return null;
+  // Whole hundredths first, so 84.995 is not lost to rounding inside the computer.
+  const total = [
+    [assignment, weights.assignment],
+    [uts, weights.uts],
+    [uas, weights.uas],
+  ].reduce((sum, [score, weight]) => sum + Math.round(score! * 100) * weight!, 0);
+  return Math.round(total / 100) / 100;
+}
+
+/** The average over every assignment that is due. Work that was never handed in counts as 0. */
+export function assignmentAverage(scores: readonly number[], dueCount: number): number | null {
+  if (dueCount === 0) return null;
+  return Math.round((scores.reduce((sum, score) => sum + score, 0) / dueCount) * 100) / 100;
+}
+
 export const isPassed = (points: number): boolean => points >= PASSING_POINTS;
 export const canImprove = (points: number): boolean => isPassed(points) && points <= BEST_IMPROVABLE_POINTS;
 
@@ -66,4 +89,53 @@ export function previousGpa(attempts: readonly Attempt[], before: string): numbe
     .sort()
     .at(-1);
   return latest ? semesterGpa(attempts, latest) : null;
+}
+
+/** Below this, the student and their advisor see a warning. Nobody is ever expelled automatically. */
+export const LOW_GPA = 2.0;
+export const isLowGpa = (gpa: number | null): boolean => gpa !== null && gpa < LOW_GPA;
+
+/** Every semester with grades, the oldest first, with the IPS and the IPK up to then. */
+export function semesterSummaries(attempts: readonly Attempt[]) {
+  return [...new Set(attempts.map(({ semesterStartsOn }) => semesterStartsOn))].sort().map((startsOn) => {
+    const own = attempts.filter(({ semesterStartsOn }) => semesterStartsOn === startsOn);
+    return {
+      startsOn,
+      sks: own.reduce((sum, { sks }) => sum + sks, 0),
+      passedSks: own.reduce((sum, { sks, points }) => sum + (isPassed(points) ? sks : 0), 0),
+      gpa: weightedAverage(own),
+      cumulativeGpa: cumulativeGpa(attempts.filter(({ semesterStartsOn }) => semesterStartsOn <= startsOn)),
+    };
+  });
+}
+
+/** Courses taken more than once, with every attempt from the first to the last. */
+export function repeatedCourses<T extends Attempt>(attempts: readonly T[]): T[][] {
+  const byCourse = new Map<string, T[]>();
+  for (const attempt of attempts) byCourse.set(attempt.courseId, [...(byCourse.get(attempt.courseId) ?? []), attempt]);
+  return [...byCourse.values()]
+    .filter((own) => own.length > 1)
+    .map((own) => own.toSorted((a, b) => a.semesterStartsOn.localeCompare(b.semesterStartsOn)));
+}
+
+export type Prerequisite = { courseId: string; requiredCourseId: string };
+
+/** Failed courses that are not passed yet, with the courses that cannot be taken until they are. */
+export function blockedCourses(attempts: readonly Attempt[], rules: readonly Prerequisite[]) {
+  const best = bestAttempts(attempts);
+  return [...best.values()]
+    .filter(({ points }) => !isPassed(points))
+    .map(({ courseId }) => {
+      const blocked = new Set<string>();
+      const waiting = [courseId];
+      // A blocked course also blocks what comes after it.
+      for (let required = waiting.pop(); required; required = waiting.pop()) {
+        for (const rule of rules) {
+          if (rule.requiredCourseId !== required || blocked.has(rule.courseId) || best.has(rule.courseId)) continue;
+          blocked.add(rule.courseId);
+          waiting.push(rule.courseId);
+        }
+      }
+      return { courseId, blocks: [...blocked] };
+    });
 }

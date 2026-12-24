@@ -23,6 +23,8 @@ type Person = {
   name: string;
   number: string;
   group: string;
+  /** Only for students: the page with their grades. */
+  studentId?: string;
   hasLogin: boolean;
   extra: string;
   status: string;
@@ -68,11 +70,28 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   const formFields = view === "others" ? null : fields[view];
 
   const columns: Column<Person>[] = [
-    { key: "name", label: t("columns.name"), isTitle: true, cell: (row) => row.name },
+    {
+      key: "name",
+      label: t("columns.name"),
+      isTitle: true,
+      cell: (row) =>
+        row.studentId ? (
+          <Link
+            href={`/admin/users/${row.studentId}`}
+            className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline"
+          >
+            {row.name}
+          </Link>
+        ) : (
+          row.name
+        ),
+    },
     {
       key: "number",
       label: t(view === "students" ? "columns.nim" : view === "lecturers" ? "columns.nidn" : "columns.email"),
-      cell: (row) => <span className="tabular-nums">{row.number}</span>,
+      cell: (row) => (
+        <span className={view === "others" ? undefined : "whitespace-nowrap tabular-nums"}>{row.number}</span>
+      ),
     },
     {
       key: "group",
@@ -180,7 +199,9 @@ async function getPeople(view: (typeof VIEWS)[number], options: Options): Promis
     const students = rows(
       await supabase
         .from("students")
-        .select("nim, study_program_id, advisor_id, entry_year, status, profiles!inner(id, full_name, auth_user_id)")
+        .select(
+          "id, nim, study_program_id, advisor_id, entry_year, status, profiles!inner(id, full_name, auth_user_id)",
+        )
         .order("nim"),
     );
     return students.map((row) => ({
@@ -188,6 +209,7 @@ async function getPeople(view: (typeof VIEWS)[number], options: Options): Promis
       name: row.profiles.full_name,
       number: row.nim,
       group: label(options.programs, row.study_program_id),
+      studentId: row.id,
       hasLogin: row.profiles.auth_user_id !== null,
       extra: label(options.lecturers, row.advisor_id),
       status: t(`studentStatus.${row.status}`),

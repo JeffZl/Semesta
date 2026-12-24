@@ -27,11 +27,14 @@ type Props = {
   marks: readonly Mark[];
   /** Null when attendance was never opened. */
   window: { closedAt: string | null } | null;
+  /** Only for exams: seat numbers by student. */
+  seats: Readonly<Record<string, number>> | null;
   now: string;
 };
 
 /** Everything on the attendance page of one session: the QR code while it is open, and the list. */
-export function AttendancePanel({ role, session, title, subtitle, people, marks: saved, window, now: initial }: Props) {
+export function AttendancePanel(props: Props) {
+  const { role, session, title, subtitle, people, marks: saved, window, seats, now: initial } = props;
   const t = useTranslations("attendance");
   const format = useFormatter();
   const router = useRouter();
@@ -111,6 +114,16 @@ export function AttendancePanel({ role, session, title, subtitle, people, marks:
             rowKey={({ id }) => id}
             columns={[
               { key: "student", label: t("student"), isTitle: true, cell: ({ name }) => name },
+              ...(seats
+                ? [
+                    {
+                      key: "seat",
+                      label: t("seat"),
+                      isNumber: true,
+                      cell: ({ id }: (typeof rows)[number]) => seats[id] ?? null,
+                    },
+                  ]
+                : []),
               {
                 key: "status",
                 label: t("status"),

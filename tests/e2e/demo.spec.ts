@@ -24,6 +24,8 @@ async function replaceData(page: Page, button: string) {
 }
 
 test("only the owner can replace the data, even by copying the owner's request", async ({ browser }) => {
+  // Three times new data, each a few seconds, and the first pages still have to compile.
+  test.slow();
   const ownerContext = await browser.newContext({ storageState: authFile("owner") });
   const owner = await ownerContext.newPage();
   await owner.goto("/admin/demo");
@@ -718,6 +720,162 @@ test("students check in with the QR code on the lecturer's screen, and with no o
     await expect(page.getByRole("heading", { name: "Sisa 3 kali alpa" })).toBeVisible();
   });
   await Promise.all([student, lecturer, admin].map(({ context }) => context.close()));
+});
+
+test("final grades are entered, published, and reopened, and only the right people see them", async ({ browser }) => {
+  test.slow();
+  const open = async (role: "lecturer" | "student" | "admin" | "parent") => {
+    const context = await browser.newContext({ storageState: authFile(role) });
+    return { context, page: await context.newPage() };
+  };
+  const [lecturer, student, admin, parent] = await Promise.all([
+    open("lecturer"),
+    open("student"),
+    open("admin"),
+    open("parent"),
+  ]);
+  const teacher = lecturer.page;
+  await teacher.goto("/lecturer/classes");
+  const link = teacher.locator("main h2 a").first();
+  const course = (await link.textContent())!.trim();
+  const classId = (await link.getAttribute("href"))!.split("/").at(-1)!;
+  const book = `/lecturer/classes/${classId}?tab=grades`;
+
+  await test.step("the weights must total 100%", async () => {
+    await teacher.goto(book);
+    await teacher.getByRole("button", { name: "Ubah bobot" }).click();
+    const dialog = teacher.getByRole("dialog");
+    await dialog.getByLabel("Tugas").fill("40");
+    await expect(dialog.getByText("Jumlah: 110%. Harus 100%.")).toBeVisible();
+    await dialog.getByRole("button", { name: "Simpan bobot" }).click();
+    await expect(dialog.getByText("Jumlah bobot harus 100%.", { exact: true })).toBeVisible();
+    await dialog.getByLabel("UAS").fill("30");
+    await dialog.getByRole("button", { name: "Simpan bobot" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(teacher.getByText("Bobot: tugas 40%, UTS 30%, UAS 30%.")).toBeVisible();
+  });
+
+  const publish = async () => {
+    await teacher.getByRole("button", { name: "Terbitkan nilai akhir" }).click();
+    const dialog = teacher.getByRole("alertdialog");
+    await expect(dialog.getByText("UAS kelas ini belum berlangsung")).toBeVisible();
+    await dialog.getByRole("button", { name: "Terbitkan nilai akhir" }).click();
+    return dialog;
+  };
+
+  await test.step("empty and impossible scores are refused", async () => {
+    const dialog = await publish();
+    await expect(dialog.getByText("Masih ada nilai yang kosong")).toBeVisible();
+    await dialog.getByRole("button", { name: "Batal" }).click();
+    const first = teacher.getByRole("textbox").first();
+    await first.fill("101");
+    await teacher.getByRole("button", { name: "Simpan nilai" }).click();
+    await expect(teacher.getByText("Isi angka dari 0 sampai 100.")).toBeVisible();
+  });
+
+  await test.step("saved scores stay hidden until they are published", async () => {
+    for (const [part, score] of [
+      ["Tugas", "90"],
+      ["UTS", "82,5"],
+      ["UAS", "70"],
+    ] as const) {
+      for (const field of await teacher.getByRole("textbox", { name: new RegExp(`^${part} `) }).all()) {
+        await field.fill(score);
+      }
+    }
+    // 90 x 40% + 82.5 x 30% + 70 x 30%
+    await expect(teacher.getByText("81,75").first()).toBeVisible();
+    await expect(teacher.getByRole("button", { name: "Terbitkan nilai akhir" })).toBeDisabled();
+    await teacher.getByRole("button", { name: "Simpan nilai" }).click();
+    await expect(teacher.getByText("Nilai tersimpan.")).toBeVisible();
+    await student.page.goto(`/student/classes/${classId}?tab=grades`);
+    await expect(student.page.getByText("Nilai akhir muncul di sini")).toBeVisible();
+    await expect(student.page.getByText("81,75")).toHaveCount(0);
+  });
+
+  await test.step("publishing locks the grades and shows them to the student", async () => {
+    const dialog = await publish();
+    await expect(dialog).toBeHidden();
+    await expect(teacher.getByText(/^Nilai terbit .* dan terkunci\.$/)).toBeVisible();
+    await expect(teacher.getByRole("textbox")).toHaveCount(0);
+    await student.page.goto(`/student/classes/${classId}?tab=grades`);
+    await expect(student.page.getByText("A-", { exact: true })).toBeVisible();
+    await student.page.goto("/student/grades");
+    await expect(student.page.getByRole("article").getByRole("cell", { name: course })).toBeVisible();
+    await student.page.goto("/student/notifications");
+    await expect(student.page.getByText(`Nilai akhir ${course} kelas A sudah terbit.`)).toBeVisible();
+    await teacher.goto(`/lecturer/classes/${classId}?tab=analytics`);
+    await expect(teacher.getByRole("table", { name: "Sebaran nilai akhir" })).toBeVisible();
+  });
+
+  await test.step("only an admin reopens them, with a reason", async () => {
+    await admin.page.goto(`/admin/classes/${classId}/learning?tab=grades`);
+    await expect(admin.page.getByRole("textbox")).toHaveCount(0);
+    await admin.page.getByRole("button", { name: "Buka nilai lagi" }).click();
+    const dialog = admin.page.getByRole("alertdialog");
+    await dialog.getByRole("button", { name: "Buka nilai lagi" }).click();
+    await expect(dialog.getByText("Tulis alasan")).toBeVisible();
+    await dialog.getByLabel("Alasan").fill("Satu nilai UTS keliru");
+    await dialog.getByRole("button", { name: "Buka nilai lagi" }).click();
+    await expect(dialog).toBeHidden();
+    await student.page.goto(`/student/classes/${classId}?tab=grades`);
+    await expect(student.page.getByText("Nilai akhir muncul di sini")).toBeVisible();
+    await teacher.goto("/lecturer/notifications");
+    await expect(teacher.getByText("Alasan: Satu nilai UTS keliru")).toBeVisible();
+    await teacher.goto(book);
+    await expect(teacher.getByRole("textbox").first()).toHaveValue("90");
+  });
+
+  await test.step("analytics help the lecturer, and stay hidden from students and parents", async () => {
+    await teacher.goto(`/lecturer/classes/${classId}?tab=analytics`);
+    const send = teacher.getByRole("button", { name: /^Kirim pesan ke / }).first();
+    const name = (await send.getAttribute("aria-label"))!;
+    const sendAgain = async () => {
+      await teacher.getByRole("button", { name }).click();
+      await teacher.getByRole("dialog").getByRole("button", { name: "Kirim pesan" }).click();
+    };
+    await sendAgain();
+    await expect(teacher.getByText("Pesan terkirim")).toBeVisible();
+    await teacher.reload();
+    await sendAgain();
+    await expect(teacher.getByText("Anda sudah mengirim pesan")).toBeVisible();
+
+    const file = `/api/classes/${classId}/analytics`;
+    const csv = await teacher.request.get(file);
+    expect(csv.headers()["content-type"]).toContain("text/csv");
+    expect(await csv.text()).toContain("Nama,NIM,Alpa");
+    for (const { page } of [student, parent]) expect((await page.request.get(file)).status()).toBe(404);
+    await student.page.goto(`/student/classes/${classId}?tab=analytics`);
+    await expect(student.page.getByRole("link", { name: "Analitik" })).toHaveCount(0);
+    await expect(student.page.getByText("Perlu Perhatian")).toHaveCount(0);
+  });
+
+  await test.step("an admin gives out seats for the UAS", async () => {
+    await student.page.goto("/student/exams");
+    const finals = student.page.getByRole("table", { name: "Ujian Akhir Semester (UAS)" });
+    await expect(finals.getByText("Belum dibagikan").first()).toBeVisible();
+    await admin.page.goto("/admin/exams?type=uas");
+    await admin.page.getByRole("button", { name: "Bagikan nomor kursi" }).click();
+    await expect(admin.page.getByText(/^\d+ kursi dibagikan\.$/)).toBeVisible();
+    await admin.page.getByRole("button", { name: "Bagikan nomor kursi" }).click();
+    await expect(admin.page.getByText("Semua mahasiswa sudah punya kursi.")).toBeVisible();
+    await student.page.reload();
+    await expect(finals.getByRole("cell", { name: /^\d+$/ }).first()).toBeVisible();
+    await expect(finals.getByText("Belum dibagikan")).toHaveCount(0);
+    await student.page.goto("/student/notifications");
+    await expect(student.page.getByText("Nomor kursi Anda untuk UAS sudah ada.")).toBeVisible();
+  });
+
+  await test.step("an advisor sees who has a low IPS, and the record behind it", async () => {
+    await teacher.goto("/lecturer/guidance");
+    await expect(teacher.getByRole("heading", { name: "Mahasiswa dengan IPS di bawah 2,00" })).toBeVisible();
+    await teacher.locator("main a[href$='/grades']").first().click();
+    await expect(teacher.getByRole("heading", { level: 1, name: /^Nilai / })).toBeVisible();
+    await expect(teacher.getByRole("heading", { name: "IPS di bawah 2,00" })).toBeVisible();
+    await expect(teacher.getByRole("heading", { name: "Belum lulus" })).toBeVisible();
+    expect(await layoutProblems(teacher)).toEqual([]);
+  });
+  await Promise.all([lecturer, student, admin, parent].map(({ context }) => context.close()));
 });
 
 test.describe("KRS period", () => {

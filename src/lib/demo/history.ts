@@ -1,11 +1,11 @@
-import { gradeFor, semesterGpa, type Attempt } from "@/lib/academic/grades";
+import { DEFAULT_WEIGHTS, finalScore as weigh, gradeFor, semesterGpa, type Attempt } from "@/lib/academic/grades";
 import { sksLimit } from "@/lib/academic/krs";
 
 import { COURSES, type CourseSpec, type ProgramKey } from "./curriculum";
 import type { Random } from "./random";
 
 type Scores = { assignment: number; uts: number; uas: number };
-type Result = { course: CourseSpec; scores: Scores; isFixed: boolean };
+type Result = { course: CourseSpec; scores: Scores; isFixed: boolean; classId: string };
 
 /** Students who entered together. `semester` is the one they are in now, so all earlier ones are finished. */
 export type Cohort = {
@@ -29,6 +29,10 @@ type HistoryInput = {
   lecturerIds: Record<ProgramKey, readonly string[]>;
   /** A student whose story is part of the demo: one failed course, one C, and a free choice of 24 SKS. */
   demoStudent: { id: string; failed: string; improvable: string };
+  /** Failed a course and passed it when a younger year took it, this many semesters later. */
+  retaker: { id: string; code: string; semestersLater: number };
+  /** Had one bad semester: an IPS below 2.00 in the latest one. */
+  strugglingId: string;
 };
 
 const FAILED: Scores = { assignment: 58, uts: 41, uas: 38 };
@@ -36,9 +40,8 @@ const BARELY_PASSED: Scores = { assignment: 64, uts: 55, uas: 56 };
 const FULL_LOAD = 24;
 const DEMO_ABILITY = 82;
 
-const round = (value: number) => Math.round(value * 100) / 100;
 const clamp = (value: number) => Math.round(Math.min(98, Math.max(35, value)));
-const finalScore = ({ assignment, uts, uas }: Scores) => round((assignment * 30 + uts * 30 + uas * 40) / 100);
+const finalScore = (scores: Scores) => weigh(scores, DEFAULT_WEIGHTS)!;
 const raise = (scores: Scores, by: number): Scores => ({
   assignment: Math.min(100, scores.assignment + by),
   uts: Math.min(100, scores.uts + by),
@@ -47,7 +50,8 @@ const raise = (scores: Scores, by: number): Scores => ({
 const sksOf = (courses: readonly CourseSpec[]) => courses.reduce((sum, { sks }) => sum + sks, 0);
 
 /** Classes, enrollments, and published grades of every earlier semester. */
-export function buildHistory({ random, cohorts, semesterBefore, courseId, lecturerIds, demoStudent }: HistoryInput) {
+export function buildHistory(input: HistoryInput) {
+  const { random, cohorts, semesterBefore, courseId, lecturerIds, demoStudent, retaker, strugglingId } = input;
   const classes: {
     id: string;
     course_id: string;
@@ -72,6 +76,9 @@ export function buildHistory({ random, cohorts, semesterBefore, courseId, lectur
     points: number;
   }[] = [];
 
+  const classOf = new Map<string, string>();
+  const classKey = (code: string, semesterId: string) => `${code} ${semesterId}`;
+
   for (const cohort of cohorts) {
     const coursesOf = (semester: number) =>
       COURSES.filter(({ code, semester: planned }) => code.startsWith(cohort.program) && planned === semester);
@@ -87,19 +94,18 @@ export function buildHistory({ random, cohorts, semesterBefore, courseId, lectur
     const failable = finished.slice(-2).flatMap((courses) => courses.filter(({ code }) => !needed.has(code)));
     const failed = new Map(
       people
-        .filter(({ id }) => id !== demoStudent.id)
+        .filter(({ id }) => id !== demoStudent.id && id !== strugglingId)
         .sort((a, b) => a.ability - b.ability)
         .slice(0, cohort.failures)
         .map(({ id }) => [id, random.pick(failable).code]),
     );
 
-    const classOf = new Map<string, string>();
     finished.forEach((courses, index) => {
       const semester = semesterBefore(cohort.semester - 1 - index);
       courses.forEach((course, position) => {
         const team = lecturerIds[cohort.program];
         const id = random.id();
-        classOf.set(course.code, id);
+        classOf.set(classKey(course.code, semester.id), id);
         classes.push({
           id,
           course_id: courseId(course.code),
@@ -107,9 +113,9 @@ export function buildHistory({ random, cohorts, semesterBefore, courseId, lectur
           lecturer_id: team[(position + index) % team.length]!,
           section: "A",
           capacity: 30,
-          weight_assignment: 30,
-          weight_uts: 30,
-          weight_uas: 40,
+          weight_assignment: DEFAULT_WEIGHTS.assignment,
+          weight_uts: DEFAULT_WEIGHTS.uts,
+          weight_uas: DEFAULT_WEIGHTS.uas,
           grades_published_at: semester.gradesPublishedAt,
         });
       });
@@ -117,34 +123,46 @@ export function buildHistory({ random, cohorts, semesterBefore, courseId, lectur
 
     for (const { id: studentId, ability } of people) {
       const isDemo = studentId === demoStudent.id;
-      finished.forEach((courses, index) => {
-        const results = courses.map((course): Result => {
-          const isFailed = course.code === (isDemo ? demoStudent.failed : failed.get(studentId));
-          if (isFailed) return { course, scores: FAILED, isFixed: true };
-          if (isDemo && course.code === demoStudent.improvable) {
-            return { course, scores: BARELY_PASSED, isFixed: true };
+      const isRetaker = studentId === retaker.id;
+      const failedCode = isDemo ? demoStudent.failed : isRetaker ? retaker.code : failed.get(studentId);
+      const retakenIn = (index: number) =>
+        isRetaker ? (finished[index - retaker.semestersLater] ?? []).filter(({ code }) => code === retaker.code) : [];
+
+      finished.forEach((planned, index) => {
+        const semesterId = semesterBefore(cohort.semester - 1 - index).id;
+        const isBad = studentId === strugglingId && index === finished.length - 1;
+        const badCourse = isBad ? planned.find((course) => failable.includes(course) && course.sks === 3) : undefined;
+        const retaken = retakenIn(index);
+        const results = [...planned, ...retaken].map((course): Result => {
+          const classId = classOf.get(classKey(course.code, semesterId));
+          if (!classId) throw new Error(`No class of ${course.code} in this semester`);
+          const isFailed = course === badCourse || (course.code === failedCode && !retaken.includes(course));
+          if (isFailed) return { course, scores: FAILED, isFixed: true, classId };
+          if (isBad || (isDemo && course.code === demoStudent.improvable)) {
+            return { course, scores: BARELY_PASSED, isFixed: true, classId };
           }
           const near = (offset: number, spread: number) => clamp(ability + offset + (random.next() - 0.5) * 2 * spread);
           const scores = { assignment: near(4, 7), uts: near(-2, 11), uas: near(-1, 11) };
           const missing = 55 - finalScore(scores);
-          return { course, scores: missing > 0 ? raise(scores, Math.ceil(missing)) : scores, isFixed: false };
+          return { course, scores: missing > 0 ? raise(scores, Math.ceil(missing)) : scores, isFixed: false, classId };
         });
 
         // The next semester's courses must fit the limit that these results give.
         const next = finished[index + 1];
-        const nextLoad = next ? sksOf(next) : isDemo ? FULL_LOAD : sksOf(current);
-        while (limitAfter(results) < nextLoad) {
+        const nextLoad = next ? sksOf([...next, ...retakenIn(index + 1)]) : isDemo ? FULL_LOAD : sksOf(current);
+        // After a bad semester the student simply takes less.
+        while (!isBad && limitAfter(results) < nextLoad) {
           const lowest = results
             .filter(({ isFixed }) => !isFixed)
             .reduce((low, result) => (finalScore(result.scores) < finalScore(low.scores) ? result : low));
           lowest.scores = raise(lowest.scores, 4);
         }
 
-        for (const { course, scores } of results) {
+        for (const { classId, scores } of results) {
           const enrollmentId = random.id();
           const final = finalScore(scores);
           const { letter, points } = gradeFor(final);
-          enrollments.push({ id: enrollmentId, student_id: studentId, class_id: classOf.get(course.code)! });
+          enrollments.push({ id: enrollmentId, student_id: studentId, class_id: classId });
           grades.push({
             id: random.id(),
             enrollment_id: enrollmentId,

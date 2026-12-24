@@ -1,7 +1,17 @@
 import { describe, expect, it } from "vitest";
 
 import { jakartaDate, weekdayOf } from "@/lib/academic/dates";
-import { cumulativeGpa, passedSks, previousGpa, type Attempt } from "@/lib/academic/grades";
+import {
+  blockedCourses,
+  cumulativeGpa,
+  isLowGpa,
+  isPassed,
+  passedSks,
+  previousGpa,
+  repeatedCourses,
+  semesterSummaries,
+  type Attempt,
+} from "@/lib/academic/grades";
 import { courseStanding, krsProblems, sksLimit, type KrsClass } from "@/lib/academic/krs";
 import { studentSemester, weekNumber } from "@/lib/academic/semester";
 
@@ -59,7 +69,7 @@ const attemptsOf = (data: DemoData) => {
   const attempts = new Map<string, Attempt[]>(data.students.map((row) => [row.id, []]));
   for (const { id, student_id, class_id } of data.enrollments) {
     const grade = grades.get(id);
-    if (!grade) continue;
+    if (!grade || grade.points === null) continue;
     const { course_id, semester_id } = classes.get(class_id)!;
     attempts.get(student_id)!.push({
       courseId: course_id,
@@ -194,7 +204,9 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
     const past = data.classes.filter((row) => row.semester_id !== active.id);
     expect(past.every((row) => row.grades_published_at! < now)).toBe(true);
     expect(currentClasses(data).every((row) => row.grades_published_at === null)).toBe(true);
-    expect(data.grades).toHaveLength(data.enrollments.length - currentEnrollments(data).length);
+    expect(data.grades.filter(({ final_score }) => final_score !== null)).toHaveLength(
+      data.enrollments.length - currentEnrollments(data).length,
+    );
 
     const year = Number(active.academic_year.slice(0, 4));
     for (const student of data.students) {
@@ -228,6 +240,23 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
     expect(cumulativeGpa(attempts)).toBeGreaterThanOrEqual(2);
     const thesis = [...krsClassesOf(data).values()].find(({ isThesis }) => isThesis)!;
     expect(krsProblems(thesis, { attempts, chosen: [], limit: 24 })).toEqual([]);
+  });
+
+  it("shows the final-year student a course that was failed and passed later", () => {
+    const attempts = attemptsOf(data).get(studentOf(data, accounts.finalStudent).id)!;
+    const [repeated, ...others] = repeatedCourses(attempts);
+    expect(others).toEqual([]);
+    expect(repeated!.map(({ points }) => isPassed(points))).toEqual([false, true]);
+    expect(blockedCourses(attempts, [])).toEqual([]);
+  });
+
+  it("has an advisee of the demo lecturer with a low IPS, and only one", () => {
+    const lecturer = data.lecturers.find((row) => row.profile_id === accounts.lecturer)!;
+    const attempts = attemptsOf(data);
+    const low = data.students.filter(
+      (row) => row.advisor_id === lecturer.id && isLowGpa(semesterSummaries(attempts.get(row.id)!).at(-1)?.gpa ?? null),
+    );
+    expect(low).toHaveLength(1);
   });
 
   it("has no KRS that breaks a rule", () => {
@@ -514,8 +543,51 @@ describe("past grades", () => {
 
   it("match their scores", () => {
     for (const row of data.grades) {
-      const expected = row.assignment_score * 0.3 + row.uts_score * 0.3 + row.uas_score * 0.4;
+      const expected = row.assignment_score! * 0.3 + row.uts_score * 0.3 + row.uas_score! * 0.4;
       expect(row.final_score).toBeCloseTo(expected, 1);
     }
+  });
+});
+
+describe("exams", () => {
+  const data = Object.fromEntries(PERIODS.map((period) => [period, build(MOMENTS["a weekday"], period)])) as Record<
+    Period,
+    DemoData
+  >;
+  const seatsFor = (period: Period, type: "uts" | "uas") => {
+    const ids = new Set(data[period].class_sessions.filter((row) => row.type === type).map(({ id }) => id));
+    return data[period].exam_seats.filter(({ session_id }) => ids.has(session_id));
+  };
+
+  it("give every student in the class a seat of their own", () => {
+    for (const [period, type] of [
+      ["normal", "uts"],
+      ["uts", "uts"],
+      ["uas", "uas"],
+    ] as const) {
+      const seats = seatsFor(period, type);
+      const classOf = new Map(data[period].class_sessions.map((row) => [row.id, row.class_id]));
+      const expected = currentEnrollments(data[period]).filter(({ class_id }) =>
+        data[period].class_sessions.some((row) => row.class_id === class_id),
+      );
+      expect(new Set(seats.map((row) => `${classOf.get(row.session_id)} ${row.student_id}`)).size).toBe(
+        expected.length,
+      );
+      expect(new Set(seats.map((row) => `${row.session_id} ${row.seat_number}`)).size).toBe(seats.length);
+    }
+    expect(seatsFor("normal", "uas")).toEqual([]);
+    expect(data.krs.exam_seats).toEqual([]);
+  });
+
+  it("have UTS scores near the end of the semester, and no final grade yet", () => {
+    const open = (period: Period) => {
+      const ids = new Set(currentEnrollments(data[period]).map(({ id }) => id));
+      return data[period].grades.filter(({ enrollment_id }) => ids.has(enrollment_id));
+    };
+    for (const period of ["normal", "krs", "uts"] as const) expect(open(period)).toEqual([]);
+    expect(open("uas").length).toBeGreaterThan(100);
+    expect(open("uas").every((row) => row.uts_score !== null && row.uas_score === null && row.points === null)).toBe(
+      true,
+    );
   });
 });

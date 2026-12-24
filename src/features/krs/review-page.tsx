@@ -19,6 +19,7 @@ type Props = { studentId: string; role: "lecturer" | "admin"; listPath: string }
 /** One student's KRS with the record behind it. Only the advisor can decide; admins look. */
 export async function ReviewPage({ studentId, role, listPath }: Props) {
   const t = await getTranslations("krs.review");
+  const grades = await getTranslations("grades");
   const format = await getFormatter();
   const data = await getStudentKrs(studentId);
   if (!data) notFound();
@@ -55,6 +56,11 @@ export async function ReviewPage({ studentId, role, listPath }: Props) {
             </div>
           ))}
         </dl>
+        <Button asChild variant="outline" className="self-start">
+          <Link href={role === "admin" ? `/admin/users/${student.id}` : `/lecturer/guidance/${student.id}/grades`}>
+            {grades("open")}
+          </Link>
+        </Button>
       </section>
 
       <section className="flex flex-col gap-4">

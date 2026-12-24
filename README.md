@@ -11,15 +11,20 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 - **QR attendance:** the lecturer shows a code that changes every 10 seconds, students scan it, and names appear on the lecturer's screen within seconds.
 - **Course registration (KRS):** checks the credit limit, prerequisites, schedule clashes, and seats, and says exactly why a class cannot be taken. Two students can never get the same last seat.
 - **Classes:** materials, assignments, scores, announcements, and online meeting links, visible only to the people in the class.
+- **Final grades and transcripts:** the lecturer sets the weights, enters scores, and publishes. Publishing locks the grades. Students get a semester report (KHS) and a transcript on screen and as a PDF, with every attempt at a repeated course.
+- **Class analytics:** which students need help and why, attendance by session, and which assignment was hard. The rules are plain and always show their reason.
+- **Exams:** date, room, and seat number, and a clear reason when a student has missed too many classes to sit the final exam.
 - **Leave requests:** a student uploads a letter, and the lecturer approves or rejects it with a note.
 - **Schedule and academic calendar:** day and week views, moved and cancelled sessions with the reason, and a PDF of the calendar.
 - **Demo data:** generated relative to today, so there is always a class to try. It is rebuilt every night.
 
-Final grades, exams, thesis, payments, parent pages, and events are still being built.
+Thesis, payments, parent pages, and events are still being built.
 
 | Today, for a student | Scan result | Attendance of a class |
 | --- | --- | --- |
 | ![Student home page with today's classes](docs/screenshots/student-today.png) | ![Full-screen confirmation after a scan](docs/screenshots/scan-result.png) | ![Session strip and absences left](docs/screenshots/attendance-student.png) |
+
+![Class analytics: students who need attention with the exact reason, and attendance by session](docs/screenshots/class-analytics.png)
 
 ## Try QR attendance with one device
 

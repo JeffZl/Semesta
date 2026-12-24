@@ -8,6 +8,8 @@ export type Column<Row> = {
   isTitle?: boolean;
   /** Less important, so tablets leave it out. Phones and desktops show it. */
   isExtra?: boolean;
+  /** Only a detail, so just desktops show it. */
+  isDetail?: boolean;
   /** Buttons. The label is only for screen readers. */
   isAction?: boolean;
   isNumber?: boolean;
@@ -38,6 +40,7 @@ export function DataTable<Row>({ label, columns, rows, rowKey }: Props<Row>) {
                 className={cn(
                   "px-3 py-3 text-sm font-medium text-muted-foreground",
                   column.isExtra && "md:max-lg:hidden",
+                  column.isDetail && "max-lg:hidden",
                   column.isNumber && "text-right",
                 )}
               >
@@ -56,8 +59,10 @@ export function DataTable<Row>({ label, columns, rows, rowKey }: Props<Row>) {
                   className={cn(
                     "min-w-0 [overflow-wrap:anywhere] md:px-3 md:py-2",
                     column.isTitle && "font-medium",
+                    column.isDetail && "hidden lg:table-cell",
                     !column.isTitle &&
                       !column.isAction &&
+                      !column.isDetail &&
                       "max-md:flex max-md:justify-between max-md:gap-4 max-md:text-right",
                     column.isExtra && "md:max-lg:hidden",
                     column.isNumber && "whitespace-nowrap tabular-nums md:text-right",

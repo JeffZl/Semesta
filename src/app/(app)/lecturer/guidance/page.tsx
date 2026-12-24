@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { navMetadata } from "@/features/admin/page-parts";
 import { KrsTable } from "@/features/krs/krs-table";
 import { getAdvisees } from "@/features/krs/queries";
+import { LowGpaAdvisees } from "@/features/records/low-gpa";
 import { requireRole } from "@/lib/auth/session";
 
 export const generateMetadata = navMetadata("guidance");
@@ -18,6 +19,7 @@ export default async function Page() {
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-xl font-bold">{t("title")}</h1>
+      <LowGpaAdvisees advisees={advisees} />
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold">{t("advisees")}</h2>
         {rows.length > 0 ? (
