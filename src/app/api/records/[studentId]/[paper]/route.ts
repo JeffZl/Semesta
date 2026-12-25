@@ -1,3 +1,4 @@
+import { isKhsWaiting } from "@/features/evaluations/queries";
 import { getRecord } from "@/features/records/queries";
 import { renderRecordPdf } from "@/features/records/record-pdf";
 import { paperText } from "@/features/records/text";
@@ -12,7 +13,8 @@ const refuse = (code: string, status: number) => Response.json({ code }, { statu
 
 /** A KHS, transcript, or Status Kuliah as a PDF, in the visitor's language. The database decides who may see the student. */
 export async function GET(request: Request, { params }: { params: Params }) {
-  if (!(await getProfile())) return refuse("not_allowed", 401);
+  const profile = await getProfile();
+  if (!profile) return refuse("not_allowed", 401);
   const { studentId, paper } = await params;
   if (paper === "status") {
     const history = await getStatusHistory(studentId);
@@ -25,6 +27,11 @@ export async function GET(request: Request, { params }: { params: Params }) {
   const wanted = new URL(request.url).searchParams.get("semester");
   const semester = record?.semesters.find(({ id }) => id === wanted);
   if (!record || record.results.length === 0 || (paper === "khs" && !semester)) return refuse("not_found", 404);
+
+  // The same rule as on the page: a student first evaluates the classes of that semester.
+  if (paper === "khs" && profile.role === "student" && (await isKhsWaiting(semester!.id))) {
+    return refuse("evaluation_needed", 403);
+  }
 
   const pdf = await renderRecordPdf(await paperText(paper, record, semester));
   return pdfResponse(pdf, `semesta-${paper}-${record.student.nim}.pdf`);

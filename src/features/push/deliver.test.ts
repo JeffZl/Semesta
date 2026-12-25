@@ -35,8 +35,10 @@ beforeEach(() => {
 it("writes every message in the language of the browser, with the time in Jakarta", async () => {
   rpc.mockResolvedValue({ data: ["id", "en", "zh"].map((locale) => row(locale)), error: null });
   await deliverPush();
-  const messages = send.mock.calls.map(([, payload]) => JSON.parse(payload as string));
-  expect(messages.map(({ lang }) => lang)).toEqual(["id", "en", "zh-Hans"]);
+  // They are sent together, so the order depends on which texts load first.
+  const sent = send.mock.calls.map(([, payload]) => JSON.parse(payload as string));
+  expect(sent).toHaveLength(3);
+  const messages = ["id", "en", "zh-Hans"].map((wanted) => sent.find(({ lang }) => lang === wanted));
   expect(messages[0].body).toMatch(/^Acara Seminar Uji berubah: Rabu, 4 Maret.*13[.:]00, di Aula\.$/);
   expect(messages[1].body).toMatch(/^The event Seminar Uji has changed: Wednesday.*March.*13:00, at Aula\.$/);
   expect(messages[2].body).toMatch(/^活动“Seminar Uji”有变更：.*13:00，地点：Aula。$/);
@@ -45,9 +47,10 @@ it("writes every message in the language of the browser, with the time in Jakart
 
 it("forgets a browser that is gone, and keeps one that only failed", async () => {
   rpc.mockResolvedValue({ data: [row("id"), row("en")], error: null });
-  send
-    .mockRejectedValueOnce(new WebPushError("gone", 410, {}, "", "https://fcm.googleapis.com/fcm/send/abc"))
-    .mockRejectedValueOnce(new WebPushError("busy", 503, {}, "", "https://fcm.googleapis.com/fcm/send/abc"));
+  send.mockImplementation(async (_browser, payload: string) => {
+    const [message, status] = JSON.parse(payload).lang === "id" ? (["gone", 410] as const) : (["busy", 503] as const);
+    throw new WebPushError(message, status, {}, "", "https://fcm.googleapis.com/fcm/send/abc");
+  });
   await deliverPush();
   expect(remove.mock.calls).toEqual([["id", "browser-id"]]);
 });

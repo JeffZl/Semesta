@@ -64,6 +64,20 @@ export async function lecturerNames(ids: readonly string[]): Promise<Map<string,
 
 export const getSchedule = (from: Date, to: Date) => readSessions({ from, to });
 
+/** Whether someone takes or teaches anything this semester. Row Level Security leaves out everyone else's. */
+export async function hasOwnSessions(): Promise<boolean> {
+  const semester = await getActiveSemester();
+  if (!semester) return false;
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("class_sessions")
+    .select("id, classes!inner(semester_id)")
+    .eq("classes.semester_id", semester.id)
+    .limit(1);
+  if (error) throw new Error(`Could not read sessions: ${error.code}`);
+  return data.length > 0;
+}
+
 /** The same entries with the student's own attendance. */
 export async function withOwnStatus(entries: ScheduleEntry[]): Promise<ScheduleEntry[]> {
   const started = entries.filter((entry) => entry.attendance !== "none").map(({ id }) => id);

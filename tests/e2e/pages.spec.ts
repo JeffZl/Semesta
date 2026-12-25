@@ -38,6 +38,7 @@ const PAGES = {
     "/lecturer/guidance",
     "/lecturer/classes",
     "/lecturer/leave",
+    "/lecturer/evaluations",
     "/lecturer/events",
     "/lecturer/events/scan",
     "/lecturer/profile",
@@ -76,6 +77,9 @@ const PAGES = {
     "/admin/announcements",
     "/admin/events",
     "/admin/events?view=past",
+    "/admin/evaluations",
+    "/admin/history",
+    "/admin/history?view=attendance",
   ],
 } as const;
 
@@ -319,6 +323,47 @@ test.describe("academic calendar", () => {
   });
 });
 
+for (const role of ["student", "lecturer", "parent"] as const) {
+  test.describe(`the calendar file of a ${role}`, () => {
+    test.use({ storageState: authFile(role) });
+
+    test("has this semester's sessions, without any meeting link", async ({ page }) => {
+      await page.goto(`/${role}/schedule`);
+      const href = (await page.getByRole("link", { name: "Unduh kalender" }).getAttribute("href"))!;
+      const response = await page.request.get(href);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toContain("text/calendar");
+      expect(response.headers()["cache-control"]).toContain("no-store");
+      const file = (await response.text()).replaceAll("\r\n ", "");
+      expect(file.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
+      expect(file.match(/^BEGIN:VEVENT/gm)!.length).toBeGreaterThanOrEqual(16);
+      // The generator uses these for its online classes.
+      expect(file).not.toContain("meet.example.com");
+      expect(file).toContain(`/${role}/schedule`);
+    });
+  });
+}
+
+test("the calendar files and the search need a login", async ({ request }) => {
+  for (const path of ["/api/schedule", "/api/search?q=basis"]) {
+    expect((await request.get(path)).status(), path).toBe(401);
+  }
+});
+
+test.describe("an evaluation of a student", () => {
+  test.use({ storageState: authFile("student") });
+
+  test("fits in every language", async ({ page }) => {
+    for (const locale of LOCALES) {
+      await chooseLanguage(page, locale);
+      await page.goto("/student/grades");
+      await page.locator("main button[aria-haspopup=dialog]").first().click();
+      await expect(page.getByRole("dialog").getByRole("group")).toHaveCount(5);
+      expect(await layoutProblems(page), locale).toEqual([]);
+    }
+  });
+});
+
 test("the calendar PDF needs a login", async ({ request }) => {
   const response = await request.get("/api/calendar/00000000-0000-4000-a000-000000000000");
   expect(response.status()).toBe(401);
@@ -328,7 +373,10 @@ test.describe("results of a student", () => {
   test.use({ storageState: authFile("student") });
 
   test("download as PDF, only for people who may see them", async ({ page, browser, playwright, baseURL }) => {
+    // The newest KHS waits for an evaluation. The one before it is open.
     await page.goto("/student/grades");
+    const semesters = page.getByRole("combobox", { name: "Pilih semester" }).locator("option");
+    await page.goto(`/student/grades?semester=${await semesters.nth(1).getAttribute("value")}`);
     const khs = (await page.getByRole("link", { name: "Unduh PDF" }).getAttribute("href"))!;
     await page.goto("/student/grades?view=transcript");
     const transcript = (await page.getByRole("link", { name: "Unduh PDF" }).getAttribute("href"))!;

@@ -20,7 +20,10 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 - **Payments, simulated:** bills for registration and credits, a dummy virtual account number with a 24-hour countdown, and a receipt as a PDF. No money moves. Pressing pay twice, or from two devices at once, creates one payment. Registration must be paid before a KRS can be submitted.
 - **Parents:** follow the schedule, attendance, published grades, and bills of their children, and can pay a bill. Submitted files, feedback, leave reasons, and meeting links never reach them.
 - **Leave requests:** a student uploads a letter, and the lecturer approves or rejects it with a note.
-- **Schedule and academic calendar:** day and week views, moved and cancelled sessions with the reason, and a PDF of the calendar.
+- **Schedule and academic calendar:** day and week views, moved and cancelled sessions with the reason, a PDF of the calendar, and the semester's sessions as a file for any calendar app.
+- **Search:** Ctrl K (or Command K) finds classes, people, and pages. Everyone finds only what they may open.
+- **Course evaluation:** five anonymous questions that a student answers before the semester report opens. Lecturers see averages only, after grades are published and with at least five answers.
+- **Change history:** every corrected attendance and every grade that was reopened or changed, with who did it and why.
 - **Events:** seminars, workshops, and student club activities with a poster and a limited number of places. Two people can never get the same last place. Check-in uses the same rotating QR code as a class, and everyone who came gets a certificate with a code that anyone can check at `/verify`.
 - **Installable app:** works from the home screen, with push messages in the language of each device. They stop when someone logs out.
 - **Demo data:** generated relative to today, so there is always a class to try. It is rebuilt every night.
@@ -32,6 +35,8 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 ![Class analytics: students who need attention with the exact reason, and attendance by session](docs/screenshots/class-analytics.png)
 
 ![Events with their posters, places left, and registration status](docs/screenshots/events.png)
+
+![Course evaluation: average answers of students for each class of the lecturer](docs/screenshots/evaluations.png)
 
 ![Thesis: the next step, the logged meetings, and the timeline to the grade](docs/screenshots/thesis.png)
 
@@ -91,6 +96,7 @@ flowchart LR
 - **Polling instead of a live socket.** Session cookies are hidden from page scripts, so the browser never holds a database login. The lecturer's screen asks the server every 2 seconds while it is visible.
 - **Nothing private stays on the device.** The service worker stores one page, "No connection", which is the same for everyone. Schedules, grades, and bills always come from the server, so the next person on a shared computer finds nothing.
 - **Push messages.** The database hands out each notification once, and the server sends it after the page has answered. It sends only to the push services of the known browsers. Every login and logout removes the browser's subscription.
+- **Anonymous means anonymous.** Who has evaluated a class and what was answered are two tables with nothing in common except the class. The answers have no student and no time, and no signed-in account can read either table, not even an admin.
 - **Private files.** Uploads go straight to storage through signed addresses. The server checks each file's size and first bytes before anything can use it, and links last 60 seconds.
 - **Demo generator.** `buildDemoData({ now, period, seed })` is a pure function. The result replaces the old data in one transaction.
 

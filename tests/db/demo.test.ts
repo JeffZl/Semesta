@@ -78,6 +78,9 @@ describe("replace_demo_data", () => {
         "exam_seats",
         "announcements",
         "notifications",
+        "evaluation_receipts",
+        "evaluation_responses",
+        "audit_logs",
       ] as const;
       const saved = await Promise.all(tables.map(async (table) => [table, await count(table)]));
       expect(saved).toEqual(tables.map((table) => [table, data[table].length]));

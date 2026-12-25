@@ -9,10 +9,12 @@ import {
   FileText,
   FlaskConical,
   GraduationCap,
+  History,
   House,
   Landmark,
   LayoutList,
   Library,
+  ListChecks,
   Mail,
   Megaphone,
   Menu,
@@ -55,6 +57,8 @@ export const ITEMS = {
   courses: { path: "courses", icon: Library },
   users: { path: "users", icon: Users },
   graduation: { path: "graduation", icon: GraduationCap },
+  evaluations: { path: "evaluations", icon: ListChecks },
+  history: { path: "history", icon: History },
   parents: { path: "parents", icon: UsersRound },
   announcements: { path: "announcements", icon: Megaphone },
   demo: { path: "demo", icon: FlaskConical },
@@ -86,7 +90,7 @@ export const NAVIGATION: Record<Role, RoleNavigation> = {
   lecturer: {
     groups: [
       ["study", ["today", "schedule", "classes", "leave"]],
-      ["academic", ["guidance", "thesis", "calendar"]],
+      ["academic", ["guidance", "thesis", "evaluations", "calendar"]],
       ["campus", ["events"]],
     ],
     account: ["notifications", "profile"],
@@ -104,7 +108,10 @@ export const NAVIGATION: Record<Role, RoleNavigation> = {
   admin: {
     groups: [
       ["study", ["summary", "classes", "courses", "exams"]],
-      ["academic", ["semesters", "faculties", "krs", "thesis", "graduation", "status", "calendar"]],
+      [
+        "academic",
+        ["semesters", "faculties", "krs", "thesis", "graduation", "status", "evaluations", "history", "calendar"],
+      ],
       ["finance", ["payments"]],
       ["campus", ["users", "parents", "announcements", "events", "demo"]],
     ],

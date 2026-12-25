@@ -6,6 +6,8 @@ import { DataTable } from "@/components/data-table";
 import { LinkSelect } from "@/components/link-select";
 import { TabLinks } from "@/components/tab-links";
 import { Button } from "@/components/ui/button";
+import { OpenEvaluations } from "@/features/evaluations/open-evaluations";
+import { isKhsWaiting } from "@/features/evaluations/queries";
 import { GraduationProgress } from "@/features/graduation/progress";
 import { BackLink } from "@/features/learning/class-frame";
 import { localized } from "@/i18n/localized";
@@ -42,6 +44,8 @@ export async function RecordPage({ studentId, path, backHref, picker, searchPara
   const locale = await getLocale();
   const isOwn = !backHref && !picker;
   const pending = isOwn ? await getPendingCourses(studentId) : [];
+  // Only the student is held back. Parents, advisors, and admins cannot answer, so they read the KHS as always.
+  const isWaiting = isOwn && view === "khs" && semester !== undefined && (await isKhsWaiting(semester.id));
   const list = new Intl.ListFormat(locale);
   const semesterName = ({ term, year }: StudentRecord["semesters"][number]) =>
     names("name", { term: names(`terms.${term}`), year });
@@ -51,6 +55,7 @@ export async function RecordPage({ studentId, path, backHref, picker, searchPara
       {backHref ? <BackLink href={backHref}>{t("back")}</BackLink> : null}
       {picker}
       <h1 className="text-xl font-bold">{backHref ? t("ofStudent", { name: record.student.name }) : t("title")}</h1>
+      {isOwn ? <OpenEvaluations /> : null}
       <LowGpaNote record={record} isOwn={isOwn} />
       {pending.length > 0 ? (
         <p className="max-w-[70ch] text-muted-foreground">
@@ -82,18 +87,24 @@ export async function RecordPage({ studentId, path, backHref, picker, searchPara
                     }))}
                   />
                 ) : null}
-                <Button asChild variant="outline" className="self-start md:self-auto">
-                  <a
-                    href={`/api/records/${studentId}/${view}${view === "khs" ? `?semester=${semester.id}` : ""}`}
-                    download
-                  >
-                    <Download aria-hidden />
-                    {t("download")}
-                  </a>
-                </Button>
+                {isWaiting ? null : (
+                  <Button asChild variant="outline" className="self-start md:self-auto">
+                    <a
+                      href={`/api/records/${studentId}/${view}${view === "khs" ? `?semester=${semester.id}` : ""}`}
+                      download
+                    >
+                      <Download aria-hidden />
+                      {t("download")}
+                    </a>
+                  </Button>
+                )}
               </div>
               {view === "transcript" ? <p className="max-w-[70ch] text-muted-foreground">{t("best")}</p> : null}
-              <Paper text={await paperText(view, record, semester)} />
+              {isWaiting ? (
+                <p className="max-w-[70ch] rounded-md border bg-surface p-4">{t("evaluateFirst")}</p>
+              ) : (
+                <Paper text={await paperText(view, record, semester)} />
+              )}
             </>
           )}
           <Failed record={record} />

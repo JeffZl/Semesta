@@ -239,6 +239,14 @@
         "label": "Demo",
         "short": "Demo"
       },
+      "evaluations": {
+        "label": "Evaluations",
+        "short": "Feedback"
+      },
+      "history": {
+        "label": "Change history",
+        "short": "History"
+      },
       "more": {
         "label": "More",
         "short": "More"
@@ -528,6 +536,14 @@
       "push_failed": "The test could not be sent. Turn notifications off, then on again.",
       "not_allowed": "Turn on notifications on this device again.",
       "unavailable": "Not saved yet. Check your connection, then try again."
+    },
+    "evaluations": {
+      "evaluation_incomplete": "Answer all five questions, then send again.",
+      "evaluation_answered": "You already sent the evaluation of this class. Reload the page.",
+      "evaluation_closed": "The evaluation of this class has closed.",
+      "demo_row_protected": "Demo accounts cannot change this data.",
+      "not_allowed": "You are not enrolled in this class.",
+      "unavailable": "The evaluation was not sent. Check your connection and try again."
     }
   },
   "notReady": {
@@ -651,7 +667,15 @@
       "movedDone": "The new time is saved and students have been notified.",
       "cancelledDone": "The session is cancelled and students have been notified."
     },
-    "openClass": "Open class"
+    "openClass": "Open class",
+    "file": {
+      "title": "Save to your calendar",
+      "hint": "Has every session of this semester. Download it again if the schedule changes.",
+      "download": "Download calendar",
+      "name": "Semesta schedule",
+      "exam": "{exam} {course}",
+      "cancelled": "Cancelled: {title}"
+    }
   },
   "semester": {
     "name": "{term} semester {year}",
@@ -1447,7 +1471,8 @@
       "weight": "Weight",
       "score": "Score"
     },
-    "inProgress": "In progress"
+    "inProgress": "In progress",
+    "evaluateFirst": "This KHS (semester report) opens once you have evaluated all of its classes. Fill in the evaluations at the top of this page."
   },
   "exams": {
     "title": "Exams",
@@ -2193,5 +2218,93 @@
       "body": "Semesta needs the internet to show current data. Check your connection, then try again.",
       "retry": "Try again"
     }
+  },
+  "evaluations": {
+    "openTitle": "Course evaluation",
+    "anonymous": "Your answers are anonymous. Lecturers only see averages, after grades are published and only when at least 5 students answered.",
+    "callout": "{count, plural, one {# class is} other {# classes are}} waiting for your evaluation. Your KHS (semester report) opens once all are done.",
+    "fill": "Evaluate",
+    "fillOne": "Evaluate {course}",
+    "send": "Send evaluation",
+    "scaleHint": "Choose from 1, strongly disagree, to 5, strongly agree. You cannot change the answers after sending them.",
+    "scale": {
+      "1": "{value}, strongly disagree",
+      "5": "{value}, strongly agree"
+    },
+    "questions": {
+      "preparation": "The lecturer knew the subject and came prepared.",
+      "clarity": "The explanations were easy to follow.",
+      "punctuality": "Classes started and ended on time.",
+      "fairness": "Grading was fair and matched what was explained at the start.",
+      "support": "The lecturer answered questions and gave helpful feedback."
+    },
+    "intro": "Average answers of students on a scale of 1 to {highest}. Individual answers are never shown.",
+    "semester": "Choose a semester",
+    "answers": "Answers",
+    "answersCount": "{responses} of {students}",
+    "average": "Average",
+    "answered": "{responses} of {students} students answered.",
+    "hidden": {
+      "waiting_for_grades": "Averages appear once the final grades of this class are published.",
+      "too_few": "Averages appear once at least {minimum} students have answered, so nobody's answer can be guessed."
+    },
+    "short": {
+      "waiting_for_grades": "Waiting for grades",
+      "too_few": "Not enough yet"
+    },
+    "empty": "No evaluations yet. Students can fill them in after the last lecture.",
+    "back": "Back to evaluations"
+  },
+  "search": {
+    "open": "Search",
+    "close": "Close",
+    "shortcut": {
+      "mac": "⌘ K",
+      "other": "Ctrl K"
+    },
+    "placeholder": "Classes, people, or pages",
+    "placeholderPages": "Name of a page",
+    "results": "Search results",
+    "groups": {
+      "classes": "Classes",
+      "people": "People",
+      "pages": "Pages"
+    },
+    "searching": "Searching…",
+    "failed": "The search failed. Check your connection, then type again.",
+    "empty": "Nothing matches “{query}”. Try another word.",
+    "student": "Student, NIM (student number) {nim}",
+    "advisee": "Advisee, NIM (student number) {nim}",
+    "lecturer": "Lecturer, NIDN (lecturer number) {nidn}"
+  },
+  "history": {
+    "intro": "Corrected attendance, and final grades that were published, reopened, or changed afterwards.",
+    "pick": "Choose a kind of change",
+    "kinds": {
+      "all": "All",
+      "attendance": "Attendance",
+      "grades": "Grades"
+    },
+    "found": "{count, plural, one {{shown} change} other {{shown} changes}}",
+    "empty": "No changes yet. Corrections to attendance and grades are listed here.",
+    "columns": {
+      "change": "Change",
+      "student": "Student",
+      "actor": "By",
+      "time": "Time"
+    },
+    "actions": {
+      "attendance_corrected": "Attendance corrected",
+      "grade_changed": "Grade changed",
+      "grades_published": "Grades published",
+      "grades_reopened": "Grades reopened",
+      "thesis_graded": "Thesis grade published"
+    },
+    "fromTo": "From {before} to {after}",
+    "partFromTo": "{part}: from {before} to {after}",
+    "unrecorded": "not recorded",
+    "blank": "empty",
+    "reason": "Reason: {reason}",
+    "everyone": "Everyone in the class"
   }
 }

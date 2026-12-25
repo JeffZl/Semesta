@@ -33,6 +33,21 @@ async function payBill(page: Page, bank: "Bank Demo A" | "Bank Demo B") {
   await expect(page.getByRole("heading", { name: "Kuitansi Pembayaran" })).toBeVisible();
 }
 
+/** On the grades page of a student: the first class that waits. Returns its name. */
+async function evaluateNext(page: Page): Promise<string> {
+  const open = page.getByRole("button", { name: /^Isi evaluasi / }).first();
+  const course = (await open.getAttribute("aria-label"))!.replace("Isi evaluasi ", "");
+  await open.click();
+  const dialog = page.getByRole("dialog");
+  for (const question of await dialog.getByRole("group").all()) {
+    await question.getByRole("radio", { name: "4", exact: true }).check();
+  }
+  await dialog.getByRole("button", { name: "Kirim evaluasi" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("button", { name: `Isi evaluasi ${course}` })).toHaveCount(0);
+  return course;
+}
+
 test("only the owner can replace the data, even by copying the owner's request", async ({ browser }) => {
   // Three times new data, each a few seconds, and the first pages still have to compile.
   test.slow();
@@ -935,6 +950,64 @@ test("an event fills up, people check in, and a certificate can be checked by an
   await visitor.close();
 });
 
+test("a KHS opens after the evaluation, and the lecturer reads only averages", async ({ browser }) => {
+  test.slow();
+  const open = async (role: "student" | "lecturer" | "admin" | "parent") => {
+    const context = await browser.newContext({ storageState: authFile(role) });
+    return { context, page: await context.newPage() };
+  };
+  const [student, lecturer, admin, parent] = await Promise.all([
+    open("student"),
+    open("lecturer"),
+    open("admin"),
+    open("parent"),
+  ]);
+  const { page } = student;
+  await page.goto("/student");
+  await expect(page.getByText(/^1 kelas menunggu evaluasi Anda/)).toBeVisible();
+  await page.getByRole("link", { name: "Isi evaluasi" }).click();
+  await expect(page.getByText(/^KHS semester ini terbuka setelah/)).toBeVisible();
+  await expect(page.getByRole("article")).toHaveCount(0);
+
+  // Asking for the file directly does not go around the rule. A parent is never held back.
+  const semester = await page.getByRole("combobox", { name: "Pilih semester" }).inputValue();
+  await page.goto("/student/grades?view=transcript");
+  const transcript = (await page.getByRole("link", { name: "Unduh PDF" }).getAttribute("href"))!;
+  const khs = `${transcript.replace("/transcript", "/khs")}?semester=${semester}`;
+  const refused = await page.request.get(khs);
+  expect(refused.status()).toBe(403);
+  expect(await refused.json()).toEqual({ code: "evaluation_needed" });
+  expect((await parent.page.request.get(khs)).status()).toBe(200);
+
+  await lecturer.page.goto("/lecturer/evaluations");
+  const answered = lecturer.page.getByText(/^\d+ dari \d+ mahasiswa menjawab\.$/);
+  const before = (await answered.allTextContents()).reduce((sum, text) => sum + parseInt(text), 0);
+
+  await page.goto("/student/grades");
+  await page.getByRole("button", { name: /^Isi evaluasi / }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Kirim evaluasi" }).click();
+  await expect(dialog.getByText("Jawab kelima pertanyaan")).toBeVisible();
+  await dialog.getByRole("button", { name: "Tutup" }).click();
+  await evaluateNext(page);
+  await expect(page.getByRole("article")).toBeVisible();
+  expect((await page.request.get(khs)).status()).toBe(200);
+  await page.goto("/student");
+  await expect(page.getByText(/menunggu evaluasi Anda/)).toHaveCount(0);
+
+  await lecturer.page.reload();
+  await expect(answered.first()).toBeVisible();
+  const after = (await answered.allTextContents()).reduce((sum, text) => sum + parseInt(text), 0);
+  expect(after).toBe(before + 1);
+  await expect(lecturer.page.getByText("Raka")).toHaveCount(0);
+
+  await admin.page.goto("/admin/evaluations");
+  await admin.page.locator("main td a").first().click();
+  await expect(admin.page.getByRole("link", { name: "Kembali ke daftar evaluasi" })).toBeVisible();
+  await expect(admin.page.getByText(/mahasiswa menjawab\.$/)).toBeVisible();
+  await Promise.all([student, lecturer, admin, parent].map(({ context }) => context.close()));
+});
+
 test("final grades are entered, published, and reopened, and only the right people see them", async ({ browser }) => {
   test.slow();
   const open = async (role: "lecturer" | "student" | "admin" | "parent") => {
@@ -1013,7 +1086,10 @@ test("final grades are entered, published, and reopened, and only the right peop
     await expect(teacher.getByRole("textbox")).toHaveCount(0);
     await student.page.goto(`/student/classes/${classId}?tab=grades`);
     await expect(student.page.getByText("A-", { exact: true })).toBeVisible();
+    // The class of this semester waits for an evaluation too, now that its grades are out.
     await student.page.goto("/student/grades");
+    await expect(student.page.getByText(/^KHS semester ini terbuka setelah/)).toBeVisible();
+    expect(await evaluateNext(student.page)).toBe(course);
     await expect(student.page.getByRole("article").getByRole("cell", { name: course })).toBeVisible();
     await student.page.goto("/student/notifications");
     await expect(student.page.getByText(`Nilai akhir ${course} kelas A sudah terbit.`)).toBeVisible();
@@ -1037,6 +1113,11 @@ test("final grades are entered, published, and reopened, and only the right peop
     await expect(teacher.getByText("Alasan: Satu nilai UTS keliru")).toBeVisible();
     await teacher.goto(book);
     await expect(teacher.getByRole("textbox").first()).toHaveValue("90");
+    await admin.page.goto("/admin/history?view=grades");
+    const first = admin.page.getByRole("table").getByRole("row").nth(1);
+    await expect(first).toContainText("Nilai dibuka lagi");
+    await expect(first).toContainText("Alasan: Satu nilai UTS keliru");
+    await expect(first).toContainText(course);
   });
 
   await test.step("analytics help the lecturer, and stay hidden from students and parents", async () => {

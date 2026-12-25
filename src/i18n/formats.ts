@@ -13,3 +13,5 @@ export const RUPIAH: NumberFormatOptions = {
 };
 export const GPA: NumberFormatOptions = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
 export const FULL_DATE: DateTimeFormatOptions = { day: "numeric", month: "long", year: "numeric" };
+/** For narrow table columns, such as 8 Des 2026. */
+export const SHORT_DATE: DateTimeFormatOptions = { day: "numeric", month: "short", year: "numeric" };

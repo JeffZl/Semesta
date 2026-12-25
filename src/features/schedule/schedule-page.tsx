@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CalendarPlus, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 import { DateRow } from "./date-row";
 import { DayTimeline } from "./day-timeline";
-import { getActiveSemester, getSchedule, withOwnStatus } from "./queries";
+import { getActiveSemester, getSchedule, hasOwnSessions, withOwnStatus } from "./queries";
 import type { ScheduleEntry, TimetableRole } from "./types";
 import { WeekGrid } from "./week-grid";
 
@@ -23,7 +23,11 @@ type Props = {
   role: TimetableRole;
   searchParams: ScheduleSearch;
   /** For parents: whose timetable it is, and where it comes from. */
-  child?: { picker: React.ReactNode; getEntries: (from: Date, to: Date) => Promise<ScheduleEntry[]> };
+  child?: {
+    picker: React.ReactNode;
+    getEntries: (from: Date, to: Date) => Promise<ScheduleEntry[]>;
+    hasSessions: () => Promise<boolean>;
+  };
 };
 
 /** Phones always show one day. Tablets and desktops start with the week and can switch. */
@@ -37,11 +41,12 @@ export async function SchedulePage({ role, searchParams, child }: Props) {
 
   const t = await getTranslations("schedule");
   const format = await getFormatter();
-  const [entries, semester] = await Promise.all([
+  const [entries, semester, hasFile] = await Promise.all([
     (child?.getEntries ?? getSchedule)(atJakarta(monday, "00:00"), atJakarta(addDays(monday, 7), "00:00")).then(
       (found) => (role === "student" ? withOwnStatus(found) : found),
     ),
     getActiveSemester(),
+    (child?.hasSessions ?? hasOwnSessions)(),
   ]);
 
   const basePath = `/${role}/schedule`;
@@ -109,6 +114,20 @@ export async function SchedulePage({ role, searchParams, child }: Props) {
           {entries.length === 0 ? <p className="text-muted-foreground">{t("emptyWeek")}</p> : null}
           <WeekGrid role={role} monday={monday} entries={entries} now={now.toISOString()} />
         </div>
+      ) : null}
+      {hasFile ? (
+        <section className="flex flex-col gap-3 border-t pt-6 md:flex-row md:items-center md:justify-between">
+          <div className="max-w-[60ch]">
+            <h2 className="font-medium">{t("file.title")}</h2>
+            <p className="text-sm text-muted-foreground">{t("file.hint")}</p>
+          </div>
+          <Button asChild variant="outline" className="self-start md:self-auto">
+            <a href="/api/schedule" download>
+              <CalendarPlus aria-hidden />
+              {t("file.download")}
+            </a>
+          </Button>
+        </section>
       ) : null}
     </div>
   );

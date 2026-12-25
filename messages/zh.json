@@ -239,6 +239,14 @@
         "label": "演示",
         "short": "演示"
       },
+      "evaluations": {
+        "label": "课程评价",
+        "short": "评价"
+      },
+      "history": {
+        "label": "更改记录",
+        "short": "记录"
+      },
       "more": {
         "label": "更多",
         "short": "更多"
@@ -528,6 +536,14 @@
       "push_failed": "测试通知发送失败。请关闭通知后重新开启。",
       "not_allowed": "请在此设备上重新开启通知。",
       "unavailable": "尚未保存。请检查网络后重试。"
+    },
+    "evaluations": {
+      "evaluation_incomplete": "请回答全部五个问题，然后重新提交。",
+      "evaluation_answered": "您已提交过此班级的评价。请刷新页面。",
+      "evaluation_closed": "此班级的评价已截止。",
+      "demo_row_protected": "演示账号不能更改此数据。",
+      "not_allowed": "您没有选修此班级。",
+      "unavailable": "评价未能提交。请检查网络后重试。"
     }
   },
   "notReady": {
@@ -651,7 +667,15 @@
       "movedDone": "新时间已保存，并已通知学生。",
       "cancelledDone": "课次已取消，并已通知学生。"
     },
-    "openClass": "打开班级"
+    "openClass": "打开班级",
+    "file": {
+      "title": "保存到您的日历",
+      "hint": "包含本学期的所有课次。课表有变动时，请重新下载。",
+      "download": "下载日历",
+      "name": "Semesta 课表",
+      "exam": "{exam} {course}",
+      "cancelled": "已取消：{title}"
+    }
   },
   "semester": {
     "name": "{year} 学年{term}",
@@ -1447,7 +1471,8 @@
       "weight": "权重",
       "score": "分数"
     },
-    "inProgress": "进行中"
+    "inProgress": "进行中",
+    "evaluateFirst": "完成本学期所有课程的评价后，即可查看这份 KHS（学期成绩单）。请在本页上方填写评价。"
   },
   "exams": {
     "title": "考试",
@@ -2193,5 +2218,93 @@
       "body": "Semesta 需要联网才能显示最新数据。请检查网络后重试。",
       "retry": "重试"
     }
+  },
+  "evaluations": {
+    "openTitle": "课程评价",
+    "anonymous": "您的回答是匿名的。教师只能在成绩发布后看到平均分，且至少要有 5 名学生作答。",
+    "callout": "有 {count} 门课程等待您评价。全部完成后即可查看 KHS（学期成绩单）。",
+    "fill": "填写评价",
+    "fillOne": "填写{course}的评价",
+    "send": "提交评价",
+    "scaleHint": "从 1（非常不同意）到 5（非常同意）中选择。提交后不能修改。",
+    "scale": {
+      "1": "{value}，非常不同意",
+      "5": "{value}，非常同意"
+    },
+    "questions": {
+      "preparation": "教师熟悉教学内容，备课充分。",
+      "clarity": "教师的讲解容易理解。",
+      "punctuality": "课程准时开始和结束。",
+      "fairness": "评分公平，并与开课时的说明一致。",
+      "support": "教师回答问题，并给予有帮助的反馈。"
+    },
+    "intro": "学生回答的平均分，范围为 1 到 {highest}。不会显示任何个人的回答。",
+    "semester": "选择学期",
+    "answers": "回答",
+    "answersCount": "{responses}/{students}",
+    "average": "平均分",
+    "answered": "{students} 名学生中有 {responses} 名已作答。",
+    "hidden": {
+      "waiting_for_grades": "此班级的最终成绩发布后才显示平均分。",
+      "too_few": "至少 {minimum} 名学生作答后才显示平均分，以免有人的回答被猜出。"
+    },
+    "short": {
+      "waiting_for_grades": "等待成绩",
+      "too_few": "人数不足"
+    },
+    "empty": "还没有评价。学生可在最后一次授课结束后填写。",
+    "back": "返回评价列表"
+  },
+  "search": {
+    "open": "搜索",
+    "close": "关闭",
+    "shortcut": {
+      "mac": "⌘ K",
+      "other": "Ctrl K"
+    },
+    "placeholder": "课程、人员或页面",
+    "placeholderPages": "页面名称",
+    "results": "搜索结果",
+    "groups": {
+      "classes": "课程",
+      "people": "人员",
+      "pages": "页面"
+    },
+    "searching": "正在搜索…",
+    "failed": "搜索失败。请检查网络后重新输入。",
+    "empty": "没有与“{query}”匹配的结果。请换个词试试。",
+    "student": "学生，NIM（学号）{nim}",
+    "advisee": "指导的学生，NIM（学号）{nim}",
+    "lecturer": "教师，NIDN（教师编号）{nidn}"
+  },
+  "history": {
+    "intro": "出勤的更正，以及最终成绩的发布、重新开放和之后的修改。",
+    "pick": "选择更改类型",
+    "kinds": {
+      "all": "全部",
+      "attendance": "出勤",
+      "grades": "成绩"
+    },
+    "found": "{count, plural, other {{shown} 条更改}}",
+    "empty": "还没有更改。出勤和成绩的更正会记录在这里。",
+    "columns": {
+      "change": "更改",
+      "student": "学生",
+      "actor": "操作人",
+      "time": "时间"
+    },
+    "actions": {
+      "attendance_corrected": "更正出勤",
+      "grade_changed": "修改成绩",
+      "grades_published": "发布成绩",
+      "grades_reopened": "重新开放成绩",
+      "thesis_graded": "发布论文成绩"
+    },
+    "fromTo": "由“{before}”改为“{after}”",
+    "partFromTo": "{part}：由 {before} 改为 {after}",
+    "unrecorded": "未记录",
+    "blank": "空",
+    "reason": "原因：{reason}",
+    "everyone": "全班学生"
   }
 }

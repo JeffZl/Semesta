@@ -35,6 +35,7 @@ export async function AppShell({ profile, children }: { profile: Profile; childr
           isDemoMode={isDemoMode}
           canSwitchRole={profile.is_demo_account}
           unread={unread}
+          hidden={hidden}
         />
         <main
           id="content"

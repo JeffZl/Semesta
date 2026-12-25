@@ -10,11 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { logout } from "@/features/auth/actions";
 import { DemoLoginButtons } from "@/features/auth/demo-login-buttons";
+import { SearchDialog } from "@/features/search/search-dialog";
 import type { Role } from "@/lib/auth/roles";
 
 import { NavIcon } from "./nav-icon";
 import { UnreadMark } from "./unread-mark";
-import { NAVIGATION, navHref } from "./navigation";
+import { NAVIGATION, navHref, type NavKey } from "./navigation";
 
 type Props = {
   role: Role;
@@ -23,9 +24,10 @@ type Props = {
   /** The owner sees the label only, so one tap cannot end the owner's session. */
   canSwitchRole: boolean;
   unread: number;
+  hidden: readonly NavKey[];
 };
 
-export function Header({ role, name, isDemoMode, canSwitchRole, unread }: Props) {
+export function Header({ role, name, isDemoMode, canSwitchRole, unread, hidden }: Props) {
   const app = useTranslations("app");
   const nav = useTranslations("nav");
   const account = useTranslations("account");
@@ -40,6 +42,7 @@ export function Header({ role, name, isDemoMode, canSwitchRole, unread }: Props)
         <div className="ml-auto flex items-center gap-2 md:ml-0 md:flex-1 md:justify-between">
           {isDemoMode ? <DemoMode canSwitchRole={canSwitchRole} /> : <span />}
           <div className="flex items-center gap-1">
+            <SearchDialog role={role} hidden={hidden} />
             {shortcuts.map((key) => (
               <Button key={key} asChild variant="ghost" size="icon" className="max-md:hidden">
                 <Link

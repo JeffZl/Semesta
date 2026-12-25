@@ -239,6 +239,14 @@
         "label": "Demo",
         "short": "Demo"
       },
+      "evaluations": {
+        "label": "Evaluasi",
+        "short": "Evaluasi"
+      },
+      "history": {
+        "label": "Riwayat Perubahan",
+        "short": "Riwayat"
+      },
       "more": {
         "label": "Lainnya",
         "short": "Lainnya"
@@ -528,6 +536,14 @@
       "push_failed": "Percobaan gagal terkirim. Matikan notifikasi, lalu aktifkan lagi.",
       "not_allowed": "Aktifkan notifikasi lagi di perangkat ini.",
       "unavailable": "Belum tersimpan. Periksa koneksi, lalu coba lagi."
+    },
+    "evaluations": {
+      "evaluation_incomplete": "Jawab kelima pertanyaan, lalu kirim lagi.",
+      "evaluation_answered": "Evaluasi kelas ini sudah Anda kirim. Muat ulang halaman.",
+      "evaluation_closed": "Masa evaluasi kelas ini sudah lewat.",
+      "demo_row_protected": "Data ini tidak bisa diubah oleh akun demo.",
+      "not_allowed": "Anda tidak terdaftar di kelas ini.",
+      "unavailable": "Evaluasi belum terkirim. Periksa koneksi, lalu coba lagi."
     }
   },
   "notReady": {
@@ -651,7 +667,15 @@
       "movedDone": "Jadwal baru tersimpan dan mahasiswa sudah diberi tahu.",
       "cancelledDone": "Pertemuan dibatalkan dan mahasiswa sudah diberi tahu."
     },
-    "openClass": "Buka kelas"
+    "openClass": "Buka kelas",
+    "file": {
+      "title": "Simpan ke kalender Anda",
+      "hint": "Berisi semua pertemuan semester ini. Unduh lagi jika jadwal berubah.",
+      "download": "Unduh kalender",
+      "name": "Jadwal Semesta",
+      "exam": "{exam} {course}",
+      "cancelled": "Dibatalkan: {title}"
+    }
   },
   "semester": {
     "name": "Semester {term} {year}",
@@ -1447,7 +1471,8 @@
       "weight": "Bobot",
       "score": "Skor"
     },
-    "inProgress": "Dalam Proses"
+    "inProgress": "Dalam Proses",
+    "evaluateFirst": "KHS semester ini terbuka setelah semua kelasnya Anda evaluasi. Isi evaluasi di bagian atas halaman ini."
   },
   "exams": {
     "title": "Ujian",
@@ -2193,5 +2218,93 @@
       "body": "Semesta butuh internet untuk menampilkan data terbaru. Periksa koneksi, lalu coba lagi.",
       "retry": "Coba lagi"
     }
+  },
+  "evaluations": {
+    "openTitle": "Evaluasi perkuliahan",
+    "anonymous": "Jawaban Anda anonim. Dosen hanya melihat rata-rata setelah nilai terbit, dan hanya jika minimal 5 mahasiswa menjawab.",
+    "callout": "{count, plural, other {# kelas}} menunggu evaluasi Anda. KHS terbuka setelah semuanya diisi.",
+    "fill": "Isi evaluasi",
+    "fillOne": "Isi evaluasi {course}",
+    "send": "Kirim evaluasi",
+    "scaleHint": "Pilih 1 untuk sangat tidak setuju sampai 5 untuk sangat setuju. Jawaban yang sudah dikirim tidak bisa diubah.",
+    "scale": {
+      "1": "{value}, sangat tidak setuju",
+      "5": "{value}, sangat setuju"
+    },
+    "questions": {
+      "preparation": "Dosen menguasai dan menyiapkan materi dengan baik.",
+      "clarity": "Penjelasan dosen mudah dipahami.",
+      "punctuality": "Kelas dimulai dan selesai tepat waktu.",
+      "fairness": "Penilaian adil dan sesuai dengan penjelasan di awal.",
+      "support": "Dosen menanggapi pertanyaan dan memberi masukan yang membantu."
+    },
+    "intro": "Rata-rata jawaban mahasiswa pada skala 1 sampai {highest}. Jawaban per orang tidak pernah ditampilkan.",
+    "semester": "Pilih semester",
+    "answers": "Jawaban",
+    "answersCount": "{responses} dari {students}",
+    "average": "Rata-rata",
+    "answered": "{responses} dari {students} mahasiswa menjawab.",
+    "hidden": {
+      "waiting_for_grades": "Rata-rata muncul setelah nilai akhir kelas ini diterbitkan.",
+      "too_few": "Rata-rata muncul setelah minimal {minimum} mahasiswa menjawab, supaya tidak ada jawaban yang bisa ditebak."
+    },
+    "short": {
+      "waiting_for_grades": "Menunggu nilai",
+      "too_few": "Belum cukup"
+    },
+    "empty": "Belum ada evaluasi. Mahasiswa bisa mengisinya setelah kuliah terakhir selesai.",
+    "back": "Kembali ke daftar evaluasi"
+  },
+  "search": {
+    "open": "Cari",
+    "close": "Tutup",
+    "shortcut": {
+      "mac": "⌘ K",
+      "other": "Ctrl K"
+    },
+    "placeholder": "Kelas, orang, atau halaman",
+    "placeholderPages": "Nama halaman",
+    "results": "Hasil pencarian",
+    "groups": {
+      "classes": "Kelas",
+      "people": "Orang",
+      "pages": "Halaman"
+    },
+    "searching": "Mencari…",
+    "failed": "Pencarian gagal. Periksa koneksi, lalu ketik lagi.",
+    "empty": "Tidak ada yang cocok dengan “{query}”. Coba kata lain.",
+    "student": "Mahasiswa, NIM {nim}",
+    "advisee": "Mahasiswa bimbingan, NIM {nim}",
+    "lecturer": "Dosen, NIDN {nidn}"
+  },
+  "history": {
+    "intro": "Koreksi kehadiran, serta nilai akhir yang diterbitkan, dibuka lagi, atau diubah setelahnya.",
+    "pick": "Pilih jenis perubahan",
+    "kinds": {
+      "all": "Semua",
+      "attendance": "Kehadiran",
+      "grades": "Nilai"
+    },
+    "found": "{count, plural, other {{shown} perubahan}}",
+    "empty": "Belum ada perubahan. Koreksi kehadiran dan nilai akan tercatat di sini.",
+    "columns": {
+      "change": "Perubahan",
+      "student": "Mahasiswa",
+      "actor": "Oleh",
+      "time": "Waktu"
+    },
+    "actions": {
+      "attendance_corrected": "Kehadiran dikoreksi",
+      "grade_changed": "Nilai diubah",
+      "grades_published": "Nilai diterbitkan",
+      "grades_reopened": "Nilai dibuka lagi",
+      "thesis_graded": "Nilai skripsi diterbitkan"
+    },
+    "fromTo": "{before} menjadi {after}",
+    "partFromTo": "{part}: {before} menjadi {after}",
+    "unrecorded": "Belum dicatat",
+    "blank": "kosong",
+    "reason": "Alasan: {reason}",
+    "everyone": "Semua mahasiswa kelas"
   }
 }

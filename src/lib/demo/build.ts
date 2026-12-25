@@ -15,7 +15,9 @@ import { SESSION_COUNT, sessionType } from "@/lib/academic/session-strip";
 import { DEMO_ACCOUNTS } from "./accounts";
 import { buildAttendance } from "./attendance";
 import { holidaysBetween, KRS_OPENS_DAYS_BEFORE, semesterCalendar } from "./calendar";
+import { buildChanges } from "./changes";
 import { COURSES, FACULTIES, OFFERINGS, PROGRAMS, THESIS_COURSE, type FacultyKey, type ProgramKey } from "./curriculum";
+import { buildEvaluations } from "./evaluations";
 import { buildEvents } from "./events";
 import { buildExams } from "./exams";
 import { buildFinance } from "./finance";
@@ -725,6 +727,36 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     people: [...students, ...lecturers].map((row) => row.profile_id).filter((id) => nameOf.has(id)),
   });
 
+  const thesisCourse = courseId(THESIS_COURSE);
+  const regularClassesOf = (semesterId: string) =>
+    classes.filter((row) => row.semester_id === semesterId && row.course_id !== thesisCourse);
+  const pastClasses = regularClassesOf(semesters[pastCount - 1]!.id);
+  const currentClasses = regularClassesOf(activeSemester.id);
+  const evaluations = buildEvaluations({
+    random,
+    now,
+    classes: [...pastClasses, ...currentClasses],
+    sessions: class_sessions,
+    enrollments,
+    demoStudentId: demoStudent.id,
+    finalStudentId: cohorts.final[0]!.id,
+    demoLecturerId: demoLecturer.id,
+  });
+  const changes = buildChanges({
+    random,
+    now,
+    accounts,
+    demoLecturerId: demoLecturer.id,
+    demoStudentId: demoStudent.id,
+    lecturers,
+    pastClasses,
+    currentClasses,
+    sessions: class_sessions,
+    enrollments,
+    grades: history.grades,
+    attendance: attendance.attendance,
+  });
+
   return {
     faculties,
     study_programs,
@@ -745,6 +777,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     krs_items,
     ...learning,
     ...attendance,
+    ...changes,
+    ...evaluations,
     theses: theses.theses,
     thesis_enrollments: theses.thesis_enrollments,
     thesis_supervisors: theses.thesis_supervisors,

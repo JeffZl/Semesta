@@ -1,6 +1,6 @@
 import { navMetadata } from "@/features/admin/page-parts";
 import { ChildPage } from "@/features/parents/child-page";
-import { getChildSchedule } from "@/features/parents/queries";
+import { getChildClasses, getChildSchedule } from "@/features/parents/queries";
 import { SchedulePage, type ScheduleSearch } from "@/features/schedule/schedule-page";
 
 export const generateMetadata = navMetadata("schedule");
@@ -12,7 +12,11 @@ export default function Page({ searchParams }: { searchParams: ScheduleSearch })
         <SchedulePage
           role="parent"
           searchParams={searchParams}
-          child={{ picker, getEntries: (from, to) => getChildSchedule(child.id, from, to) }}
+          child={{
+            picker,
+            getEntries: (from, to) => getChildSchedule(child.id, from, to),
+            hasSessions: async () => (await getChildClasses(child.id)).length > 0,
+          }}
         />
       )}
     </ChildPage>

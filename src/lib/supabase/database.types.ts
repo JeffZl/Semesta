@@ -741,6 +741,88 @@ export type Database = {
           },
         ];
       };
+      evaluation_receipts: {
+        Row: {
+          class_id: string;
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          class_id: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          student_id: string;
+        };
+        Update: {
+          class_id?: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "evaluation_receipts_class_id_fkey";
+            columns: ["class_id"];
+            isOneToOne: false;
+            referencedRelation: "classes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "evaluation_receipts_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      evaluation_responses: {
+        Row: {
+          clarity: number;
+          class_id: string;
+          fairness: number;
+          id: string;
+          is_demo: boolean;
+          preparation: number;
+          punctuality: number;
+          support: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          clarity: number;
+          class_id: string;
+          fairness: number;
+          id?: string;
+          is_demo?: boolean;
+          preparation: number;
+          punctuality: number;
+          support: number;
+        };
+        Update: {
+          clarity?: number;
+          class_id?: string;
+          fairness?: number;
+          id?: string;
+          is_demo?: boolean;
+          preparation?: number;
+          punctuality?: number;
+          support?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "evaluation_responses_class_id_fkey";
+            columns: ["class_id"];
+            isOneToOne: false;
+            referencedRelation: "classes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       event_registrations: {
         Row: {
           certificate_code: string | null;
@@ -2255,6 +2337,26 @@ export type Database = {
         Args: { p_reason: string; p_session_id: string };
         Returns: undefined;
       };
+      change_history: {
+        Args: { p_kind: string; p_page: number; p_query: string };
+        Returns: {
+          action: string;
+          actor_name: string;
+          after: Json;
+          before: Json;
+          class_id: string;
+          code: string;
+          course: Json;
+          happened_at: string;
+          id: string;
+          nim: string;
+          reason: string;
+          section: string;
+          session_number: number;
+          student_name: string;
+          total: number;
+        }[];
+      };
       child_sessions: {
         Args: { p_from?: string; p_student_id: string; p_to?: string };
         Returns: {
@@ -2367,6 +2469,29 @@ export type Database = {
       delete_event: { Args: { p_event_id: string }; Returns: string };
       delete_material: { Args: { p_material_id: string }; Returns: string };
       delete_person: { Args: { p_profile_id: string }; Returns: undefined };
+      evaluation_is_open: { Args: { p_class_id: string }; Returns: boolean };
+      evaluation_results: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          academic_year: string;
+          clarity: number;
+          class_id: string;
+          code: string;
+          course: Json;
+          fairness: number;
+          is_published: boolean;
+          lecturer_name: string;
+          preparation: number;
+          punctuality: number;
+          responses: number;
+          section: string;
+          semester_id: string;
+          starts_on: string;
+          students: number;
+          support: number;
+          term: Database["public"]["Enums"]["semester_term"];
+        }[];
+      };
       event_seats: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2572,6 +2697,19 @@ export type Database = {
           relationship: string;
           status: Database["public"]["Enums"]["student_status"];
           student_id: string;
+        }[];
+      };
+      my_open_evaluations: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          academic_year: string;
+          class_id: string;
+          code: string;
+          course: Json;
+          lecturer_name: string;
+          section: string;
+          semester_id: string;
+          term: Database["public"]["Enums"]["semester_term"];
         }[];
       };
       my_parents: {
@@ -2902,6 +3040,21 @@ export type Database = {
         };
         Returns: string;
       };
+      search_app: {
+        Args: { p_query: string };
+        Returns: {
+          academic_year: string;
+          class_id: string;
+          code: string;
+          course: Json;
+          id: string;
+          kind: string;
+          name: string;
+          number: string;
+          section: string;
+          term: Database["public"]["Enums"]["semester_term"];
+        }[];
+      };
       seats_taken: {
         Args: { p_class_id: string; p_except_student_id?: string };
         Returns: number;
@@ -2994,6 +3147,17 @@ export type Database = {
       submit_assignment: {
         Args: { p_assignment_id: string; p_upload_id: string };
         Returns: string;
+      };
+      submit_evaluation: {
+        Args: {
+          p_clarity: number;
+          p_class_id: string;
+          p_fairness: number;
+          p_preparation: number;
+          p_punctuality: number;
+          p_support: number;
+        };
+        Returns: undefined;
       };
       submit_final_file: {
         Args: { p_thesis_id: string; p_upload_id: string };

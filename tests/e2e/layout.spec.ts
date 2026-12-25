@@ -98,3 +98,53 @@ test.describe("navigation", () => {
     await expectGoodLayout(page);
   });
 });
+
+test.describe("search", () => {
+  test.describe("of a student", () => {
+    test.use({ storageState: authFile("student") });
+
+    test("finds pages, classes, and classmates, and opens them with the keyboard or a tap", async ({ page }) => {
+      await page.goto("/student");
+      await page.getByRole("banner").getByRole("button", { name: "Cari" }).click();
+      const box = page.getByRole("combobox");
+      await expect(box).toBeFocused();
+      await box.fill("bayar");
+      await expect(page.getByRole("option", { name: "Pembayaran" })).toBeVisible();
+      await expectGoodLayout(page);
+      await box.fill("if");
+      const course = page.getByRole("group", { name: "Kelas" }).getByRole("option").first();
+      await expect(course).toBeVisible();
+      await expectGoodLayout(page);
+      // The first result is marked as soon as it arrives.
+      await expect(course).toHaveAttribute("aria-selected", "true");
+      await course.click();
+      await expect(page).toHaveURL(/\/student\/classes\/[0-9a-f-]+$/);
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+
+      await page.keyboard.press("Control+k");
+      await expect(box).toBeFocused();
+      await box.fill("status k");
+      await expect(page.getByRole("option")).toHaveCount(1);
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/\/student\/status$/);
+
+      await page.keyboard.press("Control+k");
+      await box.fill("zzzz");
+      await expect(page.getByText("Tidak ada yang cocok dengan “zzzz”")).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+    });
+  });
+
+  test.describe("of an admin", () => {
+    test.use({ storageState: authFile("admin") });
+
+    test("finds a person by name", async ({ page }) => {
+      await page.goto("/admin");
+      await page.getByRole("banner").getByRole("button", { name: "Cari" }).click();
+      await page.getByRole("combobox").fill("raka pratama");
+      await page.getByRole("option", { name: /^Raka Pratama/ }).click();
+      await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nilai Raka Pratama");
+    });
+  });
+});

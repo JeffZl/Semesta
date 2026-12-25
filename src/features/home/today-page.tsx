@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { AttendanceWarnings, LeaveCallout } from "@/features/attendance/home-warnings";
 import { ImportantDates } from "@/features/calendar/important-dates";
 import { LiveClassButton } from "@/features/demo/live-class-button";
+import { EvaluationCallout } from "@/features/evaluations/open-evaluations";
 import { HomeEvents } from "@/features/events/home-events";
 import { KrsCallout } from "@/features/krs/krs-callout";
 import { HomeAnnouncements, HomeTasks } from "@/features/learning/home-sections";
@@ -52,6 +53,7 @@ export async function TodayPage({ role, profileId, canStartLiveClass = false }: 
       </div>
       <ThesisCallout role={role} />
       <KrsCallout role={role} profileId={profileId} />
+      {role === "student" ? <EvaluationCallout /> : null}
       {role === "lecturer" ? <LeaveCallout /> : <LowGpaCallout profileId={profileId} />}
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-8">

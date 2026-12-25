@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { MIN_EVALUATION_RESPONSES } from "@/lib/academic/evaluation";
 import { eventState, hasCertificate } from "@/lib/academic/events";
 import { billStatus, billTotal, krsBlock, needsAttention } from "@/lib/academic/bills";
 import { jakartaDate, weekdayOf } from "@/lib/academic/dates";
@@ -597,7 +598,10 @@ describe.each(cases)("attendance on $name, $period", ({ moment, period }) => {
     const windows = new Map(data.attendance_windows.map((row) => [row.session_id, row]));
     for (const row of data.attendance) {
       const window = windows.get(row.session_id)!;
-      if (row.status === "present") expect(row.checked_in_at! <= window.late_after).toBe(true);
+      // Someone corrected by hand never checked in.
+      if (row.status === "present" && row.method !== "manual") {
+        expect(row.checked_in_at! <= window.late_after).toBe(true);
+      }
       if (row.status === "late") expect(row.checked_in_at! > window.late_after).toBe(true);
       if (row.checked_in_at) expect(row.checked_in_at < window.closed_at).toBe(true);
       expect(row.method === "qr").toBe(row.checked_in_at !== null);
@@ -633,6 +637,73 @@ describe.each(cases)("attendance on $name, $period", ({ moment, period }) => {
     const mine = [...absences].filter(([key]) => key.endsWith(student.id)).map(([, count]) => count);
     expect(Math.max(...mine)).toBe(2);
     expect(Math.max(...absences.values())).toBe(period === "normal" ? 3 : period === "uts" ? 3 : 4);
+  });
+});
+
+describe.each(cases)("evaluations and changes on $name, $period", ({ moment, period }) => {
+  const data = build(moment, period);
+  const now = Date.parse(moment);
+  const active = activeOf(data);
+  const previous = data.semesters[data.semesters.indexOf(active) - 1]!;
+  const classes = new Map(data.classes.map((row) => [row.id, row]));
+  const enrolled = new Set(data.enrollments.map((row) => `${row.class_id} ${row.student_id}`));
+
+  it("has one receipt for each answer, only from people in a class that can be evaluated", () => {
+    const countBy = (rows: { class_id: string }[]) =>
+      rows.reduce((found, { class_id }) => found.set(class_id, (found.get(class_id) ?? 0) + 1), new Map());
+    expect(countBy(data.evaluation_receipts)).toEqual(countBy(data.evaluation_responses));
+    const keys = data.evaluation_receipts.map((row) => `${row.class_id} ${row.student_id}`);
+    expect(new Set(keys).size).toBe(keys.length);
+    expect(keys.every((key) => enrolled.has(key))).toBe(true);
+    for (const id of countBy(data.evaluation_responses).keys()) {
+      const { semester_id } = classes.get(id)!;
+      expect(semester_id === previous.id || (semester_id === active.id && period === "uas")).toBe(true);
+    }
+  });
+
+  it("keeps answers on the scale, and nothing in them that leads to a student", () => {
+    for (const { id, class_id, ...answers } of data.evaluation_responses) {
+      expect([id, class_id].every(Boolean)).toBe(true);
+      expect(Object.keys(answers).sort()).toEqual(["clarity", "fairness", "preparation", "punctuality", "support"]);
+      expect(Object.values(answers).every((value) => [1, 2, 3, 4, 5].includes(value))).toBe(true);
+    }
+  });
+
+  it("leaves the demo student one class of last semester, and the demo lecturer results to read", () => {
+    const student = studentOf(data, accounts.student).id;
+    const answered = new Set(
+      data.evaluation_receipts.filter(({ student_id }) => student_id === student).map(({ class_id }) => class_id),
+    );
+    const open = data.enrollments.filter(
+      ({ student_id, class_id }) =>
+        student_id === student && classes.get(class_id)!.semester_id === previous.id && !answered.has(class_id),
+    );
+    expect(open).toHaveLength(1);
+    const lecturer = lecturerOf(data).id;
+    const responses = data.classes
+      .filter((row) => row.lecturer_id === lecturer && row.semester_id === previous.id)
+      .map(({ id }) => data.evaluation_responses.filter(({ class_id }) => class_id === id).length);
+    expect(Math.max(...responses)).toBeGreaterThanOrEqual(MIN_EVALUATION_RESPONSES);
+  });
+
+  it("logs changes that agree with the data, and none from the future", () => {
+    const attendance = new Map(data.attendance.map((row) => [row.id, row]));
+    const grades = new Map(data.grades.map((row) => [row.id, row]));
+    const count = (action: string) => data.audit_logs.filter((row) => row.action === action).length;
+    expect(count("attendance_corrected")).toBe(period === "krs" ? 0 : 4);
+    expect(data.attendance.filter(({ method }) => method === "manual")).toHaveLength(count("attendance_corrected"));
+    expect([count("grades_reopened"), count("grade_changed")]).toEqual([1, 1]);
+    for (const row of data.audit_logs) {
+      expect(Date.parse(row.created_at)).toBeLessThanOrEqual(now);
+      const after = row.after as Record<string, unknown> | null;
+      if (row.entity === "attendance") {
+        const { status, method, session_id, student_id } = attendance.get(row.entity_id)!;
+        expect(after).toEqual({ status, session_id, student_id });
+        expect(method).toBe("manual");
+      }
+      if (row.entity === "grade") expect(after!.uas).toBe(grades.get(row.entity_id)!.uas_score);
+      if (row.entity === "class") expect(classes.has(row.entity_id)).toBe(true);
+    }
   });
 });
 
