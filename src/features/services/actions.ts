@@ -10,6 +10,7 @@ import { getProfile } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 import { toServiceError, type ServiceResult } from "./errors";
+import { isIntroduction, REQUEST_KINDS } from "./kinds";
 
 const fail = (value: unknown): ServiceResult => ({ ok: false, code: toServiceError(value) });
 
@@ -39,13 +40,24 @@ const required = (code: "reason_required" | "note_required", max: number) =>
   z.string({ error: code }).trim().min(1, { error: code }).max(max, { error: "too_long" });
 const optional = (max: number) => z.string({ error: "not_allowed" }).trim().max(max, { error: "too_long" });
 
-const requestSchema = z.object({
-  kind: z.enum(["active_letter", "study_leave"], { error: "not_allowed" }),
-  reason: required("reason_required", 1000),
-});
+const requestSchema = z
+  .object({
+    kind: z.enum(REQUEST_KINDS, { error: "not_allowed" }),
+    recipient: optional(200),
+    city: optional(200),
+    reason: required("reason_required", 1000),
+  })
+  .refine(({ kind, recipient, city }) => !isIntroduction(kind) || (recipient !== "" && city !== ""), {
+    error: "recipient_required",
+  });
 export const requestService = async (input: unknown) =>
-  run(["student"], requestSchema, input, (supabase, { kind, reason }) =>
-    supabase.rpc("request_service", { p_kind: kind, p_reason: reason }),
+  run(["student"], requestSchema, input, (supabase, { kind, reason, recipient, city }) =>
+    supabase.rpc("request_service", {
+      p_kind: kind,
+      p_reason: reason,
+      p_recipient: recipient,
+      p_recipient_city: city,
+    }),
   );
 
 export const withdrawRequest = async (requestId: unknown) =>

@@ -1,4 +1,6 @@
 import { isKhsWaiting } from "@/features/evaluations/queries";
+import { getStudentKrs } from "@/features/krs/queries";
+import { krsPaper } from "@/features/krs/text";
 import { getRecord } from "@/features/records/queries";
 import { renderRecordPdf } from "@/features/records/record-pdf";
 import { paperText } from "@/features/records/text";
@@ -11,7 +13,7 @@ import { renderTablePaper } from "@/lib/pdf/table-paper";
 type Params = Promise<{ studentId: string; paper: string }>;
 const refuse = (code: string, status: number) => Response.json({ code }, { status });
 
-/** A KHS, transcript, or Status Kuliah as a PDF, in the visitor's language. The database decides who may see the student. */
+/** A KHS, transcript, approved KRS, or Status Kuliah as a PDF, in the visitor's language. The database decides who may see the student. */
 export async function GET(request: Request, { params }: { params: Params }) {
   const profile = await getProfile();
   if (!profile) return refuse("not_allowed", 401);
@@ -20,6 +22,12 @@ export async function GET(request: Request, { params }: { params: Params }) {
     const history = await getStatusHistory(studentId);
     if (!history || history.rows.length === 0) return refuse("not_found", 404);
     return pdfResponse(await renderTablePaper(await statusPaper(history)), `semesta-status-${history.student.nim}.pdf`);
+  }
+  if (paper === "krs") {
+    const [krs, record] = await Promise.all([getStudentKrs(studentId), getRecord(studentId)]);
+    const text = krs && record ? await krsPaper({ ...krs, student: record.student }) : null;
+    if (!record || !text) return refuse("not_found", 404);
+    return pdfResponse(await renderTablePaper(text), `semesta-krs-${record.student.nim}.pdf`);
   }
   if (paper !== "khs" && paper !== "transcript") return refuse("not_found", 404);
 

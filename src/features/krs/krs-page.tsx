@@ -1,3 +1,4 @@
+import { Download } from "lucide-react";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 
@@ -96,9 +97,17 @@ export async function KrsPage({ profileId }: { profileId: string }) {
         <>
           <ChosenClasses classes={chosen} attempts={results} />
           {krs?.status === "approved" ? (
-            <Button asChild variant="outline" className="self-start">
-              <Link href="/student/schedule">{t("openSchedule")}</Link>
-            </Button>
+            <div className="flex flex-wrap gap-3">
+              <Button asChild variant="outline">
+                <Link href="/student/schedule">{t("openSchedule")}</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <a href={`/api/records/${student.id}/krs`} download>
+                  <Download aria-hidden />
+                  {t("paper.download")}
+                </a>
+              </Button>
+            </div>
           ) : null}
         </>
       ) : (

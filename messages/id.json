@@ -291,6 +291,10 @@
       "consultations": {
         "label": "Konsultasi Wali",
         "short": "Konsultasi"
+      },
+      "journals": {
+        "label": "Berita Acara",
+        "short": "Berita"
       }
     }
   },
@@ -466,7 +470,9 @@
       "rubric_count": "Isi 2 sampai 8 kriteria.",
       "criterion_required": "Tulis nama setiap kriteria.",
       "rubric_total": "Isi poin dengan angka bulat, dan jumlahnya harus 100.",
-      "invalid_points": "Isi poin setiap kriteria, dan jangan melebihi batasnya."
+      "invalid_points": "Isi poin setiap kriteria, dan jangan melebihi batasnya.",
+      "journal_final": "Nilai akhir sudah terbit, jadi berita acara tidak bisa diubah.",
+      "journal_too_early": "Berita acara bisa ditulis setelah pertemuan dimulai."
     },
     "attendance": {
       "invalid_code": "Kode ini bukan kode presensi yang sah. Scan kode di layar dosen atau panitia.",
@@ -658,7 +664,8 @@
       "has_krs": "Cuti tidak bisa diajukan karena KRS semester ini sudah diajukan atau disetujui.",
       "demo_row_protected": "Data ini tidak bisa diubah dari akun demo.",
       "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
-      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi.",
+      "recipient_required": "Tulis nama tempat dan kotanya."
     },
     "consultations": {
       "date_required": "Pilih tanggal.",
@@ -1200,7 +1207,14 @@
     "classLine": "{code}, kelas {section}, {sks} SKS",
     "chosenLine": "Kelas {section}, {sks} SKS",
     "syllabus": "Lihat RPS",
-    "syllabusLabel": "Lihat RPS {course}, kelas {section}"
+    "syllabusLabel": "Lihat RPS {course}, kelas {section}",
+    "paper": {
+      "title": "Kartu Rencana Studi (KRS)",
+      "download": "Unduh KRS",
+      "approvedOn": "Disetujui pada",
+      "room": "Ruangan",
+      "total": "Total SKS"
+    }
   },
   "learning": {
     "mine": "Kelas saya",
@@ -1441,8 +1455,8 @@
       "message_received": "Pesan baru dari {name}.",
       "syllabus_published": "RPS {course} kelas {section} sudah terbit.",
       "request_passed_on": "Dosen wali menyetujui permohonan cuti Anda. Sekarang menunggu admin.",
-      "request_rejected": "{kind, select, active_letter {Permintaan surat keterangan aktif} other {Permohonan cuti}} Anda ditolak. Catatan: {note}",
-      "letter_ready": "Surat keterangan aktif Anda sudah bisa diunduh.",
+      "request_rejected": "{kind, select, active_letter {Permintaan surat keterangan aktif} internship_letter {Permintaan surat pengantar magang} research_letter {Permintaan surat pengantar penelitian} other {Permohonan cuti}} Anda ditolak. Catatan: {note}",
+      "letter_ready": "{kind, select, internship_letter {Surat pengantar magang} research_letter {Surat pengantar penelitian} other {Surat keterangan aktif}} Anda sudah bisa diunduh.",
       "leave_of_absence_requested": "{student} mengajukan cuti kuliah dan menunggu keputusan Anda.",
       "appeal_submitted": "{student} mengajukan banding nilai {course} kelas {section}.",
       "appeal_kept": "Banding nilai {course}: dosen mempertahankan nilai Anda.",
@@ -1703,7 +1717,16 @@
     "seatCount": "{given} dari {total}",
     "noExams": "Belum ada ujian di semester aktif.",
     "noSemester": "Belum ada semester aktif.",
-    "error": "Kursi belum dibagikan. Muat ulang, lalu coba lagi."
+    "error": "Kursi belum dibagikan. Muat ulang, lalu coba lagi.",
+    "card": {
+      "uts": "Kartu Ujian Tengah Semester (UTS)",
+      "uas": "Kartu Ujian Akhir Semester (UAS)",
+      "cancelled": "Ujian ini dibatalkan.",
+      "download": {
+        "uts": "Unduh kartu UTS",
+        "uas": "Unduh kartu UAS"
+      }
+    }
   },
   "analytics": {
     "title": "Analitik kelas",
@@ -2551,9 +2574,14 @@
       "demo": "DEMO: universitas, acara, dan orang ini fiktif.",
       "letterFound": "Surat ini terdaftar",
       "document": "Dokumen",
-      "letter": "Surat keterangan aktif kuliah",
       "activeIn": "Aktif pada",
-      "issued": "Diterbitkan"
+      "issued": "Diterbitkan",
+      "letters": {
+        "active_letter": "Surat keterangan aktif kuliah",
+        "internship_letter": "Surat pengantar magang",
+        "research_letter": "Surat pengantar penelitian"
+      },
+      "recipient": "Ditujukan kepada"
     }
   },
   "device": {
@@ -2917,15 +2945,36 @@
       "ask": "Minta surat",
       "reason": "Keperluan",
       "reasonHint": "Keperluan ini tercetak di surat, misalnya pengajuan beasiswa.",
-      "download": "Unduh surat",
       "paper": {
         "title": "Surat Keterangan Aktif Kuliah",
         "opening": "Universitas Semesta menerangkan bahwa mahasiswa berikut:",
-        "statement": "terdaftar dan aktif kuliah pada {semester}.",
-        "purpose": "Surat ini dibuat untuk keperluan: {purpose}",
-        "issued": "Diterbitkan pada {date}.",
-        "codeLabel": "Kode verifikasi",
-        "checkAt": "Periksa keaslian surat ini di {address}"
+        "statement": "terdaftar dan aktif kuliah pada {semester}."
+      }
+    },
+    "internship_letter": {
+      "name": "Surat pengantar magang",
+      "intro": "Surat dari universitas untuk tempat magang atau KKN. Admin memeriksanya, lalu Anda mengunduh PDF dengan kode verifikasi.",
+      "who": "Admin memeriksa permintaan ini.",
+      "ask": "Minta surat magang",
+      "reason": "Tujuan dan waktu",
+      "reasonHint": "Ini tercetak di surat, misalnya magang bagian data selama dua bulan.",
+      "paper": {
+        "title": "Surat Pengantar Magang",
+        "opening": "Dengan hormat, Universitas Semesta memperkenalkan mahasiswa berikut:",
+        "statement": "Mahasiswa ini aktif kuliah pada {semester} dan ingin melaksanakan magang di tempat Bapak/Ibu."
+      }
+    },
+    "research_letter": {
+      "name": "Surat pengantar penelitian",
+      "intro": "Surat dari universitas untuk tempat Anda mengambil data, misalnya untuk skripsi. Admin memeriksanya, lalu Anda mengunduh PDF dengan kode verifikasi.",
+      "who": "Admin memeriksa permintaan ini.",
+      "ask": "Minta surat penelitian",
+      "reason": "Judul dan data yang dibutuhkan",
+      "reasonHint": "Ini tercetak di surat, misalnya wawancara untuk skripsi tentang antrean pasien.",
+      "paper": {
+        "title": "Surat Pengantar Penelitian",
+        "opening": "Dengan hormat, Universitas Semesta memperkenalkan mahasiswa berikut:",
+        "statement": "Mahasiswa ini aktif kuliah pada {semester} dan ingin mengambil data penelitian di tempat Bapak/Ibu."
       }
     },
     "study_leave": {
@@ -2935,6 +2984,19 @@
       "ask": "Ajukan cuti",
       "reason": "Alasan",
       "reasonHint": "Hanya dosen wali dan admin yang bisa membacanya. Orang tua tidak."
+    },
+    "download": "Unduh surat",
+    "recipient": "Ditujukan kepada",
+    "recipientHint": "Nama perusahaan atau lembaga.",
+    "recipientCity": "Kota",
+    "address": "{name}, {city}",
+    "paper": {
+      "to": "Kepada Yth. Pimpinan {recipient}, di {city}",
+      "purpose": "Surat ini dibuat untuk keperluan: {purpose}",
+      "thanks": "Kami berharap Bapak/Ibu berkenan menerima mahasiswa tersebut. Atas perhatian dan kerja samanya, kami ucapkan terima kasih.",
+      "issued": "Diterbitkan pada {date}.",
+      "codeLabel": "Kode verifikasi",
+      "checkAt": "Periksa keaslian surat ini di {address}"
     },
     "withdraw": "Tarik kembali",
     "withdrawOne": "Tarik kembali: {name}",
@@ -3080,6 +3142,37 @@
       "label": "Catatan",
       "hint": "Mahasiswa bisa membacanya. Orang tua tidak. Kosongkan untuk menghapusnya.",
       "save": "Simpan catatan"
+    }
+  },
+  "journal": {
+    "title": "Berita acara",
+    "empty": "Catat apa yang diajarkan di pertemuan ini.",
+    "none": "Dosen belum menulis berita acara.",
+    "updated": "Terakhir disimpan {time}",
+    "topic": "Topik di RPS",
+    "attendance": "Kehadiran",
+    "taught": "Yang diajarkan",
+    "taughtHint": "Dimulai dari topik di RPS. Ubah sesuai yang terjadi di kelas.",
+    "note": "Catatan",
+    "noteHint": "Boleh dikosongkan. Misalnya kendala, atau materi yang dilanjutkan minggu depan. Mahasiswa tidak melihatnya.",
+    "write": "Tulis berita acara",
+    "edit": "Ubah berita acara",
+    "save": "Simpan berita acara",
+    "state": {
+      "done": "Sudah ada",
+      "missing": "Belum ada"
+    },
+    "overview": {
+      "summary": "{count, plural, =0 {Semua pertemuan yang sudah selesai punya berita acara.} other {{count} pertemuan yang sudah selesai belum punya berita acara.}}",
+      "class": "Kelas",
+      "lecturer": "Dosen",
+      "written": "Sudah ditulis",
+      "missing": "Belum ada",
+      "count": "{done} dari {total}",
+      "sessions": "Pertemuan {numbers}",
+      "complete": "Lengkap",
+      "noSemester": "Belum ada semester aktif.",
+      "notStarted": "Belum ada pertemuan yang selesai di semester ini. Kelas muncul di sini setelah kuliah dimulai."
     }
   }
 }

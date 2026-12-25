@@ -1,3 +1,4 @@
+import { Download } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
@@ -19,6 +20,7 @@ type Props = { studentId: string; role: "lecturer" | "admin"; listPath: string }
 /** One student's KRS with the record behind it. Only the advisor can decide; admins look. */
 export async function ReviewPage({ studentId, role, listPath }: Props) {
   const t = await getTranslations("krs.review");
+  const papers = await getTranslations("krs.paper");
   const grades = await getTranslations("grades");
   const status = await getTranslations("studentStatus");
   const format = await getFormatter();
@@ -82,6 +84,14 @@ export async function ReviewPage({ studentId, role, listPath }: Props) {
         ) : (
           <ChosenClasses classes={chosen} attempts={results} />
         )}
+        {krs?.status === "approved" ? (
+          <Button asChild variant="outline" className="self-start">
+            <a href={`/api/records/${student.id}/krs`} download>
+              <Download aria-hidden />
+              {papers("download")}
+            </a>
+          </Button>
+        ) : null}
         {role === "lecturer" && krs?.status === "submitted" ? <ReviewForm krsId={krs.id} name={name} /> : null}
         {role === "lecturer" && krs?.status === "draft" ? (
           <p className="text-muted-foreground">{t("stillDraft")}</p>

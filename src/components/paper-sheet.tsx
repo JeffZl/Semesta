@@ -11,8 +11,10 @@ export type TablePaper = {
   note: string;
   footer: string;
   identity: readonly Line[];
-  columns: readonly { key: string; label: string; isNumber?: boolean; isWide?: boolean }[];
-  rows: readonly { id: string; cells: Record<string, string> }[];
+  /** On the PDF, `isMedium` has room for the name of a room and `isWide` for the name of a course. */
+  columns: readonly { key: string; label: string; isNumber?: boolean; isMedium?: boolean; isWide?: boolean }[];
+  /** A note is a line of its own below the row, for something that must not be missed. */
+  rows: readonly { id: string; cells: Record<string, string>; note?: string }[];
   totals: readonly Line[];
 };
 
@@ -46,7 +48,15 @@ export function PaperSheet({ paper }: { paper: TablePaper }) {
           label,
           isNumber,
           isTitle: index === 0,
-          cell: (row: TablePaper["rows"][number]) => row.cells[key],
+          cell: (row: TablePaper["rows"][number]) =>
+            index === 0 && row.note ? (
+              <>
+                {row.cells[key]}
+                <span className="block text-sm text-absent">{row.note}</span>
+              </>
+            ) : (
+              row.cells[key]
+            ),
         }))}
       />
       <dl className="flex flex-col gap-2 border-t-2 border-foreground pt-4">

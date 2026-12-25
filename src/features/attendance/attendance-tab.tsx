@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { DataTable } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
+import { getJournaledSessions } from "@/features/journal/queries";
 import { getOwnLeave } from "@/features/leave/queries";
 import { RequestDialog } from "@/features/leave/request-dialog";
 import { classPath, type ClassRole } from "@/features/learning/class-frame";
@@ -11,6 +12,7 @@ import type { ClassSummary } from "@/features/learning/queries";
 import { sessionOptions } from "@/features/learning/session-options";
 import { SHORT_DAY, TIME } from "@/i18n/formats";
 import { attendanceStanding, canRequestLeave } from "@/lib/academic/attendance";
+import { needsJournal } from "@/lib/academic/journal";
 import { isRecorded, type AttendanceStatus } from "@/lib/academic/session-strip";
 
 import { getCounts, getSessionStates } from "./queries";
@@ -125,11 +127,16 @@ async function OwnAttendance({ found }: { found: ClassSummary }) {
   );
 }
 
-/** The result of every session, with a link to its list. */
+/** The result of every session, with a link to its list and its journal. */
 async function ClassAttendance({ role, found }: { role: "lecturer" | "admin"; found: ClassSummary }) {
   const t = await getTranslations("attendance");
   const format = await getFormatter();
-  const [counts, names] = await Promise.all([getCounts(found.id), sessionOptions(found.sessions)]);
+  const journal = await getTranslations("journal");
+  const [counts, names, journaled] = await Promise.all([
+    getCounts(found.id),
+    sessionOptions(found.sessions),
+    getJournaledSessions(found.id),
+  ]);
   const now = new Date();
   return (
     <DataTable
@@ -172,6 +179,24 @@ async function ClassAttendance({ role, found }: { role: "lecturer" | "admin"; fo
               </span>
             );
           },
+        },
+        {
+          key: "journal",
+          label: journal("title"),
+          cell: ({ session }) =>
+            journaled.has(session.id) ? (
+              journal("state.done")
+            ) : needsJournal(
+                {
+                  type: session.type,
+                  startsAt: session.starts_at,
+                  endsAt: session.ends_at,
+                  isCancelled: session.status === "cancelled",
+                },
+                now,
+              ) ? (
+              <span className="font-medium">{journal("state.missing")}</span>
+            ) : null,
         },
       ]}
     />

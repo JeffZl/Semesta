@@ -763,6 +763,93 @@ test("a course plan is copied and published, and a rubric adds up the score", as
   await Promise.all([student, lecturer, parent].map((page) => page.context().close()));
 });
 
+test("the exam card, the KRS, a letter of introduction, and the class journal", async ({ browser }) => {
+  test.slow();
+  const open = async (role: "student" | "lecturer" | "parent" | "admin") =>
+    (await browser.newContext({ storageState: authFile(role) })).newPage();
+  const [student, lecturer, parent, admin] = await Promise.all([
+    open("student"),
+    open("lecturer"),
+    open("parent"),
+    open("admin"),
+  ]);
+
+  await test.step("the approved KRS is a PDF for the student, the dosen wali, and admins", async () => {
+    await student.goto("/student/krs");
+    const href = (await student.getByRole("link", { name: "Unduh KRS" }).getAttribute("href"))!;
+    for (const page of [student, lecturer, admin]) {
+      const pdf = await page.request.get(href);
+      expect(pdf.headers()["content-type"]).toBe("application/pdf");
+    }
+    expect((await parent.request.get(href)).status()).toBe(404);
+  });
+
+  await test.step("the exam card belongs to the student who is signed in", async () => {
+    await student.goto("/student/exams");
+    for (const type of ["UTS", "UAS"]) {
+      const href = (await student.getByRole("link", { name: `Unduh kartu ${type}` }).getAttribute("href"))!;
+      const pdf = await student.request.get(href);
+      expect(pdf.headers()["content-type"]).toBe("application/pdf");
+      expect(pdf.headers()["content-disposition"]).toContain(`semesta-${type.toLowerCase()}-`);
+      for (const page of [lecturer, parent, admin]) expect((await page.request.get(href)).status()).toBe(404);
+    }
+  });
+
+  await test.step("a letter of introduction names the place", async () => {
+    await student.goto("/student/services");
+    await student.getByRole("button", { name: "Minta surat penelitian" }).click();
+    const dialog = student.getByRole("dialog");
+    await dialog.getByLabel("Judul dan data").fill("Wawancara untuk skripsi");
+    await dialog.getByRole("button", { name: "Minta surat penelitian" }).click();
+    await expect(dialog.getByText("Tulis nama tempat dan kotanya.")).toBeVisible();
+    await dialog.getByLabel("Ditujukan kepada").fill("Klinik Uji");
+    await dialog.getByLabel("Kota").fill("Malang");
+    await dialog.getByRole("button", { name: "Minta surat penelitian" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(student.getByText("Klinik Uji, Malang")).toBeVisible();
+
+    await admin.goto("/admin/services");
+    const request = admin.getByRole("listitem").filter({ hasText: "Klinik Uji, Malang" });
+    await request.getByRole("button", { name: /^Setujui: / }).click();
+    await admin.getByRole("dialog").getByRole("button", { name: "Setujui" }).click();
+    await expect(admin.getByRole("dialog")).toBeHidden();
+    await student.reload();
+    const letter = student.getByRole("listitem").filter({ hasText: "Klinik Uji, Malang" });
+    const href = (await letter.getByRole("link", { name: "Unduh surat" }).getAttribute("href"))!;
+    const pdf = await student.request.get(href);
+    const code = pdf.headers()["content-disposition"]!.match(/letter-([a-z0-9]{12})\.pdf/)![1]!;
+    await student.goto(`/verify/${code}`);
+    await expect(student.getByText("Surat pengantar penelitian")).toBeVisible();
+    await expect(student.getByText("Klinik Uji")).toBeVisible();
+  });
+
+  await test.step("the lecturer writes the missing class journal, and the admin sees it", async () => {
+    await lecturer.goto("/lecturer/classes");
+    const path = (await lecturer.locator("main h2 a").first().getAttribute("href"))!;
+    await lecturer.goto(`${path}?tab=attendance`);
+    const row = lecturer.getByRole("row").filter({ hasText: "Belum ada" });
+    await expect(row).toHaveCount(1);
+    await row.getByRole("link").click();
+    await lecturer.getByRole("button", { name: "Tulis berita acara" }).click();
+    const dialog = lecturer.getByRole("dialog");
+    await expect(dialog.getByLabel("Yang diajarkan")).not.toHaveValue("");
+    await dialog.getByLabel("Yang diajarkan").fill("Tiga soal latihan selesai dibahas");
+    await dialog.getByRole("button", { name: "Simpan berita acara" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(lecturer.getByText("Tiga soal latihan selesai dibahas")).toBeVisible();
+    await expect(lecturer.getByRole("button", { name: "Ubah berita acara" })).toBeVisible();
+
+    await admin.goto("/admin/journals");
+    await expect(admin.getByText("3 pertemuan yang sudah selesai belum punya berita acara.")).toBeVisible();
+    // Admins read it, without a button to change it.
+    const session = new URL(lecturer.url()).pathname.split("/").at(-1);
+    await admin.goto(`/admin/classes/${path.split("/").at(-1)}/learning/attendance/${session}`);
+    await expect(admin.getByText("Tiga soal latihan selesai dibahas")).toBeVisible();
+    await expect(admin.getByRole("button", { name: /berita acara/ })).toHaveCount(0);
+  });
+  await Promise.all([student, lecturer, parent, admin].map((page) => page.context().close()));
+});
+
 test("letters, appeals, consultations, and the student card go all the way", async ({ browser }) => {
   test.slow();
   const open = async (role: "student" | "lecturer" | "parent" | "admin") =>
@@ -779,13 +866,18 @@ test("letters, appeals, consultations, and the student card go all the way", asy
   await test.step("a letter is asked for, issued, and checked by anyone", async () => {
     await student.goto("/student/services");
     await expect(student.getByText("Cuti tidak bisa diajukan karena KRS semester ini")).toBeVisible();
-    await expect(student.getByRole("link", { name: "Unduh surat" })).toHaveCount(1);
-    await student.getByRole("button", { name: "Minta surat" }).click();
+    // The other letters have a section of their own.
+    const section = student.locator("section").filter({
+      has: student.getByRole("heading", { name: "Surat keterangan aktif" }),
+    });
+    const links = section.getByRole("link", { name: "Unduh surat" });
+    await expect(links).toHaveCount(1);
+    await student.getByRole("button", { name: "Minta surat", exact: true }).click();
     const dialog = student.getByRole("dialog");
-    await dialog.getByRole("button", { name: "Minta surat" }).click();
+    await dialog.getByRole("button", { name: "Minta surat", exact: true }).click();
     await expect(dialog.getByText("Tulis keperluan atau alasannya.")).toBeVisible();
     await dialog.getByLabel("Keperluan").fill("Uji surat");
-    await dialog.getByRole("button", { name: "Minta surat" }).click();
+    await dialog.getByRole("button", { name: "Minta surat", exact: true }).click();
     await expect(dialog).toBeHidden();
     await expect(student.getByText("Permintaan Anda sebelumnya masih menunggu keputusan.")).toBeVisible();
 
@@ -796,7 +888,6 @@ test("letters, appeals, consultations, and the student card go all the way", asy
     await expect(admin.getByRole("button", { name: `Setujui: ${NAME}` })).toHaveCount(0);
 
     await student.reload();
-    const links = student.getByRole("link", { name: "Unduh surat" });
     await expect(links).toHaveCount(2);
     const href = (await links.first().getAttribute("href"))!;
     const pdf = await student.request.get(href);

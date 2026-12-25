@@ -2418,6 +2418,8 @@ export type Database = {
           kind: string;
           note: string | null;
           reason: string;
+          recipient: string | null;
+          recipient_city: string | null;
           semester_id: string;
           status: string;
           student_id: string;
@@ -2434,6 +2436,8 @@ export type Database = {
           kind: string;
           note?: string | null;
           reason: string;
+          recipient?: string | null;
+          recipient_city?: string | null;
           semester_id: string;
           status: string;
           student_id: string;
@@ -2449,6 +2453,8 @@ export type Database = {
           kind?: string;
           note?: string | null;
           reason?: string;
+          recipient?: string | null;
+          recipient_city?: string | null;
           semester_id?: string;
           status?: string;
           student_id?: string;
@@ -2466,6 +2472,45 @@ export type Database = {
             columns: ["student_id"];
             isOneToOne: false;
             referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      session_journals: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          note: string | null;
+          session_id: string;
+          taught: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          note?: string | null;
+          session_id: string;
+          taught: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          note?: string | null;
+          session_id?: string;
+          taught?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "session_journals_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: true;
+            referencedRelation: "class_sessions";
             referencedColumns: ["id"];
           },
         ];
@@ -4232,6 +4277,8 @@ export type Database = {
           note: string;
           program: Json;
           reason: string;
+          recipient: string;
+          recipient_city: string;
           request_id: string;
           sent_at: string;
           status: string;
@@ -4241,7 +4288,12 @@ export type Database = {
         }[];
       };
       request_service: {
-        Args: { p_kind: string; p_reason: string };
+        Args: {
+          p_kind: string;
+          p_reason: string;
+          p_recipient?: string;
+          p_recipient_city?: string;
+        };
         Returns: string;
       };
       require_admin: { Args: Record<PropertyKey, never>; Returns: undefined };
@@ -4471,6 +4523,10 @@ export type Database = {
           p_upload_id: string;
         };
         Returns: string;
+      };
+      save_journal: {
+        Args: { p_note: string; p_session_id: string; p_taught: string };
+        Returns: undefined;
       };
       save_krs_draft: { Args: { p_class_ids: string[] }; Returns: string };
       save_logbook_entry: {
@@ -4818,7 +4874,9 @@ export type Database = {
           academic_year: string;
           full_name: string;
           issued_at: string;
+          kind: string;
           program: Json;
+          recipient: string;
           term: Database["public"]["Enums"]["semester_term"];
         }[];
       };

@@ -4,19 +4,13 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { Button } from "@/components/ui/button";
 import { LONG_DAY, TIME } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
+import { getInternships } from "@/features/internship/queries";
 import { APPEAL_DAYS } from "@/lib/academic/appeals";
 
 import { AppealDialog, RequestDialog } from "./dialogs";
+import { REQUEST_KINDS } from "./kinds";
 import { AppealList, RequestList } from "./lists";
-import {
-  countWaitingServices,
-  getAppealable,
-  getAppeals,
-  getRequestOptions,
-  getRequests,
-  REQUEST_KINDS,
-  waitsFor,
-} from "./queries";
+import { countWaitingServices, getAppealable, getAppeals, getRequestOptions, getRequests, waitsFor } from "./queries";
 
 /** Layanan Surat for students: each service with what it is for, and how earlier requests went. */
 export async function StudentServicesPage() {
@@ -26,12 +20,15 @@ export async function StudentServicesPage() {
   const learning = await getTranslations("learning");
   const format = await getFormatter();
   const locale = await getLocale();
-  const [requests, options, appeals, appealable] = await Promise.all([
+  const [requests, options, appeals, appealable, internships] = await Promise.all([
     getRequests(),
     getRequestOptions(),
     getAppeals(),
     getAppealable(),
+    getInternships(),
   ]);
+  // A place that the student proposed is where the letter most likely goes.
+  const proposed = internships.find(({ facts }) => facts.status !== "finished");
   return (
     <div className="flex max-w-220 flex-col gap-10">
       <h1 className="text-xl font-bold">{nav("services.label")}</h1>
@@ -46,7 +43,14 @@ export async function StudentServicesPage() {
               <p className="max-w-[70ch]">{errors(block)}</p>
             ) : (
               <div>
-                <RequestDialog kind={kind} />
+                <RequestDialog
+                  kind={kind}
+                  address={
+                    kind === "internship_letter" && proposed
+                      ? { recipient: proposed.place, city: proposed.location }
+                      : undefined
+                  }
+                />
               </div>
             )}
             {own.length > 0 ? <RequestList role="student" requests={own} /> : null}

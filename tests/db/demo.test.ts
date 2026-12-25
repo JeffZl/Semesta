@@ -77,6 +77,7 @@ describe("replace_demo_data", { timeout: REPLACE_MS }, () => {
         "submission_reviews",
         "class_syllabi",
         "session_plans",
+        "session_journals",
         "rubric_criteria",
         "rubric_scores",
         "project_groups",

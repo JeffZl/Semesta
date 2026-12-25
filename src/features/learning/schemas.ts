@@ -49,6 +49,8 @@ export const LEARNING_ERRORS = [
   "syllabus_incomplete",
   "syllabus_final",
   "syllabus_exists",
+  "journal_final",
+  "journal_too_early",
   "too_many_lines",
   "rubric_in_use",
   "rubric_count",

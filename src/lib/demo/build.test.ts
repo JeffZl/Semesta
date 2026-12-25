@@ -609,6 +609,26 @@ describe.each(cases)("RPS and rubrics on $name, period $period", ({ moment, peri
     }
   });
 
+  it("has a class journal for every lecture that is over, except a few to write", () => {
+    const sessions = new Map(data.class_sessions.map((row) => [row.id, row]));
+    const written = new Set(data.session_journals.map((row) => row.session_id));
+    expect(written.size).toBe(data.session_journals.length);
+    for (const row of data.session_journals) {
+      const session = sessions.get(row.session_id)!;
+      expect([session.type, session.status]).toEqual(["lecture", "scheduled"]);
+      expect(Date.parse(session.ends_at)).toBeLessThanOrEqual(Date.parse(row.updated_at));
+      expect(Date.parse(row.updated_at)).toBeLessThanOrEqual(time);
+      expect(row.taught).not.toMatch(/null|undefined/);
+    }
+    const missing = data.class_sessions.filter(
+      (row) =>
+        row.type === "lecture" && row.status === "scheduled" && Date.parse(row.ends_at) <= time && !written.has(row.id),
+    );
+    const classes = new Map(data.classes.map((row) => [row.id, row.lecturer_id]));
+    const own = missing.filter(({ class_id }) => classes.get(class_id) === lecturer.id);
+    expect([own.length, missing.length]).toEqual(period === "krs" ? [0, 0] : [1, 4]);
+  });
+
   it("scores work with a rubric as the sum of its points", () => {
     if (period === "krs") {
       expect([data.rubric_criteria, data.rubric_scores].flat()).toEqual([]);
@@ -935,6 +955,8 @@ describe.each(cases)("letters, appeals, and consultations on $name, $period", ({
     expect(steps).toEqual([
       "active_letter admin",
       "active_letter approved",
+      "internship_letter admin",
+      "research_letter approved",
       "study_leave admin",
       "study_leave advisor",
       "study_leave approved",
@@ -946,7 +968,9 @@ describe.each(cases)("letters, appeals, and consultations on $name, $period", ({
       expect(Date.parse(moments.at(-1)!)).toBeLessThanOrEqual(now);
       if (row.kind === "study_leave") expect(krs?.status ?? "none").not.toMatch(/submitted|approved/);
       else if (row.semester_id === active.id) expect(krs?.status).toBe("approved");
-      expect(row.code !== null).toBe(row.kind === "active_letter" && row.status === "approved");
+      expect(row.code !== null).toBe(row.kind !== "study_leave" && row.status === "approved");
+      const isIntroduction = row.kind === "internship_letter" || row.kind === "research_letter";
+      expect([row.recipient !== null, row.recipient_city !== null]).toEqual([isIntroduction, isIntroduction]);
       if (row.code) expect(row.code).toMatch(/^[2-9A-HJ-NP-Z]{12}$/);
       if (row.status === "advisor") expect(advises(row.student_id)).toBe(true);
     }

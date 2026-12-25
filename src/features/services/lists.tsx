@@ -90,7 +90,7 @@ export function RequestList({ role, requests }: { role: ViewerRole; requests: re
                   <Button asChild variant="outline">
                     <a href={`/api/letters/${request.id}`} download>
                       <Download aria-hidden />
-                      {t("active_letter.download")}
+                      {t("download")}
                     </a>
                   </Button>
                 ) : null}
@@ -110,6 +110,9 @@ export function RequestList({ role, requests }: { role: ViewerRole; requests: re
               </>
             }
           >
+            <Note label={t("recipient")}>
+              {request.recipient ? t("address", { name: request.recipient, city: request.recipientCity ?? "" }) : null}
+            </Note>
             <Note label={t(`${request.kind}.reason`)}>{request.reason}</Note>
             <Note label={t("advisorNote")}>{request.advisorNote}</Note>
             <Note label={t("adminNote")}>{request.note}</Note>

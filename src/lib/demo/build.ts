@@ -36,6 +36,7 @@ import { buildFinance } from "./finance";
 import { buildHistory, type Cohort } from "./history";
 import { buildGroupProjects } from "./groups";
 import { buildInternships, STORY_COUNT } from "./internships";
+import { buildJournals } from "./journals";
 import { buildLearning, type DemoAccounts, type LearningClass } from "./learning";
 import { pickNames } from "./names";
 import { PERIOD_WEEK, type Period } from "./periods";
@@ -944,6 +945,12 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     demoStudent,
     // The final-year student has no approved KRS yet in the KRS period.
     letterStudent: period === "krs" ? cohorts.main[half]! : cohorts.final[0]!,
+    intern: interns[0]!,
+    internPlace: internships.internships.find(({ student_id }) => student_id === interns[0]!.id) ?? {
+      place: "PT Contoh Data Nusantara",
+      location: "Jakarta",
+    },
+    researcher: period === "krs" ? interns[1]! : cohorts.final[0]!,
     leaver,
     waitingLeaver: cohorts.MN.at(-1)!,
     onLeave: cohorts.SI.at(-1)!,
@@ -979,6 +986,13 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       ({ lecturerId }) => lecturerId !== demoLecturer.id && lecturerId !== colleague.id,
     )!.id,
   });
+  const journals = buildJournals({
+    random,
+    now,
+    sessions: class_sessions,
+    mainClassId: mainClass,
+    lateClassId: restClasses[0]!,
+  });
   const submissions = [...learning.submissions, ...projects.submissions];
   const submission_reviews = [...learning.submission_reviews, ...projects.submission_reviews];
   const rubrics = buildRubrics({
@@ -1004,6 +1018,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     class_meetings,
     class_sessions,
     ...syllabi,
+    ...journals,
     enrollments,
     grades: [...history.grades, ...exams.grades, ...theses.grades, ...internships.grades],
     exam_seats: exams.exam_seats,

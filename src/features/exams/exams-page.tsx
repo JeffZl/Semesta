@@ -1,7 +1,9 @@
+import { Download } from "lucide-react";
 import { getLocale, getTranslations } from "next-intl/server";
 
 import { DataTable } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
+import { Button } from "@/components/ui/button";
 import { localized } from "@/i18n/localized";
 import { jakartaDate } from "@/lib/academic/dates";
 
@@ -26,6 +28,12 @@ export async function ExamsPage({ profileId }: { profileId: string }) {
         <section key={group.type} className="flex flex-col gap-3">
           <h2 className="text-lg font-bold">{t(group.type)}</h2>
           <Exams label={t(group.type)} exams={group.exams} now={now} />
+          <Button asChild variant="outline" className="self-start">
+            <a href={`/api/exam-cards/${group.type}`} download>
+              <Download aria-hidden />
+              {t(`card.download.${group.type}`)}
+            </a>
+          </Button>
         </section>
       ))}
     </div>

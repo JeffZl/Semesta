@@ -12,6 +12,7 @@ import { registerPdfFonts } from "@/lib/pdf/fonts";
 import { PaperFooter, paperStyles, PDF_COLORS, Watermark } from "@/lib/pdf/paper";
 import { qrPath } from "@/lib/pdf/qr-path";
 
+import { isIntroduction, type LetterKind } from "./kinds";
 import type { ServiceRequest } from "./queries";
 
 const styles = StyleSheet.create({
@@ -28,12 +29,17 @@ const styles = StyleSheet.create({
   code: { fontSize: 13, fontWeight: 700, marginVertical: 2 },
 });
 
-type Letter = Pick<ServiceRequest, "reason" | "year" | "term"> & { code: string; decidedAt: string };
+type Letter = Pick<ServiceRequest, "reason" | "year" | "term" | "recipient" | "recipientCity"> & {
+  kind: LetterKind;
+  code: string;
+  decidedAt: string;
+};
 
-/** Surat keterangan aktif. The QR code opens the public page that says whether the paper is real. */
+/** Surat keterangan aktif, or a letter that introduces the student to a place. The QR code opens the public page that says whether the paper is real. */
 export async function renderLetter(letter: Letter, student: StudentRecord["student"], origin: string): Promise<Buffer> {
   registerPdfFonts();
-  const t = await getTranslations("services.active_letter.paper");
+  const t = await getTranslations("services.paper");
+  const own = await getTranslations(`services.${letter.kind}.paper`);
   const papers = await getTranslations("grades.paper");
   const names = await getTranslations("semester");
   const format = await getFormatter();
@@ -48,12 +54,15 @@ export async function renderLetter(letter: Letter, student: StudentRecord["stude
     [papers("faculty"), localized(student.faculty, locale)],
   ] as const;
   return renderToBuffer(
-    <Document title={t("title")} language={HTML_LANG[locale]}>
+    <Document title={own("title")} language={HTML_LANG[locale]}>
       <Page size="A4" style={styles.page}>
         <Watermark>{papers("watermark")}</Watermark>
         <Text style={styles.university}>{papers("university")}</Text>
-        <Text style={styles.title}>{t("title")}</Text>
-        <Text style={styles.text}>{t("opening")}</Text>
+        <Text style={styles.title}>{own("title")}</Text>
+        {letter.recipient ? (
+          <Text style={styles.text}>{t("to", { recipient: letter.recipient, city: letter.recipientCity ?? "" })}</Text>
+        ) : null}
+        <Text style={styles.text}>{own("opening")}</Text>
         <View style={styles.facts}>
           {facts.map(([label, value]) => (
             <View key={label} style={styles.fact}>
@@ -62,8 +71,9 @@ export async function renderLetter(letter: Letter, student: StudentRecord["stude
             </View>
           ))}
         </View>
-        <Text style={styles.text}>{t("statement", { semester })}</Text>
+        <Text style={styles.text}>{own("statement", { semester })}</Text>
         <Text style={styles.text}>{t("purpose", { purpose: letter.reason })}</Text>
+        {isIntroduction(letter.kind) ? <Text style={styles.text}>{t("thanks")}</Text> : null}
         <Text style={styles.text}>{t("issued", { date: date(new Date(letter.decidedAt)) })}</Text>
         <View style={styles.check} wrap={false}>
           <Svg width={72} height={72} viewBox={`0 0 ${qr.size} ${qr.size}`}>

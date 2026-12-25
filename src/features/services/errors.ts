@@ -1,6 +1,7 @@
 /** Codes from the forms and the database functions for letters, cuti, and grade appeals. */
 export const SERVICE_ERRORS = [
   "reason_required",
+  "recipient_required",
   "note_required",
   "too_long",
   "invalid_score",

@@ -11,9 +11,8 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { createServiceSupabase } from "@/lib/supabase/service";
 
 import { SERVICE_ERRORS, type ServiceError } from "./errors";
+import { LETTER_KINDS, REQUEST_KINDS, type LetterKind, type RequestKind } from "./kinds";
 
-export const REQUEST_KINDS = ["active_letter", "study_leave"] as const;
-export type RequestKind = (typeof REQUEST_KINDS)[number];
 const REQUEST_STATUSES = ["advisor", "admin", "approved", "rejected"] as const;
 const APPEAL_STATUSES = ["lecturer", "admin", "kept", "corrected", "refused"] as const;
 const known = <T extends string>(values: readonly T[], value: string): T => {
@@ -40,6 +39,9 @@ export const getRequests = cache(async () => {
     note: row.note as string | null,
     decidedAt: row.decided_at as string | null,
     code: row.code as string | null,
+    /** Who an introduction letter is for. */
+    recipient: row.recipient as string | null,
+    recipientCity: row.recipient_city as string | null,
     year: row.academic_year,
     term: row.term,
   }));
@@ -58,7 +60,12 @@ export async function getRequestOptions(): Promise<Record<RequestKind, ServiceEr
     const code = found.get(kind);
     return code ? (SERVICE_ERRORS.find((item) => item === code) ?? "unavailable") : null;
   };
-  return { active_letter: block("active_letter"), study_leave: block("study_leave") };
+  return {
+    active_letter: block("active_letter"),
+    internship_letter: block("internship_letter"),
+    research_letter: block("research_letter"),
+    study_leave: block("study_leave"),
+  };
 }
 
 const grade = z.object({
@@ -120,18 +127,28 @@ export async function countWaitingServices(role: "lecturer" | "admin"): Promise<
   return [...requests, ...appeals].filter(({ status }) => waitsFor(role, status)).length;
 }
 
-export type Letter = { name: string; program: Json; year: string; term: "ganjil" | "genap"; issuedAt: string };
+export type Letter = {
+  kind: LetterKind;
+  name: string;
+  program: Json;
+  year: string;
+  term: "ganjil" | "genap";
+  issuedAt: string;
+  recipient: string | null;
+};
 
 /** For the public page, which has no login. The code itself is the permission. */
 export async function verifyLetter(code: string): Promise<Letter | null> {
   const row = rows(await createServiceSupabase().rpc("verify_letter", { p_code: code }))[0];
   return row
     ? {
+        kind: known(LETTER_KINDS, row.kind),
         name: row.full_name,
         program: row.program,
         year: row.academic_year,
         term: row.term,
         issuedAt: row.issued_at,
+        recipient: row.recipient as string | null,
       }
     : null;
 }

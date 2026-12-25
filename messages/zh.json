@@ -291,6 +291,10 @@
       "consultations": {
         "label": "导师面谈",
         "short": "面谈"
+      },
+      "journals": {
+        "label": "教学日志",
+        "short": "日志"
       }
     }
   },
@@ -466,7 +470,9 @@
       "rubric_count": "请填写 2 至 8 项标准。",
       "criterion_required": "请填写每项标准的名称。",
       "rubric_total": "分值须为整数，且合计必须为 100。",
-      "invalid_points": "请填写每项标准的得分，且不得超过上限。"
+      "invalid_points": "请填写每项标准的得分，且不得超过上限。",
+      "journal_final": "最终成绩已发布，教学日志无法再修改。",
+      "journal_too_early": "课程开始后才能填写教学日志。"
     },
     "attendance": {
       "invalid_code": "这不是有效的考勤二维码。请扫描教师或主办方屏幕上的二维码。",
@@ -658,7 +664,8 @@
       "has_krs": "本学期的 KRS 已提交或批准，因此无法申请休学。",
       "demo_row_protected": "演示账户不能更改此内容。",
       "not_allowed": "此账户无权执行此操作。",
-      "unavailable": "更改尚未保存。请稍后再试。"
+      "unavailable": "更改尚未保存。请稍后再试。",
+      "recipient_required": "请填写单位名称和所在城市。"
     },
     "consultations": {
       "date_required": "请选择日期。",
@@ -1200,7 +1207,14 @@
     "classLine": "{code}，{section} 班，{sks} SKS",
     "chosenLine": "{section} 班，{sks} SKS",
     "syllabus": "查看教学计划",
-    "syllabusLabel": "查看 {course} {section} 班的教学计划"
+    "syllabusLabel": "查看 {course} {section} 班的教学计划",
+    "paper": {
+      "title": "KRS（选课单）",
+      "download": "下载 KRS",
+      "approvedOn": "批准日期",
+      "room": "教室",
+      "total": "SKS 总数"
+    }
   },
   "learning": {
     "mine": "我的班级",
@@ -1441,8 +1455,8 @@
       "message_received": "来自{name}的新私信。",
       "syllabus_published": "{course} {section} 班的教学计划已发布。",
       "request_passed_on": "学业导师已批准您的休学申请，现在等待管理员。",
-      "request_rejected": "您的{kind, select, active_letter {在读证明申请} other {休学申请}}被拒绝。备注：{note}",
-      "letter_ready": "您的在读证明可以下载了。",
+      "request_rejected": "您的{kind, select, active_letter {在读证明申请} internship_letter {实习介绍信申请} research_letter {研究介绍信申请} other {休学申请}}被拒绝。备注：{note}",
+      "letter_ready": "您的{kind, select, internship_letter {实习介绍信} research_letter {研究介绍信} other {在读证明}}可以下载了。",
       "leave_of_absence_requested": "{student} 申请休学，等待您的决定。",
       "appeal_submitted": "{student} 对 {course} {section} 班的成绩提出申诉。",
       "appeal_kept": "{course} 成绩申诉：教师维持您的成绩。",
@@ -1703,7 +1717,16 @@
     "seatCount": "{given} / {total}",
     "noExams": "本学期还没有考试。",
     "noSemester": "目前没有进行中的学期。",
-    "error": "座位未分配。请刷新后重试。"
+    "error": "座位未分配。请刷新后重试。",
+    "card": {
+      "uts": "UTS（期中考试）准考证",
+      "uas": "UAS（期末考试）准考证",
+      "cancelled": "本场考试已取消。",
+      "download": {
+        "uts": "下载 UTS 准考证",
+        "uas": "下载 UAS 准考证"
+      }
+    }
   },
   "analytics": {
     "title": "班级分析",
@@ -2551,9 +2574,14 @@
       "demo": "演示：该大学、活动和人物均为虚构。",
       "letterFound": "此证明已登记",
       "document": "文件",
-      "letter": "在读证明",
       "activeIn": "在读学期",
-      "issued": "签发日期"
+      "issued": "签发日期",
+      "letters": {
+        "active_letter": "在读证明",
+        "internship_letter": "实习介绍信",
+        "research_letter": "研究介绍信"
+      },
+      "recipient": "收件单位"
     }
   },
   "device": {
@@ -2917,15 +2945,36 @@
       "ask": "申请证明",
       "reason": "用途",
       "reasonHint": "用途会印在证明上，例如申请奖学金。",
-      "download": "下载证明",
       "paper": {
         "title": "在读证明",
         "opening": "Universitas Semesta 兹证明以下学生：",
-        "statement": "在{semester}注册并在读。",
-        "purpose": "本证明用途：{purpose}",
-        "issued": "签发日期：{date}。",
-        "codeLabel": "验证码",
-        "checkAt": "请在 {address} 验证本证明"
+        "statement": "在{semester}注册并在读。"
+      }
+    },
+    "internship_letter": {
+      "name": "实习介绍信",
+      "intro": "大学写给您实习或社会服务单位的信。管理员审核后，您可以下载带验证码的 PDF。",
+      "who": "管理员会审核此申请。",
+      "ask": "申请实习介绍信",
+      "reason": "目的和时间",
+      "reasonHint": "内容会印在信上，例如在数据部门实习两个月。",
+      "paper": {
+        "title": "实习介绍信",
+        "opening": "Universitas Semesta 谨向贵单位介绍以下学生：",
+        "statement": "该学生在{semester}在读，希望到贵单位实习。"
+      }
+    },
+    "research_letter": {
+      "name": "研究介绍信",
+      "intro": "大学写给您收集数据的单位的信，例如用于毕业论文。管理员审核后，您可以下载带验证码的 PDF。",
+      "who": "管理员会审核此申请。",
+      "ask": "申请研究介绍信",
+      "reason": "题目和所需数据",
+      "reasonHint": "内容会印在信上，例如为关于患者候诊时间的论文进行访谈。",
+      "paper": {
+        "title": "研究介绍信",
+        "opening": "Universitas Semesta 谨向贵单位介绍以下学生：",
+        "statement": "该学生在{semester}在读，希望到贵单位收集研究数据。"
       }
     },
     "study_leave": {
@@ -2935,6 +2984,19 @@
       "ask": "申请休学",
       "reason": "原因",
       "reasonHint": "只有学业导师和管理员可以阅读，家长看不到。"
+    },
+    "download": "下载证明",
+    "recipient": "收件单位",
+    "recipientHint": "公司或机构的名称。",
+    "recipientCity": "城市",
+    "address": "{name}，{city}",
+    "paper": {
+      "to": "致：{city} {recipient} 负责人",
+      "purpose": "本证明用途：{purpose}",
+      "thanks": "希望贵单位能够接收该学生。感谢您的关注与合作。",
+      "issued": "签发日期：{date}。",
+      "codeLabel": "验证码",
+      "checkAt": "请在 {address} 验证本证明"
     },
     "withdraw": "撤回",
     "withdrawOne": "撤回：{name}",
@@ -3080,6 +3142,37 @@
       "label": "备注",
       "hint": "学生可以阅读，家长看不到。留空即可删除。",
       "save": "保存备注"
+    }
+  },
+  "journal": {
+    "title": "教学日志",
+    "empty": "请记录本次课的授课内容。",
+    "none": "教师尚未填写教学日志。",
+    "updated": "最后保存于 {time}",
+    "topic": "RPS 中的主题",
+    "attendance": "考勤",
+    "taught": "授课内容",
+    "taughtHint": "默认填入 RPS 中的主题，请按课堂实际情况修改。",
+    "note": "备注",
+    "noteHint": "可以留空。例如遇到的问题，或下周继续讲的内容。学生看不到。",
+    "write": "填写教学日志",
+    "edit": "修改教学日志",
+    "save": "保存教学日志",
+    "state": {
+      "done": "已填写",
+      "missing": "未填写"
+    },
+    "overview": {
+      "summary": "{count, plural, =0 {所有已结束的课次都有教学日志。} other {{count} 次已结束的课还没有教学日志。}}",
+      "class": "班级",
+      "lecturer": "教师",
+      "written": "已填写",
+      "missing": "未填写",
+      "count": "{done} / {total}",
+      "sessions": "第 {numbers} 次课",
+      "complete": "齐全",
+      "noSemester": "目前没有进行中的学期。",
+      "notStarted": "本学期还没有已结束的课次。开课后，班级会显示在这里。"
     }
   }
 }

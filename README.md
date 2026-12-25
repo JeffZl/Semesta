@@ -9,10 +9,11 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 ## What it does
 
 - **QR attendance:** the lecturer shows a code that changes every 10 seconds, students scan it, and names appear on the lecturer's screen within seconds.
-- **Course registration (KRS):** checks the credit limit, prerequisites, schedule clashes, and seats, and says exactly why a class cannot be taken. Two students can never get the same last seat.
+- **Course registration (KRS):** checks the credit limit, prerequisites, schedule clashes, and seats, and says exactly why a class cannot be taken. Two students can never get the same last seat. An approved KRS can be downloaded as a PDF.
 - **Classes:** materials, assignments, scores, announcements, and online meeting links, visible only to the people in the class.
 - **Group projects:** students form groups or the lecturer arranges them, with one button for everyone who is left over. Each group has a to-do list that shows who does what. One member hands in for everyone, and the lecturer gives one score with exceptions where needed. Two students can never both take the last place in a group.
 - **Course plans (RPS):** learning outcomes, references, and a plan for every session, which students can read before they choose a class. A plan can be copied from another section and downloaded as a PDF.
+- **Class journal (Berita Acara):** after each lecture the lecturer notes what was taught, next to the planned topic and the attendance. Admins see which sessions have none. Students do not see it.
 - **Rubrics:** the lecturer gives points per criterion, students see the criteria before they hand in, and the database adds the points up to the score. A rubric is locked once the first score is given.
 - **Discussions:** every class has questions and answers, and the person who asked or the lecturer marks the best one. Every project group has its own thread, which the lecturer can read. New posts appear within a few seconds.
 - **Personal messages:** students write to classmates, their lecturers, their advisor, and their thesis supervisors, and lecturers write back. Parents and admins have no messages and cannot read any. A notification says who wrote, never what.
@@ -20,12 +21,12 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 - **Class analytics:** which students need help and why, attendance by session, and which assignment was hard. The rules are plain and always show their reason.
 - **Thesis:** from the title to the grade, with a timeline that says what is needed next. Students log their meetings, supervisors confirm them, and admins plan a defense only when the whole panel, the student, and the room are free. An unfinished thesis continues in the next semester.
 - **Graduation:** every requirement with what is still missing, and a confirmation by an admin that checks them all again.
-- **Exams:** date, room, and seat number, and a clear reason when a student has missed too many classes to sit the final exam.
+- **Exams:** date, room, and seat number, and a clear reason when a student has missed too many classes to sit the final exam. The exam card is a PDF that says the same.
 - **Enrollment status:** one row for every semester with credits and averages, a small chart, and a PDF.
 - **Payments, simulated:** bills for registration and credits, a dummy virtual account number with a 24-hour countdown, and a receipt as a PDF. No money moves. Pressing pay twice, or from two devices at once, creates one payment. Registration must be paid before a KRS can be submitted.
 - **Parents:** follow the schedule, attendance, published grades, and bills of their children, and can pay a bill. Submitted files, feedback, leave reasons, and meeting links never reach them.
 - **Leave requests:** a student uploads a letter, and the lecturer approves or rejects it with a note.
-- **Letters and leave of absence:** students ask for an enrollment letter and download it as a PDF with a code that anyone can check at `/verify`. A leave of absence goes to the advisor first, then to an admin.
+- **Letters and leave of absence:** students ask for an enrollment letter, or a letter that introduces them to a place for an internship or research. Each one is a PDF with a code that anyone can check at `/verify`. A leave of absence goes to the advisor first, then to an admin.
 - **Grade appeals:** within seven days, once per class. The lecturer keeps the grade or proposes a correction, and it changes only after an admin confirms it. No other grade changes.
 - **Student card:** on the profile page, with a QR code that opens a page confirming the card. The code changes every minute and stops working after about five, so a screenshot is worth nothing.
 - **Consultations:** lecturers open time slots, and their advisees book one with a topic. Two students can never get the same slot, and none of them clash with a class or a thesis defense.

@@ -291,6 +291,10 @@
       "consultations": {
         "label": "Consultations",
         "short": "Consult"
+      },
+      "journals": {
+        "label": "Class journal",
+        "short": "Journal"
       }
     }
   },
@@ -466,7 +470,9 @@
       "rubric_count": "Fill in 2 to 8 criteria.",
       "criterion_required": "Write a name for every criterion.",
       "rubric_total": "Use whole numbers for the points. They must add up to 100.",
-      "invalid_points": "Fill in the points for every criterion, within its limit."
+      "invalid_points": "Fill in the points for every criterion, within its limit.",
+      "journal_final": "The final grades are published, so the class journal can no longer change.",
+      "journal_too_early": "The class journal can be written once the session has started."
     },
     "attendance": {
       "invalid_code": "This is not a valid attendance code. Scan the one on the lecturer's or organizer's screen.",
@@ -658,7 +664,8 @@
       "has_krs": "You cannot request leave because your KRS for this semester was submitted or approved.",
       "demo_row_protected": "A demo account cannot change this.",
       "not_allowed": "This account is not allowed to do this.",
-      "unavailable": "The change is not saved yet. Try again in a moment."
+      "unavailable": "The change is not saved yet. Try again in a moment.",
+      "recipient_required": "Write the name of the place and its city."
     },
     "consultations": {
       "date_required": "Choose a date.",
@@ -1200,7 +1207,14 @@
     "classLine": "{code}, class {section}, {sks} SKS",
     "chosenLine": "Class {section}, {sks} SKS",
     "syllabus": "See course plan",
-    "syllabusLabel": "See the course plan of {course}, class {section}"
+    "syllabusLabel": "See the course plan of {course}, class {section}",
+    "paper": {
+      "title": "KRS (Course Registration)",
+      "download": "Download KRS",
+      "approvedOn": "Approved on",
+      "room": "Room",
+      "total": "Total SKS"
+    }
   },
   "learning": {
     "mine": "My classes",
@@ -1441,8 +1455,8 @@
       "message_received": "New message from {name}.",
       "syllabus_published": "The course plan of {course}, class {section}, is published.",
       "request_passed_on": "Your advisor approved your leave request. It is now waiting for an admin.",
-      "request_rejected": "Your {kind, select, active_letter {request for an enrollment letter} other {leave request}} was rejected. Note: {note}",
-      "letter_ready": "Your enrollment letter is ready to download.",
+      "request_rejected": "Your {kind, select, active_letter {request for an enrollment letter} internship_letter {request for an internship letter} research_letter {request for a research letter} other {leave request}} was rejected. Note: {note}",
+      "letter_ready": "Your {kind, select, internship_letter {internship letter} research_letter {research letter} other {enrollment letter}} is ready to download.",
       "leave_of_absence_requested": "{student} requested a leave of absence and is waiting for your decision.",
       "appeal_submitted": "{student} appealed the grade of {course}, class {section}.",
       "appeal_kept": "Appeal for {course}: the lecturer kept your grade.",
@@ -1703,7 +1717,16 @@
     "seatCount": "{given} of {total}",
     "noExams": "There are no exams in the active semester yet.",
     "noSemester": "There is no active semester yet.",
-    "error": "The seats were not given out. Reload, then try again."
+    "error": "The seats were not given out. Reload, then try again.",
+    "card": {
+      "uts": "Exam Card for the UTS (Midterm)",
+      "uas": "Exam Card for the UAS (Final)",
+      "cancelled": "This exam is cancelled.",
+      "download": {
+        "uts": "Download UTS card",
+        "uas": "Download UAS card"
+      }
+    }
   },
   "analytics": {
     "title": "Class analytics",
@@ -2551,9 +2574,14 @@
       "demo": "DEMO: this university, event, and person are made up.",
       "letterFound": "This letter is registered",
       "document": "Document",
-      "letter": "Letter of active enrollment",
       "activeIn": "Active in",
-      "issued": "Issued"
+      "issued": "Issued",
+      "letters": {
+        "active_letter": "Letter of active enrollment",
+        "internship_letter": "Introduction letter for an internship",
+        "research_letter": "Introduction letter for research"
+      },
+      "recipient": "Addressed to"
     }
   },
   "device": {
@@ -2917,15 +2945,36 @@
       "ask": "Request a letter",
       "reason": "Purpose",
       "reasonHint": "The purpose is printed on the letter, for example a scholarship application.",
-      "download": "Download letter",
       "paper": {
         "title": "Letter of Active Enrollment",
         "opening": "Universitas Semesta certifies that the following student:",
-        "statement": "is enrolled and active in {semester}.",
-        "purpose": "This letter was made for the following purpose: {purpose}",
-        "issued": "Issued on {date}.",
-        "codeLabel": "Verification code",
-        "checkAt": "Check this letter at {address}"
+        "statement": "is enrolled and active in {semester}."
+      }
+    },
+    "internship_letter": {
+      "name": "Introduction letter for an internship",
+      "intro": "A letter from the university to the place of your internship or community service. An admin checks it, and you download a PDF with a verification code.",
+      "who": "An admin checks this request.",
+      "ask": "Request an internship letter",
+      "reason": "Purpose and period",
+      "reasonHint": "This is printed on the letter, for example a two-month internship in the data team.",
+      "paper": {
+        "title": "Introduction Letter for an Internship",
+        "opening": "Universitas Semesta would like to introduce the following student:",
+        "statement": "This student is active in {semester} and would like to do an internship with you."
+      }
+    },
+    "research_letter": {
+      "name": "Introduction letter for research",
+      "intro": "A letter from the university to the place where you collect data, for example for your thesis. An admin checks it, and you download a PDF with a verification code.",
+      "who": "An admin checks this request.",
+      "ask": "Request a research letter",
+      "reason": "Title and the data you need",
+      "reasonHint": "This is printed on the letter, for example interviews for a thesis about waiting times of patients.",
+      "paper": {
+        "title": "Introduction Letter for Research",
+        "opening": "Universitas Semesta would like to introduce the following student:",
+        "statement": "This student is active in {semester} and would like to collect research data with you."
       }
     },
     "study_leave": {
@@ -2935,6 +2984,19 @@
       "ask": "Request leave",
       "reason": "Reason",
       "reasonHint": "Only your academic advisor and the admins can read it. Parents cannot."
+    },
+    "download": "Download letter",
+    "recipient": "Addressed to",
+    "recipientHint": "The name of the company or institution.",
+    "recipientCity": "City",
+    "address": "{name}, {city}",
+    "paper": {
+      "to": "To the head of {recipient}, {city}",
+      "purpose": "This letter was made for the following purpose: {purpose}",
+      "thanks": "We hope that you can welcome this student. Thank you for your attention and cooperation.",
+      "issued": "Issued on {date}.",
+      "codeLabel": "Verification code",
+      "checkAt": "Check this letter at {address}"
     },
     "withdraw": "Withdraw",
     "withdrawOne": "Withdraw: {name}",
@@ -3080,6 +3142,37 @@
       "label": "Note",
       "hint": "The student can read it. Parents cannot. Leave it empty to remove it.",
       "save": "Save note"
+    }
+  },
+  "journal": {
+    "title": "Class journal",
+    "empty": "Note what was taught in this session.",
+    "none": "The lecturer has not written the class journal yet.",
+    "updated": "Last saved {time}",
+    "topic": "Topic in the RPS",
+    "attendance": "Attendance",
+    "taught": "What was taught",
+    "taughtHint": "Starts with the topic in the RPS. Change it to what happened in class.",
+    "note": "Note",
+    "noteHint": "You can leave this empty. For example a problem, or what continues next week. Students do not see it.",
+    "write": "Write the class journal",
+    "edit": "Edit the class journal",
+    "save": "Save the class journal",
+    "state": {
+      "done": "Written",
+      "missing": "Missing"
+    },
+    "overview": {
+      "summary": "{count, plural, =0 {Every session that is over has a class journal.} one {{count} session that is over has no class journal.} other {{count} sessions that are over have no class journal.}}",
+      "class": "Class",
+      "lecturer": "Lecturer",
+      "written": "Written",
+      "missing": "Missing",
+      "count": "{done} of {total}",
+      "sessions": "Session {numbers}",
+      "complete": "Complete",
+      "noSemester": "There is no active semester yet.",
+      "notStarted": "No session of this semester is over yet. Classes appear here once lectures start."
     }
   }
 }

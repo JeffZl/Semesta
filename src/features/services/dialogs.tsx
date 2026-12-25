@@ -13,13 +13,21 @@ import { parseScore } from "@/lib/academic/score";
 
 import { answerAppeal, appealGrade, confirmAppeal, requestService, reviewRequest, withdrawRequest } from "./actions";
 import type { ServiceError } from "./errors";
-import type { RequestKind } from "./queries";
+import { isIntroduction, type RequestKind } from "./kinds";
 
 const text = (form: FormData, name: string) => String(form.get(name) ?? "");
 const TEXT_CODES = ["reason_required", "note_required", "too_long"] as const satisfies readonly ServiceError[];
 
-export function RequestDialog({ kind }: { kind: RequestKind }) {
+/** A letter that introduces the student also asks who it is for, starting from an address that is already known. */
+export function RequestDialog({
+  kind,
+  address,
+}: {
+  kind: RequestKind;
+  address: { recipient: string; city: string } | undefined;
+}) {
   const t = useTranslations(`services.${kind}`);
+  const shared = useTranslations("services");
   const errors = useTranslations("errors.services");
   return (
     <ActionDialog<ServiceError>
@@ -27,13 +35,42 @@ export function RequestDialog({ kind }: { kind: RequestKind }) {
       title={t("ask")}
       body={t("who")}
       errorText={errors}
-      fieldCodes={TEXT_CODES}
-      save={(form) => requestService({ kind, reason: text(form, "reason") })}
+      fieldCodes={[...TEXT_CODES, "recipient_required"]}
+      save={(form) =>
+        requestService({
+          kind,
+          reason: text(form, "reason"),
+          recipient: text(form, "recipient"),
+          city: text(form, "city"),
+        })
+      }
     >
       {(error) => (
-        <FormField label={t("reason")} hint={t("reasonHint")} error={error(...TEXT_CODES)}>
-          {(field) => <Textarea {...field} name="reason" maxLength={1000} />}
-        </FormField>
+        <>
+          {isIntroduction(kind) ? (
+            <>
+              <FormField label={shared("recipient")} hint={shared("recipientHint")} error={error("recipient_required")}>
+                {(field) => (
+                  <Input
+                    {...field}
+                    name="recipient"
+                    maxLength={200}
+                    autoComplete="off"
+                    defaultValue={address?.recipient}
+                  />
+                )}
+              </FormField>
+              <FormField label={shared("recipientCity")}>
+                {(field) => (
+                  <Input {...field} name="city" maxLength={200} autoComplete="off" defaultValue={address?.city} />
+                )}
+              </FormField>
+            </>
+          ) : null}
+          <FormField label={t("reason")} hint={t("reasonHint")} error={error(...TEXT_CODES)}>
+            {(field) => <Textarea {...field} name="reason" maxLength={1000} />}
+          </FormField>
+        </>
       )}
     </ActionDialog>
   );
@@ -78,7 +115,7 @@ export function ReviewDialog({ requestId, kind, student, isAdmin, isApproved }: 
       body={
         !isApproved
           ? undefined
-          : kind === "active_letter"
+          : kind !== "study_leave"
             ? t("letterBody")
             : t(isAdmin ? "leaveBody" : "leaveAdvisorBody")
       }

@@ -25,6 +25,11 @@ type ServicesInput = {
   demoStudent: Student;
   /** Active this semester, and still waiting for a letter. */
   letterStudent: Student;
+  /** Asks for a letter to the place of their internship. */
+  intern: Student;
+  internPlace: { place: string; location: string };
+  /** Has a letter to collect data for the thesis. */
+  researcher: Student;
   /** An advisee of the demo lecturer without a KRS, who asks for cuti. */
   leaver: Student;
   /** Their dosen wali has agreed to the cuti, and the admin has not decided yet. */
@@ -89,8 +94,10 @@ export function buildServices(input: ServicesInput) {
     created_at: string;
     student_id: string;
     semester_id: string;
-    kind: "active_letter" | "study_leave";
+    kind: "active_letter" | "internship_letter" | "research_letter" | "study_leave";
     reason: string;
+    recipient: string | null;
+    recipient_city: string | null;
     status: "advisor" | "admin" | "approved" | "rejected";
     advisor_note: string | null;
     advisor_decided_at: string | null;
@@ -105,6 +112,8 @@ export function buildServices(input: ServicesInput) {
     id: random.id(),
     student_id: student.id,
     semester_id: input.activeSemesterId,
+    recipient: null,
+    recipient_city: null,
     advisor_note: null,
     advisor_decided_at: null,
     note: null,
@@ -112,6 +121,7 @@ export function buildServices(input: ServicesInput) {
     code: null,
     ...row,
   });
+  const letterCode = () => Array.from({ length: 12 }, () => random.pick([...CODE_LETTERS])).join("");
   // Before the KRS nobody is active yet, so that letter is from last semester.
   const letterSentAt =
     period === "krs" ? atJakarta(addDays(input.previousSemester.starts_on, 30), "09:00").getTime() : now - 9 * DAY;
@@ -123,7 +133,7 @@ export function buildServices(input: ServicesInput) {
       reason: "Pengajuan Beasiswa Prestasi Akademik",
       status: "approved",
       decided_at: iso(letterSentAt + 20 * HOUR),
-      code: Array.from({ length: 12 }, () => random.pick([...CODE_LETTERS])).join(""),
+      code: letterCode(),
     }),
     request(input.letterStudent, {
       created_at: ago(1),
@@ -154,6 +164,24 @@ export function buildServices(input: ServicesInput) {
       advisor_decided_at: ago(11),
       note: LEAVE_REASON,
       decided_at: ago(10),
+    }),
+    request(input.intern, {
+      created_at: ago(0.5),
+      kind: "internship_letter",
+      reason: "Magang selama dua bulan di bagian pengolahan data",
+      recipient: input.internPlace.place,
+      recipient_city: input.internPlace.location,
+      status: "admin",
+    }),
+    request(input.researcher, {
+      created_at: ago(3),
+      kind: "research_letter",
+      reason: "Wawancara dan data kunjungan untuk skripsi tentang antrean pasien",
+      recipient: "Klinik Contoh Sehat",
+      recipient_city: "Bandung",
+      status: "approved",
+      decided_at: ago(2),
+      code: letterCode(),
     }),
   ];
 

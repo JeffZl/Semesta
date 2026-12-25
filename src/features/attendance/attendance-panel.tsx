@@ -31,11 +31,13 @@ type Props = {
   /** Only for exams: seat numbers by student. */
   seats: Readonly<Record<string, number>> | null;
   now: string;
+  /** Between the buttons and the list. */
+  children?: React.ReactNode;
 };
 
 /** Everything on the attendance page of one session: the QR code while it is open, and the list. */
 export function AttendancePanel(props: Props) {
-  const { role, session, title, subtitle, people, marks: saved, window, seats, now: initial } = props;
+  const { role, session, title, subtitle, people, marks: saved, window, seats, now: initial, children } = props;
   const t = useTranslations("attendance");
   const format = useFormatter();
   const router = useRouter();
@@ -112,6 +114,8 @@ export function AttendancePanel(props: Props) {
           onHide={() => setIsHidden(true)}
         />
       ) : null}
+
+      {children}
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold">{t("list")}</h2>

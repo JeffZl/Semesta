@@ -22,6 +22,7 @@ import {
   Menu,
   MessageCircle,
   MessagesSquare,
+  NotebookPen,
   PartyPopper,
   PencilLine,
   ScanLine,
@@ -62,6 +63,7 @@ export const ITEMS = {
   attendance: { path: "attendance", icon: ClipboardCheck },
   semesters: { path: "semesters", icon: CalendarCheck },
   faculties: { path: "faculties", icon: Landmark },
+  journals: { path: "journals", icon: NotebookPen },
   courses: { path: "courses", icon: Library },
   users: { path: "users", icon: Users },
   graduation: { path: "graduation", icon: GraduationCap },
@@ -115,7 +117,7 @@ export const NAVIGATION: Record<Role, RoleNavigation> = {
   },
   admin: {
     groups: [
-      ["study", ["summary", "classes", "courses", "exams"]],
+      ["study", ["summary", "classes", "journals", "courses", "exams"]],
       [
         "academic",
         [

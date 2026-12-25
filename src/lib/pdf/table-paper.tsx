@@ -15,8 +15,11 @@ const styles = StyleSheet.create({
   label: { fontSize: 8, color: PDF_COLORS.muted, marginBottom: 2 },
   note: { fontSize: 8, marginTop: 2 },
   strong: { fontWeight: 700 },
-  row: { flexDirection: "row", gap: 8, borderTopWidth: 1, borderTopColor: PDF_COLORS.line, paddingVertical: 5 },
+  line: { borderTopWidth: 1, borderTopColor: PDF_COLORS.line, paddingVertical: 5 },
+  cells: { flexDirection: "row", gap: 8 },
+  rowNote: { marginTop: 3, fontWeight: 700 },
   cell: { flex: 1 },
+  medium: { flex: 1.5 },
   wide: { flex: 2.5 },
   number: { flex: 1, textAlign: "right" },
   totals: { marginTop: 14, borderTopWidth: 1.5, paddingTop: 8 },
@@ -27,7 +30,7 @@ const styles = StyleSheet.create({
 export function renderTablePaper(paper: TablePaper): Promise<Buffer> {
   registerPdfFonts();
   const styleOf = (column: TablePaper["columns"][number]) =>
-    column.isNumber ? styles.number : column.isWide ? styles.wide : styles.cell;
+    column.isNumber ? styles.number : column.isWide ? styles.wide : column.isMedium ? styles.medium : styles.cell;
   return renderToBuffer(
     <Document title={paper.title} language={paper.language}>
       <Page size="A4" style={paperStyles.page}>
@@ -43,7 +46,7 @@ export function renderTablePaper(paper: TablePaper): Promise<Buffer> {
             </View>
           ))}
         </View>
-        <View style={[styles.row, styles.strong]}>
+        <View style={[styles.line, styles.cells, styles.strong]}>
           {paper.columns.map((column) => (
             <Text key={column.key} style={styleOf(column)}>
               {column.label}
@@ -51,22 +54,27 @@ export function renderTablePaper(paper: TablePaper): Promise<Buffer> {
           ))}
         </View>
         {paper.rows.map((row) => (
-          <View key={row.id} style={styles.row} wrap={false}>
-            {paper.columns.map((column) => (
-              <Text key={column.key} style={styleOf(column)}>
-                {row.cells[column.key]}
-              </Text>
-            ))}
+          <View key={row.id} style={styles.line} wrap={false}>
+            <View style={styles.cells}>
+              {paper.columns.map((column) => (
+                <Text key={column.key} style={styleOf(column)}>
+                  {row.cells[column.key]}
+                </Text>
+              ))}
+            </View>
+            {row.note ? <Text style={styles.rowNote}>{row.note}</Text> : null}
           </View>
         ))}
-        <View style={styles.totals} wrap={false}>
-          {paper.totals.map(({ label, value }) => (
-            <View key={label} style={styles.total}>
-              <Text>{label}</Text>
-              <Text style={styles.strong}>{value}</Text>
-            </View>
-          ))}
-        </View>
+        {paper.totals.length > 0 ? (
+          <View style={styles.totals} wrap={false}>
+            {paper.totals.map(({ label, value }) => (
+              <View key={label} style={styles.total}>
+                <Text>{label}</Text>
+                <Text style={styles.strong}>{value}</Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
         <PaperFooter>{paper.footer}</PaperFooter>
       </Page>
     </Document>,

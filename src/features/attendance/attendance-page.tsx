@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { getSeats } from "@/features/exams/queries";
+import { JournalSection } from "@/features/journal/journal-section";
 import { BackLink, classPath } from "@/features/learning/class-frame";
 import { getClassPeople } from "@/features/learning/queries";
 import { getSession } from "@/features/schedule/queries";
@@ -58,7 +59,9 @@ export async function AttendancePage({ role, classId, sessionId }: Props) {
         window={window}
         seats={seats}
         now={new Date().toISOString()}
-      />
+      >
+        <JournalSection role={role} session={entry} marks={marks} />
+      </AttendancePanel>
     </div>
   );
 }

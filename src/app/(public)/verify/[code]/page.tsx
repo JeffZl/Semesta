@@ -74,13 +74,14 @@ async function letterFacts(letter: NonNullable<Awaited<ReturnType<typeof verifyL
   const locale = await getLocale();
   return [
     { key: "name", label: t("name"), value: letter.name },
-    { key: "kind", label: t("document"), value: t("letter") },
+    { key: "kind", label: t("document"), value: t(`letters.${letter.kind}`) },
     { key: "program", label: papers("program"), value: localized(letter.program, locale) },
     {
       key: "semester",
       label: t("activeIn"),
       value: names("name", { term: names(`terms.${letter.term}`), year: letter.year }),
     },
+    ...(letter.recipient ? [{ key: "recipient", label: t("recipient"), value: letter.recipient }] : []),
     { key: "issued", label: t("issued"), value: format.dateTime(new Date(letter.issuedAt), FULL_DATE) },
   ];
 }
