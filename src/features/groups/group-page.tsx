@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
+import { GroupDiscussion } from "@/features/discussions/group-discussion";
 import { BackLink, classPath, type ClassRole } from "@/features/learning/class-frame";
 import { DueLine } from "@/features/learning/due-line";
 import { getAssignment, getClass } from "@/features/learning/queries";
@@ -52,21 +53,26 @@ export async function GroupPage({ role, profileId, classId, assignmentId, groupI
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <section className="flex flex-col gap-4">
-          <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-            <div>
-              <h2 className="text-lg font-bold">{t("tasks.title")}</h2>
-              {tasks.length > 0 ? (
-                <p className="text-muted-foreground tabular-nums">
-                  {t("tasks.progress", { done: tasks.filter(({ isDone }) => isDone).length, total: tasks.length })}
-                </p>
-              ) : null}
-              {role === "student" ? <p className="text-sm text-muted-foreground">{t("tasks.lecturerNote")}</p> : null}
+        <div className="flex min-w-0 flex-col gap-8">
+          <section className="flex flex-col gap-4">
+            <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+              <div>
+                <h2 className="text-lg font-bold">{t("tasks.title")}</h2>
+                {tasks.length > 0 ? (
+                  <p className="text-muted-foreground tabular-nums">
+                    {t("tasks.progress", { done: tasks.filter(({ isDone }) => isDone).length, total: tasks.length })}
+                  </p>
+                ) : null}
+                {role === "student" ? <p className="text-sm text-muted-foreground">{t("tasks.lecturerNote")}</p> : null}
+              </div>
+              {canEditTasks ? <TaskDialog groupId={group.id} members={group.members} /> : null}
             </div>
-            {canEditTasks ? <TaskDialog groupId={group.id} members={group.members} /> : null}
-          </div>
-          <TaskList groupId={group.id} tasks={tasks} members={group.members} canEdit={canEditTasks} />
-        </section>
+            <TaskList groupId={group.id} tasks={tasks} members={group.members} canEdit={canEditTasks} />
+          </section>
+          {role === "admin" ? null : (
+            <GroupDiscussion role={role} groupId={group.id} path={`${assignmentPath}/groups/${group.id}`} />
+          )}
+        </div>
 
         <div className="flex flex-col gap-6 max-lg:order-first">
           <section className="flex flex-col gap-2">

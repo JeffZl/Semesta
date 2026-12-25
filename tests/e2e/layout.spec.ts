@@ -64,7 +64,7 @@ test.describe("navigation", () => {
     await page.goto("/student/schedule");
     const navigation = page.getByRole("navigation", { name: "Navigasi utama" });
     await expect(navigation).toHaveCount(1);
-    await expect(navigation.getByRole("link")).toHaveCount(isPhone(page) ? 5 : 12);
+    await expect(navigation.getByRole("link")).toHaveCount(isPhone(page) ? 5 : 13);
     await expect(navigation.getByRole("link", { name: "Jadwal" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("button", { name: "Buka menu", exact: true })).toBeVisible({ visible: isTablet(page) });
   });

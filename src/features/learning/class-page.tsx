@@ -5,6 +5,7 @@ import { DataTable } from "@/components/data-table";
 import { AnalyticsTab } from "@/features/analytics/analytics-tab";
 import { AttendanceTab } from "@/features/attendance/attendance-tab";
 import { getSessionStates } from "@/features/attendance/queries";
+import { DiscussionTab } from "@/features/discussions/discussion-tab";
 import { GradesTab } from "@/features/grades/grades-tab";
 import { SessionStrip } from "@/components/session-strip";
 import { TabLinks } from "@/components/tab-links";
@@ -17,7 +18,16 @@ import { BackLink, classPath, type ClassRole } from "./class-frame";
 import { MaterialsTab } from "./materials-tab";
 import { getAnnouncements, getClass, getClassPeople, toCells } from "./queries";
 
-const TABS = ["materials", "assignments", "attendance", "grades", "analytics", "announcements", "people"] as const;
+const TABS = [
+  "materials",
+  "assignments",
+  "discussion",
+  "attendance",
+  "grades",
+  "analytics",
+  "announcements",
+  "people",
+] as const;
 
 type Props = {
   role: ClassRole;
@@ -33,7 +43,10 @@ export async function ClassPage({ role, profileId, classId, tab: wanted }: Props
   const t = await getTranslations("learning");
   const locale = await getLocale();
   // Students never see analytics, and a thesis class has no sessions to look at.
-  const tabs = TABS.filter((value) => value !== "analytics" || (role !== "student" && !found.isThesis));
+  // The discussion is only for the people in the class, not for admins.
+  const tabs = TABS.filter((value) =>
+    value === "analytics" ? role !== "student" && !found.isThesis : value !== "discussion" || role !== "admin",
+  );
   const tab = tabs.find((value) => value === wanted) ?? "materials";
   const path = classPath(role, classId);
   const states = await getSessionStates(role, classId);
@@ -62,6 +75,7 @@ export async function ClassPage({ role, profileId, classId, tab: wanted }: Props
       />
       {tab === "materials" ? <MaterialsTab role={role} found={found} /> : null}
       {tab === "assignments" ? <AssignmentsTab role={role} found={found} /> : null}
+      {tab === "discussion" && role !== "admin" ? <DiscussionTab role={role} classId={found.id} /> : null}
       {tab === "attendance" ? <AttendanceTab role={role} found={found} /> : null}
       {tab === "grades" ? <GradesTab role={role} found={found} /> : null}
       {tab === "analytics" && role !== "student" ? <AnalyticsTab role={role} found={found} /> : null}

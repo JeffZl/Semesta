@@ -17,6 +17,7 @@ import { buildAttendance } from "./attendance";
 import { holidaysBetween, KRS_OPENS_DAYS_BEFORE, semesterCalendar } from "./calendar";
 import { buildChanges } from "./changes";
 import { COURSES, FACULTIES, OFFERINGS, PROGRAMS, THESIS_COURSE, type FacultyKey, type ProgramKey } from "./curriculum";
+import { buildDiscussions } from "./discussions";
 import { buildEvaluations } from "./evaluations";
 import { buildEvents } from "./events";
 import { buildExams } from "./exams";
@@ -630,6 +631,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   }
 
   const nameOf = new Map(profiles.map((row) => [row.id, row.full_name]));
+  const demoName = (profileId: string) =>
+    nameOf.get(profileId) ?? DEMO_ACCOUNTS.find(({ key }) => accounts[key] === profileId)!.fullName;
   const learning = buildLearning({
     random,
     now,
@@ -721,8 +724,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     debtor,
     // They have nothing left to take.
     waiting: cohorts.thesis.at(-FINISHED_STORIES)!,
-    nameOf: (profileId) =>
-      nameOf.get(profileId) ?? DEMO_ACCOUNTS.find(({ key }) => accounts[key] === profileId)!.fullName,
+    nameOf: demoName,
     addParent: (fullName, emailName) => addProfile("parent", fullName, emailName),
   });
 
@@ -772,6 +774,30 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     demoStudentId: demoStudent.id,
     demoStudentProfileId: accounts.student,
   });
+  const running = projects.assignments.find((row) => row.group_mode === "students" && row.class_id === mainClass);
+  const talks = buildDiscussions({
+    random,
+    now,
+    period,
+    mainClass: learningClasses.find(({ id }) => id === mainClass)!,
+    classmates: learningClasses
+      .find(({ id }) => id === mainClass)!
+      .studentIds.filter((id) => id !== demoStudent.id)
+      .map((id) => profileOf.get(id)!),
+    groups: projects.project_groups
+      .filter((row) => row.assignment_id === running?.id)
+      .map((row) => ({
+        id: row.id,
+        assignmentId: row.assignment_id,
+        number: row.number,
+        title: running!.title,
+        members: projects.project_group_members
+          .filter(({ group_id }) => group_id === row.id)
+          .map(({ student_id }) => profileOf.get(student_id)!),
+      })),
+    accounts,
+    nameOf: demoName,
+  });
 
   return {
     faculties,
@@ -807,6 +833,9 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     project_groups: projects.project_groups,
     project_group_members: projects.project_group_members,
     group_tasks: projects.group_tasks,
+    discussion_posts: talks.discussion_posts,
+    conversations: talks.conversations,
+    messages: talks.messages,
     ...attendance,
     ...changes,
     ...evaluations,
@@ -829,6 +858,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       ...theses.notifications,
       ...finance.notifications,
       ...projects.notifications,
+      ...talks.notifications,
     ],
   };
 }

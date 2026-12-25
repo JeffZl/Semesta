@@ -33,6 +33,10 @@ export async function removeTestRows(server: SupabaseClient<Database>, codePatte
 
   check(await server.from("notifications").delete().in("profile_id", profiles));
   check(await server.from("audit_logs").delete().in("actor_id", profiles));
+  // Messages go with the conversation, and answers with the question.
+  check(await server.from("conversations").delete().in("first_id", profiles));
+  check(await server.from("conversations").delete().in("second_id", profiles));
+  check(await server.from("discussion_posts").delete().in("author_id", profiles));
   check(await server.from("announcements").delete().in("author_id", profiles));
   check(await server.from("announcements").delete().in("study_program_id", programs));
   // Registrations go with the event.

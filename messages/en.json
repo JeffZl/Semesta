@@ -151,6 +151,10 @@
         "label": "Classes",
         "short": "Classes"
       },
+      "messages": {
+        "label": "Messages",
+        "short": "Messages"
+      },
       "scan": {
         "label": "Scan attendance",
         "short": "Scan"
@@ -371,7 +375,7 @@
     },
     "learning": {
       "title_required": "Write a title of at most 200 characters.",
-      "body_required": "Write the message.",
+      "body_required": "Write something first.",
       "session_required": "Choose a session.",
       "file_or_link": "Choose a file or enter a link.",
       "link_invalid": "Paste a full link that starts with https://.",
@@ -412,7 +416,10 @@
       "group_required": "You need a group before you can submit.",
       "group_submitted": "This group has submitted, so its members cannot change.",
       "already_in_group": "You already have a group for this assignment.",
-      "task_limit": "This list already has 50 items. Delete the ones you no longer need."
+      "task_limit": "This list already has 50 items. Delete the ones you no longer need.",
+      "posting_stopped": "The owner has stopped all posting for now. Try again later.",
+      "posting_too_fast": "Too fast. A demo account can post 10 times per minute. Wait a moment, then try again.",
+      "posting_limit": "This demo account has reached its limit of 100 posts per day. Try again tomorrow."
     },
     "attendance": {
       "invalid_code": "This is not a valid attendance code. Scan the one on the lecturer's or organizer's screen.",
@@ -616,6 +623,15 @@
       "button": "Start a class now",
       "class": "{course}, class {section}",
       "until": "{room}, until {time}"
+    },
+    "posting": {
+      "title": "Discussions and messages",
+      "allowed": "Everyone can post.",
+      "stopped": "All posting is stopped.",
+      "hint": "Stopping takes effect at once for every account, in class discussions, group discussions, and messages. What is already there can still be read.",
+      "ownerOnly": "Only the owner of Semesta can stop posting.",
+      "stop": "Stop all posting",
+      "allow": "Allow posting again"
     }
   },
   "schedule": {
@@ -1066,6 +1082,7 @@
       "label": "Class sections",
       "materials": "Materials",
       "assignments": "Assignments",
+      "discussion": "Discussion",
       "announcements": "Announcements",
       "people": "People",
       "attendance": "Attendance",
@@ -1268,7 +1285,12 @@
       "event_cancelled": "The event {title} is cancelled.",
       "group_placed": "The lecturer placed you in Group {number} for {title}.",
       "group_removed": "The lecturer took you out of your group for {title}.",
-      "group_submitted": "{student} submitted {title} for your group."
+      "group_submitted": "{student} submitted {title} for your group.",
+      "group_message": "New post in the discussion of Group {number}, {title}.",
+      "question_asked": "{student} asked a question in {course}, class {section}: {title}",
+      "question_answered": "Your question in {course} has an answer: {title}",
+      "answer_chosen": "Your answer was chosen as the best one in {course}: {title}",
+      "message_received": "New message from {name}."
     },
     "onDevice": "Notifications on this device"
   },
@@ -2416,5 +2438,81 @@
       "open": "Not done"
     },
     "work": "Submission"
+  },
+  "discussion": {
+    "title": "Discussion",
+    "hint": "The students and the lecturer of this class can ask and answer.",
+    "ask": "Ask a question",
+    "askHint": "Everyone in this class can read your question.",
+    "askSubmit": "Post question",
+    "questionTitle": "Title of the question",
+    "questionBody": "Details",
+    "empty": "No questions yet. The first one will appear here.",
+    "by": "{name}",
+    "byLecturer": "{name}, lecturer",
+    "lastAt": "Last post {time}",
+    "answers": "{count, plural, =0 {No answers yet} one {# answer} other {# answers}}",
+    "best": "Best answer",
+    "choose": "Choose as best answer",
+    "chooseOne": "Choose the answer of {name} as the best answer",
+    "unchoose": "Undo choice",
+    "unchooseOne": "Undo the best answer of {name}",
+    "back": "Back to the discussion",
+    "noAnswers": "Help by writing the first answer.",
+    "yourAnswer": "Your answer",
+    "answer": "Post answer",
+    "send": "Send",
+    "sending": "Sending…",
+    "enterHint": "Enter to send, Shift+Enter for a new line.",
+    "you": "You",
+    "newest": "Only the newest 200 posts are shown.",
+    "delete": "Delete post",
+    "deleteOne": "Delete the post of {name}, {time}",
+    "deleteAnswer": "Delete the answer of {name}",
+    "deleteTitle": "Delete this post?",
+    "deleteBody": "The post disappears for everyone. This cannot be undone.",
+    "deleteQuestion": "Delete question",
+    "deleteQuestionTitle": "Delete this question?",
+    "deleteQuestionBody": "All of its answers are deleted too. This cannot be undone.",
+    "stopped": "The owner has stopped all posting for now. You can still read what is there.",
+    "group": {
+      "title": "Group discussion",
+      "memberNote": "The lecturer can read this discussion.",
+      "lecturerNote": "Only members of the group can write here.",
+      "empty": "No posts yet. Start by dividing the work.",
+      "emptyReader": "This group has not discussed anything yet.",
+      "write": "Write to the group"
+    }
+  },
+  "messages": {
+    "title": "Messages",
+    "list": "Conversations",
+    "new": "Write a new message",
+    "empty": "No messages yet. Choose someone to start a conversation.",
+    "shared": "This is a demo: other visitors use the same account, so messages here are not private.",
+    "unread": "{count} new",
+    "yours": "You: {text}",
+    "back": "Back to messages",
+    "who": {
+      "student": "You can write to classmates, your lecturers, your academic advisor, and your thesis supervisors.",
+      "lecturer": "You can write to the students in your classes, your advisees, and the students whose thesis you supervise."
+    },
+    "nobody": "There is nobody to write to yet. This list fills when this semester's classes start.",
+    "find": "Find a name",
+    "found": "{count, plural, =0 {No matching names} one {# person} other {# people}}",
+    "relations": {
+      "advisor": "Academic advisor",
+      "supervisor": "Thesis supervisor",
+      "supervised": "Thesis student",
+      "advisee": "Advisee",
+      "lecturer": "Lecturer of {course}, class {section}",
+      "student": "Student in {course}, class {section}",
+      "classmate": "Classmate in {course}, class {section}"
+    },
+    "with": "Conversation with {name}",
+    "start": "No messages yet. Write the first one below.",
+    "write": "Write a message",
+    "send": "Send message",
+    "closed": "You no longer share a class or guidance with this person. Old messages can still be read."
   }
 }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { LiveClassButton } from "@/features/demo/live-class-button";
+import { PostingSwitch } from "@/features/demo/posting-switch";
 import { ReplaceDataForm } from "@/features/demo/replace-data-form";
 import { getDemoState } from "@/features/demo/service";
 import { requireRole } from "@/lib/auth/session";
@@ -19,7 +20,7 @@ export default async function DemoPage() {
 
   const t = await getTranslations("demoPanel");
   const format = await getFormatter();
-  const { period, generatedAt } = await getDemoState();
+  const { period, generatedAt, isPostingStopped } = await getDemoState();
 
   return (
     <div className="flex flex-col gap-8">
@@ -47,6 +48,15 @@ export default async function DemoPage() {
           <p className="text-muted-foreground">{t("live.hint")}</p>
         </div>
         <LiveClassButton />
+      </section>
+
+      <section className="flex flex-col gap-4 border-t pt-6">
+        <div className="flex max-w-[70ch] flex-col gap-1">
+          <h2 className="text-lg font-bold">{t("posting.title")}</h2>
+          <p className="font-medium">{t(isPostingStopped ? "posting.stopped" : "posting.allowed")}</p>
+          <p className="text-muted-foreground">{t(profile.is_owner ? "posting.hint" : "posting.ownerOnly")}</p>
+        </div>
+        {profile.is_owner ? <PostingSwitch isStopped={isPostingStopped} /> : null}
       </section>
 
       <section className="flex flex-col gap-4 border-t pt-6">

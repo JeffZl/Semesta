@@ -3,8 +3,11 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
+import { done, fail } from "@/features/learning/action-helpers";
+import type { LearningResult } from "@/features/learning/schemas";
 import { getProfile } from "@/lib/auth/session";
 import { PERIODS } from "@/lib/demo/periods";
+import { createServerSupabase } from "@/lib/supabase/server";
 
 import type { DemoError } from "./errors";
 import { getDemoState, replaceDemoData, startLiveClass, type LiveClass } from "./service";
@@ -32,6 +35,14 @@ export async function resetDemo(): Promise<{ ok: true } | Failure> {
   const result = await replaceDemoData(period);
   if (result.ok) revalidatePath("/", "layout");
   return result;
+}
+
+/** Owner only. Stops or allows all posts and messages. The database checks the owner again. */
+export async function setPostingStopped(isStopped: boolean): Promise<LearningResult> {
+  if (!(await isOwner())) return fail("not_allowed");
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.rpc("set_posting_stopped", { p_is_stopped: isStopped === true });
+  return error ? fail(error.message) : done();
 }
 
 /** For the owner and the shared demo accounts. */

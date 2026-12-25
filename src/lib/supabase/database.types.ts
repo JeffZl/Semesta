@@ -587,6 +587,52 @@ export type Database = {
           },
         ];
       };
+      conversations: {
+        Row: {
+          created_at: string;
+          first_id: string;
+          first_read_at: string | null;
+          id: string;
+          is_demo: boolean;
+          second_id: string;
+          second_read_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          first_id: string;
+          first_read_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          second_id: string;
+          second_read_at?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          first_id?: string;
+          first_read_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          second_id?: string;
+          second_read_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "conversations_first_id_fkey";
+            columns: ["first_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversations_second_id_fkey";
+            columns: ["second_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       course_prerequisites: {
         Row: {
           course_id: string;
@@ -682,6 +728,7 @@ export type Database = {
           id: string;
           is_demo: boolean;
           is_only_row: boolean;
+          is_posting_stopped: boolean;
           live_class_id: string | null;
           period: string;
         };
@@ -692,6 +739,7 @@ export type Database = {
           id?: string;
           is_demo?: boolean;
           is_only_row?: boolean;
+          is_posting_stopped?: boolean;
           live_class_id?: string | null;
           period?: string;
         };
@@ -701,6 +749,7 @@ export type Database = {
           id?: string;
           is_demo?: boolean;
           is_only_row?: boolean;
+          is_posting_stopped?: boolean;
           live_class_id?: string | null;
           period?: string;
         };
@@ -711,6 +760,82 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: "classes";
             referencedColumns: ["id"];
+          },
+        ];
+      };
+      discussion_posts: {
+        Row: {
+          author_id: string;
+          best_answer_id: string | null;
+          body: string;
+          class_id: string | null;
+          created_at: string;
+          group_id: string | null;
+          id: string;
+          is_demo: boolean;
+          parent_id: string | null;
+          title: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id: string;
+          best_answer_id?: string | null;
+          body: string;
+          class_id?: string | null;
+          created_at?: string;
+          group_id?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          parent_id?: string | null;
+          title?: string | null;
+        };
+        Update: {
+          author_id?: string;
+          best_answer_id?: string | null;
+          body?: string;
+          class_id?: string | null;
+          created_at?: string;
+          group_id?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          parent_id?: string | null;
+          title?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "discussion_posts_author_id_fkey";
+            columns: ["author_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "discussion_posts_best_answer_id_fkey";
+            columns: ["best_answer_id"];
+            isOneToOne: false;
+            referencedRelation: "discussion_posts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "discussion_posts_class_id_fkey";
+            columns: ["class_id"];
+            isOneToOne: false;
+            referencedRelation: "classes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "discussion_posts_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "project_groups";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "discussion_posts_parent_id_class_id_fkey";
+            columns: ["parent_id", "class_id"];
+            isOneToOne: false;
+            referencedRelation: "discussion_posts";
+            referencedColumns: ["id", "class_id"];
           },
         ];
       };
@@ -1447,6 +1572,49 @@ export type Database = {
           },
         ];
       };
+      messages: {
+        Row: {
+          body: string;
+          conversation_id: string;
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          sender_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          conversation_id: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          sender_id: string;
+        };
+        Update: {
+          body?: string;
+          conversation_id?: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          sender_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "messages_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "messages_sender_id_fkey";
+            columns: ["sender_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       notifications: {
         Row: {
           created_at: string;
@@ -1590,6 +1758,36 @@ export type Database = {
             columns: ["virtual_account_id"];
             isOneToOne: true;
             referencedRelation: "virtual_accounts";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      posting_log: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          profile_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "posting_log_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
             referencedColumns: ["id"];
           },
         ];
@@ -2484,7 +2682,15 @@ export type Database = {
         }[];
       };
       advises: { Args: { p_student_id: string }; Returns: boolean };
+      answer_question: {
+        Args: { p_body: string; p_question_id: string };
+        Returns: undefined;
+      };
       approve_defense: { Args: { p_thesis_id: string }; Returns: undefined };
+      ask_question: {
+        Args: { p_body: string; p_class_id: string; p_title: string };
+        Returns: string;
+      };
       assign_exam_seats: {
         Args: {
           p_semester_id: string;
@@ -2494,6 +2700,7 @@ export type Database = {
       };
       attends_session: { Args: { p_session_id: string }; Returns: boolean };
       bill_total: { Args: { p_bill_id: string }; Returns: number };
+      can_discuss: { Args: { p_class_id: string }; Returns: boolean };
       can_follow_student: { Args: { p_student_id: string }; Returns: boolean };
       can_read_grade: { Args: { p_enrollment_id: string }; Returns: boolean };
       can_read_group: { Args: { p_group_id: string }; Returns: boolean };
@@ -2560,6 +2767,11 @@ export type Database = {
           type: Database["public"]["Enums"]["session_type"];
         }[];
       };
+      choose_best_answer: {
+        Args: { p_answer_id: string; p_question_id: string };
+        Returns: undefined;
+      };
+      claim_post: { Args: { p_body: string }; Returns: string };
       class_analytics: { Args: { p_class_id: string }; Returns: Json };
       class_people: {
         Args: { p_class_id: string };
@@ -2567,6 +2779,20 @@ export type Database = {
           full_name: string;
           nim: string;
           student_id: string;
+        }[];
+      };
+      class_questions: {
+        Args: { p_class_id: string };
+        Returns: {
+          answers: number;
+          asked_at: string;
+          author_name: string;
+          author_role: Database["public"]["Enums"]["user_role"];
+          body: string;
+          has_best_answer: boolean;
+          last_at: string;
+          question_id: string;
+          title: string;
         }[];
       };
       class_seats: {
@@ -2585,6 +2811,7 @@ export type Database = {
       confirm_graduation: { Args: { p_student_id: string }; Returns: undefined };
       confirm_revisions: { Args: { p_thesis_id: string }; Returns: undefined };
       confirm_upload: { Args: { p_upload_id: string }; Returns: undefined };
+      conversation_with: { Args: { p_person_id: string }; Returns: string };
       coordinates_thesis: { Args: { p_thesis_id: string }; Returns: boolean };
       correct_attendance: {
         Args: {
@@ -2650,6 +2877,20 @@ export type Database = {
       delete_group_task: { Args: { p_task_id: string }; Returns: undefined };
       delete_material: { Args: { p_material_id: string }; Returns: string };
       delete_person: { Args: { p_profile_id: string }; Returns: undefined };
+      delete_post: { Args: { p_post_id: string }; Returns: undefined };
+      discussion_thread: {
+        Args: { p_class_id: string; p_question_id: string };
+        Returns: {
+          author_name: string;
+          author_role: Database["public"]["Enums"]["user_role"];
+          body: string;
+          is_best: boolean;
+          is_mine: boolean;
+          post_id: string;
+          posted_at: string;
+          title: string;
+        }[];
+      };
       evaluation_is_open: { Args: { p_class_id: string }; Returns: boolean };
       evaluation_results: {
         Args: Record<PropertyKey, never>;
@@ -2722,6 +2963,16 @@ export type Database = {
           thesis: Database["public"]["Enums"]["thesis_status"];
         }[];
       };
+      group_posts: {
+        Args: { p_group_id: string };
+        Returns: {
+          author_name: string;
+          body: string;
+          is_mine: boolean;
+          post_id: string;
+          posted_at: string;
+        }[];
+      };
       is_enrolled: { Args: { p_class_id: string }; Returns: boolean };
       is_group_member: { Args: { p_group_id: string }; Returns: boolean };
       is_localized: { Args: { value: Json }; Returns: boolean };
@@ -2765,6 +3016,7 @@ export type Database = {
         };
         Returns: string;
       };
+      live_version: { Args: { p_id: string; p_kind: string }; Returns: string };
       lock_for_choosing: {
         Args: { p_assignment_id: string };
         Returns: {
@@ -2914,6 +3166,42 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      may_message: { Args: { p_person_id: string }; Returns: boolean };
+      message_contacts: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          course: Json;
+          full_name: string;
+          person_id: string;
+          relation: string;
+          section: string;
+        }[];
+      };
+      message_partners: {
+        Args: { p_profile_id: string };
+        Returns: {
+          class_id: string;
+          person_id: string;
+          relation: string;
+        }[];
+      };
+      message_person: {
+        Args: { p_person_id: string };
+        Returns: {
+          can_write: boolean;
+          full_name: string;
+          role: Database["public"]["Enums"]["user_role"];
+        }[];
+      };
+      messages_with: {
+        Args: { p_person_id: string };
+        Returns: {
+          body: string;
+          is_mine: boolean;
+          message_id: string;
+          sent_at: string;
+        }[];
+      };
       my_advisees: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2934,6 +3222,17 @@ export type Database = {
           relationship: string;
           status: Database["public"]["Enums"]["student_status"];
           student_id: string;
+        }[];
+      };
+      my_conversations: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          full_name: string;
+          is_last_mine: boolean;
+          last_at: string;
+          last_body: string;
+          person_id: string;
+          unread: number;
         }[];
       };
       my_open_evaluations: {
@@ -2990,6 +3289,16 @@ export type Database = {
             Database["public"]["Tables"]["assignments"]["ComputedFields"]
           >;
           p_student_id: string;
+        };
+        Returns: undefined;
+      };
+      notify_once: {
+        Args: {
+          p_href: string;
+          p_is_demo: boolean;
+          p_message_key: string;
+          p_params: Json;
+          p_profile_id: string;
         };
         Returns: undefined;
       };
@@ -3052,6 +3361,11 @@ export type Database = {
         };
         Returns: string;
       };
+      post_to_group: {
+        Args: { p_body: string; p_group_id: string };
+        Returns: undefined;
+      };
+      posting_is_stopped: { Args: Record<PropertyKey, never>; Returns: boolean };
       project_groups_of: {
         Args: { p_assignment_id: string };
         Returns: {
@@ -3068,6 +3382,10 @@ export type Database = {
       publish_scores: { Args: { p_assignment_id: string }; Returns: undefined };
       publish_thesis_grade: {
         Args: { p_thesis_id: string };
+        Returns: undefined;
+      };
+      read_conversation: {
+        Args: { p_person_id: string; p_until: string };
         Returns: undefined;
       };
       record_check_in: {
@@ -3376,6 +3694,10 @@ export type Database = {
         Args: { p_class_id: string; p_except_student_id?: string };
         Returns: number;
       };
+      send_message: {
+        Args: { p_body: string; p_person_id: string };
+        Returns: undefined;
+      };
       set_bill_discount: {
         Args: { p_amount: number; p_bill_id: string; p_description: string };
         Returns: undefined;
@@ -3395,6 +3717,10 @@ export type Database = {
       };
       set_group_task_done: {
         Args: { p_is_done: boolean; p_task_id: string };
+        Returns: undefined;
+      };
+      set_posting_stopped: {
+        Args: { p_is_stopped: boolean };
         Returns: undefined;
       };
       set_student_status: {

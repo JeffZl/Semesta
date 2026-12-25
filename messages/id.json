@@ -151,6 +151,10 @@
         "label": "Kelas",
         "short": "Kelas"
       },
+      "messages": {
+        "label": "Pesan",
+        "short": "Pesan"
+      },
       "scan": {
         "label": "Scan kehadiran",
         "short": "Scan"
@@ -371,7 +375,7 @@
     },
     "learning": {
       "title_required": "Tulis judul, paling banyak 200 huruf.",
-      "body_required": "Tulis isi pengumuman.",
+      "body_required": "Tulis isinya dulu.",
       "session_required": "Pilih pertemuan.",
       "file_or_link": "Pilih berkas atau isi tautan.",
       "link_invalid": "Tempel tautan lengkap yang diawali https://.",
@@ -412,7 +416,10 @@
       "group_required": "Anda perlu punya kelompok sebelum mengumpulkan.",
       "group_submitted": "Kelompok ini sudah mengumpulkan, jadi anggotanya tidak bisa diubah.",
       "already_in_group": "Anda sudah punya kelompok untuk tugas ini.",
-      "task_limit": "Daftar ini sudah berisi 50 tugas. Hapus yang tidak dipakai."
+      "task_limit": "Daftar ini sudah berisi 50 tugas. Hapus yang tidak dipakai.",
+      "posting_stopped": "Pemilik sedang menghentikan semua kiriman. Coba lagi nanti.",
+      "posting_too_fast": "Terlalu cepat. Akun demo bisa mengirim 10 kali per menit. Tunggu sebentar, lalu coba lagi.",
+      "posting_limit": "Akun demo ini sudah mencapai batas 100 kiriman per hari. Coba lagi besok."
     },
     "attendance": {
       "invalid_code": "Kode ini bukan kode presensi yang sah. Scan kode di layar dosen atau panitia.",
@@ -616,6 +623,15 @@
       "button": "Mulai Kelas Sekarang",
       "class": "{course}, kelas {section}",
       "until": "{room}, sampai pukul {time}"
+    },
+    "posting": {
+      "title": "Diskusi dan pesan",
+      "allowed": "Semua orang bisa menulis.",
+      "stopped": "Semua kiriman sedang dihentikan.",
+      "hint": "Menghentikan kiriman berlaku langsung untuk semua akun, di diskusi kelas, diskusi kelompok, dan pesan. Tulisan yang sudah ada tetap bisa dibaca.",
+      "ownerOnly": "Hanya pemilik Semesta yang bisa menghentikan kiriman.",
+      "stop": "Hentikan semua kiriman",
+      "allow": "Izinkan kiriman lagi"
     }
   },
   "schedule": {
@@ -1066,6 +1082,7 @@
       "label": "Bagian kelas",
       "materials": "Materi",
       "assignments": "Tugas",
+      "discussion": "Diskusi",
       "announcements": "Pengumuman",
       "people": "Peserta",
       "attendance": "Kehadiran",
@@ -1268,7 +1285,12 @@
       "event_cancelled": "Acara {title} dibatalkan.",
       "group_placed": "Dosen menempatkan Anda di Kelompok {number} untuk {title}.",
       "group_removed": "Dosen mengeluarkan Anda dari kelompok untuk {title}.",
-      "group_submitted": "{student} mengumpulkan {title} untuk kelompok Anda."
+      "group_submitted": "{student} mengumpulkan {title} untuk kelompok Anda.",
+      "group_message": "Kiriman baru di diskusi Kelompok {number}, {title}.",
+      "question_asked": "{student} bertanya di {course} kelas {section}: {title}",
+      "question_answered": "Ada jawaban untuk pertanyaan Anda di {course}: {title}",
+      "answer_chosen": "Jawaban Anda dipilih sebagai jawaban terbaik di {course}: {title}",
+      "message_received": "Pesan baru dari {name}."
     },
     "onDevice": "Atur notifikasi di perangkat ini"
   },
@@ -2416,5 +2438,81 @@
       "open": "Belum selesai"
     },
     "work": "Pengumpulan"
+  },
+  "discussion": {
+    "title": "Diskusi",
+    "hint": "Mahasiswa dan dosen kelas ini bisa bertanya dan menjawab.",
+    "ask": "Ajukan pertanyaan",
+    "askHint": "Semua orang di kelas ini bisa membaca pertanyaan Anda.",
+    "askSubmit": "Kirim pertanyaan",
+    "questionTitle": "Judul pertanyaan",
+    "questionBody": "Penjelasan",
+    "empty": "Belum ada pertanyaan. Pertanyaan pertama akan muncul di sini.",
+    "by": "{name}",
+    "byLecturer": "{name}, dosen",
+    "lastAt": "Kiriman terakhir {time}",
+    "answers": "{count, plural, =0 {Belum dijawab} other {{count} jawaban}}",
+    "best": "Jawaban terbaik",
+    "choose": "Pilih sebagai jawaban terbaik",
+    "chooseOne": "Pilih jawaban {name} sebagai jawaban terbaik",
+    "unchoose": "Batalkan pilihan",
+    "unchooseOne": "Batalkan jawaban terbaik dari {name}",
+    "back": "Kembali ke diskusi",
+    "noAnswers": "Bantu dengan menulis jawaban pertama.",
+    "yourAnswer": "Jawaban Anda",
+    "answer": "Kirim jawaban",
+    "send": "Kirim",
+    "sending": "Mengirim…",
+    "enterHint": "Enter untuk mengirim, Shift+Enter untuk baris baru.",
+    "you": "Anda",
+    "newest": "Hanya 200 kiriman terbaru yang ditampilkan.",
+    "delete": "Hapus kiriman",
+    "deleteOne": "Hapus kiriman {name}, {time}",
+    "deleteAnswer": "Hapus jawaban {name}",
+    "deleteTitle": "Hapus kiriman ini?",
+    "deleteBody": "Kiriman hilang untuk semua orang. Ini tidak bisa dibatalkan.",
+    "deleteQuestion": "Hapus pertanyaan",
+    "deleteQuestionTitle": "Hapus pertanyaan ini?",
+    "deleteQuestionBody": "Semua jawabannya ikut terhapus. Ini tidak bisa dibatalkan.",
+    "stopped": "Pemilik sedang menghentikan semua kiriman. Anda masih bisa membaca yang sudah ada.",
+    "group": {
+      "title": "Diskusi kelompok",
+      "memberNote": "Dosen bisa membaca diskusi ini.",
+      "lecturerNote": "Hanya anggota kelompok yang bisa menulis di sini.",
+      "empty": "Belum ada kiriman. Mulai dengan membagi pekerjaan.",
+      "emptyReader": "Kelompok ini belum berdiskusi.",
+      "write": "Tulis ke kelompok"
+    }
+  },
+  "messages": {
+    "title": "Pesan",
+    "list": "Percakapan",
+    "new": "Tulis pesan baru",
+    "empty": "Belum ada pesan. Pilih seseorang untuk memulai percakapan.",
+    "shared": "Ini demo: pengunjung lain memakai akun yang sama, jadi pesan di sini tidak bersifat pribadi.",
+    "unread": "{count} baru",
+    "yours": "Anda: {text}",
+    "back": "Kembali ke pesan",
+    "who": {
+      "student": "Anda bisa menulis ke teman sekelas, dosen Anda, dosen wali, dan pembimbing skripsi.",
+      "lecturer": "Anda bisa menulis ke mahasiswa di kelas Anda, mahasiswa wali, dan mahasiswa bimbingan skripsi."
+    },
+    "nobody": "Belum ada orang yang bisa dikirimi pesan. Daftar ini terisi saat kelas semester ini dimulai.",
+    "find": "Cari nama",
+    "found": "{count, plural, =0 {Tidak ada nama yang cocok} other {{count} orang}}",
+    "relations": {
+      "advisor": "Dosen wali",
+      "supervisor": "Pembimbing skripsi",
+      "supervised": "Mahasiswa bimbingan skripsi",
+      "advisee": "Mahasiswa wali",
+      "lecturer": "Dosen {course}, kelas {section}",
+      "student": "Mahasiswa {course}, kelas {section}",
+      "classmate": "Teman sekelas di {course}, kelas {section}"
+    },
+    "with": "Percakapan dengan {name}",
+    "start": "Belum ada pesan. Tulis pesan pertama di bawah.",
+    "write": "Tulis pesan",
+    "send": "Kirim pesan",
+    "closed": "Anda tidak lagi satu kelas atau satu bimbingan dengan orang ini. Pesan lama tetap bisa dibaca."
   }
 }

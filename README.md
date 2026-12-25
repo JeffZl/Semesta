@@ -12,6 +12,8 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 - **Course registration (KRS):** checks the credit limit, prerequisites, schedule clashes, and seats, and says exactly why a class cannot be taken. Two students can never get the same last seat.
 - **Classes:** materials, assignments, scores, announcements, and online meeting links, visible only to the people in the class.
 - **Group projects:** students form groups or the lecturer arranges them, with one button for everyone who is left over. Each group has a to-do list that shows who does what. One member hands in for everyone, and the lecturer gives one score with exceptions where needed. Two students can never both take the last place in a group.
+- **Discussions:** every class has questions and answers, and the person who asked or the lecturer marks the best one. Every project group has its own thread, which the lecturer can read. New posts appear within a few seconds.
+- **Personal messages:** students write to classmates, their lecturers, their advisor, and their thesis supervisors, and lecturers write back. Parents and admins have no messages and cannot read any. A notification says who wrote, never what.
 - **Final grades and transcripts:** the lecturer sets the weights, enters scores, and publishes. Publishing locks the grades. Students get a semester report (KHS) and a transcript on screen and as a PDF, with every attempt at a repeated course.
 - **Class analytics:** which students need help and why, attendance by session, and which assignment was hard. The rules are plain and always show their reason.
 - **Thesis:** from the title to the grade, with a timeline that says what is needed next. Students log their meetings, supervisors confirm them, and admins plan a defense only when the whole panel, the student, and the room are free. An unfinished thesis continues in the next semester.
@@ -40,6 +42,8 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 ![Course evaluation: average answers of students for each class of the lecturer](docs/screenshots/evaluations.png)
 
 ![Group project: students without a group, and the groups with their members, work, and score](docs/screenshots/group-project.png)
+
+![Class discussion: a question with its answers, and the best one on top](docs/screenshots/discussion.png)
 
 ![Thesis: the next step, the logged meetings, and the timeline to the grade](docs/screenshots/thesis.png)
 
@@ -100,6 +104,7 @@ flowchart LR
 - **Nothing private stays on the device.** The service worker stores one page, "No connection", which is the same for everyone. Schedules, grades, and bills always come from the server, so the next person on a shared computer finds nothing.
 - **Push messages.** The database hands out each notification once, and the server sends it after the page has answered. It sends only to the push services of the known browsers. Every login and logout removes the browser's subscription.
 - **Anonymous means anonymous.** Who has evaluated a class and what was answered are two tables with nothing in common except the class. The answers have no student and no time, and no signed-in account can read either table, not even an admin.
+- **Text from visitors.** Posts and messages are plain text, and links in them are not clickable. No account reads or writes their tables directly: every read and write goes through a database function that checks who is asking. A shared demo account can post 10 times per minute and 100 times per day, and the owner can stop all posting with one button.
 - **Private files.** Uploads go straight to storage through signed addresses. The server checks each file's size and first bytes before anything can use it, and links last 60 seconds.
 - **Demo generator.** `buildDemoData({ now, period, seed })` is a pure function. The result replaces the old data in one transaction.
 

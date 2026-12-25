@@ -16,6 +16,9 @@ test.describe.configure({ mode: "serial" });
 const isAction = (request: Request) => request.method() === "POST" && Boolean(request.headers()["next-action"]);
 const generatedAt = (page: Page) => page.getByRole("definition").nth(1).textContent();
 
+/** Usually a few seconds. The cloud database sometimes pauses, and stops a replacement only after 45 seconds. */
+const REPLACE_MS = 50_000;
+
 async function replaceData(page: Page, button: string) {
   await page.getByRole("button", { name: button }).click();
   const sent = page.waitForRequest(isAction);
@@ -49,25 +52,27 @@ async function evaluateNext(page: Page): Promise<string> {
 }
 
 test("only the owner can replace the data, even by copying the owner's request", async ({ browser }) => {
-  // Three times new data, each a few seconds, and the first pages still have to compile.
-  test.slow();
+  // Three times new data, and the first pages still have to compile.
+  test.setTimeout(4 * REPLACE_MS);
   const ownerContext = await browser.newContext({ storageState: authFile("owner") });
   const owner = await ownerContext.newPage();
   await owner.goto("/admin/demo");
 
   await owner.getByRole("radio", { name: /^KRS/ }).check();
   const generate = await replaceData(owner, "Buat Data Demo");
-  await expect(owner.getByText("Data demo baru sudah siap.")).toBeVisible({ timeout: 20_000 });
+  await expect(owner.getByText("Data demo baru sudah siap.")).toBeVisible({ timeout: REPLACE_MS });
   await expect(owner.getByRole("definition").first()).toHaveText("KRS");
 
   const reset = await replaceData(owner, "Reset Data Demo");
-  await expect(owner.getByText("Data demo sudah direset.")).toBeVisible({ timeout: 20_000 });
+  await expect(owner.getByText("Data demo sudah direset.")).toBeVisible({ timeout: REPLACE_MS });
   await expect(owner.getByRole("definition").first()).toHaveText("KRS");
 
   const visitorContext = await browser.newContext({ storageState: authFile("admin") });
   const visitor = await visitorContext.newPage();
   await visitor.goto("/admin/demo");
-  await expect(visitor.getByText("Hanya pemilik Semesta")).toBeVisible();
+  await expect(visitor.getByText("Hanya pemilik Semesta yang bisa membuat dan mereset data demo.")).toBeVisible();
+  await expect(visitor.getByText("Hanya pemilik Semesta yang bisa menghentikan kiriman.")).toBeVisible();
+  await expect(visitor.getByRole("button", { name: /kiriman/ })).toHaveCount(0);
   await expect(visitor.getByRole("button", { name: /Buat Data Demo|Reset Data Demo/ })).toHaveCount(0);
   const before = await generatedAt(visitor);
 
@@ -89,7 +94,7 @@ test("only the owner can replace the data, even by copying the owner's request",
 
   await owner.getByRole("radio", { name: /^Normal/ }).check();
   await replaceData(owner, "Buat Data Demo");
-  await expect(owner.getByText("Data demo baru sudah siap.")).toBeVisible({ timeout: 20_000 });
+  await expect(owner.getByText("Data demo baru sudah siap.")).toBeVisible({ timeout: REPLACE_MS });
   await Promise.all([ownerContext.close(), visitorContext.close()]);
 });
 
@@ -640,6 +645,166 @@ test("a group forms, divides its work, and hands in once for everyone", async ({
     await expect(deadline).toHaveAttribute("href", path);
   });
   await Promise.all([student, lecturer, parent].map((page) => page.context().close()));
+});
+
+test("people discuss and write to each other, and the owner can stop it", async ({ browser }) => {
+  test.slow();
+  const open = async (role: "student" | "lecturer" | "parent" | "owner") =>
+    (await browser.newContext({ storageState: authFile(role) })).newPage();
+  const [student, lecturer, parent, owner] = await Promise.all([
+    open("student"),
+    open("lecturer"),
+    open("parent"),
+    open("owner"),
+  ]);
+  const title = "Apakah tugas boleh ditulis tangan?";
+
+  // The question that waits for the lecturer leads to the class.
+  await lecturer.goto("/lecturer/classes");
+  const classPath = (await lecturer.locator("main h2 a").first().getAttribute("href"))!;
+  const studentClass = classPath.replace("/lecturer/", "/student/");
+
+  await test.step("a question appears for the lecturer without loading the page again", async () => {
+    await lecturer.goto(`${classPath}?tab=discussion`);
+    await expect(lecturer.getByRole("link", { name: "Apakah presentasi kelompok dilakukan di kelas?" })).toBeVisible();
+    await student.goto(`${studentClass}?tab=discussion`);
+    await student.getByRole("button", { name: "Ajukan pertanyaan" }).click();
+    const dialog = student.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Kirim pertanyaan" }).click();
+    await expect(dialog.getByText("Tulis judul, paling banyak")).toBeVisible();
+    await dialog.getByLabel("Judul pertanyaan").fill(title);
+    await dialog.getByRole("button", { name: "Kirim pertanyaan" }).click();
+    await expect(dialog.getByText("Tulis isinya dulu.")).toBeVisible();
+    await dialog.getByLabel("Penjelasan").fill("Contohnya di https://example.com/contoh <b>tebal</b>");
+    await dialog.getByRole("button", { name: "Kirim pertanyaan" }).click();
+    await expect(dialog).toHaveCount(0);
+    await student.getByRole("link", { name: title }).click();
+    // What people write is plain text.
+    await expect(student.getByText("https://example.com/contoh <b>tebal</b>")).toBeVisible();
+    await expect(student.locator("main a[href*='example.com']")).toHaveCount(0);
+    await lecturer.getByRole("link", { name: title }).click();
+  });
+
+  await test.step("an answer appears for the student, who marks it as the best one", async () => {
+    await expect(lecturer.getByRole("button", { name: /^Pilih jawaban/ })).toHaveCount(0);
+    await lecturer.getByLabel("Jawaban Anda").fill("Boleh, asal terbaca.");
+    await lecturer.getByRole("button", { name: "Kirim jawaban" }).click();
+    await expect(lecturer.getByLabel("Jawaban Anda")).toHaveValue("");
+    await expect(student.getByText("Boleh, asal terbaca.")).toBeVisible();
+    // A student deletes only their own posts.
+    await expect(student.getByRole("button", { name: /^Hapus jawaban/ })).toHaveCount(0);
+    await student.getByRole("button", { name: /^Pilih jawaban/ }).click();
+    await expect(student.getByText("Jawaban terbaik", { exact: true })).toBeVisible();
+    await expect(lecturer.getByText("Jawaban terbaik", { exact: true })).toBeVisible();
+  });
+
+  let groupPath = "";
+  await test.step("a group writes, and the lecturer only reads", async () => {
+    await student.goto(`${studentClass}?tab=assignments`);
+    await student.getByRole("link", { name: "Proyek 2: Studi kasus kelompok" }).click();
+    await student.getByRole("link", { name: "Buka halaman kelompok" }).click();
+    const box = student.getByLabel("Tulis ke kelompok");
+    await box.fill("Baris satu");
+    await box.press("Shift+Enter");
+    await box.pressSequentially("Baris dua");
+    await box.press("Enter");
+    await expect(box).toHaveValue("");
+    const thread = student.getByRole("log", { name: "Diskusi kelompok" });
+    await expect(thread.getByText("Baris satu\nBaris dua")).toBeVisible();
+    groupPath = new URL(student.url()).pathname;
+    await lecturer.goto(groupPath.replace("/student/", "/lecturer/"));
+    await expect(lecturer.getByText("Hanya anggota kelompok yang bisa menulis di sini.")).toBeVisible();
+    await expect(lecturer.getByText("Baris satu\nBaris dua")).toBeVisible();
+    await expect(lecturer.getByRole("textbox")).toHaveCount(0);
+    await lecturer
+      .getByRole("button", { name: /^Hapus kiriman Raka Pratama/ })
+      .last()
+      .click();
+    await lecturer.getByRole("alertdialog").getByRole("button", { name: "Hapus kiriman" }).click();
+    await expect(student.getByText("Baris satu\nBaris dua")).toHaveCount(0);
+  });
+
+  const words = `Pesan uji ${Date.now()}`;
+  await test.step("a message arrives, is read, and gets a reply", async () => {
+    await lecturer.goto("/lecturer/messages");
+    await student.goto("/student/messages");
+    await expect(student.getByText("pengunjung lain memakai akun yang sama")).toBeVisible();
+    await student.getByRole("link", { name: "Tulis pesan baru" }).click();
+    await student.getByLabel("Cari nama").fill("sari wulan");
+    await student.getByRole("link", { name: /^Dr. Sari Wulandari/ }).click();
+    await student.getByLabel("Tulis pesan").fill(words);
+    await student.getByRole("button", { name: "Kirim pesan" }).click();
+    await expect(student.getByRole("log").getByText(words)).toBeVisible();
+
+    const row = lecturer.getByRole("link", { name: /^Raka Pratama/ });
+    await expect(row.getByText(words)).toBeVisible();
+    await expect(row.getByText(/^\d+ baru$/)).toBeVisible();
+    await row.click();
+    await lecturer.getByLabel("Tulis pesan").fill("Sudah saya baca.");
+    await lecturer.getByLabel("Tulis pesan").press("Enter");
+    await expect(student.getByRole("log").getByText("Sudah saya baca.")).toBeVisible();
+    await lecturer.goto("/lecturer/messages");
+    await expect(row.getByText(/^\d+ baru$/)).toHaveCount(0);
+    // The notification has the name, never the text.
+    await lecturer.goto("/lecturer/notifications");
+    await expect(lecturer.getByText("Pesan baru dari Raka Pratama.").first()).toBeVisible();
+    await expect(lecturer.getByText(words)).toHaveCount(0);
+  });
+
+  await test.step("parents and admins have no way in", async () => {
+    const talk = new URL(student.url()).pathname;
+    const classId = classPath.split("/").at(-1);
+    for (const [page, home] of [
+      [parent, "/parent"],
+      [owner, "/admin"],
+    ] as const) {
+      for (const path of [talk, groupPath, `${studentClass}?tab=discussion`, "/lecturer/messages"]) {
+        await page.goto(path);
+        await expect(page).toHaveURL(new RegExp(`${home}$`));
+      }
+      for (const path of [`class/${classId}`, "inbox/all"]) {
+        expect((await page.request.get(`/api/live/${path}`)).status()).toBe(403);
+      }
+    }
+    await owner.goto(`/admin/classes/${classId}/learning?tab=discussion`);
+    await expect(owner.getByRole("link", { name: "Materi", exact: true })).toBeVisible();
+    await expect(owner.getByRole("link", { name: "Diskusi", exact: true })).toHaveCount(0);
+    expect(await owner.content()).not.toContain(title);
+  });
+
+  await test.step("the owner stops all posting, and allows it again", async () => {
+    await lecturer.goto("/lecturer/messages");
+    await lecturer.getByRole("link", { name: /^Raka Pratama/ }).click();
+    await lecturer.getByLabel("Tulis pesan").fill("Terlambat");
+    await owner.goto("/admin/demo");
+    await owner.getByRole("button", { name: "Hentikan semua kiriman" }).click();
+    try {
+      await expect(owner.getByText("Semua kiriman sedang dihentikan.")).toBeVisible();
+      // A page that was already open is refused by the server, and keeps the text.
+      await lecturer.getByRole("button", { name: "Kirim pesan" }).click();
+      await expect(lecturer.getByText(/^Pemilik sedang menghentikan semua kiriman/)).toBeVisible();
+      await expect(lecturer.getByLabel("Tulis pesan")).toHaveValue("Terlambat");
+      await student.reload();
+      await expect(student.getByText(/^Pemilik sedang menghentikan semua kiriman/)).toBeVisible();
+      await expect(student.getByLabel("Tulis pesan")).toHaveCount(0);
+      await expect(student.getByText(words).last()).toBeVisible();
+    } finally {
+      await owner.getByRole("button", { name: "Izinkan kiriman lagi" }).click();
+      await expect(owner.getByText("Semua orang bisa menulis.")).toBeVisible();
+    }
+    await lecturer.getByRole("button", { name: "Kirim pesan" }).click();
+    await expect(lecturer.getByRole("log").getByText("Terlambat")).toBeVisible();
+  });
+
+  await test.step("deleting a question takes its answers along", async () => {
+    await student.goto(`${studentClass}?tab=discussion`);
+    await student.getByRole("link", { name: title }).click();
+    await student.getByRole("button", { name: "Hapus pertanyaan" }).click();
+    await student.getByRole("alertdialog").getByRole("button", { name: "Hapus pertanyaan" }).click();
+    await expect(student).toHaveURL(/tab=discussion$/);
+    await expect(student.getByRole("link", { name: title })).toHaveCount(0);
+  });
+  await Promise.all([student, lecturer, parent, owner].map((page) => page.context().close()));
 });
 
 test("students check in with the QR code on the lecturer's screen, and with no other code", async ({ browser }) => {
@@ -1579,12 +1744,13 @@ test("a parent follows only the own children, and pays a bill once", async ({ br
 
 test.describe("KRS period", () => {
   const generate = async (browser: Browser, period: "KRS" | "Normal") => {
+    test.setTimeout(2 * REPLACE_MS);
     const context = await browser.newContext({ storageState: authFile("owner") });
     const page = await context.newPage();
     await page.goto("/admin/demo");
     await page.getByRole("radio", { name: new RegExp(`^${period}`) }).check();
     await replaceData(page, "Buat Data Demo");
-    await expect(page.getByText("Data demo baru sudah siap.")).toBeVisible({ timeout: 20_000 });
+    await expect(page.getByText("Data demo baru sudah siap.")).toBeVisible({ timeout: REPLACE_MS });
     await context.close();
   };
   test.beforeAll(({ browser }) => generate(browser, "KRS"));

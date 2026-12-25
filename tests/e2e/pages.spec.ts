@@ -15,6 +15,8 @@ const PAGES = {
     "/student/calendar?view=list",
     "/student/krs",
     "/student/classes",
+    "/student/messages",
+    "/student/messages/new",
     "/student/scan",
     "/student/events",
     "/student/events?view=mine",
@@ -37,6 +39,8 @@ const PAGES = {
     "/lecturer/schedule",
     "/lecturer/guidance",
     "/lecturer/classes",
+    "/lecturer/messages",
+    "/lecturer/messages/new",
     "/lecturer/leave",
     "/lecturer/evaluations",
     "/lecturer/events",
@@ -80,6 +84,7 @@ const PAGES = {
     "/admin/evaluations",
     "/admin/history",
     "/admin/history?view=attendance",
+    "/admin/demo",
   ],
 } as const;
 
@@ -139,6 +144,7 @@ for (const role of ["student", "lecturer", "admin"] as const) {
         await chooseLanguage(page, locale);
         const names = ["materials", "assignments", "attendance", "grades", "announcements", "people"];
         if (role !== "student") names.push("analytics");
+        if (role !== "admin") names.push("discussion");
         const tabs = names.map((tab) => `${path}?tab=${tab}`);
         for (const address of [...tabs, ...details]) {
           await page.goto(address);
@@ -151,6 +157,41 @@ for (const role of ["student", "lecturer", "admin"] as const) {
             await expect(page.locator("[role=dialog], [role=alertdialog]")).toBeVisible();
             expect(await layoutProblems(page), `${locale} ${address} dialog`).toEqual([]);
           }
+        }
+      });
+  });
+}
+
+for (const role of ["student", "lecturer"] as const) {
+  test.describe(`discussions and messages of a ${role}`, () => {
+    test.use({ storageState: authFile(role) });
+
+    for (const locale of LOCALES)
+      test(`fit with every kind of content (${locale})`, async ({ page, browser }) => {
+        test.slow();
+        const paths: string[] = [];
+        const collect = async (list: string) => {
+          await page.goto(list);
+          const links = page.locator(list.endsWith("/messages") ? "main li a" : "main li h2 a");
+          await expect(links.first()).toBeVisible();
+          paths.push(...(await links.evaluateAll((all) => all.map((link) => link.getAttribute("href")!))));
+        };
+        await collect(`/${role}/messages`);
+        // The discussion with demo content is in the first class of the demo lecturer, which the student takes too.
+        const context = await browser.newContext({ storageState: authFile("lecturer") });
+        const finder = await context.newPage();
+        await finder.goto("/lecturer/classes");
+        const link = await finder.locator("main h2 a").first().getAttribute("href");
+        await context.close();
+        const first = link!.replace("/lecturer/", `/${role}/`);
+        await collect(`${first}?tab=discussion`);
+        expect(paths.length).toBeGreaterThanOrEqual(6);
+        await chooseLanguage(page, locale);
+        for (const path of paths) {
+          await page.goto(path);
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+          await expect(page.getByRole("textbox")).toBeVisible();
+          expect(await layoutProblems(page), `${locale} ${path}`).toEqual([]);
         }
       });
   });

@@ -18,6 +18,7 @@ import {
   Mail,
   Megaphone,
   Menu,
+  MessageCircle,
   MessagesSquare,
   PartyPopper,
   PencilLine,
@@ -39,6 +40,7 @@ export const ITEMS = {
   schedule: { path: "schedule", icon: CalendarDays },
   classes: { path: "classes", icon: BookOpen },
   scan: { path: "scan", icon: ScanLine },
+  messages: { path: "messages", icon: MessageCircle },
   exams: { path: "exams", icon: PencilLine },
   krs: { path: "krs", icon: ClipboardList },
   grades: { path: "grades", icon: ScrollText },
@@ -79,7 +81,7 @@ type RoleNavigation = {
 export const NAVIGATION: Record<Role, RoleNavigation> = {
   student: {
     groups: [
-      ["study", ["today", "schedule", "scan", "classes", "exams"]],
+      ["study", ["today", "schedule", "scan", "classes", "messages", "exams"]],
       ["academic", ["krs", "grades", "thesis", "status", "calendar"]],
       ["finance", ["payments"]],
       ["campus", ["events"]],
@@ -89,7 +91,7 @@ export const NAVIGATION: Record<Role, RoleNavigation> = {
   },
   lecturer: {
     groups: [
-      ["study", ["today", "schedule", "classes", "leave"]],
+      ["study", ["today", "schedule", "classes", "messages", "leave"]],
       ["academic", ["guidance", "thesis", "evaluations", "calendar"]],
       ["campus", ["events"]],
     ],

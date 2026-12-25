@@ -644,6 +644,73 @@ describe.each(cases)("group projects on $name, period $period", ({ moment, perio
   });
 });
 
+describe.each(cases)("discussions and messages on $name, period $period", ({ moment, period }) => {
+  const data = build(moment, period);
+  const time = new Date(moment).getTime();
+  const questions = data.discussion_posts.filter((row) => row.title !== null);
+  const answersOf = (id: string) => data.discussion_posts.filter((row) => row.parent_id === id);
+  const lastOf = (id: string) => data.messages.filter((row) => row.conversation_id === id).at(-1)!;
+
+  it("lets only the right people write, in order and in the past", () => {
+    const profileOf = new Map(data.students.map((row) => [row.id, row.profile_id]));
+    const teacherOf = new Map(data.lecturers.map((row) => [row.id, row.profile_id]));
+    const inClass = (classId: string) => [
+      teacherOf.get(data.classes.find((row) => row.id === classId)!.lecturer_id)!,
+      ...data.enrollments.flatMap((row) => (row.class_id === classId ? [profileOf.get(row.student_id)!] : [])),
+    ];
+    const inGroup = (groupId: string) =>
+      data.project_group_members.flatMap((row) => (row.group_id === groupId ? [profileOf.get(row.student_id)!] : []));
+    const posts = new Map(data.discussion_posts.map((row) => [row.id, row]));
+    const start = Date.parse(`${activeOf(data).starts_on}T00:00:00+07:00`);
+    for (const row of data.discussion_posts) {
+      expect(row.class_id ? inClass(row.class_id) : inGroup(row.group_id!)).toContain(row.author_id);
+      expect(Date.parse(row.created_at)).toBeLessThan(time);
+      if (row.class_id) expect(Date.parse(row.created_at)).toBeGreaterThan(start);
+      if (row.parent_id)
+        expect(Date.parse(posts.get(row.parent_id)!.created_at)).toBeLessThan(Date.parse(row.created_at));
+      if (row.best_answer_id) expect(posts.get(row.best_answer_id)!.parent_id).toBe(row.id);
+    }
+    for (const talk of data.conversations) {
+      expect(talk.first_id < talk.second_id).toBe(true);
+      const lines = data.messages.filter((row) => row.conversation_id === talk.id);
+      const times = lines.map((row) => Date.parse(row.created_at));
+      expect(times).toEqual(times.toSorted((a, b) => a - b));
+      expect(times.at(-1)).toBeLessThan(time);
+      for (const row of lines) expect([talk.first_id, talk.second_id]).toContain(row.sender_id);
+    }
+  });
+
+  it("always has an unread message for the lecturer, and a notification for each unread conversation", () => {
+    const waiting = data.conversations.flatMap((talk) => {
+      const last = lastOf(talk.id);
+      const reader = last.sender_id === talk.first_id ? talk.second_id : talk.first_id;
+      const readAt = reader === talk.first_id ? talk.first_read_at : talk.second_read_at;
+      return Date.parse(readAt!) < Date.parse(last.created_at) ? [`${reader} ${last.sender_id}`] : [];
+    });
+    expect(waiting.some((pair) => pair.startsWith(accounts.lecturer))).toBe(true);
+    expect(waiting.some((pair) => pair.startsWith(accounts.student))).toBe(period !== "krs");
+    const told = data.notifications.filter((row) => row.message_key === "message_received");
+    expect(told.map((row) => `${row.profile_id} ${row.href.split("/").at(-1)}`).sort()).toEqual(waiting.sort());
+  });
+
+  if (period === "krs") {
+    it("has no discussions before classes start", () => expect(data.discussion_posts).toEqual([]));
+    return;
+  }
+
+  it("has a question for every situation, and a thread in the group of the demo student", () => {
+    expect(questions).toHaveLength(4);
+    expect(questions.some((row) => row.best_answer_id)).toBe(true);
+    expect(questions.some((row) => answersOf(row.id).length === 0)).toBe(true);
+    const own = questions.find((row) => row.author_id === accounts.student)!;
+    expect(own.best_answer_id).toBeNull();
+    expect(answersOf(own.id).length).toBeGreaterThan(1);
+    const student = studentOf(data, accounts.student).id;
+    const groups = new Set(data.discussion_posts.flatMap((row) => (row.group_id ? [row.group_id] : [])));
+    expect(data.project_group_members.some((row) => row.student_id === student && groups.has(row.group_id))).toBe(true);
+  });
+});
+
 describe.each(cases)("attendance on $name, $period", ({ moment, period }) => {
   const data = build(moment, period);
   const now = Date.parse(moment);

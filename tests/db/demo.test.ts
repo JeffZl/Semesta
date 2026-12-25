@@ -75,6 +75,9 @@ describe("replace_demo_data", () => {
         "project_groups",
         "project_group_members",
         "group_tasks",
+        "discussion_posts",
+        "conversations",
+        "messages",
         "attendance_windows",
         "attendance",
         "leave_requests",
@@ -136,6 +139,43 @@ describe("replace_demo_data", () => {
     );
     expect((await replace(build("normal", 5), "normal")).error).toBeNull();
     expect(must(await server.from("faculties").select("id").eq("code", code))).toEqual([]);
+  });
+
+  it("removes what visitors wrote, and keeps the owner's switch", async () => {
+    const [enrolled] = must(
+      await server
+        .from("enrollments")
+        .select("class_id, student_id, classes!inner(semesters!inner(is_active))")
+        .eq("classes.semesters.is_active", true)
+        .limit(1),
+    );
+    const guest = await createTestUser("student", { isDemoAccount: true });
+    const own = must(await server.from("students").select("*").eq("id", enrolled!.student_id).single());
+    const row = { ...own, id: randomUUID(), profile_id: guest.profileId!, nim: `V${Date.now()}` };
+    must(await server.from("students").insert(row).select("id"));
+    const seat = { class_id: enrolled!.class_id, student_id: row.id, is_demo: true };
+    must(await server.from("enrollments").insert(seat).select("id"));
+    const words = `Tulisan pengunjung ${randomUUID()}`;
+    must(await guest.client.rpc("ask_question", { p_class_id: seat.class_id, p_title: words, p_body: words }));
+    const { error } = await guest.client.rpc("send_message", { p_person_id: own.profile_id, p_body: words });
+    expect(error).toBeNull();
+    const saved = () =>
+      Promise.all([
+        server.from("discussion_posts").select("id").eq("body", words),
+        server.from("messages").select("id").eq("body", words),
+        server.from("posting_log").select("id").eq("profile_id", guest.profileId!),
+      ]).then((all) => all.map((one) => must(one).length));
+    expect(await saved()).toEqual([1, 1, 2]);
+
+    must(await server.from("demo_state").update({ is_posting_stopped: true }).eq("is_only_row", true).select("id"));
+    try {
+      expect((await replace(build("normal", 6), "normal")).error).toBeNull();
+      expect(await saved()).toEqual([0, 0, 0]);
+      const state = must(await server.from("demo_state").select("is_posting_stopped").single());
+      expect(state.is_posting_stopped).toBe(true);
+    } finally {
+      must(await server.from("demo_state").update({ is_posting_stopped: false }).eq("is_only_row", true).select("id"));
+    }
   });
 });
 

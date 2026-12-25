@@ -151,6 +151,10 @@
         "label": "课程",
         "short": "课程"
       },
+      "messages": {
+        "label": "私信",
+        "short": "私信"
+      },
       "scan": {
         "label": "扫码签到",
         "short": "扫码"
@@ -371,7 +375,7 @@
     },
     "learning": {
       "title_required": "请填写标题，最多 200 字。",
-      "body_required": "请填写公告内容。",
+      "body_required": "请先填写内容。",
       "session_required": "请选择课次。",
       "file_or_link": "请选择文件或填写链接。",
       "link_invalid": "请粘贴以 https:// 开头的完整链接。",
@@ -412,7 +416,10 @@
       "group_required": "提交前需要先有小组。",
       "group_submitted": "该小组已提交，成员无法更改。",
       "already_in_group": "您在此作业中已有小组。",
-      "task_limit": "清单已有 50 项任务，请删除不需要的任务。"
+      "task_limit": "清单已有 50 项任务，请删除不需要的任务。",
+      "posting_stopped": "所有者已暂停所有发布。请稍后再试。",
+      "posting_too_fast": "发送太快。演示账号每分钟最多发布 10 次。请稍等片刻再试。",
+      "posting_limit": "此演示账号已达到每天 100 次发布的上限。请明天再试。"
     },
     "attendance": {
       "invalid_code": "这不是有效的考勤二维码。请扫描教师或主办方屏幕上的二维码。",
@@ -616,6 +623,15 @@
       "button": "立即开课",
       "class": "{course}，{section} 班",
       "until": "{room}，{time} 结束"
+    },
+    "posting": {
+      "title": "讨论与私信",
+      "allowed": "所有人都可以发布。",
+      "stopped": "所有发布已暂停。",
+      "hint": "暂停后立即对所有账号生效，包括班级讨论、小组讨论和私信。已有内容仍可阅读。",
+      "ownerOnly": "只有 Semesta 的所有者可以暂停发布。",
+      "stop": "暂停所有发布",
+      "allow": "恢复发布"
     }
   },
   "schedule": {
@@ -1066,6 +1082,7 @@
       "label": "班级栏目",
       "materials": "资料",
       "assignments": "作业",
+      "discussion": "讨论",
       "announcements": "公告",
       "people": "成员",
       "attendance": "考勤",
@@ -1268,7 +1285,12 @@
       "event_cancelled": "活动“{title}”已取消。",
       "group_placed": "教师将您安排到 {title} 的第 {number} 组。",
       "group_removed": "教师已将您移出 {title} 的小组。",
-      "group_submitted": "{student} 已为您的小组提交 {title}。"
+      "group_submitted": "{student} 已为您的小组提交 {title}。",
+      "group_message": "第 {number} 组的讨论有新内容（{title}）。",
+      "question_asked": "{student}在{course} {section} 班提问：{title}",
+      "question_answered": "您在{course}的提问有了回答：{title}",
+      "answer_chosen": "您在{course}的回答被选为最佳答案：{title}",
+      "message_received": "来自{name}的新私信。"
     },
     "onDevice": "设置此设备的通知"
   },
@@ -2416,5 +2438,81 @@
       "open": "未完成"
     },
     "work": "提交情况"
+  },
+  "discussion": {
+    "title": "讨论",
+    "hint": "本班学生和教师可以提问和回答。",
+    "ask": "提问",
+    "askHint": "本班所有人都能看到您的问题。",
+    "askSubmit": "发布问题",
+    "questionTitle": "问题标题",
+    "questionBody": "详细说明",
+    "empty": "还没有问题。第一个问题会显示在这里。",
+    "by": "{name}",
+    "byLecturer": "{name}，教师",
+    "lastAt": "最近发布：{time}",
+    "answers": "{count, plural, =0 {尚无回答} other {# 个回答}}",
+    "best": "最佳答案",
+    "choose": "选为最佳答案",
+    "chooseOne": "将{name}的回答选为最佳答案",
+    "unchoose": "取消选择",
+    "unchooseOne": "取消{name}的最佳答案",
+    "back": "返回讨论",
+    "noAnswers": "来写第一个回答吧。",
+    "yourAnswer": "您的回答",
+    "answer": "发布回答",
+    "send": "发送",
+    "sending": "正在发送…",
+    "enterHint": "按 Enter 发送，按 Shift+Enter 换行。",
+    "you": "您",
+    "newest": "仅显示最新的 200 条内容。",
+    "delete": "删除内容",
+    "deleteOne": "删除{name}在 {time} 发布的内容",
+    "deleteAnswer": "删除{name}的回答",
+    "deleteTitle": "删除这条内容？",
+    "deleteBody": "所有人都将无法再看到它。此操作无法撤销。",
+    "deleteQuestion": "删除问题",
+    "deleteQuestionTitle": "删除这个问题？",
+    "deleteQuestionBody": "所有回答也会一并删除。此操作无法撤销。",
+    "stopped": "所有者已暂停所有发布。您仍可阅读已有内容。",
+    "group": {
+      "title": "小组讨论",
+      "memberNote": "教师可以阅读此讨论。",
+      "lecturerNote": "只有小组成员可以在这里发布。",
+      "empty": "还没有内容。先从分工开始吧。",
+      "emptyReader": "该小组尚未开始讨论。",
+      "write": "写给小组"
+    }
+  },
+  "messages": {
+    "title": "私信",
+    "list": "会话",
+    "new": "写新私信",
+    "empty": "还没有私信。选择一个人开始会话。",
+    "shared": "这是演示：其他访客使用同一个账号，因此这里的私信并不私密。",
+    "unread": "{count} 条新私信",
+    "yours": "您：{text}",
+    "back": "返回私信",
+    "who": {
+      "student": "您可以写给同班同学、任课教师、学业导师和论文指导教师。",
+      "lecturer": "您可以写给您班上的学生、您指导的学生和论文学生。"
+    },
+    "nobody": "目前没有可以联系的人。本学期课程开始后，此列表会更新。",
+    "find": "查找姓名",
+    "found": "{count, plural, =0 {没有匹配的姓名} other {# 人}}",
+    "relations": {
+      "advisor": "学业导师",
+      "supervisor": "论文指导教师",
+      "supervised": "论文学生",
+      "advisee": "指导的学生",
+      "lecturer": "{course} {section} 班教师",
+      "student": "{course} {section} 班学生",
+      "classmate": "{course} {section} 班同学"
+    },
+    "with": "与{name}的会话",
+    "start": "还没有私信。请在下方写第一条。",
+    "write": "写私信",
+    "send": "发送私信",
+    "closed": "您与此人已不在同一班级，也没有指导关系。旧私信仍可阅读。"
   }
 }

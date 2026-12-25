@@ -65,10 +65,21 @@ export async function startLiveClass(): Promise<{ ok: true; live: LiveClass } | 
   return { ok: true, live: { course: courses.name, section, room: data.room, endsAt: data.ends_at } };
 }
 
-export async function getDemoState(): Promise<{ period: Period; generatedAt: string | null }> {
-  const { data, error } = await createServiceSupabase().from("demo_state").select("period, generated_at").single();
+export async function getDemoState(): Promise<{
+  period: Period;
+  generatedAt: string | null;
+  isPostingStopped: boolean;
+}> {
+  const { data, error } = await createServiceSupabase()
+    .from("demo_state")
+    .select("period, generated_at, is_posting_stopped")
+    .single();
   if (error) throw new Error(`Could not read the demo state: ${error.code}`);
-  return { period: isPeriod(data.period) ? data.period : "normal", generatedAt: data.generated_at };
+  return {
+    period: isPeriod(data.period) ? data.period : "normal",
+    generatedAt: data.generated_at,
+    isPostingStopped: data.is_posting_stopped,
+  };
 }
 
 async function findAccounts<Key extends DemoKey>(keys: readonly Key[]): Promise<Record<Key, string> | null> {
