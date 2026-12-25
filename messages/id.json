@@ -400,7 +400,19 @@
       "leave_exists": "Anda sudah mengajukan izin untuk pertemuan ini.",
       "already_present": "Mahasiswa sudah tercatat hadir di pertemuan ini.",
       "already_reviewed": "Permohonan ini sudah diputuskan. Muat ulang halaman.",
-      "session_cancelled": "Pertemuan ini dibatalkan, jadi izin tidak diperlukan."
+      "session_cancelled": "Pertemuan ini dibatalkan, jadi izin tidak diperlukan.",
+      "group_size_invalid": "Isi 2 sampai 10 orang, dan paling banyak tidak boleh lebih kecil dari paling sedikit.",
+      "group_size_in_use": "Ada kelompok yang lebih besar dari ini. Pindahkan anggotanya dulu.",
+      "group_change_late": "Sudah ada kelompok atau pengumpulan, jadi cara mengerjakan tidak bisa diganti.",
+      "groups_close_required": "Pilih tanggal dan jam terakhir untuk memilih kelompok.",
+      "groups_close_past": "Batas memilih kelompok harus di masa depan.",
+      "groups_close_late": "Batas memilih kelompok tidak boleh setelah tenggat tugas.",
+      "groups_closed": "Waktu memilih kelompok sudah lewat. Minta dosen untuk menempatkan Anda.",
+      "group_full": "Kelompok ini sudah penuh. Pilih kelompok lain.",
+      "group_required": "Anda perlu punya kelompok sebelum mengumpulkan.",
+      "group_submitted": "Kelompok ini sudah mengumpulkan, jadi anggotanya tidak bisa diubah.",
+      "already_in_group": "Anda sudah punya kelompok untuk tugas ini.",
+      "task_limit": "Daftar ini sudah berisi 50 tugas. Hapus yang tidak dipakai."
     },
     "attendance": {
       "invalid_code": "Kode ini bukan kode presensi yang sah. Scan kode di layar dosen atau panitia.",
@@ -675,6 +687,10 @@
       "name": "Jadwal Semesta",
       "exam": "{exam} {course}",
       "cancelled": "Dibatalkan: {title}"
+    },
+    "deadlines": {
+      "title": "Tenggat",
+      "one": "Tenggat {time}"
     }
   },
   "semester": {
@@ -1249,7 +1265,10 @@
       "child_grades_published": "Nilai akhir {course} milik {student} sudah terbit.",
       "child_absences": "{student} sudah alpa {number} kali di {course}. Batasnya 3 kali.",
       "event_changed": "Acara {title} berubah: {to}, di {location}.",
-      "event_cancelled": "Acara {title} dibatalkan."
+      "event_cancelled": "Acara {title} dibatalkan.",
+      "group_placed": "Dosen menempatkan Anda di Kelompok {number} untuk {title}.",
+      "group_removed": "Dosen mengeluarkan Anda dari kelompok untuk {title}.",
+      "group_submitted": "{student} mengumpulkan {title} untuk kelompok Anda."
     },
     "onDevice": "Atur notifikasi di perangkat ini"
   },
@@ -2306,5 +2325,96 @@
     "blank": "kosong",
     "reason": "Alasan: {reason}",
     "everyone": "Semua mahasiswa kelas"
+  },
+  "groups": {
+    "settings": {
+      "mode": "Cara mengerjakan",
+      "modes": {
+        "none": "Sendiri",
+        "students": "Kelompok, mahasiswa memilih",
+        "lecturer": "Kelompok, dosen menentukan"
+      },
+      "groupMin": "Anggota paling sedikit",
+      "groupMax": "Anggota paling banyak",
+      "closeDate": "Pilih kelompok sampai",
+      "closeHint": "Setelah itu hanya dosen yang bisa mengubah kelompok."
+    },
+    "name": "Kelompok {number}",
+    "title": "Kelompok",
+    "mark": "Tugas kelompok",
+    "size": "Kelompok berisi {min} sampai {max} orang.",
+    "sizeExact": "Kelompok berisi {min} orang.",
+    "chooseUntil": "Pilih kelompok sampai {time}.",
+    "none": "Anda belum punya kelompok",
+    "noneShort": "Belum punya kelompok",
+    "noneChoose": "Gabung ke kelompok yang masih punya tempat, atau buat kelompok baru. Tanpa kelompok, tugas tidak bisa dikumpulkan.",
+    "noneWait": "Dosen akan menempatkan Anda. Tanpa kelompok, tugas tidak bisa dikumpulkan.",
+    "noGroups": "Belum ada kelompok. Jadilah yang pertama.",
+    "members": "Anggota",
+    "memberCount": "{count} dari {max} orang",
+    "create": "Buat kelompok",
+    "join": "Gabung",
+    "joinOne": "Gabung ke Kelompok {number}",
+    "full": "Penuh",
+    "done": "Sudah mengumpulkan",
+    "leave": "Keluar dari kelompok",
+    "leaveTitle": "Keluar dari Kelompok {number}?",
+    "leaveBody": "Pekerjaan yang Anda pegang di daftar tugas menjadi tanpa penanggung jawab. Kelompok tanpa anggota akan hilang.",
+    "open": "Buka halaman kelompok",
+    "openOne": "Buka halaman Kelompok {number}",
+    "back": "Kembali ke tugas",
+    "forAll": "Satu berkas berlaku untuk semua anggota. Setelah terkumpul, anggota kelompok tidak bisa keluar.",
+    "submittedBy": "Dikumpulkan oleh {name}, {time}",
+    "notSubmitted": "Kelompok ini belum mengumpulkan.",
+    "submitHere": "Kumpulkan di halaman tugas",
+    "board": {
+      "summary": "{groups} kelompok",
+      "unplaced": "{count} mahasiswa belum punya kelompok",
+      "allPlaced": "Semua mahasiswa sudah punya kelompok.",
+      "fill": "Bagikan otomatis",
+      "fillTitle": "Tempatkan {count} mahasiswa sekarang?",
+      "fillBody": "Mereka dibagi acak ke kelompok yang belum mengumpulkan, atau ke kelompok baru. Setiap orang mendapat notifikasi.",
+      "filled": "{count} mahasiswa sudah ditempatkan.",
+      "place": "Tempatkan",
+      "placeOne": "Tempatkan {name}",
+      "move": "Pindahkan",
+      "moveOne": "Pindahkan {name}",
+      "target": "Kelompok tujuan",
+      "targetNew": "Kelompok baru",
+      "targetNone": "Tanpa kelompok",
+      "targetGroup": "Kelompok {number} ({count} dari {max})",
+      "placeHint": "Mahasiswa mendapat notifikasi.",
+      "empty": "Belum ada kelompok.",
+      "group": "Kelompok",
+      "tooSmall": "Kurang dari {min} orang",
+      "grade": "Beri nilai Kelompok {number}",
+      "change": "Ubah nilai Kelompok {number}",
+      "openFile": "Buka berkas Kelompok {number}",
+      "score": "Nilai kelompok",
+      "exceptions": "Nilai berbeda untuk seseorang",
+      "exceptionsHint": "Kosongkan jika nilainya sama dengan kelompok.",
+      "except": "{name} ({score})"
+    },
+    "tasks": {
+      "title": "Daftar tugas",
+      "lecturerNote": "Dosen bisa membaca daftar ini.",
+      "progress": "{done} dari {total} selesai",
+      "empty": "Belum ada tugas. Bagi pekerjaan supaya semua tahu bagiannya.",
+      "emptyReader": "Kelompok ini belum mengisi daftar tugas.",
+      "add": "Tambah tugas",
+      "edit": "Ubah",
+      "editOne": "Ubah {title}",
+      "name": "Tugas",
+      "assignee": "Penanggung jawab",
+      "nobody": "Belum ada",
+      "save": "Simpan tugas",
+      "delete": "Hapus {title}",
+      "deleteTitle": "Hapus {title}?",
+      "deleteBody": "Tugas hilang untuk semua anggota. Ini tidak bisa dibatalkan.",
+      "confirmDelete": "Hapus tugas",
+      "done": "Selesai",
+      "open": "Belum selesai"
+    },
+    "work": "Pengumpulan"
   }
 }

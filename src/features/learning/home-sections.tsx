@@ -6,9 +6,11 @@ import { localized } from "@/i18n/localized";
 import { isPastDue, isTaskDueSoon, submissionState } from "@/lib/academic/assignments";
 import { addDays, atJakarta, jakartaDate } from "@/lib/academic/dates";
 
+import { GroupNote } from "@/features/groups/group-note";
+
 import { AnnouncementList } from "./announcement-list";
 import { DueLine } from "./due-line";
-import { getAnnouncements, getAssignments, getMyClasses, timingOf } from "./queries";
+import { countWaiting, getAnnouncements, getAssignments, getMyClasses, timingOf } from "./queries";
 
 const RECENT_DAYS = 14;
 const MOST_ANNOUNCEMENTS = 3;
@@ -22,7 +24,6 @@ export async function HomeTasks({ role, profileId }: { role: "student" | "lectur
   const assignments = await getAssignments(classes.map(({ id }) => id));
   const now = new Date();
   const isToday = (moment: string) => jakartaDate(new Date(moment)) === jakartaDate(now);
-  const waiting = (item: (typeof assignments)[number]) => item.submissions.filter(({ score }) => score === null).length;
 
   const className = (classId: string) => {
     const found = classes.find(({ id }) => id === classId);
@@ -32,7 +33,7 @@ export async function HomeTasks({ role, profileId }: { role: "student" | "lectur
   const items = assignments.filter((item) =>
     role === "student"
       ? isTaskDueSoon(timingOf(item), now, 7)
-      : isPastDue(item.dueAt, now) && !item.scoresPublishedAt && waiting(item) > 0,
+      : isPastDue(item.dueAt, now) && !item.scoresPublishedAt && countWaiting(item) > 0,
   );
 
   return (
@@ -55,13 +56,14 @@ export async function HomeTasks({ role, profileId }: { role: "student" | "lectur
                 </h3>
                 <p className="text-sm">{className(item.classId)}</p>
                 <DueLine dueAt={item.dueAt} />
+                {role === "student" ? <GroupNote assignment={item} /> : null}
               </div>
               {role === "student" ? (
                 <div>
                   <StatusBadge status={`assignment.${submissionState(timingOf(item), now, isToday)}`} />
                 </div>
               ) : (
-                <p className="shrink-0 text-sm font-medium tabular-nums">{t("count", { count: waiting(item) })}</p>
+                <p className="shrink-0 text-sm font-medium tabular-nums">{t("count", { count: countWaiting(item) })}</p>
               )}
             </li>
           ))}

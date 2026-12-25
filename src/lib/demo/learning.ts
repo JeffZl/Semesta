@@ -64,7 +64,7 @@ const ASSIGNMENTS = [
   { session: 4, title: "Tugas 2: Analisis studi kasus", isHard: true, allowLate: false },
   { session: 5, title: "Tugas 3: Latihan mandiri", isHard: false, allowLate: true },
   { session: 10, title: "Tugas 4: Penerapan di industri", isHard: false, allowLate: false },
-  { session: 13, title: "Tugas 5: Laporan kelompok", isHard: false, allowLate: true },
+  { session: 13, title: "Tugas 5: Laporan akhir", isHard: false, allowLate: true },
 ] as const;
 const INSTRUCTIONS =
   "Kerjakan sesuai soal pada lampiran. Tulis sumber yang dipakai, lalu kumpulkan satu berkas PDF, paling banyak 20 MB.";

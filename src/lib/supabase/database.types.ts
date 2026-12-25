@@ -74,20 +74,29 @@ export type Database = {
           class_id: string;
           created_at: string;
           due_at: string;
+          group_max: number | null;
+          group_min: number | null;
+          group_mode: string | null;
+          groups_close_at: string | null;
           id: string;
           instructions: string;
           is_demo: boolean;
           scores_published_at: string | null;
           session_id: string | null;
           title: string;
+          add_group: string | null;
         };
-        ComputedFields: never;
+        ComputedFields: "add_group";
         Insert: {
           allow_late?: boolean;
           attachment_path?: string | null;
           class_id: string;
           created_at?: string;
           due_at: string;
+          group_max?: number | null;
+          group_min?: number | null;
+          group_mode?: string | null;
+          groups_close_at?: string | null;
           id?: string;
           instructions?: string;
           is_demo?: boolean;
@@ -101,6 +110,10 @@ export type Database = {
           class_id?: string;
           created_at?: string;
           due_at?: string;
+          group_max?: number | null;
+          group_min?: number | null;
+          group_mode?: string | null;
+          groups_close_at?: string | null;
           id?: string;
           instructions?: string;
           is_demo?: boolean;
@@ -1079,6 +1092,52 @@ export type Database = {
           },
         ];
       };
+      group_tasks: {
+        Row: {
+          assignee_id: string | null;
+          created_at: string;
+          done_at: string | null;
+          group_id: string;
+          id: string;
+          is_demo: boolean;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assignee_id?: string | null;
+          created_at?: string;
+          done_at?: string | null;
+          group_id: string;
+          id?: string;
+          is_demo?: boolean;
+          title: string;
+        };
+        Update: {
+          assignee_id?: string | null;
+          created_at?: string;
+          done_at?: string | null;
+          group_id?: string;
+          id?: string;
+          is_demo?: boolean;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_tasks_assignee_id_fkey";
+            columns: ["assignee_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "group_tasks_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "project_groups";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       krs: {
         Row: {
           created_at: string;
@@ -1574,6 +1633,105 @@ export type Database = {
           role?: Database["public"]["Enums"]["user_role"];
         };
         Relationships: [];
+      };
+      project_group_members: {
+        Row: {
+          assignment_id: string;
+          created_at: string;
+          group_id: string;
+          id: string;
+          is_demo: boolean;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assignment_id: string;
+          created_at?: string;
+          group_id: string;
+          id?: string;
+          is_demo?: boolean;
+          student_id: string;
+        };
+        Update: {
+          assignment_id?: string;
+          created_at?: string;
+          group_id?: string;
+          id?: string;
+          is_demo?: boolean;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "project_group_members_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "assignments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "project_group_members_group_id_assignment_id_fkey";
+            columns: ["group_id", "assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "project_groups";
+            referencedColumns: ["id", "assignment_id"];
+          },
+          {
+            foreignKeyName: "project_group_members_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      project_groups: {
+        Row: {
+          assignment_id: string;
+          created_at: string;
+          file_path: string | null;
+          id: string;
+          is_demo: boolean;
+          number: number;
+          submitted_at: string | null;
+          submitted_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          assignment_id: string;
+          created_at?: string;
+          file_path?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          number: number;
+          submitted_at?: string | null;
+          submitted_by?: string | null;
+        };
+        Update: {
+          assignment_id?: string;
+          created_at?: string;
+          file_path?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          number?: number;
+          submitted_at?: string | null;
+          submitted_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "project_groups_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "assignments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "project_groups_submitted_by_fkey";
+            columns: ["submitted_by"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       push_subscriptions: {
         Row: {
@@ -2298,6 +2456,26 @@ export type Database = {
     };
     Functions: {
       activate_semester: { Args: { p_semester_id: string }; Returns: undefined };
+      add_group: {
+        Args: {
+          p_assignment: Omit<
+            Database["public"]["Tables"]["assignments"]["Row"],
+            Database["public"]["Tables"]["assignments"]["ComputedFields"]
+          >;
+        };
+        Returns: string;
+      };
+      add_group_member: {
+        Args: {
+          p_assignment: Omit<
+            Database["public"]["Tables"]["assignments"]["Row"],
+            Database["public"]["Tables"]["assignments"]["ComputedFields"]
+          >;
+          p_group_id: string;
+          p_student_id: string;
+        };
+        Returns: undefined;
+      };
       advisee_results: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -2318,6 +2496,7 @@ export type Database = {
       bill_total: { Args: { p_bill_id: string }; Returns: number };
       can_follow_student: { Args: { p_student_id: string }; Returns: boolean };
       can_read_grade: { Args: { p_enrollment_id: string }; Returns: boolean };
+      can_read_group: { Args: { p_group_id: string }; Returns: boolean };
       can_read_material: {
         Args: { p_is_published: boolean; p_session_id: string };
         Returns: boolean;
@@ -2441,6 +2620,7 @@ export type Database = {
         };
         Returns: string;
       };
+      create_group: { Args: { p_assignment_id: string }; Returns: string };
       create_virtual_account: {
         Args: { p_bank_code: string; p_bill_id: string };
         Returns: string;
@@ -2467,6 +2647,7 @@ export type Database = {
       delete_assignment: { Args: { p_assignment_id: string }; Returns: string };
       delete_class: { Args: { p_class_id: string }; Returns: undefined };
       delete_event: { Args: { p_event_id: string }; Returns: string };
+      delete_group_task: { Args: { p_task_id: string }; Returns: undefined };
       delete_material: { Args: { p_material_id: string }; Returns: string };
       delete_person: { Args: { p_profile_id: string }; Returns: undefined };
       evaluation_is_open: { Args: { p_class_id: string }; Returns: boolean };
@@ -2500,6 +2681,7 @@ export type Database = {
         }[];
       };
       examines_thesis: { Args: { p_thesis_id: string }; Returns: boolean };
+      fill_groups: { Args: { p_assignment_id: string }; Returns: number };
       grade_for: {
         Args: { p_score: number };
         Returns: {
@@ -2541,6 +2723,7 @@ export type Database = {
         }[];
       };
       is_enrolled: { Args: { p_class_id: string }; Returns: boolean };
+      is_group_member: { Args: { p_group_id: string }; Returns: boolean };
       is_localized: { Args: { value: Json }; Returns: boolean };
       is_parent_of: { Args: { p_student_id: string }; Returns: boolean };
       is_public_demo_account: {
@@ -2567,6 +2750,8 @@ export type Database = {
         Args: { p_semester_id: string; p_study_program_id?: string };
         Returns: number;
       };
+      join_group: { Args: { p_group_id: string }; Returns: undefined };
+      leave_group: { Args: { p_assignment_id: string }; Returns: undefined };
       lecture_absences: {
         Args: { p_class_id: string; p_student_id: string };
         Returns: number;
@@ -2579,6 +2764,58 @@ export type Database = {
           p_student_id: string;
         };
         Returns: string;
+      };
+      lock_for_choosing: {
+        Args: { p_assignment_id: string };
+        Returns: {
+          allow_late: boolean;
+          attachment_path: string | null;
+          class_id: string;
+          created_at: string;
+          due_at: string;
+          group_max: number | null;
+          group_min: number | null;
+          group_mode: string | null;
+          groups_close_at: string | null;
+          id: string;
+          instructions: string;
+          is_demo: boolean;
+          scores_published_at: string | null;
+          session_id: string | null;
+          title: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "assignments";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      lock_for_group_change: {
+        Args: { p_assignment_id: string };
+        Returns: {
+          allow_late: boolean;
+          attachment_path: string | null;
+          class_id: string;
+          created_at: string;
+          due_at: string;
+          group_max: number | null;
+          group_min: number | null;
+          group_mode: string | null;
+          groups_close_at: string | null;
+          id: string;
+          instructions: string;
+          is_demo: boolean;
+          scores_published_at: string | null;
+          session_id: string | null;
+          title: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "assignments";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
       };
       lock_gradable_class: {
         Args: { p_class_id: string };
@@ -2746,6 +2983,16 @@ export type Database = {
         };
         Returns: undefined;
       };
+      notify_group_change: {
+        Args: {
+          p_assignment: Omit<
+            Database["public"]["Tables"]["assignments"]["Row"],
+            Database["public"]["Tables"]["assignments"]["ComputedFields"]
+          >;
+          p_student_id: string;
+        };
+        Returns: undefined;
+      };
       notify_parents: {
         Args: {
           p_is_demo: boolean;
@@ -2786,6 +3033,15 @@ export type Database = {
       };
       open_attendance: { Args: { p_session_id: string }; Returns: undefined };
       owns_thesis: { Args: { p_thesis_id: string }; Returns: boolean };
+      place_in_group: {
+        Args: {
+          p_assignment_id: string;
+          p_group_id: string;
+          p_is_new: boolean;
+          p_student_id: string;
+        };
+        Returns: undefined;
+      };
       post_announcement: {
         Args: {
           p_body: string;
@@ -2795,6 +3051,18 @@ export type Database = {
           p_title: string;
         };
         Returns: string;
+      };
+      project_groups_of: {
+        Args: { p_assignment_id: string };
+        Returns: {
+          group_id: string;
+          has_submitted: boolean;
+          is_mine: boolean;
+          members: Json;
+          number: number;
+          submitted_at: string;
+          submitted_by_name: string;
+        }[];
       };
       publish_grades: { Args: { p_class_id: string }; Returns: undefined };
       publish_scores: { Args: { p_assignment_id: string }; Returns: undefined };
@@ -2838,6 +3106,10 @@ export type Database = {
       remind_unpaid_bills: {
         Args: { p_study_program_id?: string };
         Returns: number;
+      };
+      remove_group_member: {
+        Args: { p_assignment_id: string; p_student_id: string };
+        Returns: undefined;
       };
       reopen_grades: {
         Args: { p_class_id: string; p_reason: string };
@@ -2886,6 +3158,10 @@ export type Database = {
           class_id: string;
           created_at: string;
           due_at: string;
+          group_max: number | null;
+          group_min: number | null;
+          group_mode: string | null;
+          groups_close_at: string | null;
           id: string;
           instructions: string;
           is_demo: boolean;
@@ -2900,6 +3176,25 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      require_group_member: {
+        Args: { p_group_id: string };
+        Returns: {
+          assignment_id: string;
+          created_at: string;
+          file_path: string | null;
+          id: string;
+          is_demo: boolean;
+          number: number;
+          submitted_at: string | null;
+          submitted_by: string | null;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "project_groups";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       reschedule_session: {
         Args: {
           p_ends_at: string;
@@ -2909,6 +3204,15 @@ export type Database = {
           p_room: string;
           p_session_id: string;
           p_starts_at: string;
+        };
+        Returns: undefined;
+      };
+      review_group: {
+        Args: {
+          p_feedback: string;
+          p_group_id: string;
+          p_score: number;
+          p_scores: Json;
         };
         Returns: undefined;
       };
@@ -2951,6 +3255,10 @@ export type Database = {
           p_assignment_id: string;
           p_class_id: string;
           p_due_at: string;
+          p_group_max?: number;
+          p_group_min?: number;
+          p_group_mode?: string;
+          p_groups_close_at?: string;
           p_instructions: string;
           p_remove_attachment: boolean;
           p_session_id: string;
@@ -2981,6 +3289,15 @@ export type Database = {
       };
       save_grades: {
         Args: { p_class_id: string; p_scores: Json };
+        Returns: undefined;
+      };
+      save_group_task: {
+        Args: {
+          p_assignee_id: string;
+          p_group_id: string;
+          p_task_id: string;
+          p_title: string;
+        };
         Returns: undefined;
       };
       save_guidance: {
@@ -3074,6 +3391,10 @@ export type Database = {
       };
       set_event_presence: {
         Args: { p_is_present: boolean; p_registration_id: string };
+        Returns: undefined;
+      };
+      set_group_task_done: {
+        Args: { p_is_done: boolean; p_task_id: string };
         Returns: undefined;
       };
       set_student_status: {

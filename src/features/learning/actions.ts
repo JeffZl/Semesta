@@ -1,41 +1,23 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { checkUpload, discardFile, startUpload, type UploadTicket } from "@/features/files/storage";
-import { pushSoon } from "@/features/push/deliver";
 import { atJakarta } from "@/lib/academic/dates";
-import type { Role } from "@/lib/auth/roles";
-import { getProfile, type Profile } from "@/lib/auth/session";
+import { getProfile } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
 
+import { done, fail, firstIssue, orNull, signedInAs } from "./action-helpers";
 import {
   announcementSchema,
   assignmentSchema,
   materialSchema,
   reviewSchema,
-  toLearningError,
   uploadSchema,
   withUpload,
   type LearningError,
   type LearningResult,
 } from "./schemas";
-
-const fail = (value: unknown): { ok: false; code: LearningError } => ({ ok: false, code: toLearningError(value) });
-const firstIssue = (error: z.ZodError) => fail(error.issues[0]?.message);
-/** The generated types do not know that these arguments may be empty. */
-const orNull = (value: string | null | undefined) => (value || null) as string;
-
-const signedInAs = async (...roles: Role[]): Promise<Profile | null> => {
-  const profile = await getProfile();
-  return profile && roles.includes(profile.role) ? profile : null;
-};
-const done = (): LearningResult => {
-  pushSoon();
-  revalidatePath("/", "layout");
-  return { ok: true };
-};
 
 /** Step one of an upload: a link that accepts one file. The browser sends the file there itself. */
 export async function requestUpload(
@@ -90,7 +72,9 @@ export async function saveAssignment(input: unknown): Promise<LearningResult> {
   const parsed = assignmentSchema.and(withUpload).safeParse(input);
   if (!parsed.success) return firstIssue(parsed.error);
 
-  const { uploadId, dueDate, dueTime, ...values } = parsed.data;
+  const { uploadId, dueDate, dueTime, groupMode, closeDate, closeTime, ...values } = parsed.data;
+  // A deadline of 23:59 lasts until that minute is over.
+  const endOfMinute = (date: string, time: string) => new Date(atJakarta(date, time).getTime() + 59_000).toISOString();
   if (uploadId) {
     const checked = await checkUpload(uploadId, profile.id);
     if (checked !== "ok") return fail(checked);
@@ -102,11 +86,14 @@ export async function saveAssignment(input: unknown): Promise<LearningResult> {
     p_session_id: orNull(values.sessionId),
     p_title: values.title,
     p_instructions: values.instructions,
-    // A deadline of 23:59 lasts until that minute is over.
-    p_due_at: new Date(atJakarta(dueDate, dueTime).getTime() + 59_000).toISOString(),
+    p_due_at: endOfMinute(dueDate, dueTime),
     p_allow_late: values.allowLate,
     p_upload_id: orNull(uploadId),
     p_remove_attachment: values.removeAttachment,
+    ...(groupMode === "none"
+      ? {}
+      : { p_group_mode: groupMode, p_group_min: Number(values.groupMin), p_group_max: Number(values.groupMax) }),
+    ...(groupMode === "students" ? { p_groups_close_at: endOfMinute(closeDate, closeTime) } : {}),
   });
   if (error) return fail(error.message);
   await discardFile("materials", data[0]?.unused_path ?? null);

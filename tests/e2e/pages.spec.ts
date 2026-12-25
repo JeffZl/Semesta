@@ -124,7 +124,13 @@ for (const role of ["student", "lecturer", "admin"] as const) {
         const link = page.locator(role === "admin" ? "main a[href^='/admin/classes/']" : "main h2 a").first();
         const path = (await link.getAttribute("href"))! + (role === "admin" ? "/learning" : "");
         await page.goto(`${path}?tab=assignments`);
-        const details = [(await page.locator("main li h2 a").first().getAttribute("href"))!];
+        const assignments = page.locator("main li h2 a");
+        const details = [
+          (await assignments
+            .filter({ hasText: /^Tugas/ })
+            .first()
+            .getAttribute("href"))!,
+        ];
         if (role !== "student") {
           await page.goto(`${path}?tab=attendance`);
           details.push((await page.locator("main td a").first().getAttribute("href"))!);
@@ -145,6 +151,58 @@ for (const role of ["student", "lecturer", "admin"] as const) {
             await expect(page.locator("[role=dialog], [role=alertdialog]")).toBeVisible();
             expect(await layoutProblems(page), `${locale} ${address} dialog`).toEqual([]);
           }
+        }
+      });
+  });
+}
+
+for (const role of ["student", "lecturer", "admin"] as const) {
+  test.describe(`group projects of a ${role}`, () => {
+    test.use({ storageState: authFile(role) });
+
+    for (const locale of LOCALES)
+      test(`fit at every stage (${locale})`, async ({ page, browser }) => {
+        test.slow();
+        // The projects belong to the demo lecturer, whose list is short. Admins open the same pages.
+        const context = await browser.newContext({ storageState: authFile(role === "admin" ? "lecturer" : role) });
+        const finder = await context.newPage();
+        await finder.goto(role === "student" ? "/student/classes" : "/lecturer/classes");
+        const classes = finder.locator("main h2 a");
+        await expect(classes.first()).toBeVisible();
+        const found = await classes.evaluateAll((all) => all.map((link) => link.getAttribute("href")!));
+        const paths: string[] = [];
+        for (const path of found) {
+          if (paths.length === 3) break;
+          await finder.goto(`${path}?tab=assignments`);
+          await expect(finder.getByRole("heading", { level: 1 })).toBeVisible();
+          const projects = finder.locator("main li h2 a").filter({ hasText: /^Proyek/ });
+          const links = await projects.evaluateAll((all) => all.map((link) => link.getAttribute("href")!));
+          paths.push(
+            ...links.map((link) =>
+              role === "admin" ? link.replace(/^\/lecturer(\/classes\/[^/]+)/, "/admin$1/learning") : link,
+            ),
+          );
+        }
+        await context.close();
+        // Still forming, in progress, and graded.
+        expect(paths).toHaveLength(3);
+        for (const path of [...paths]) {
+          await page.goto(path);
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+          const group = page.locator("main a[href*='/groups/']").first();
+          if ((await group.count()) > 0) paths.push((await group.getAttribute("href"))!);
+        }
+        expect(paths.length).toBeGreaterThanOrEqual(5);
+        await chooseLanguage(page, locale);
+        for (const path of paths) {
+          await page.goto(path);
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+          expect(await layoutProblems(page), `${locale} ${path}`).toEqual([]);
+          const opener = page.locator("main button[aria-haspopup=dialog]").last();
+          if (role === "admin" || (await opener.count()) === 0) continue;
+          await opener.click();
+          await expect(page.locator("[role=dialog], [role=alertdialog]")).toBeVisible();
+          expect(await layoutProblems(page), `${locale} ${path} dialog`).toEqual([]);
         }
       });
   });

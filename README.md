@@ -11,6 +11,7 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 - **QR attendance:** the lecturer shows a code that changes every 10 seconds, students scan it, and names appear on the lecturer's screen within seconds.
 - **Course registration (KRS):** checks the credit limit, prerequisites, schedule clashes, and seats, and says exactly why a class cannot be taken. Two students can never get the same last seat.
 - **Classes:** materials, assignments, scores, announcements, and online meeting links, visible only to the people in the class.
+- **Group projects:** students form groups or the lecturer arranges them, with one button for everyone who is left over. Each group has a to-do list that shows who does what. One member hands in for everyone, and the lecturer gives one score with exceptions where needed. Two students can never both take the last place in a group.
 - **Final grades and transcripts:** the lecturer sets the weights, enters scores, and publishes. Publishing locks the grades. Students get a semester report (KHS) and a transcript on screen and as a PDF, with every attempt at a repeated course.
 - **Class analytics:** which students need help and why, attendance by session, and which assignment was hard. The rules are plain and always show their reason.
 - **Thesis:** from the title to the grade, with a timeline that says what is needed next. Students log their meetings, supervisors confirm them, and admins plan a defense only when the whole panel, the student, and the room are free. An unfinished thesis continues in the next semester.
@@ -20,7 +21,7 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 - **Payments, simulated:** bills for registration and credits, a dummy virtual account number with a 24-hour countdown, and a receipt as a PDF. No money moves. Pressing pay twice, or from two devices at once, creates one payment. Registration must be paid before a KRS can be submitted.
 - **Parents:** follow the schedule, attendance, published grades, and bills of their children, and can pay a bill. Submitted files, feedback, leave reasons, and meeting links never reach them.
 - **Leave requests:** a student uploads a letter, and the lecturer approves or rejects it with a note.
-- **Schedule and academic calendar:** day and week views, moved and cancelled sessions with the reason, a PDF of the calendar, and the semester's sessions as a file for any calendar app.
+- **Schedule and academic calendar:** day and week views with assignment deadlines, moved and cancelled sessions with the reason, a PDF of the calendar, and the semester's sessions as a file for any calendar app.
 - **Search:** Ctrl K (or Command K) finds classes, people, and pages. Everyone finds only what they may open.
 - **Course evaluation:** five anonymous questions that a student answers before the semester report opens. Lecturers see averages only, after grades are published and with at least five answers.
 - **Change history:** every corrected attendance and every grade that was reopened or changed, with who did it and why.
@@ -38,6 +39,8 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 
 ![Course evaluation: average answers of students for each class of the lecturer](docs/screenshots/evaluations.png)
 
+![Group project: students without a group, and the groups with their members, work, and score](docs/screenshots/group-project.png)
+
 ![Thesis: the next step, the logged meetings, and the timeline to the grade](docs/screenshots/thesis.png)
 
 ## Try QR attendance with one device
@@ -46,7 +49,7 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 2. Press **Mulai Presensi** on that class. The QR code appears.
 3. Switch to **Mahasiswa** from the **Mode Demo** menu, open **Scan**, and press **Simulasikan Scan**.
 
-With a second device, sign in as Mahasiswa there and scan the code with its camera. The camera needs an `https` address or `localhost`. The simulated scan skips only the camera: the server runs the same check for both.
+With a second device, sign in as Mahasiswa there and scan the code with its camera. The camera needs an `https` address or `localhost`, so locally use `pnpm dev:phone`. The simulated scan skips only the camera: the server runs the same check for both.
 
 ## How the QR code prevents cheating
 
@@ -124,6 +127,7 @@ You need Node.js 22.12 or newer, pnpm, and a Supabase cloud project for developm
 
 | Command | What it does |
 | --- | --- |
+| `pnpm dev:phone` | The same as `pnpm dev`, on `https`, for a phone or tablet on the same Wi-Fi. It makes its own certificate, so the browser shows a warning the first time |
 | `pnpm check` | Types, lint, and unit tests |
 | `pnpm test:db` | Access rules and database functions, on the development project |
 | `pnpm test:e2e` | Browser tests on phone, tablet, and desktop sizes |

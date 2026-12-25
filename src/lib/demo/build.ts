@@ -22,6 +22,7 @@ import { buildEvents } from "./events";
 import { buildExams } from "./exams";
 import { buildFinance } from "./finance";
 import { buildHistory, type Cohort } from "./history";
+import { buildGroupProjects } from "./groups";
 import { buildLearning, type DemoAccounts, type LearningClass } from "./learning";
 import { pickNames } from "./names";
 import { PERIOD_WEEK, type Period } from "./periods";
@@ -424,7 +425,12 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     audiences: ["lower"],
     fixed: { weekday: mainDay, slot: 2 },
   });
-  addClass({ code: second, lecturer: demoLecturer, students: cohorts.main, audiences: ["main"] });
+  const secondClass = addClass({
+    code: second,
+    lecturer: demoLecturer,
+    students: cohorts.main,
+    audiences: ["main"],
+  });
   // Online, and on the same day as the main class, so the Join button can be seen.
   const onlineClass = addClass({
     code: third,
@@ -756,6 +762,16 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     grades: history.grades,
     attendance: attendance.attendance,
   });
+  const projects = buildGroupProjects({
+    random,
+    now,
+    period,
+    mainClass: learningClasses.find(({ id }) => id === mainClass)!,
+    secondClass: learningClasses.find(({ id }) => id === secondClass)!,
+    sessions: class_sessions,
+    demoStudentId: demoStudent.id,
+    demoStudentProfileId: accounts.student,
+  });
 
   return {
     faculties,
@@ -776,6 +792,21 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     krs,
     krs_items,
     ...learning,
+    assignments: [
+      ...learning.assignments.map((row) => ({
+        ...row,
+        group_mode: null,
+        group_min: null,
+        group_max: null,
+        groups_close_at: null,
+      })),
+      ...projects.assignments,
+    ],
+    submissions: [...learning.submissions, ...projects.submissions],
+    submission_reviews: [...learning.submission_reviews, ...projects.submission_reviews],
+    project_groups: projects.project_groups,
+    project_group_members: projects.project_group_members,
+    group_tasks: projects.group_tasks,
     ...attendance,
     ...changes,
     ...evaluations,
@@ -797,6 +828,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       ...attendance.notifications,
       ...theses.notifications,
       ...finance.notifications,
+      ...projects.notifications,
     ],
   };
 }

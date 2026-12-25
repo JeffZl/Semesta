@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+import { ownAddresses } from "./scripts/lib/addresses.mjs";
+
 const PDF_FONT_FILES = [
   "./node_modules/@fontsource/plus-jakarta-sans/files/plus-jakarta-sans-latin-{400,700}-normal.woff",
   "./node_modules/@fontsource/noto-sans-sc/files/noto-sans-sc-chinese-simplified-{400,700}-normal.woff",
@@ -8,6 +10,8 @@ const PDF_FONT_FILES = [
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
 
 const nextConfig: NextConfig = {
+  // Without this, pages open on the phone but no button works. The live site does not use it.
+  allowedDevOrigins: process.env.NODE_ENV === "development" ? ownAddresses() : [],
   // Event posters come from their public bucket, and from nowhere else.
   images: {
     remotePatterns: supabaseUrl ? [new URL(`${supabaseUrl}/storage/v1/object/public/event-posters/**`)] : [],

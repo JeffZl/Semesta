@@ -400,7 +400,19 @@
       "leave_exists": "您已为本次课申请请假。",
       "already_present": "该学生本次课已记录为出勤。",
       "already_reviewed": "此申请已审批，请刷新页面。",
-      "session_cancelled": "本次课已取消，无需请假。"
+      "session_cancelled": "本次课已取消，无需请假。",
+      "group_size_invalid": "请填写 2 至 10 人，且最多人数不能少于最少人数。",
+      "group_size_in_use": "有小组的人数超过此上限，请先调整成员。",
+      "group_change_late": "已有小组或提交，无法更改完成方式。",
+      "groups_close_required": "请选择选组的截止日期和时间。",
+      "groups_close_past": "选组截止时间必须在将来。",
+      "groups_close_late": "选组截止时间不能晚于作业截止时间。",
+      "groups_closed": "选组时间已过，请联系教师安排。",
+      "group_full": "该小组已满，请选择其他小组。",
+      "group_required": "提交前需要先有小组。",
+      "group_submitted": "该小组已提交，成员无法更改。",
+      "already_in_group": "您在此作业中已有小组。",
+      "task_limit": "清单已有 50 项任务，请删除不需要的任务。"
     },
     "attendance": {
       "invalid_code": "这不是有效的考勤二维码。请扫描教师或主办方屏幕上的二维码。",
@@ -675,6 +687,10 @@
       "name": "Semesta 课表",
       "exam": "{exam} {course}",
       "cancelled": "已取消：{title}"
+    },
+    "deadlines": {
+      "title": "截止事项",
+      "one": "截止 {time}"
     }
   },
   "semester": {
@@ -1249,7 +1265,10 @@
       "child_grades_published": "{student} 的 {course} 期末成绩已发布。",
       "child_absences": "{student} 在 {course} 已缺勤 {number} 次，上限为 3 次。",
       "event_changed": "活动“{title}”有变更：{to}，地点：{location}。",
-      "event_cancelled": "活动“{title}”已取消。"
+      "event_cancelled": "活动“{title}”已取消。",
+      "group_placed": "教师将您安排到 {title} 的第 {number} 组。",
+      "group_removed": "教师已将您移出 {title} 的小组。",
+      "group_submitted": "{student} 已为您的小组提交 {title}。"
     },
     "onDevice": "设置此设备的通知"
   },
@@ -2306,5 +2325,96 @@
     "blank": "空",
     "reason": "原因：{reason}",
     "everyone": "全班学生"
+  },
+  "groups": {
+    "settings": {
+      "mode": "完成方式",
+      "modes": {
+        "none": "个人完成",
+        "students": "小组完成，学生自选",
+        "lecturer": "小组完成，教师安排"
+      },
+      "groupMin": "最少人数",
+      "groupMax": "最多人数",
+      "closeDate": "选组截止日期",
+      "closeHint": "截止后只有教师可以调整小组。"
+    },
+    "name": "第 {number} 组",
+    "title": "小组",
+    "mark": "小组作业",
+    "size": "每组 {min} 至 {max} 人。",
+    "sizeExact": "每组 {min} 人。",
+    "chooseUntil": "选组截止时间：{time}。",
+    "none": "您还没有小组",
+    "noneShort": "还没有小组",
+    "noneChoose": "加入还有名额的小组，或创建新小组。没有小组就无法提交作业。",
+    "noneWait": "教师会为您安排小组。没有小组就无法提交作业。",
+    "noGroups": "还没有小组，您可以第一个创建。",
+    "members": "成员",
+    "memberCount": "{count}/{max} 人",
+    "create": "创建小组",
+    "join": "加入",
+    "joinOne": "加入第 {number} 组",
+    "full": "已满",
+    "done": "已提交",
+    "leave": "退出小组",
+    "leaveTitle": "要退出第 {number} 组吗？",
+    "leaveBody": "分配给您的任务将没有负责人。没有成员的小组会被删除。",
+    "open": "打开小组页面",
+    "openOne": "打开第 {number} 组的页面",
+    "back": "返回作业",
+    "forAll": "一份文件对所有成员有效。提交后，成员不能退出小组。",
+    "submittedBy": "{name} 提交于 {time}",
+    "notSubmitted": "该小组尚未提交。",
+    "submitHere": "在作业页面提交",
+    "board": {
+      "summary": "{groups} 个小组",
+      "unplaced": "{count} 名学生还没有小组",
+      "allPlaced": "所有学生都已有小组。",
+      "fill": "自动分配",
+      "fillTitle": "现在分配 {count} 名学生吗？",
+      "fillBody": "学生会被随机分到尚未提交的小组或新小组，每个人都会收到通知。",
+      "filled": "已分配 {count} 名学生。",
+      "place": "安排",
+      "placeOne": "安排 {name}",
+      "move": "调整",
+      "moveOne": "调整 {name}",
+      "target": "目标小组",
+      "targetNew": "新小组",
+      "targetNone": "不分组",
+      "targetGroup": "第 {number} 组（{count}/{max}）",
+      "placeHint": "学生会收到通知。",
+      "empty": "还没有小组。",
+      "group": "小组",
+      "tooSmall": "少于 {min} 人",
+      "grade": "为第 {number} 组评分",
+      "change": "修改第 {number} 组的分数",
+      "openFile": "打开第 {number} 组的文件",
+      "score": "小组分数",
+      "exceptions": "个别成员的不同分数",
+      "exceptionsHint": "与小组分数相同则留空。",
+      "except": "{name}（{score}）"
+    },
+    "tasks": {
+      "title": "任务清单",
+      "lecturerNote": "教师可以查看此清单。",
+      "progress": "已完成 {done}/{total}",
+      "empty": "还没有任务。分好工，让每个人都清楚自己的部分。",
+      "emptyReader": "该小组还没有填写任务清单。",
+      "add": "添加任务",
+      "edit": "编辑",
+      "editOne": "编辑 {title}",
+      "name": "任务",
+      "assignee": "负责人",
+      "nobody": "暂无",
+      "save": "保存任务",
+      "delete": "删除 {title}",
+      "deleteTitle": "要删除 {title} 吗？",
+      "deleteBody": "所有成员都将看不到此任务，且无法撤销。",
+      "confirmDelete": "删除任务",
+      "done": "已完成",
+      "open": "未完成"
+    },
+    "work": "提交情况"
   }
 }

@@ -5,18 +5,22 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { DataTable } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
+import { GroupBoard } from "@/features/groups/group-board";
+import { OwnGroup } from "@/features/groups/own-group";
+import { getGroups } from "@/features/groups/queries";
 import { LONG_DAY, TIME } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
 import { canSubmit, isLate, isPastDue, submissionState } from "@/lib/academic/assignments";
 import { jakartaDate } from "@/lib/academic/dates";
 
-import { deleteAssignment, publishScores } from "./actions";
+import { deleteAssignment } from "./actions";
 import { AssignmentDialog } from "./assignment-dialog";
 import { BackLink, classPath, type ClassRole } from "./class-frame";
 import { ConfirmButton } from "./confirm-button";
 import { DueLine } from "./due-line";
 import { GradeDialog } from "./grade-dialog";
-import { getAssignment, getClass, getClassPeople, timingOf, type Assignment } from "./queries";
+import { PublishScores } from "./publish-scores";
+import { countWaiting, getAssignment, getClass, getClassPeople, timingOf, type Assignment } from "./queries";
 import { sessionOptions } from "./session-options";
 import { SubmitForm } from "./submit-form";
 
@@ -31,7 +35,9 @@ export async function AssignmentPage({ role, profileId, classId, assignmentId }:
   const t = await getTranslations("learning");
   const locale = await getLocale();
   const listPath = `${classPath(role, classId)}?tab=assignments`;
-  const { submissions, ...details } = assignment;
+  const { groupRules } = assignment;
+  const { submissions, placed, ...details } = assignment;
+  const needsGroup = groupRules !== null && placed.length === 0;
 
   return (
     <div className="flex flex-col gap-6">
@@ -80,7 +86,12 @@ export async function AssignmentPage({ role, profileId, classId, assignmentId }:
         </div>
       ) : null}
       {role === "student" ? (
-        <OwnSubmission assignment={assignment} />
+        <>
+          {groupRules ? <OwnGroup assignment={assignment} rules={groupRules} /> : null}
+          {needsGroup ? null : <OwnSubmission assignment={assignment} />}
+        </>
+      ) : groupRules ? (
+        <GroupBoard role={role} assignment={assignment} rules={groupRules} />
       ) : (
         <Submissions assignment={assignment} canGrade={role === "lecturer"} />
       )}
@@ -90,10 +101,13 @@ export async function AssignmentPage({ role, profileId, classId, assignmentId }:
 
 async function OwnSubmission({ assignment }: { assignment: Assignment }) {
   const t = await getTranslations("learning.submission");
+  const grading = await getTranslations("learning.grading");
   const format = await getFormatter();
   const now = new Date();
   const timing = timingOf(assignment);
   const own = assignment.submissions[0];
+  const groups = await getTranslations("groups");
+  const group = assignment.groupRules ? (await getGroups(assignment.id)).find(({ isMine }) => isMine) : undefined;
   const isOpen = canSubmit(timing, now);
   const state = submissionState(timing, now, (moment) => jakartaDate(new Date(moment)) === jakartaDate(now));
 
@@ -118,11 +132,16 @@ async function OwnSubmission({ assignment }: { assignment: Assignment }) {
       {own ? (
         <div className="flex flex-col gap-3">
           <p className="tabular-nums">
-            {t("on", { time: format.dateTime(new Date(own.submittedAt), { ...LONG_DAY, ...TIME }) })}
+            {group
+              ? groups("submittedBy", {
+                  name: group.submittedBy ?? "",
+                  time: format.dateTime(new Date(own.submittedAt), { ...LONG_DAY, ...TIME }),
+                })
+              : t("on", { time: format.dateTime(new Date(own.submittedAt), { ...LONG_DAY, ...TIME }) })}
           </p>
           <Button asChild variant="outline" className="self-start">
             <a href={`/api/files/submission/${own.id}`} target="_blank" rel="noopener noreferrer">
-              {t("open")}
+              {group ? grading("open") : t("open")}
             </a>
           </Button>
           {assignment.scoresPublishedAt ? (
@@ -134,11 +153,12 @@ async function OwnSubmission({ assignment }: { assignment: Assignment }) {
           )}
         </div>
       ) : (
-        <p>{t("none")}</p>
+        <p>{group ? groups("notSubmitted") : t("none")}</p>
       )}
       {isOpen ? (
         <div className="flex flex-col gap-3 border-t pt-4">
           <p className="text-sm text-muted-foreground">
+            {group ? <>{groups("forAll")} </> : null}
             {t(isPastDue(assignment.dueAt, now) ? "lateHint" : "replaceHint")}
           </p>
           <SubmitForm assignmentId={assignment.id} isReplacing={Boolean(own)} />
@@ -155,8 +175,6 @@ async function Submissions({ assignment, canGrade }: { assignment: Assignment; c
   const list = await getTranslations("learning.assignments");
   const format = await getFormatter();
   const people = await getClassPeople(assignment.classId);
-  const isOver = isPastDue(assignment.dueAt, new Date());
-  const ungraded = assignment.submissions.filter(({ score }) => score === null).length;
   const moment = (value: string) => format.dateTime(new Date(value), { day: "numeric", month: "short", ...TIME });
 
   // Work that waits for a score comes first, then graded work, then those who handed in nothing.
@@ -175,22 +193,7 @@ async function Submissions({ assignment, canGrade }: { assignment: Assignment; c
             {list("handedIn", { count: assignment.submissions.length, total: people.length })}
           </p>
         </div>
-        {assignment.scoresPublishedAt ? (
-          <p className="text-sm text-muted-foreground">
-            {t("published", { time: moment(assignment.scoresPublishedAt) })}
-          </p>
-        ) : !canGrade ? null : isOver ? (
-          <ConfirmButton
-            isDestructive={false}
-            label={t("publish")}
-            title={t("publishTitle")}
-            body={t("publishBody", { count: ungraded })}
-            confirm={t("publish")}
-            action={publishScores.bind(null, assignment.id)}
-          />
-        ) : (
-          <p className="text-sm text-muted-foreground">{t("publishLater")}</p>
-        )}
+        <PublishScores assignment={assignment} canGrade={canGrade} waiting={countWaiting(assignment)} />
       </div>
       {rows.length === 0 ? (
         <p className="text-muted-foreground">{t("empty")}</p>

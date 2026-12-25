@@ -400,7 +400,19 @@
       "leave_exists": "You already requested leave for this session.",
       "already_present": "The student is already recorded as present.",
       "already_reviewed": "This request is already decided. Reload the page.",
-      "session_cancelled": "This session is cancelled, so leave is not needed."
+      "session_cancelled": "This session is cancelled, so leave is not needed.",
+      "group_size_invalid": "Enter 2 to 10 people, with the most not below the fewest.",
+      "group_size_in_use": "A group is larger than this. Move some of its members first.",
+      "group_change_late": "There are already groups or submissions, so the way of working cannot change.",
+      "groups_close_required": "Choose the last date and time for choosing a group.",
+      "groups_close_past": "The last moment for choosing a group must be in the future.",
+      "groups_close_late": "The last moment for choosing a group cannot be after the deadline.",
+      "groups_closed": "The time for choosing a group is over. Ask the lecturer to place you.",
+      "group_full": "This group is full. Choose another one.",
+      "group_required": "You need a group before you can submit.",
+      "group_submitted": "This group has submitted, so its members cannot change.",
+      "already_in_group": "You already have a group for this assignment.",
+      "task_limit": "This list already has 50 items. Delete the ones you no longer need."
     },
     "attendance": {
       "invalid_code": "This is not a valid attendance code. Scan the one on the lecturer's or organizer's screen.",
@@ -675,6 +687,10 @@
       "name": "Semesta schedule",
       "exam": "{exam} {course}",
       "cancelled": "Cancelled: {title}"
+    },
+    "deadlines": {
+      "title": "Deadlines",
+      "one": "Due {time}"
     }
   },
   "semester": {
@@ -1249,7 +1265,10 @@
       "child_grades_published": "The final grade of {student} for {course} is published.",
       "child_absences": "{student} has been absent {number} times in {course}. The limit is 3.",
       "event_changed": "The event {title} has changed: {to}, at {location}.",
-      "event_cancelled": "The event {title} is cancelled."
+      "event_cancelled": "The event {title} is cancelled.",
+      "group_placed": "The lecturer placed you in Group {number} for {title}.",
+      "group_removed": "The lecturer took you out of your group for {title}.",
+      "group_submitted": "{student} submitted {title} for your group."
     },
     "onDevice": "Notifications on this device"
   },
@@ -2306,5 +2325,96 @@
     "blank": "empty",
     "reason": "Reason: {reason}",
     "everyone": "Everyone in the class"
+  },
+  "groups": {
+    "settings": {
+      "mode": "Way of working",
+      "modes": {
+        "none": "Individual",
+        "students": "Groups, students choose",
+        "lecturer": "Groups, lecturer arranges"
+      },
+      "groupMin": "Fewest members",
+      "groupMax": "Most members",
+      "closeDate": "Choose a group until",
+      "closeHint": "After that only the lecturer can change the groups."
+    },
+    "name": "Group {number}",
+    "title": "Groups",
+    "mark": "Group assignment",
+    "size": "Groups have {min} to {max} people.",
+    "sizeExact": "Groups have {min} people.",
+    "chooseUntil": "Choose a group until {time}.",
+    "none": "You have no group yet",
+    "noneShort": "No group yet",
+    "noneChoose": "Join a group that has room, or create a new one. Without a group you cannot submit.",
+    "noneWait": "The lecturer will place you in a group. Without a group you cannot submit.",
+    "noGroups": "There are no groups yet. Be the first.",
+    "members": "Members",
+    "memberCount": "{count} of {max} people",
+    "create": "Create a group",
+    "join": "Join",
+    "joinOne": "Join Group {number}",
+    "full": "Full",
+    "done": "Submitted",
+    "leave": "Leave the group",
+    "leaveTitle": "Leave Group {number}?",
+    "leaveBody": "To-do items assigned to you will have nobody assigned. A group without members disappears.",
+    "open": "Open the group page",
+    "openOne": "Open the page of Group {number}",
+    "back": "Back to the assignment",
+    "forAll": "One file counts for every member. Once it is submitted, members cannot leave the group.",
+    "submittedBy": "Submitted by {name}, {time}",
+    "notSubmitted": "This group has not submitted yet.",
+    "submitHere": "Submit on the assignment page",
+    "board": {
+      "summary": "{groups, plural, one {# group} other {# groups}}",
+      "unplaced": "{count, plural, one {# student has} other {# students have}} no group",
+      "allPlaced": "Every student has a group.",
+      "fill": "Place automatically",
+      "fillTitle": "Place {count, plural, one {# student} other {# students}} now?",
+      "fillBody": "They are divided at random over groups that have not submitted, or new groups. Everyone gets a notification.",
+      "filled": "{count, plural, one {# student was} other {# students were}} placed.",
+      "place": "Place",
+      "placeOne": "Place {name}",
+      "move": "Move",
+      "moveOne": "Move {name}",
+      "target": "To group",
+      "targetNew": "New group",
+      "targetNone": "No group",
+      "targetGroup": "Group {number} ({count} of {max})",
+      "placeHint": "The student gets a notification.",
+      "empty": "There are no groups yet.",
+      "group": "Group",
+      "tooSmall": "Fewer than {min} people",
+      "grade": "Score Group {number}",
+      "change": "Change the score of Group {number}",
+      "openFile": "Open the file of Group {number}",
+      "score": "Group score",
+      "exceptions": "A different score for someone",
+      "exceptionsHint": "Leave empty for the same score as the group.",
+      "except": "{name} ({score})"
+    },
+    "tasks": {
+      "title": "To-do list",
+      "lecturerNote": "The lecturer can read this list.",
+      "progress": "{done} of {total} done",
+      "empty": "Nothing here yet. Divide the work so everyone knows their part.",
+      "emptyReader": "This group has not filled in its to-do list.",
+      "add": "Add an item",
+      "edit": "Edit",
+      "editOne": "Edit {title}",
+      "name": "Item",
+      "assignee": "Assigned to",
+      "nobody": "Nobody yet",
+      "save": "Save item",
+      "delete": "Delete {title}",
+      "deleteTitle": "Delete {title}?",
+      "deleteBody": "It disappears for every member. This cannot be undone.",
+      "confirmDelete": "Delete item",
+      "done": "Done",
+      "open": "Not done"
+    },
+    "work": "Submission"
   }
 }

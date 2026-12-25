@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { CheckboxField } from "@/components/ui/checkbox-field";
@@ -14,7 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Select } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { closeWithPage, useSaving } from "@/components/use-saving";
-import { jakartaClock, jakartaDate } from "@/lib/academic/dates";
+import { addDays, jakartaClock, jakartaDate } from "@/lib/academic/dates";
+import { LARGEST_GROUP, SMALLEST_GROUP } from "@/lib/academic/groups";
 
 import { saveAssignment } from "./actions";
 import { FileField } from "./file-field";
@@ -29,7 +30,20 @@ type Props = {
   sessions: readonly SessionOption[];
   /** Filled in for a new assignment: a week from now. */
   defaultDueDate: string;
-  assignment?: Omit<Assignment, "submissions">;
+  assignment?: Omit<Assignment, "submissions" | "placed">;
+};
+
+const GROUP_MODES = ["none", "students", "lecturer"] as const;
+const SIZES = Array.from({ length: LARGEST_GROUP - SMALLEST_GROUP + 1 }, (_, index) => String(SMALLEST_GROUP + index));
+/** Next to which field an error from the server belongs. */
+const FIELD_OF: Partial<Record<LearningError, keyof AssignmentInput>> = {
+  due_in_past: "dueDate",
+  group_size_invalid: "groupMax",
+  group_size_in_use: "groupMax",
+  group_change_late: "groupMode",
+  groups_close_required: "closeDate",
+  groups_close_past: "closeDate",
+  groups_close_late: "closeDate",
 };
 
 const clock = (moment: string) => jakartaClock(new Date(moment));
@@ -56,11 +70,15 @@ export function AssignmentDialog(props: Props) {
 
 function AssignmentForm({ classId, sessions, defaultDueDate, assignment, onSaved }: Props & { onSaved: () => void }) {
   const t = useTranslations("learning");
+  const groups = useTranslations("groups.settings");
   const errors = useTranslations("errors.learning");
+  const dueDate = assignment ? jakartaDate(new Date(assignment.dueAt)) : defaultDueDate;
+  const rules = assignment?.groupRules;
   const { isSaving, onSubmit } = useSaving();
   const [file, setFile] = useState<File | null>(null);
   const [fileError, setFileError] = useState<LearningError>();
   const {
+    control,
     register,
     setError,
     handleSubmit,
@@ -73,12 +91,18 @@ function AssignmentForm({ classId, sessions, defaultDueDate, assignment, onSaved
       sessionId: assignment?.sessionId ?? "",
       title: assignment?.title ?? "",
       instructions: assignment?.instructions ?? "",
-      dueDate: assignment ? jakartaDate(new Date(assignment.dueAt)) : defaultDueDate,
+      dueDate,
       dueTime: assignment ? clock(assignment.dueAt) : "23:59",
       allowLate: assignment?.allowLate ?? false,
       removeAttachment: false,
+      groupMode: rules?.mode ?? "none",
+      groupMin: String(rules?.min ?? 3),
+      groupMax: String(rules?.max ?? 5),
+      closeDate: rules?.closesAt ? jakartaDate(new Date(rules.closesAt)) : addDays(dueDate, -4),
+      closeTime: rules?.closesAt ? clock(rules.closesAt) : "23:59",
     },
   });
+  const groupMode = useWatch({ control, name: "groupMode" });
   const text = (field: keyof AssignmentInput | "root") => {
     const message = found[field]?.message;
     return message ? errors(toLearningError(message)) : null;
@@ -95,7 +119,7 @@ function AssignmentForm({ classId, sessions, defaultDueDate, assignment, onSaved
     const result = await saveAssignment({ ...values, uploadId });
     if (result.ok) return onSaved();
     if (result.code === "file_type" || result.code === "upload_missing") return setFileError(result.code);
-    setError(result.code === "due_in_past" ? "dueDate" : "root", { message: result.code });
+    setError(FIELD_OF[result.code] ?? "root", { message: result.code });
   });
 
   return (
@@ -114,6 +138,44 @@ function AssignmentForm({ classId, sessions, defaultDueDate, assignment, onSaved
           {(field) => <Input type="time" {...field} {...register("dueTime")} />}
         </FormField>
       </div>
+      <FormField label={groups("mode")} error={text("groupMode")}>
+        {(field) => (
+          <Select {...field} {...register("groupMode")}>
+            {GROUP_MODES.map((mode) => (
+              <option key={mode} value={mode}>
+                {groups(`modes.${mode}`)}
+              </option>
+            ))}
+          </Select>
+        )}
+      </FormField>
+      {groupMode === "none" ? null : (
+        <div className="grid grid-cols-2 gap-4">
+          {(["groupMin", "groupMax"] as const).map((name) => (
+            <FormField key={name} label={groups(name)} error={text(name)}>
+              {(field) => (
+                <Select {...field} {...register(name)}>
+                  {SIZES.map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </FormField>
+          ))}
+        </div>
+      )}
+      {groupMode === "students" ? (
+        <div className="grid grid-cols-2 gap-4">
+          <FormField label={groups("closeDate")} hint={groups("closeHint")} error={text("closeDate")}>
+            {(field) => <Input type="date" {...field} {...register("closeDate")} />}
+          </FormField>
+          <FormField label={t("assignments.dueTime")}>
+            {(field) => <Input type="time" {...field} {...register("closeTime")} />}
+          </FormField>
+        </div>
+      ) : null}
       <FormField label={t("assignments.session")}>
         {(field) => (
           <Select {...field} {...register("sessionId")}>

@@ -10,6 +10,8 @@ import { TEACHING_WEEKS, weekNumber } from "@/lib/academic/semester";
 import { cn } from "@/lib/utils";
 
 import { DateRow } from "./date-row";
+import { DeadlineList } from "./deadline-list";
+import { getDeadlines } from "./deadlines";
 import { DayTimeline } from "./day-timeline";
 import { getActiveSemester, getSchedule, hasOwnSessions, withOwnStatus } from "./queries";
 import type { ScheduleEntry, TimetableRole } from "./types";
@@ -41,10 +43,11 @@ export async function SchedulePage({ role, searchParams, child }: Props) {
 
   const t = await getTranslations("schedule");
   const format = await getFormatter();
-  const [entries, semester, hasFile] = await Promise.all([
-    (child?.getEntries ?? getSchedule)(atJakarta(monday, "00:00"), atJakarta(addDays(monday, 7), "00:00")).then(
-      (found) => (role === "student" ? withOwnStatus(found) : found),
-    ),
+  const [from, to] = [atJakarta(monday, "00:00"), atJakarta(addDays(monday, 7), "00:00")];
+  const [entries, deadlines, semester, hasFile] = await Promise.all([
+    (child?.getEntries ?? getSchedule)(from, to).then((found) => (role === "student" ? withOwnStatus(found) : found)),
+    // Parents do not see assignments.
+    role === "parent" ? [] : getDeadlines(role, from, to, now),
     getActiveSemester(),
     (child?.hasSessions ?? hasOwnSessions)(),
   ]);
@@ -68,6 +71,9 @@ export async function SchedulePage({ role, searchParams, child }: Props) {
       {isEmptyDay ? <p className="text-muted-foreground">{t("emptyDay")}</p> : null}
       {isEmptyDay && date !== today ? null : (
         <DayTimeline role={role} date={date} entries={entries} now={now.toISOString()} />
+      )}
+      {role === "parent" ? null : (
+        <DeadlineList role={role} deadlines={deadlines.filter(({ dueAt }) => jakartaDate(new Date(dueAt)) === date)} />
       )}
     </div>
   );
@@ -112,7 +118,7 @@ export async function SchedulePage({ role, searchParams, child }: Props) {
       {view === "week" ? (
         <div className="hidden flex-col gap-4 md:flex">
           {entries.length === 0 ? <p className="text-muted-foreground">{t("emptyWeek")}</p> : null}
-          <WeekGrid role={role} monday={monday} entries={entries} now={now.toISOString()} />
+          <WeekGrid role={role} monday={monday} entries={entries} deadlines={deadlines} now={now.toISOString()} />
         </div>
       ) : null}
       {hasFile ? (

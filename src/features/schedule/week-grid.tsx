@@ -11,15 +11,23 @@ import { placeSideBySide, visibleHours } from "@/lib/schedule/layout";
 import { useNow } from "@/lib/use-now";
 import { cn } from "@/lib/utils";
 
+import type { Deadline } from "./deadlines";
 import { useMoment } from "./session-labels";
 import type { ScheduleEntry, TimetableRole } from "./types";
 
 const HOUR_HEIGHT = 60;
 
-type Props = { role: TimetableRole; monday: IsoDate; entries: readonly ScheduleEntry[]; now: string };
+type Props = {
+  role: TimetableRole;
+  monday: IsoDate;
+  entries: readonly ScheduleEntry[];
+  /** Shown above the hours, because most are due at the end of the day. */
+  deadlines: readonly Deadline[];
+  now: string;
+};
 
 /** The whole week with a time axis, for tablets and desktops. Weekend days appear only when needed. */
-export function WeekGrid({ role, monday, entries, now: initialNow }: Props) {
+export function WeekGrid({ role, monday, entries, deadlines, now: initialNow }: Props) {
   const t = useTranslations("schedule");
   const format = useFormatter();
   const now = useNow(initialNow);
@@ -37,7 +45,10 @@ export function WeekGrid({ role, monday, entries, now: initialNow }: Props) {
   });
   const week = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
   const inWeek = blocks.filter(({ date }) => week.includes(date));
-  const days = week.filter((day) => !isWeekend(day) || day === today || inWeek.some(({ date }) => date === day));
+  const dueOn = (day: IsoDate) => deadlines.filter(({ dueAt }) => jakartaDate(new Date(dueAt)) === day);
+  const days = week.filter(
+    (day) => !isWeekend(day) || day === today || inWeek.some(({ date }) => date === day) || dueOn(day).length > 0,
+  );
   const { from, to } = visibleHours(inWeek);
   const hours = Array.from({ length: to - from }, (_, index) => from + index);
   const top = (minutes: number) => ((minutes - from * 60) / 60) * HOUR_HEIGHT;
@@ -63,6 +74,25 @@ export function WeekGrid({ role, monday, entries, now: initialNow }: Props) {
             {day === today ? <span className="sr-only">{t("today")}</span> : null}
           </h2>
         ))}
+
+        {deadlines.length > 0 ? (
+          <>
+            <div className="border-b" />
+            {days.map((day) => (
+              <ul
+                key={day}
+                aria-label={t("deadlines.title")}
+                className="flex min-w-0 flex-col gap-0.5 border-b border-l p-0.5"
+              >
+                {dueOn(day).map((deadline) => (
+                  <li key={deadline.id}>
+                    <DeadlineBlock role={role} deadline={deadline} />
+                  </li>
+                ))}
+              </ul>
+            ))}
+          </>
+        ) : null}
 
         <div aria-hidden className="relative" style={{ height: hours.length * HOUR_HEIGHT }}>
           {hours.map((hour) => (
@@ -115,6 +145,24 @@ export function WeekGrid({ role, monday, entries, now: initialNow }: Props) {
         ))}
       </div>
     </div>
+  );
+}
+
+function DeadlineBlock({ role, deadline }: { role: TimetableRole; deadline: Deadline }) {
+  const t = useTranslations("schedule.deadlines");
+  const status = useTranslations("status.assignment");
+  const format = useFormatter();
+  const locale = useLocale();
+  return (
+    <Link
+      href={`/${role}/classes/${deadline.classId}/assignments/${deadline.id}`}
+      className="flex min-h-11 flex-col gap-0.5 rounded-md border bg-surface p-1.5 text-xs [overflow-wrap:anywhere] hover:border-foreground"
+    >
+      <span className="tabular-nums">{t("one", { time: format.dateTime(new Date(deadline.dueAt), TIME) })}</span>
+      <span className="font-bold">{deadline.title}</span>
+      <span>{localized(deadline.course, locale)}</span>
+      {deadline.state ? <span className="text-muted-foreground">{status(deadline.state)}</span> : null}
+    </Link>
   );
 }
 

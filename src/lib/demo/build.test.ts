@@ -571,6 +571,79 @@ describe.each(cases)("materials and assignments on $name, period $period", ({ mo
   });
 });
 
+describe.each(cases)("group projects on $name, period $period", ({ moment, period }) => {
+  const data = build(moment, period);
+  const time = new Date(moment).getTime();
+  const student = studentOf(data, accounts.student);
+  const projects = data.assignments.flatMap((row) => (row.group_mode ? [row] : []));
+  const membersOf = (group: string) =>
+    data.project_group_members.filter((row) => row.group_id === group).map((row) => row.student_id);
+  const groupsOf = (assignment: string) => data.project_groups.filter((row) => row.assignment_id === assignment);
+
+  if (period === "krs") {
+    it("has none before classes start", () => {
+      expect([projects, data.project_groups, data.project_group_members, data.group_tasks].flat()).toEqual([]);
+    });
+    return;
+  }
+
+  it("shows one project at every stage to the demo lecturer and student", () => {
+    const mine = new Set(
+      currentEnrollments(data).flatMap((row) => (row.student_id === student.id ? [row.class_id] : [])),
+    );
+    const taught = new Set(data.classes.filter((row) => row.lecturer_id === lecturerOf(data).id).map(({ id }) => id));
+    expect(projects).toHaveLength(3);
+    expect(projects.every((row) => mine.has(row.class_id) && taught.has(row.class_id))).toBe(true);
+    const hasGroup = (id: string) =>
+      data.project_group_members.some((row) => row.assignment_id === id && row.student_id === student.id);
+
+    const forming = projects.find((row) => row.groups_close_at && Date.parse(row.groups_close_at) > time)!;
+    expect(hasGroup(forming.id)).toBe(false);
+    expect(groupsOf(forming.id).some(({ id }) => membersOf(id).length < forming.group_max)).toBe(true);
+
+    const running = projects.find((row) => row.groups_close_at && Date.parse(row.groups_close_at) <= time)!;
+    expect(Date.parse(running.due_at)).toBeGreaterThan(time);
+    expect(hasGroup(running.id)).toBe(true);
+    const own = groupsOf(running.id).find(({ id }) => membersOf(id).includes(student.id))!;
+    expect(own.submitted_at).toBeNull();
+    const tasks = data.group_tasks.filter((row) => row.group_id === own.id);
+    expect(tasks.some((row) => row.done_at) && tasks.some((row) => !row.done_at)).toBe(true);
+    expect(groupsOf(running.id).some((row) => row.submitted_at)).toBe(true);
+
+    const graded = projects.find((row) => row.scores_published_at)!;
+    expect(Date.parse(graded.scores_published_at!)).toBeLessThan(time);
+    expect(hasGroup(graded.id)).toBe(true);
+  });
+
+  it("keeps every group within its rules", () => {
+    const enrolled = new Set(currentEnrollments(data).map((row) => `${row.class_id}/${row.student_id}`));
+    for (const project of projects) {
+      const people = data.project_group_members.filter((row) => row.assignment_id === project.id);
+      expect(new Set(people.map((row) => row.student_id)).size).toBe(people.length);
+      expect(people.every((row) => enrolled.has(`${project.class_id}/${row.student_id}`))).toBe(true);
+      const isForming = project.groups_close_at !== null && Date.parse(project.groups_close_at) > time;
+      for (const group of groupsOf(project.id)) {
+        const members = membersOf(group.id);
+        expect(members.length).toBeLessThanOrEqual(project.group_max);
+        expect(members.length).toBeGreaterThanOrEqual(isForming ? 1 : project.group_min);
+        // One file for everyone.
+        const work = data.submissions.filter(
+          (row) => row.assignment_id === project.id && members.includes(row.student_id),
+        );
+        expect(work.map((row) => row.submitted_at)).toEqual(
+          group.submitted_at ? members.map(() => group.submitted_at) : [],
+        );
+        if (group.submitted_by) expect(members).toContain(group.submitted_by);
+      }
+    }
+    for (const task of data.group_tasks) {
+      if (task.assignee_id) expect(membersOf(task.group_id)).toContain(task.assignee_id);
+      expect(Date.parse(task.created_at)).toBeLessThan(time);
+      if (task.done_at) expect(Date.parse(task.done_at)).toBeLessThan(time);
+    }
+  });
+});
+
 describe.each(cases)("attendance on $name, $period", ({ moment, period }) => {
   const data = build(moment, period);
   const now = Date.parse(moment);

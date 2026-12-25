@@ -542,6 +542,106 @@ async function scan(page: Page, code: string) {
   );
 }
 
+test("a group forms, divides its work, and hands in once for everyone", async ({ browser }) => {
+  test.slow();
+  const open = async (role: "student" | "lecturer" | "parent") =>
+    (await browser.newContext({ storageState: authFile(role) })).newPage();
+  const [student, lecturer, parent] = await Promise.all([open("student"), open("lecturer"), open("parent")]);
+  const dialog = student.getByRole("dialog");
+  const title = "Proyek kelompok: Rancangan solusi";
+
+  await student.goto("/student");
+  const task = student.getByRole("listitem").filter({ hasText: title });
+  await expect(task.getByText("Belum punya kelompok")).toBeVisible();
+  const path = (await task.getByRole("link", { name: title }).getAttribute("href"))!;
+
+  await test.step("a student joins, leaves, and starts a new group", async () => {
+    await student.goto(path);
+    await expect(student.getByRole("button", { name: "Kumpulkan Tugas" })).toHaveCount(0);
+    // The first group is full.
+    await expect(student.getByRole("button", { name: "Gabung ke Kelompok 1" })).toHaveCount(0);
+    await student.getByRole("button", { name: "Gabung ke Kelompok 3" }).click();
+    await expect(student.getByRole("heading", { name: "Kelompok 3" })).toBeVisible();
+    await expect(student.getByRole("list", { name: "Anggota" }).getByText("Raka Pratama")).toBeVisible();
+    await student.getByRole("button", { name: "Keluar dari kelompok" }).click();
+    await student.getByRole("alertdialog").getByRole("button", { name: "Keluar dari kelompok" }).click();
+    await expect(student.getByRole("heading", { name: "Anda belum punya kelompok" })).toBeVisible();
+    await student.getByRole("button", { name: "Buat kelompok" }).click();
+    await expect(student.getByRole("heading", { name: "Kelompok 4" })).toBeVisible();
+  });
+
+  await test.step("the group keeps a to-do list", async () => {
+    await student.getByRole("link", { name: "Buka halaman kelompok" }).click();
+    await expect(student.getByText("Belum ada tugas. Bagi pekerjaan")).toBeVisible();
+    await student.getByRole("button", { name: "Tambah tugas" }).click();
+    await dialog.getByRole("button", { name: "Tambah tugas" }).click();
+    await expect(dialog.getByText("Tulis judul, paling banyak")).toBeVisible();
+    await dialog.getByLabel("Tugas", { exact: true }).fill("Tulis pembuka");
+    await dialog.getByLabel("Penanggung jawab").selectOption("Raka Pratama");
+    await dialog.getByRole("button", { name: "Tambah tugas" }).click();
+    await expect(dialog).toHaveCount(0);
+    await student.getByRole("checkbox", { name: /^Tulis pembuka/ }).check();
+    await expect(student.getByText("1 dari 1 selesai")).toBeVisible();
+  });
+
+  const lecturerPath = path.replace("/student/", "/lecturer/");
+  await test.step("the lecturer places everyone else, and reads the list", async () => {
+    await lecturer.goto(lecturerPath);
+    await expect(lecturer.getByText(/^\d+ mahasiswa belum punya kelompok$/)).toBeVisible();
+    await lecturer.getByRole("button", { name: "Bagikan otomatis" }).click();
+    await lecturer.getByRole("alertdialog").getByRole("button", { name: "Bagikan otomatis" }).click();
+    await expect(lecturer.getByText("Semua mahasiswa sudah punya kelompok.")).toBeVisible();
+    await expect(lecturer.getByText(/^Kurang dari/)).toHaveCount(0);
+    await lecturer.getByRole("link", { name: "Buka halaman Kelompok 4" }).click();
+    await expect(lecturer.getByText("Tulis pembuka")).toBeVisible();
+    await expect(lecturer.getByRole("checkbox")).toHaveCount(0);
+    await expect(lecturer.getByRole("button", { name: /^Pindahkan / })).not.toHaveCount(0);
+  });
+
+  await test.step("other groups and parents stay outside", async () => {
+    await lecturer.goto(lecturerPath);
+    const other = (await lecturer.getByRole("link", { name: "Buka halaman Kelompok 1" }).getAttribute("href"))!;
+    await student.goto(other.replace("/lecturer/", "/student/"));
+    await expect(student.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(student.getByRole("heading", { name: /Kelompok 1|Daftar tugas/ })).toHaveCount(0);
+    await parent.goto(path);
+    await expect(parent).toHaveURL(/\/parent$/);
+  });
+
+  await test.step("one file counts for the group, and the score can differ for one person", async () => {
+    await student.goto(path);
+    await student.getByLabel("Berkas").setInputFiles(file("proyek.pdf"));
+    await student.getByRole("button", { name: "Kumpulkan Tugas" }).click();
+    await expect(student.getByText(/^Dikumpulkan oleh Raka Pratama, /)).toBeVisible();
+    await expect(student.getByRole("button", { name: "Keluar dari kelompok" })).toHaveCount(0);
+
+    await lecturer.goto(lecturerPath);
+    await lecturer.getByRole("button", { name: "Beri nilai Kelompok 4" }).click();
+    const form = lecturer.getByRole("dialog");
+    await form.getByRole("button", { name: "Simpan nilai" }).click();
+    await expect(form.getByText("Isi angka dari 0 sampai 100.")).toBeVisible();
+    await form.getByLabel("Nilai kelompok").fill("82,5");
+    await form.getByLabel("Umpan balik").fill("Pembagian kerja jelas");
+    await form.getByLabel("Raka Pratama").fill("90");
+    await form.getByRole("button", { name: "Simpan nilai" }).click();
+    await expect(form).toHaveCount(0);
+    const row = lecturer.getByRole("row").filter({ hasText: "Kelompok 4" });
+    await expect(row.getByText("82,5", { exact: true })).toBeVisible();
+    await expect(row.getByText(/Raka Pratama \(90\)/)).toBeVisible();
+
+    await student.reload();
+    await expect(student.getByText("Nilai muncul di sini setelah")).toBeVisible();
+    expect(await student.content()).not.toContain("Pembagian kerja jelas");
+  });
+
+  await test.step("the deadline is in the timetable", async () => {
+    await student.goto(`/student/schedule?date=${addDays(jakartaDate(new Date()), 6)}`);
+    const deadline = student.getByRole("link", { name: new RegExp(`^Tenggat 23[.]59 *${title}.*Terkumpul$`) });
+    await expect(deadline).toHaveAttribute("href", path);
+  });
+  await Promise.all([student, lecturer, parent].map((page) => page.context().close()));
+});
+
 test("students check in with the QR code on the lecturer's screen, and with no other code", async ({ browser }) => {
   test.slow();
   const open = async (role: "student" | "lecturer" | "admin") => {

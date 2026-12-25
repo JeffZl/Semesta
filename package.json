@@ -10,6 +10,7 @@
   "scripts": {
     "postinstall": "node scripts/copy-fonts.mjs",
     "dev": "next dev",
+    "dev:phone": "node scripts/dev-phone.mjs",
     "build": "next build",
     "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",

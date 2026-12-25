@@ -6,6 +6,7 @@ import { z } from "zod";
 import { getActiveSemester, lecturerNames } from "@/features/schedule/queries";
 import { jakartaDate } from "@/lib/academic/dates";
 import type { AssignmentTiming } from "@/lib/academic/assignments";
+import type { GroupMode, GroupRules } from "@/lib/academic/groups";
 import type { SessionCell, SessionState } from "@/lib/academic/session-strip";
 import type { Role } from "@/lib/auth/roles";
 import type { Json, Tables } from "@/lib/supabase/database.types";
@@ -159,15 +160,22 @@ export type Assignment = {
   allowLate: boolean;
   hasAttachment: boolean;
   scoresPublishedAt: string | null;
+  /** Null for individual work. */
+  groupRules: GroupRules | null;
+  /** The group of each student. For a student only their own, and for the lecturer everyone's. */
+  placed: { studentId: string; groupId: string }[];
   /** For a student only their own, and for the lecturer everyone's. */
   submissions: Submission[];
 };
 
 const ASSIGNMENT_COLUMNS = `
   id, class_id, session_id, title, instructions, due_at, allow_late, attachment_path, scores_published_at,
+  group_mode, group_min, group_max, groups_close_at, project_group_members(student_id, group_id),
   submissions(id, student_id, submitted_at, submission_reviews(score, feedback))
 ` as const;
-type AssignmentRow = Omit<Tables<"assignments">, "created_at" | "is_demo"> & {
+// PostgREST also lists the database function add_group as a column of this table. Nobody may call it.
+type AssignmentRow = Omit<Tables<"assignments">, "created_at" | "is_demo" | "add_group"> & {
+  project_group_members: Pick<Tables<"project_group_members">, "student_id" | "group_id">[];
   submissions: (Pick<Tables<"submissions">, "id" | "student_id" | "submitted_at"> & {
     submission_reviews: Pick<Tables<"submission_reviews">, "score" | "feedback"> | null;
   })[];
@@ -182,6 +190,11 @@ const toAssignment = (row: AssignmentRow): Assignment => ({
   allowLate: row.allow_late,
   hasAttachment: row.attachment_path !== null,
   scoresPublishedAt: row.scores_published_at,
+  groupRules:
+    row.group_mode === null || row.group_min === null || row.group_max === null
+      ? null
+      : { mode: row.group_mode as GroupMode, min: row.group_min, max: row.group_max, closesAt: row.groups_close_at },
+  placed: row.project_group_members.map((item) => ({ studentId: item.student_id, groupId: item.group_id })),
   submissions: row.submissions.map((item) => ({
     id: item.id,
     studentId: item.student_id,
@@ -190,6 +203,14 @@ const toAssignment = (row: AssignmentRow): Assignment => ({
     feedback: item.submission_reviews?.feedback ?? "",
   })),
 });
+
+/** Work that waits for a score. A group counts once. */
+export function countWaiting({ groupRules, placed, submissions }: Assignment): number {
+  const waiting = submissions.filter(({ score }) => score === null);
+  if (!groupRules) return waiting.length;
+  const groupOf = new Map(placed.map(({ studentId, groupId }) => [studentId, groupId]));
+  return new Set(waiting.map(({ studentId }) => groupOf.get(studentId) ?? studentId)).size;
+}
 
 /** How an assignment stands for the student who reads it. */
 export const timingOf = (assignment: Assignment): AssignmentTiming => {
