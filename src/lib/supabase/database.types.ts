@@ -557,6 +557,49 @@ export type Database = {
           },
         ];
       };
+      class_waitlist: {
+        Row: {
+          class_id: string;
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          joined_at: string;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          class_id: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          joined_at?: string;
+          student_id: string;
+        };
+        Update: {
+          class_id?: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          joined_at?: string;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "class_waitlist_class_id_fkey";
+            columns: ["class_id"];
+            isOneToOne: false;
+            referencedRelation: "classes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "class_waitlist_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       classes: {
         Row: {
           capacity: number;
@@ -751,6 +794,52 @@ export type Database = {
             columns: ["second_id"];
             isOneToOne: false;
             referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      course_plans: {
+        Row: {
+          course_id: string;
+          created_at: string;
+          expected_letter: string | null;
+          id: string;
+          is_demo: boolean;
+          semester: number;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          course_id: string;
+          created_at?: string;
+          expected_letter?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          semester: number;
+          student_id: string;
+        };
+        Update: {
+          course_id?: string;
+          created_at?: string;
+          expected_letter?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          semester?: number;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "course_plans_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "course_plans_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
             referencedColumns: ["id"];
           },
         ];
@@ -3374,6 +3463,14 @@ export type Database = {
           student_id: string;
         }[];
       };
+      class_problem: {
+        Args: {
+          p_class_id: string;
+          p_other_ids: string[];
+          p_student_id: string;
+        };
+        Returns: string;
+      };
       class_questions: {
         Args: { p_class_id: string };
         Returns: {
@@ -3407,6 +3504,7 @@ export type Database = {
         }[];
       };
       class_totals: { Args: { p_class_id: string }; Returns: Json };
+      classes_sks: { Args: { p_class_ids: string[] }; Returns: number };
       clean_lines: {
         Args: { p_limit: number; p_lines: string[] };
         Returns: string[];
@@ -3567,6 +3665,7 @@ export type Database = {
       };
       examines_thesis: { Args: { p_thesis_id: string }; Returns: boolean };
       fill_groups: { Args: { p_assignment_id: string }; Returns: number };
+      fill_seats: { Args: { p_class_id: string }; Returns: undefined };
       free_consultation_slots: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -3703,7 +3802,10 @@ export type Database = {
         Returns: number;
       };
       join_group: { Args: { p_group_id: string }; Returns: undefined };
+      join_waitlist: { Args: { p_class_id: string }; Returns: undefined };
+      krs_class_ids: { Args: { p_krs_id: string }; Returns: string[] };
       leave_group: { Args: { p_assignment_id: string }; Returns: undefined };
+      leave_waitlist: { Args: { p_class_id: string }; Returns: undefined };
       lecture_absences: {
         Args: { p_class_id: string; p_student_id: string };
         Returns: number;
@@ -3904,6 +4006,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      lock_seats: { Args: { p_semester_id: string }; Returns: undefined };
       lock_thesis: {
         Args: {
           p_duty: string;
@@ -4483,6 +4586,7 @@ export type Database = {
         Args: { p_note: string; p_slot_id: string };
         Returns: undefined;
       };
+      save_course_plan: { Args: { p_items: Json }; Returns: undefined };
       save_event: {
         Args: {
           p_description: string;
@@ -4732,6 +4836,13 @@ export type Database = {
           term: Database["public"]["Enums"]["semester_term"];
         }[];
       };
+      student_waitlist: {
+        Args: { p_student_id: string };
+        Returns: {
+          class_id: string;
+          place: number;
+        }[];
+      };
       studies_in: { Args: { p_study_program_id: string }; Returns: boolean };
       submit_assignment: {
         Args: { p_assignment_id: string; p_upload_id: string };
@@ -4878,6 +4989,13 @@ export type Database = {
           program: Json;
           recipient: string;
           term: Database["public"]["Enums"]["semester_term"];
+        }[];
+      };
+      waitlist_totals: {
+        Args: { p_semester_id: string };
+        Returns: {
+          class_id: string;
+          waiting: number;
         }[];
       };
       withdraw_request: { Args: { p_request_id: string }; Returns: undefined };

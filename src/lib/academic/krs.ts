@@ -101,6 +101,10 @@ export function krsProblems(candidate: KrsClass, { attempts, chosen, limit }: Co
   return problems;
 }
 
+/** A queue is for people who only miss a seat. Any other problem would keep them from getting one. */
+export const canWait = (problems: readonly KrsProblem[]): boolean =>
+  problems.length === 1 && problems[0]!.code === "class_full";
+
 const STANDING_ORDER: Record<CourseStanding, number> = {
   must_retake: 0,
   can_retake: 1,

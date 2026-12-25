@@ -16,7 +16,8 @@ import {
   semesterSummaries,
   type Attempt,
 } from "@/lib/academic/grades";
-import { courseStanding, krsProblems, sksLimit, type KrsClass } from "@/lib/academic/krs";
+import { canWait, courseStanding, krsProblems, sksLimit, type KrsClass } from "@/lib/academic/krs";
+import { currentPlan, projectPlan } from "@/lib/academic/planner";
 import { studentSemester, weekNumber } from "@/lib/academic/semester";
 import { isReadyToGraduate } from "@/lib/academic/graduation";
 import { defenseScore, possibleResults, THESIS_STATUSES } from "@/lib/academic/thesis";
@@ -389,6 +390,79 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
       );
     }
     for (const [id, count] of holders) expect(count).toBeLessThanOrEqual(classes.get(id)!.capacity);
+  });
+
+  it("has a queue for one full class while KRS is open, and nobody in it breaks a rule", () => {
+    if (period !== "krs") return expect(data.class_waitlist).toEqual([]);
+    expect(data.class_waitlist).toHaveLength(2);
+    const [classId] = new Set(data.class_waitlist.map(({ class_id }) => class_id));
+    const holding = data.krs.filter(({ status }) => status === "submitted" || status === "approved");
+    const taken = data.krs_items.filter(
+      ({ class_id, krs_id }) => class_id === classId && holding.some(({ id }) => id === krs_id),
+    ).length;
+    const classes = krsClassesOf(data);
+    const wanted = { ...classes.get(classId!)!, taken };
+    expect(taken).toBe(wanted.capacity);
+    // The demo lecturer can free a seat by sending back a KRS.
+    const advisees = data.students.filter((row) => row.advisor_id === lecturerOf(data).id).map((row) => row.id);
+    expect(
+      holding.some(
+        ({ id, status, student_id }) =>
+          status === "submitted" &&
+          advisees.includes(student_id) &&
+          data.krs_items.some(({ krs_id, class_id }) => krs_id === id && class_id === classId),
+      ),
+    ).toBe(true);
+    // Both people in the queue have sent their KRS, and the demo student can still join.
+    const student = studentOf(data, accounts.student).id;
+    for (const id of [...data.class_waitlist.map(({ student_id }) => student_id), student]) {
+      const krs = data.krs.find(({ student_id }) => student_id === id)!;
+      expect(krs.status).toBe(id === student ? "draft" : "submitted");
+      const attempts = attemptsOf(data).get(id)!;
+      const chosen = data.krs_items.filter(({ krs_id }) => krs_id === krs.id).map((row) => classes.get(row.class_id)!);
+      const limit = sksLimit(previousGpa(attempts, active.starts_on));
+      expect(canWait(krsProblems(wanted, { attempts, chosen, limit }))).toBe(true);
+    }
+  });
+
+  it("has a plan for the demo student that shows each kind of warning", () => {
+    const student = studentOf(data, accounts.student);
+    expect(data.course_plans.every(({ student_id }) => student_id === student.id)).toBe(true);
+    expect(new Set(data.course_plans.map(({ course_id }) => course_id)).size).toBe(data.course_plans.length);
+    const number = active.term === "ganjil" ? 5 : 4;
+    const taking = period === "krs" ? [] : currentEnrollments(data).filter((row) => row.student_id === student.id);
+    const facts = {
+      courses: data.courses
+        .filter(({ study_program_id }) => study_program_id === student.study_program_id)
+        .map((row) => ({
+          id: row.id,
+          sks: row.sks,
+          isRequired: row.is_required,
+          kind: row.kind,
+          recommendedSemester: row.recommended_semester,
+          requires: data.course_prerequisites.flatMap((p) => (p.course_id === row.id ? [p.required_course_id] : [])),
+        })),
+      attempts: attemptsOf(data).get(student.id)!,
+      current: {
+        semester: number,
+        courseIds: taking.map(({ class_id }) => data.classes.find(({ id }) => id === class_id)!.course_id),
+      },
+      from: period === "krs" ? number : number + 1,
+    };
+    const saved = data.course_plans.map((row) => ({
+      courseId: row.course_id,
+      semester: row.semester,
+      expected: row.expected_letter,
+    }));
+    // Nothing in it is passed or over already.
+    expect(currentPlan(saved, facts)).toHaveLength(saved.length);
+    const { semesters, missing } = projectPlan(currentPlan(saved, facts), facts);
+    const codes = semesters.flatMap(({ courses }) =>
+      courses.flatMap(({ problems }) => problems.map(({ code }) => code)),
+    );
+    expect(new Set(codes)).toEqual(new Set(["not_offered", "prerequisite_missing"]));
+    expect(missing).toHaveLength(2);
+    for (const { sks, limit } of semesters) expect(sks).toBeLessThanOrEqual(limit);
   });
 
   it("has KRS in the states that fit the period", () => {

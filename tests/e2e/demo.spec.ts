@@ -850,6 +850,47 @@ test("the exam card, the KRS, a letter of introduction, and the class journal", 
   await Promise.all([student, lecturer, parent, admin].map((page) => page.context().close()));
 });
 
+test("the degree planner warns, calculates, and is read by the dosen wali", async ({ browser }) => {
+  const [studentContext, lecturerContext] = await Promise.all([
+    browser.newContext({ storageState: authFile("student") }),
+    browser.newContext({ storageState: authFile("lecturer") }),
+  ]);
+  const [student, lecturer] = await Promise.all([studentContext.newPage(), lecturerContext.newPage()]);
+
+  await student.goto("/student/plan");
+  await expect(student.getByRole("heading", { level: 1 })).toHaveText("Rencana Kuliah");
+  await expect(student.getByText(/^Biasanya hanya ditawarkan di semester/).first()).toBeVisible();
+  await expect(
+    student.getByText(/^Prasyarat belum lulus sebelum semester ini: Pembelajaran Mesin/).first(),
+  ).toBeVisible();
+  await expect(student.getByText("2 mata kuliah", { exact: true })).toBeVisible();
+
+  // Taking the prerequisite in time removes the warning about it.
+  await student.getByLabel("Semester untuk Pembelajaran Mesin").selectOption("6");
+  await expect(student.getByText(/Pembelajaran Mesin\.$/)).toHaveCount(0);
+
+  await student
+    .getByLabel("Tambah mata kuliah ke semester 7")
+    .selectOption({ label: "IF705 Kapita Selekta Informatika (3 SKS)" });
+  await student.getByRole("region", { name: "Semester 7" }).getByRole("button", { name: "Tambah" }).click();
+  await expect(student.getByText("1 mata kuliah", { exact: true })).toBeVisible();
+  const grade = student.getByLabel("Nilai perkiraan Kapita Selekta Informatika");
+  await grade.selectOption("A");
+  await expect(student.getByRole("region", { name: "Semester 7" }).getByText(/^IPS 4,00, IPK/)).toBeVisible();
+  await expect(student.getByText("Rencana tersimpan")).toBeVisible();
+  await student.reload();
+  await expect(grade).toHaveValue("A");
+
+  // The dosen wali reads the same plan and can change nothing.
+  await lecturer.goto("/lecturer/guidance");
+  await lecturer.getByRole("link", { name: "Buka KRS Raka Pratama" }).click();
+  await lecturer.getByRole("link", { name: "Buka rencana kuliah" }).click();
+  await expect(lecturer.getByRole("heading", { level: 1 })).toHaveText("Rencana kuliah Raka Pratama");
+  await expect(lecturer.getByRole("heading", { name: "Kapita Selekta Informatika" })).toBeVisible();
+  await expect(lecturer.locator("main select")).toHaveCount(0);
+  await Promise.all([studentContext.close(), lecturerContext.close()]);
+});
+
 test("letters, appeals, consultations, and the student card go all the way", async ({ browser }) => {
   test.slow();
   const open = async (role: "student" | "lecturer" | "parent" | "admin") =>
@@ -2361,13 +2402,21 @@ test.describe("KRS period", () => {
     );
   });
 
-  test("a student submits, the advisor returns it with a note, and then approves it", async ({ browser }) => {
+  test("a student submits, waits for a full class, and the advisor returns and then approves it", async ({
+    browser,
+  }) => {
     test.slow();
-    const [studentContext, lecturerContext] = await Promise.all([
+    const [studentContext, lecturerContext, adminContext] = await Promise.all([
       browser.newContext({ storageState: authFile("student") }),
       browser.newContext({ storageState: authFile("lecturer") }),
+      browser.newContext({ storageState: authFile("admin") }),
     ]);
-    const [student, lecturer] = await Promise.all([studentContext.newPage(), lecturerContext.newPage()]);
+    const [student, lecturer, admin] = await Promise.all([
+      studentContext.newPage(),
+      lecturerContext.newPage(),
+      adminContext.newPage(),
+    ]);
+    const fullClass = nameOf(offering.main.at(-1)!);
 
     await student.goto("/student");
     await student.getByRole("link", { name: "Isi KRS" }).click();
@@ -2376,7 +2425,8 @@ test.describe("KRS period", () => {
     await expect(student.locator("main h2").first()).toHaveText("Wajib mengulang");
     await expect(student.locator("main li").first()).toContainText(retake);
     await expect(student.getByRole("button", { name: `Ganti ke ${main}, kelas B` })).toBeDisabled();
-    await expect(student.getByText("Kelas penuh.")).toBeVisible();
+    // Section B, and one class with a queue.
+    await expect(student.getByText("Kelas penuh.")).toHaveCount(2);
     await expect(student.getByText(/^Prasyarat belum lulus: /).first()).toBeVisible();
 
     // What a class is about can be read before choosing it. Section B has no plan yet.
@@ -2413,6 +2463,13 @@ test.describe("KRS period", () => {
     await student.reload();
     await expect(chosen.getByText(`${before + 3} dari 24 SKS`)).toBeVisible();
 
+    // Two others are in the queue already. A place can be given up and taken again.
+    const row = student.getByRole("listitem").filter({ hasText: fullClass });
+    await student.getByRole("button", { name: `Masuk antrean ${fullClass}, kelas A` }).click();
+    await expect(row.getByText("Anda di urutan 3 dari 3 dalam antrean.")).toBeVisible();
+    await student.getByRole("button", { name: `Keluar dari antrean ${fullClass}, kelas A` }).click();
+    await expect(row.getByText("2 mahasiswa mengantre.")).toBeVisible();
+
     const send = async () => {
       await submit.click();
       await student.getByRole("alertdialog").getByRole("button", { name: "Ajukan KRS" }).click();
@@ -2437,6 +2494,32 @@ test.describe("KRS period", () => {
     await expect(student.getByText("Tambah satu kelas lagi")).toBeVisible();
     await send();
 
+    // A submitted KRS can still join a queue, and gets its seat when there are more.
+    await student.getByRole("button", { name: `Masuk antrean ${fullClass}, kelas A` }).click();
+    await expect(student.getByText("Anda di urutan 3 dari 3 dalam antrean.")).toBeVisible();
+    await lecturer.reload();
+    await expect(lecturer.getByText(`${fullClass} kelas A, urutan 3 dari 3`)).toBeVisible();
+
+    await admin.goto("/admin/classes");
+    await admin.getByLabel("Pilih program studi").selectOption({ label: "Informatika" });
+    const classRow = admin.getByRole("row").filter({ hasText: fullClass });
+    await expect(classRow.getByText("3 mahasiswa mengantre.")).toBeVisible();
+    await classRow.getByRole("button", { name: /^Ubah/ }).click();
+    const seats = admin.getByRole("dialog").getByLabel("Kursi");
+    await seats.fill(String(Number(await seats.inputValue()) + 3));
+    await admin
+      .getByRole("dialog")
+      .getByRole("button", { name: /^Simpan/ })
+      .click();
+    await expect(classRow.getByText(/mengantre/)).toHaveCount(0);
+
+    await student.reload();
+    await expect(student.getByRole("cell", { name: fullClass })).toBeVisible();
+    await expect(student.getByRole("heading", { name: "Antrean kelas penuh" })).toHaveCount(0);
+    await student.goto("/student/notifications");
+    await expect(student.getByText(`Anda mendapat kursi di ${fullClass} kelas A dari antrean.`)).toBeVisible();
+    await student.goto("/student/krs");
+
     await lecturer.reload();
     await lecturer.getByRole("button", { name: "Setujui KRS" }).click();
     await dialog.getByRole("button", { name: "Setujui KRS" }).click();
@@ -2452,6 +2535,6 @@ test.describe("KRS period", () => {
     // The approval also brings the bill for the SKS.
     await student.goto("/student/payments");
     await expect(student.getByRole("link", { name: /^Bayar tagihan: Biaya SKS/ })).toBeVisible();
-    await Promise.all([studentContext.close(), lecturerContext.close()]);
+    await Promise.all([studentContext.close(), lecturerContext.close(), adminContext.close()]);
   });
 });

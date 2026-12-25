@@ -13,7 +13,7 @@ import { ChosenClasses } from "./chosen-classes";
 import { getStudentKrs, getStudentName } from "./queries";
 import { ReviewForm } from "./review-form";
 import { ReviewNote } from "./review-note";
-import type { Result } from "./types";
+import type { OfferedClass, Result } from "./types";
 
 type Props = { studentId: string; role: "lecturer" | "admin"; listPath: string };
 
@@ -23,6 +23,7 @@ export async function ReviewPage({ studentId, role, listPath }: Props) {
   const papers = await getTranslations("krs.paper");
   const grades = await getTranslations("grades");
   const status = await getTranslations("studentStatus");
+  const plan = await getTranslations("plan");
   const format = await getFormatter();
   const data = await getStudentKrs(studentId);
   if (!data) notFound();
@@ -69,6 +70,11 @@ export async function ReviewPage({ studentId, role, listPath }: Props) {
             {status("open")}
           </Link>
         </Button>
+        {role === "lecturer" ? (
+          <Button asChild variant="outline" className="self-start">
+            <Link href={`/lecturer/guidance/${student.id}/plan`}>{plan("open")}</Link>
+          </Button>
+        ) : null}
       </section>
 
       <section className="flex flex-col gap-4">
@@ -84,6 +90,7 @@ export async function ReviewPage({ studentId, role, listPath }: Props) {
         ) : (
           <ChosenClasses classes={chosen} attempts={results} />
         )}
+        <Queues classes={offer.filter(({ place }) => place !== null)} />
         {krs?.status === "approved" ? (
           <Button asChild variant="outline" className="self-start">
             <a href={`/api/records/${student.id}/krs`} download>
@@ -99,6 +106,31 @@ export async function ReviewPage({ studentId, role, listPath }: Props) {
       </section>
 
       <History results={results} />
+    </div>
+  );
+}
+
+/** Full classes this student waits for. One of them can still be added to a submitted KRS. */
+async function Queues({ classes }: { classes: readonly OfferedClass[] }) {
+  if (classes.length === 0) return null;
+  const t = await getTranslations("krs.queue");
+  const locale = await getLocale();
+  return (
+    <div className="flex flex-col gap-1">
+      <h3 className="font-medium">{t("review")}</h3>
+      <ul className="tabular-nums">
+        {classes.map((item) => (
+          <li key={item.id}>
+            {t("reviewLine", {
+              course: localized(item.name, locale),
+              section: item.section,
+              place: item.place!,
+              waiting: item.waiting,
+            })}
+          </li>
+        ))}
+      </ul>
+      <p className="max-w-[70ch] text-sm text-muted-foreground">{t("reviewHint")}</p>
     </div>
   );
 }

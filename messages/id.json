@@ -295,6 +295,10 @@
       "journals": {
         "label": "Berita Acara",
         "short": "Berita"
+      },
+      "plan": {
+        "label": "Rencana Kuliah",
+        "short": "Rencana"
       }
     }
   },
@@ -413,7 +417,9 @@
       "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi.",
       "inClass": "{course}: {message}",
       "bill_overdue": "Ada tagihan semester lalu yang lewat jatuh tempo. Lunasi dulu di halaman Pembayaran.",
-      "registration_unpaid": "Biaya registrasi semester ini belum dibayar. Bayar dulu di halaman Pembayaran."
+      "registration_unpaid": "Biaya registrasi semester ini belum dibayar. Bayar dulu di halaman Pembayaran.",
+      "queue_over": "KRS sudah disetujui, jadi antrean sudah berakhir.",
+      "class_has_seats": "Masih ada kursi. Muat ulang halaman, lalu pilih kelas ini."
     },
     "learning": {
       "title_required": "Tulis judul, paling banyak 200 huruf.",
@@ -687,6 +693,11 @@
       "too_early": "Catatan bisa ditulis setelah konsultasi dimulai.",
       "demo_row_protected": "Data ini tidak bisa diubah dari akun demo.",
       "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
+    },
+    "plan": {
+      "plan_invalid": "Rencana ini tidak bisa disimpan. Muat ulang halaman, lalu coba lagi.",
+      "not_allowed": "Akun ini tidak boleh mengubah rencana.",
       "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
     }
   },
@@ -1214,6 +1225,21 @@
       "approvedOn": "Disetujui pada",
       "room": "Ruangan",
       "total": "Total SKS"
+    },
+    "queue": {
+      "join": "Masuk antrean",
+      "joinLabel": "Masuk antrean {course}, kelas {section}",
+      "leave": "Keluar dari antrean",
+      "leaveLabel": "Keluar dari antrean {course}, kelas {section}",
+      "place": "Anda di urutan {place} dari {waiting} dalam antrean.",
+      "waiting": "{count, plural, =0 {Belum ada yang mengantre.} other {{count} mahasiswa mengantre.}}",
+      "submitFirst": "Kursi hanya diberikan ke KRS yang sudah diajukan. Urutan Anda tetap tersimpan.",
+      "swapFirst": "Untuk mengantre di sini, batalkan dulu kelas lain dari mata kuliah ini.",
+      "title": "Antrean kelas penuh",
+      "hint": "Kursi yang kosong diberikan ke urutan pertama yang masih memenuhi syarat KRS, dan langsung masuk ke KRS. Antrean berakhir saat KRS disetujui atau ditutup.",
+      "review": "Masih mengantre",
+      "reviewLine": "{course} kelas {section}, urutan {place} dari {waiting}",
+      "reviewHint": "Kalau ada kursi kosong sebelum Anda memutuskan, kelas ini masuk ke KRS. Persetujuan mengakhiri antreannya."
     }
   },
   "learning": {
@@ -1468,7 +1494,8 @@
       "consultation_booked": "{student} memesan konsultasi, {to}.",
       "consultation_given_back": "{student} membatalkan konsultasi {to}.",
       "consultation_cancelled": "{name} membatalkan konsultasi {to}. Alasan: {reason}",
-      "consultation_note": "{name} menulis catatan konsultasi untuk Anda."
+      "consultation_note": "{name} menulis catatan konsultasi untuk Anda.",
+      "waitlist_seat": "Anda mendapat kursi di {course} kelas {section} dari antrean. Kelas ini sudah masuk ke KRS Anda."
     },
     "onDevice": "Atur notifikasi di perangkat ini"
   },
@@ -3174,5 +3201,55 @@
       "noSemester": "Belum ada semester aktif.",
       "notStarted": "Belum ada pertemuan yang selesai di semester ini. Kelas muncul di sini setelah kuliah dimulai."
     }
+  },
+  "plan": {
+    "title": "Rencana Kuliah",
+    "ofStudent": "Rencana kuliah {name}",
+    "open": "Buka rencana kuliah",
+    "intro": "Susun mata kuliah sampai lulus. Rencana ini bukan KRS dan tidak memesan kursi.",
+    "introAdvisor": "Disusun oleh mahasiswa. Ini bukan KRS.",
+    "guessNote": "Nilai perkiraan hanya untuk berhitung dan tidak pernah menjadi nilai.",
+    "noStudent": "Akun ini belum punya data mahasiswa. Hubungi admin.",
+    "noSemester": "Belum ada semester aktif, jadi rencana belum bisa disusun.",
+    "empty": "Mahasiswa ini belum menyusun rencana.",
+    "result": "Kalau semua berjalan sesuai rencana",
+    "sks": "SKS lulus",
+    "sksOf": "{sks} dari {need}",
+    "ipk": "IPK perkiraan",
+    "ipkNow": "IPK sekarang",
+    "noGrades": "Belum ada",
+    "missing": "Mata kuliah wajib yang belum direncanakan",
+    "missingCount": "{count, plural, =0 {Tidak ada} other {{count} mata kuliah}}",
+    "semester": "Semester {number}",
+    "now": "Sedang diambil. Isi nilai perkiraan untuk melihat IPS dan batas SKS berikutnya.",
+    "nowAdvisor": "Sedang diambil.",
+    "total": "{sks} dari {limit} SKS",
+    "totalNow": "{sks} SKS",
+    "tooMany": "Terlalu banyak SKS. Batas perkiraan untuk semester ini {limit} SKS.",
+    "averages": "IPS {ips}, IPK {ipk}",
+    "averagesPart": "IPS {ips}, IPK {ipk} ({filled} dari {count} nilai diisi)",
+    "nothing": "Belum ada mata kuliah di semester ini.",
+    "line": "{code}, {sks} SKS",
+    "expected": "Nilai perkiraan",
+    "expectedLabel": "Nilai perkiraan {course}",
+    "unknown": "Belum diisi",
+    "move": "Semester",
+    "moveLabel": "Semester untuk {course}",
+    "removeLabel": "Hapus {course} dari rencana",
+    "add": "Tambah",
+    "addLabel": "Tambah mata kuliah ke semester {number}",
+    "addPick": "Pilih mata kuliah",
+    "offered": "Ditawarkan di semester ini",
+    "notOffered": "Tidak ditawarkan di semester ini",
+    "option": "{code} {course} ({sks} SKS)",
+    "saving": "Menyimpan…",
+    "saved": "Rencana tersimpan",
+    "problems": {
+      "not_offered": "{term, select, ganjil {Biasanya hanya ditawarkan di semester genap.} other {Biasanya hanya ditawarkan di semester ganjil.}}",
+      "prerequisite_missing": "Prasyarat belum lulus sebelum semester ini: {courses}.",
+      "thesis_requirements": "Skripsi butuh 120 SKS lulus dan IPK minimal 2,00 sebelum semester ini.",
+      "internship_requirements": "Butuh {need} SKS lulus sebelum semester ini."
+    },
+    "back": "Kembali ke KRS"
   }
 }

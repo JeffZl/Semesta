@@ -24,10 +24,11 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 export const isKrsOpen = (semester: Pick<Semester, "krs_opens_at" | "krs_closes_at">, now: Date) =>
   new Date(semester.krs_opens_at) <= now && now < new Date(semester.krs_closes_at);
 
-/** The classes of one study program in one semester. */
-async function getOffer(semesterId: string, programId: string) {
+/** The classes of one study program in one semester, with this student's place in the queues. */
+async function getOffer(semesterId: string, student: Pick<Student, "id" | "study_program_id">) {
+  const programId = student.study_program_id;
   const supabase = await createServerSupabase();
-  const [classes, seats, prerequisites, courses] = await Promise.all([
+  const [classes, seats, prerequisites, courses, totals, places] = await Promise.all([
     supabase
       .from("classes")
       .select(
@@ -41,10 +42,14 @@ async function getOffer(semesterId: string, programId: string) {
     supabase.rpc("class_seats", { p_semester_id: semesterId }),
     supabase.from("course_prerequisites").select("course_id, required_course_id"),
     supabase.from("courses").select("id, name").eq("study_program_id", programId),
+    supabase.rpc("waitlist_totals", { p_semester_id: semesterId }),
+    supabase.rpc("student_waitlist", { p_student_id: student.id }),
   ]);
 
   const found = read(classes);
   const taken = new Map(read(seats).map((row) => [row.class_id, row.taken]));
+  const waiting = new Map(read(totals).map((row) => [row.class_id, row.waiting]));
+  const place = new Map(read(places).map((row) => [row.class_id, row.place]));
   const required = read(prerequisites);
   const lecturers = await lecturerNames([...new Set(found.map((row) => row.lecturer_id))]);
   const names: CourseNames = Object.fromEntries(read(courses).map(({ id, name }) => [id, name]));
@@ -73,6 +78,8 @@ async function getOffer(semesterId: string, programId: string) {
       room: row.class_meetings[0]?.room ?? null,
       capacity: row.capacity,
       taken: taken.get(row.id) ?? 0,
+      waiting: waiting.get(row.id) ?? 0,
+      place: place.get(row.id) ?? null,
     }))
     .sort((a, b) => a.code.localeCompare(b.code) || a.section.localeCompare(b.section));
   return { offer, names };
@@ -122,7 +129,7 @@ async function getKrsOf(student: Student) {
   const semester = await getActiveSemester();
   if (!semester) return null;
   const [{ offer, names }, results, krs, advisors] = await Promise.all([
-    getOffer(semester.id, student.study_program_id),
+    getOffer(semester.id, student),
     getResults(student.id),
     getSavedKrs(student.id, semester.id),
     lecturerNames(student.advisor_id ? [student.advisor_id] : []),

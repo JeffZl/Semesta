@@ -22,6 +22,7 @@ import {
   Menu,
   MessageCircle,
   MessagesSquare,
+  Milestone,
   NotebookPen,
   PartyPopper,
   PencilLine,
@@ -47,6 +48,7 @@ export const ITEMS = {
   messages: { path: "messages", icon: MessageCircle },
   exams: { path: "exams", icon: PencilLine },
   krs: { path: "krs", icon: ClipboardList },
+  plan: { path: "plan", icon: Milestone },
   grades: { path: "grades", icon: ScrollText },
   thesis: { path: "thesis", icon: FileText },
   internship: { path: "internship", icon: BriefcaseBusiness },
@@ -90,7 +92,10 @@ export const NAVIGATION: Record<Role, RoleNavigation> = {
   student: {
     groups: [
       ["study", ["today", "schedule", "scan", "classes", "messages", "exams"]],
-      ["academic", ["krs", "grades", "thesis", "internship", "status", "services", "consultations", "calendar"]],
+      [
+        "academic",
+        ["krs", "plan", "grades", "thesis", "internship", "status", "services", "consultations", "calendar"],
+      ],
       ["finance", ["payments"]],
       ["campus", ["events"]],
     ],

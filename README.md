@@ -10,6 +10,8 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 
 - **QR attendance:** the lecturer shows a code that changes every 10 seconds, students scan it, and names appear on the lecturer's screen within seconds.
 - **Course registration (KRS):** checks the credit limit, prerequisites, schedule clashes, and seats, and says exactly why a class cannot be taken. Two students can never get the same last seat. An approved KRS can be downloaded as a PDF.
+- **Waitlist:** a full class has a queue. A free seat goes at once to the first student who has submitted a KRS and still meets every rule, and is added to that KRS.
+- **Degree planner:** students plan their courses until graduation, with warnings about prerequisites, terms, and credits. Expected grades show the averages they would give, and never become real grades.
 - **Classes:** materials, assignments, scores, announcements, and online meeting links, visible only to the people in the class.
 - **Group projects:** students form groups or the lecturer arranges them, with one button for everyone who is left over. Each group has a to-do list that shows who does what. One member hands in for everyone, and the lecturer gives one score with exceptions where needed. Two students can never both take the last place in a group.
 - **Course plans (RPS):** learning outcomes, references, and a plan for every session, which students can read before they choose a class. A plan can be copied from another section and downloaded as a PDF.

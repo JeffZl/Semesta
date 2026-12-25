@@ -40,6 +40,7 @@ import { buildJournals } from "./journals";
 import { buildLearning, type DemoAccounts, type LearningClass } from "./learning";
 import { pickNames } from "./names";
 import { PERIOD_WEEK, type Period } from "./periods";
+import { buildPlans } from "./plans";
 import { createRandom } from "./random";
 import { buildRubrics } from "./rubrics";
 import { buildServices } from "./services";
@@ -83,6 +84,9 @@ const KRS_OF_ADVISEES = [
   "draft",
   "submitted",
 ] as const;
+
+/** In the KRS period, when these of their other advisees wait for a seat, by when they joined. */
+const QUEUED_HOURS_AGO = [20, 6] as const;
 
 const TOPICS = [
   "Kontrak kuliah dan pengantar",
@@ -669,6 +673,11 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     return chance < 0.5 ? "approved" : chance < 0.75 ? "submitted" : chance < 0.85 ? "draft" : null;
   };
 
+  // In the KRS period one class of the demo student's program is full, with two people in its queue. Their KRS is
+  // submitted, so the next free seat goes to one of them.
+  const fullClass = restClasses.at(-1)!;
+  const queued = period === "krs" ? cohorts.main.slice(1, 1 + QUEUED_HOURS_AGO.length) : [];
+
   const krs: {
     id: string;
     student_id: string;
@@ -683,7 +692,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   const HOUR = 60 * 60 * 1000;
   const krsCloses = Date.parse(activeSemester.krs_closes_at);
   for (const student of students) {
-    const chosen = choices.get(student.id);
+    const chosen = choices.get(student.id)?.filter((classId) => classId !== fullClass || !queued.includes(student));
     const status = chosen && krsStatusOf(student);
     if (!chosen || !status) continue;
     const id = random.id();
@@ -708,6 +717,13 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     if (status === "approved") {
       for (const classId of chosen) enrollments.push({ id: random.id(), student_id: student.id, class_id: classId });
     }
+  }
+
+  if (period === "krs") {
+    const holders = new Set(krs.filter((row) => ["submitted", "approved"].includes(row.status)).map(({ id }) => id));
+    classes.find(({ id }) => id === fullClass)!.capacity = krs_items.filter(
+      (row) => row.class_id === fullClass && holders.has(row.krs_id),
+    ).length;
   }
 
   // Changes to single sessions ---------------------------------------------------------------------
@@ -993,6 +1009,23 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     mainClassId: mainClass,
     lateClassId: restClasses[0]!,
   });
+  const plans = buildPlans({
+    random,
+    studentId: demoStudent.id,
+    semester: offering.mainSemester,
+    current: [...offering.main, offering.retake],
+    taken: history.enrollments
+      .filter(({ student_id }) => student_id === demoStudent.id)
+      .map(({ class_id }) => history.classes.find(({ id }) => id === class_id)!.course_id)
+      .map((id) => courses.find((row) => row.id === id)!.code),
+    courseId,
+  });
+  const class_waitlist = queued.map((student, index) => ({
+    id: random.id(),
+    class_id: fullClass,
+    student_id: student.id,
+    joined_at: new Date(now.getTime() - QUEUED_HOURS_AGO[index]! * HOUR).toISOString(),
+  }));
   const submissions = [...learning.submissions, ...projects.submissions];
   const submission_reviews = [...learning.submission_reviews, ...projects.submission_reviews];
   const rubrics = buildRubrics({
@@ -1024,6 +1057,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     exam_seats: exams.exam_seats,
     krs,
     krs_items,
+    class_waitlist,
+    ...plans,
     ...learning,
     assignments: [
       ...learning.assignments.map((row) => ({

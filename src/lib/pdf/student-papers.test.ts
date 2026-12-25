@@ -45,6 +45,8 @@ const offered = (id: string, sks: number): OfferedClass => ({
   room: "A201",
   capacity: 30,
   taken: 1,
+  waiting: 0,
+  place: null,
 });
 const krs = (status: KrsStatus) => ({
   id: "k",

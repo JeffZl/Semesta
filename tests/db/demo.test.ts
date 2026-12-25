@@ -70,6 +70,8 @@ describe("replace_demo_data", { timeout: REPLACE_MS }, () => {
         "grades",
         "krs",
         "krs_items",
+        "class_waitlist",
+        "course_plans",
         "materials",
         "material_views",
         "assignments",

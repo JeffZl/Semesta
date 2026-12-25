@@ -295,6 +295,10 @@
       "journals": {
         "label": "教学日志",
         "short": "日志"
+      },
+      "plan": {
+        "label": "学业规划",
+        "short": "规划"
       }
     }
   },
@@ -413,7 +417,9 @@
       "unavailable": "更改未保存，请稍后重试。",
       "inClass": "{course}：{message}",
       "bill_overdue": "往期学期有账单已逾期。请先在缴费页面付清。",
-      "registration_unpaid": "本学期注册费尚未支付。请先在缴费页面缴费。"
+      "registration_unpaid": "本学期注册费尚未支付。请先在缴费页面缴费。",
+      "queue_over": "KRS 已获批准，候补已结束。",
+      "class_has_seats": "仍有名额。请刷新页面后选择此班级。"
     },
     "learning": {
       "title_required": "请填写标题，最多 200 字。",
@@ -688,6 +694,11 @@
       "demo_row_protected": "演示账户不能更改此内容。",
       "not_allowed": "此账户无权执行此操作。",
       "unavailable": "更改尚未保存。请稍后再试。"
+    },
+    "plan": {
+      "plan_invalid": "无法保存此规划。请刷新页面后重试。",
+      "not_allowed": "此账户无权修改规划。",
+      "unavailable": "更改未保存，请稍后重试。"
     }
   },
   "notReady": {
@@ -1214,6 +1225,21 @@
       "approvedOn": "批准日期",
       "room": "教室",
       "total": "SKS 总数"
+    },
+    "queue": {
+      "join": "加入候补",
+      "joinLabel": "加入 {course} {section} 班的候补",
+      "leave": "退出候补",
+      "leaveLabel": "退出 {course} {section} 班的候补",
+      "place": "您在候补中排第 {place} 位，共 {waiting} 人。",
+      "waiting": "{count, plural, =0 {暂无人候补。} other {{count} 名学生正在候补。}}",
+      "submitFirst": "名额只分配给已提交的 KRS。在此之前您的排位会保留。",
+      "swapFirst": "如需在此候补，请先取消该课程的其他班级。",
+      "title": "已满班级的候补",
+      "hint": "空出的名额会分配给第一位仍符合 KRS 规则的学生，并立即加入其 KRS。KRS 获批或关闭后候补结束。",
+      "review": "仍在候补",
+      "reviewLine": "{course} {section} 班：第 {place} 位，共 {waiting} 人",
+      "reviewHint": "如果在您决定之前有名额空出，该班级会加入此 KRS。批准后候补即结束。"
     }
   },
   "learning": {
@@ -1468,7 +1494,8 @@
       "consultation_booked": "{student} 预约了面谈，{to}。",
       "consultation_given_back": "{student} 取消了 {to} 的面谈。",
       "consultation_cancelled": "{name} 取消了 {to} 的面谈。原因：{reason}",
-      "consultation_note": "{name} 为您写了面谈备注。"
+      "consultation_note": "{name} 为您写了面谈备注。",
+      "waitlist_seat": "您从候补中获得了 {course} {section} 班的名额，该班级已加入您的 KRS。"
     },
     "onDevice": "设置此设备的通知"
   },
@@ -3174,5 +3201,55 @@
       "noSemester": "目前没有进行中的学期。",
       "notStarted": "本学期还没有已结束的课次。开课后，班级会显示在这里。"
     }
+  },
+  "plan": {
+    "title": "学业规划",
+    "ofStudent": "{name} 的学业规划",
+    "open": "查看学业规划",
+    "intro": "规划毕业前的课程。规划不是 KRS，也不会预留名额。",
+    "introAdvisor": "由学生制定，并非 KRS。",
+    "guessNote": "预计成绩仅供计算，绝不会成为正式成绩。",
+    "noStudent": "此账号还没有学生资料。请联系管理员。",
+    "noSemester": "还没有当前学期，暂时无法规划。",
+    "empty": "该学生尚未制定规划。",
+    "result": "如果一切按规划进行",
+    "sks": "通过 SKS",
+    "sksOf": "{sks} / {need}",
+    "ipk": "预计 IPK",
+    "ipkNow": "当前 IPK",
+    "noGrades": "暂无",
+    "missing": "尚未规划的必修课程",
+    "missingCount": "{count, plural, =0 {无} other {{count} 门课程}}",
+    "semester": "第 {number} 学期",
+    "now": "正在修读。填写预计成绩即可查看 IPS 和下学期 SKS 上限。",
+    "nowAdvisor": "正在修读。",
+    "total": "{sks} / {limit} SKS",
+    "totalNow": "{sks} SKS",
+    "tooMany": "SKS 过多。本学期预计上限为 {limit} SKS。",
+    "averages": "IPS {ips}，IPK {ipk}",
+    "averagesPart": "IPS {ips}，IPK {ipk}（已填 {filled} / {count} 个成绩）",
+    "nothing": "本学期还没有课程。",
+    "line": "{code}，{sks} SKS",
+    "expected": "预计成绩",
+    "expectedLabel": "{course} 的预计成绩",
+    "unknown": "未填写",
+    "move": "学期",
+    "moveLabel": "{course} 的学期",
+    "removeLabel": "从规划中移除 {course}",
+    "add": "添加",
+    "addLabel": "添加课程到第 {number} 学期",
+    "addPick": "选择课程",
+    "offered": "本学期开设",
+    "notOffered": "本学期不开设",
+    "option": "{code} {course}（{sks} SKS）",
+    "saving": "正在保存…",
+    "saved": "规划已保存",
+    "problems": {
+      "not_offered": "{term, select, ganjil {通常只在双数学期开设。} other {通常只在单数学期开设。}}",
+      "prerequisite_missing": "本学期前尚未通过先修课程：{courses}。",
+      "thesis_requirements": "毕业论文需在本学期前通过 120 SKS 且 IPK 不低于 2.00。",
+      "internship_requirements": "需在本学期前通过 {need} SKS。"
+    },
+    "back": "返回 KRS"
   }
 }

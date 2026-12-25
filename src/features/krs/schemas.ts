@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-/** Codes from the forms and from save_krs_draft, submit_krs, and review_krs, and from the check of the registration fee. */
+/** Codes from the forms, from save_krs_draft, submit_krs, review_krs, and join_waitlist, and from the check of the registration fee. */
 export const KRS_ERRORS = [
   "krs_closed",
   "krs_empty",
@@ -17,6 +17,8 @@ export const KRS_ERRORS = [
   "over_limit",
   "bill_overdue",
   "registration_unpaid",
+  "queue_over",
+  "class_has_seats",
   "not_submitted",
   "note_required",
   "not_allowed",
@@ -27,6 +29,9 @@ export type KrsError = (typeof KRS_ERRORS)[number];
 export const toKrsError = (value: unknown): KrsError => KRS_ERRORS.find((code) => code === value) ?? "unavailable";
 
 export const choicesSchema = z.array(z.uuid()).max(20);
+
+/** While the KRS can be changed, what is on screen is saved first. */
+export const joinSchema = z.object({ classId: z.uuid(), choices: choicesSchema.optional() });
 
 export const reviewSchema = z
   .object({

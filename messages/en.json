@@ -295,6 +295,10 @@
       "journals": {
         "label": "Class journal",
         "short": "Journal"
+      },
+      "plan": {
+        "label": "Degree planner",
+        "short": "Planner"
       }
     }
   },
@@ -413,7 +417,9 @@
       "unavailable": "The change was not saved. Try again in a moment.",
       "inClass": "{course}: {message}",
       "bill_overdue": "A bill from an earlier semester is overdue. Pay it first on the Payments page.",
-      "registration_unpaid": "The registration fee of this semester is not paid. Pay it first on the Payments page."
+      "registration_unpaid": "The registration fee of this semester is not paid. Pay it first on the Payments page.",
+      "queue_over": "The KRS is already approved, so the queue is over.",
+      "class_has_seats": "There are seats left. Reload the page, then choose this class."
     },
     "learning": {
       "title_required": "Write a title of at most 200 characters.",
@@ -688,6 +694,11 @@
       "demo_row_protected": "A demo account cannot change this.",
       "not_allowed": "This account is not allowed to do this.",
       "unavailable": "The change is not saved yet. Try again in a moment."
+    },
+    "plan": {
+      "plan_invalid": "This plan cannot be saved. Reload the page, then try again.",
+      "not_allowed": "This account may not change the plan.",
+      "unavailable": "The change was not saved. Try again in a moment."
     }
   },
   "notReady": {
@@ -1214,6 +1225,21 @@
       "approvedOn": "Approved on",
       "room": "Room",
       "total": "Total SKS"
+    },
+    "queue": {
+      "join": "Join the queue",
+      "joinLabel": "Join the queue for {course}, class {section}",
+      "leave": "Leave the queue",
+      "leaveLabel": "Leave the queue for {course}, class {section}",
+      "place": "You are number {place} of {waiting} in the queue.",
+      "waiting": "{count, plural, =0 {Nobody is in the queue yet.} one {# student is in the queue.} other {# students are in the queue.}}",
+      "submitFirst": "A seat is only given to a submitted KRS. You keep your place until then.",
+      "swapFirst": "To join the queue here, first remove your other class of this course.",
+      "title": "Queues for full classes",
+      "hint": "A free seat goes to the first person who still meets the KRS rules, and is added to their KRS at once. Queues end when the KRS is approved or closes.",
+      "review": "Still in a queue",
+      "reviewLine": "{course}, class {section}: number {place} of {waiting}",
+      "reviewHint": "If a seat becomes free before you decide, the class is added to this KRS. Approving ends the queue."
     }
   },
   "learning": {
@@ -1468,7 +1494,8 @@
       "consultation_booked": "{student} booked a consultation, {to}.",
       "consultation_given_back": "{student} cancelled the consultation on {to}.",
       "consultation_cancelled": "{name} cancelled the consultation on {to}. Reason: {reason}",
-      "consultation_note": "{name} wrote you a note about your consultation."
+      "consultation_note": "{name} wrote you a note about your consultation.",
+      "waitlist_seat": "You got a seat in {course}, class {section}, from the queue. The class is now in your KRS."
     },
     "onDevice": "Notifications on this device"
   },
@@ -3174,5 +3201,55 @@
       "noSemester": "There is no active semester yet.",
       "notStarted": "No session of this semester is over yet. Classes appear here once lectures start."
     }
+  },
+  "plan": {
+    "title": "Degree planner",
+    "ofStudent": "Degree plan of {name}",
+    "open": "Open the degree plan",
+    "intro": "Plan your courses until graduation. A plan is not a KRS and reserves no seat.",
+    "introAdvisor": "Made by the student. This is not a KRS.",
+    "guessNote": "Expected grades are only for calculating and never become real grades.",
+    "noStudent": "This account has no student record yet. Contact an admin.",
+    "noSemester": "There is no active semester yet, so nothing can be planned.",
+    "empty": "This student has not made a plan yet.",
+    "result": "If everything goes as planned",
+    "sks": "SKS passed",
+    "sksOf": "{sks} of {need}",
+    "ipk": "Expected IPK",
+    "ipkNow": "IPK now",
+    "noGrades": "None yet",
+    "missing": "Required courses not planned yet",
+    "missingCount": "{count, plural, =0 {No courses} one {# course} other {# courses}}",
+    "semester": "Semester {number}",
+    "now": "Taken now. Fill in expected grades to see the IPS and the next SKS limit.",
+    "nowAdvisor": "Taken now.",
+    "total": "{sks} of {limit} SKS",
+    "totalNow": "{sks} SKS",
+    "tooMany": "Too many SKS. The expected limit for this semester is {limit} SKS.",
+    "averages": "IPS {ips}, IPK {ipk}",
+    "averagesPart": "IPS {ips}, IPK {ipk} ({filled} of {count} grades set)",
+    "nothing": "No courses in this semester yet.",
+    "line": "{code}, {sks} SKS",
+    "expected": "Expected grade",
+    "expectedLabel": "Expected grade for {course}",
+    "unknown": "Not set",
+    "move": "Semester",
+    "moveLabel": "Semester for {course}",
+    "removeLabel": "Remove {course} from the plan",
+    "add": "Add",
+    "addLabel": "Add a course to semester {number}",
+    "addPick": "Choose a course",
+    "offered": "Offered in this semester",
+    "notOffered": "Not offered in this semester",
+    "option": "{code} {course} ({sks} SKS)",
+    "saving": "Saving…",
+    "saved": "Plan saved",
+    "problems": {
+      "not_offered": "{term, select, ganjil {Usually offered only in even semesters.} other {Usually offered only in odd semesters.}}",
+      "prerequisite_missing": "Prerequisite not passed before this semester: {courses}.",
+      "thesis_requirements": "The thesis needs 120 SKS passed and an IPK of at least 2.00 before this semester.",
+      "internship_requirements": "Needs {need} SKS passed before this semester."
+    },
+    "back": "Back to the KRS"
   }
 }

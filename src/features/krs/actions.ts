@@ -7,7 +7,7 @@ import { pushSoon } from "@/features/push/deliver";
 import { getProfile } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
 
-import { choicesSchema, reviewSchema, toKrsError, type KrsError } from "./schemas";
+import { choicesSchema, joinSchema, reviewSchema, toKrsError, type KrsError } from "./schemas";
 
 export type KrsResult = { ok: true } | { ok: false; code: KrsError; classId?: string };
 
@@ -41,6 +41,35 @@ export async function submitKrs(input: unknown): Promise<KrsResult> {
   pushSoon();
   revalidatePath("/", "layout");
   return error ? failure(error) : { ok: true };
+}
+
+/** The database checks that the class is full and that this student could take it. */
+export async function joinWaitlist(input: unknown): Promise<KrsResult> {
+  if ((await getProfile())?.role !== "student") return { ok: false, code: "not_allowed" };
+  const parsed = joinSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, code: "class_not_offered" };
+
+  const { classId, choices } = parsed.data;
+  const supabase = await createServerSupabase();
+  if (choices) {
+    const saved = await supabase.rpc("save_krs_draft", { p_class_ids: choices });
+    if (saved.error) return failure(saved.error);
+  }
+  const { error } = await supabase.rpc("join_waitlist", { p_class_id: classId });
+  // Also after a refusal: a seat may just have come free.
+  revalidatePath("/", "layout");
+  return error ? { ok: false, code: toKrsError(error.message), classId } : { ok: true };
+}
+
+export async function leaveWaitlist(input: unknown): Promise<KrsResult> {
+  if ((await getProfile())?.role !== "student") return { ok: false, code: "not_allowed" };
+  const classId = z.uuid().safeParse(input);
+  if (!classId.success) return { ok: false, code: "class_not_offered" };
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.rpc("leave_waitlist", { p_class_id: classId.data });
+  if (error) return failure(error);
+  revalidatePath("/", "layout");
+  return { ok: true };
 }
 
 /** The database checks that the student is an advisee of this lecturer. */

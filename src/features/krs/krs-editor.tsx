@@ -18,10 +18,10 @@ import { Button } from "@/components/ui/button";
 import { closeWithPage } from "@/components/use-saving";
 import { localized } from "@/i18n/localized";
 import type { Attempt } from "@/lib/academic/grades";
-import { courseStanding, krsProblems, type CourseStanding, type KrsProblem } from "@/lib/academic/krs";
+import { canWait, courseStanding, krsProblems, type CourseStanding, type KrsProblem } from "@/lib/academic/krs";
 import { cn } from "@/lib/utils";
 
-import { saveKrs, submitKrs, type KrsResult } from "./actions";
+import { joinWaitlist, leaveWaitlist, saveKrs, submitKrs, type KrsResult } from "./actions";
 import { MeetingTime } from "./meeting-time";
 import { MiniWeekGrid } from "./mini-week-grid";
 import type { CourseNames, OfferedClass } from "./types";
@@ -76,6 +76,14 @@ export function KrsEditor({ offer, names, attempts, limit, chosenIds, advisorNam
     change([...chosen.filter(({ courseId }) => courseId !== item.courseId).map(({ id }) => id), item.id]);
   const remove = (item: OfferedClass) => change(ids.filter((id) => id !== item.id));
 
+  const queue = (action: () => Promise<KrsResult>) => {
+    setFailure(undefined);
+    startSaving(async () => {
+      const result = await action();
+      if (!result.ok) setFailure(result);
+    });
+  };
+
   const describe = (problem: KrsProblem): string => {
     switch (problem.code) {
       case "prerequisite_missing":
@@ -96,17 +104,24 @@ export function KrsEditor({ offer, names, attempts, limit, chosenIds, advisorNam
     offer.filter((item) => standings.includes(courseStanding(item, attempts)));
   const passed = classesWith(["passed"]);
 
-  const row = (item: OfferedClass) => (
-    <ClassRow
-      key={item.id}
-      item={item}
-      isChosen={ids.includes(item.id)}
-      isSwap={chosen.some(({ courseId, id }) => courseId === item.courseId && id !== item.id)}
-      problems={problemsOf(item).map((problem) => ({ code: problem.code, text: describe(problem) }))}
-      onAdd={() => add(item)}
-      onRemove={() => remove(item)}
-    />
-  );
+  const row = (item: OfferedClass) => {
+    const problems = problemsOf(item);
+    return (
+      <ClassRow
+        key={item.id}
+        item={item}
+        isChosen={ids.includes(item.id)}
+        isSwap={chosen.some(({ courseId, id }) => courseId === item.courseId && id !== item.id)}
+        canJoin={canWait(problems)}
+        isBusy={isSaving}
+        problems={problems.map((problem) => ({ code: problem.code, text: describe(problem) }))}
+        onAdd={() => add(item)}
+        onRemove={() => remove(item)}
+        onJoin={() => queue(() => joinWaitlist({ classId: item.id, choices: ids }))}
+        onLeave={() => queue(() => leaveWaitlist(item.id))}
+      />
+    );
+  };
   const submit = <SubmitDialog {...{ chosen, total, canSubmit, advisorName, setFailure }} />;
   const message = failure ? (
     <p role="alert" className="text-sm text-destructive">
@@ -230,12 +245,17 @@ type RowProps = {
   item: OfferedClass;
   isChosen: boolean;
   isSwap: boolean;
+  /** Only a seat is missing. */
+  canJoin: boolean;
+  isBusy: boolean;
   problems: readonly { code: KrsProblem["code"]; text: string }[];
   onAdd: () => void;
   onRemove: () => void;
+  onJoin: () => void;
+  onLeave: () => void;
 };
 
-function ClassRow({ item, isChosen, isSwap, problems, onAdd, onRemove }: RowProps) {
+function ClassRow({ item, isChosen, isSwap, canJoin, isBusy, problems, ...actions }: RowProps) {
   const t = useTranslations("krs");
   const locale = useLocale();
   const reasons = useId();
@@ -267,6 +287,7 @@ function ClassRow({ item, isChosen, isSwap, problems, onAdd, onRemove }: RowProp
               {text}
             </p>
           ))}
+          {isFull && !isChosen ? <QueueState item={item} isSwap={isSwap} /> : null}
         </div>
         {item.hasSyllabus ? (
           <Link
@@ -279,8 +300,28 @@ function ClassRow({ item, isChosen, isSwap, problems, onAdd, onRemove }: RowProp
         ) : null}
       </div>
       {isChosen ? (
-        <Button variant="outline" aria-label={t("removeLabel", label)} onClick={onRemove}>
+        <Button variant="outline" aria-label={t("removeLabel", label)} onClick={actions.onRemove}>
           {t("remove")}
+        </Button>
+      ) : item.place !== null && isFull ? (
+        <Button
+          variant="outline"
+          disabled={isBusy}
+          aria-label={t("queue.leaveLabel", label)}
+          aria-describedby={reasons}
+          onClick={actions.onLeave}
+        >
+          {t("queue.leave")}
+        </Button>
+      ) : canJoin && !isSwap ? (
+        <Button
+          variant="outline"
+          disabled={isBusy}
+          aria-label={t("queue.joinLabel", label)}
+          aria-describedby={reasons}
+          onClick={actions.onJoin}
+        >
+          {t("queue.join")}
         </Button>
       ) : (
         <Button
@@ -288,12 +329,31 @@ function ClassRow({ item, isChosen, isSwap, problems, onAdd, onRemove }: RowProp
           disabled={isBlocked}
           aria-label={t(isSwap ? "swapLabel" : "pickLabel", label)}
           aria-describedby={problems.length > 0 ? reasons : undefined}
-          onClick={onAdd}
+          onClick={actions.onAdd}
         >
           {t(isSwap ? "swap" : "pick")}
         </Button>
       )}
     </li>
+  );
+}
+
+/** Under a full class: how long the queue is, or this student's own place in it. */
+function QueueState({ item, isSwap }: Pick<RowProps, "item" | "isSwap">) {
+  const t = useTranslations("krs.queue");
+  if (item.place === null) {
+    return (
+      <p className="text-sm text-muted-foreground tabular-nums">
+        {t("waiting", { count: item.waiting })}
+        {isSwap ? <span className="block">{t("swapFirst")}</span> : null}
+      </p>
+    );
+  }
+  return (
+    <p className="text-sm tabular-nums">
+      <span className="font-medium">{t("place", { place: item.place, waiting: item.waiting })}</span>
+      <span className="block text-muted-foreground">{t("submitFirst")}</span>
+    </p>
   );
 }
 

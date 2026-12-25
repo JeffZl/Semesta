@@ -16,6 +16,7 @@ const PAGES = {
     "/student/calendar",
     "/student/calendar?view=list",
     "/student/krs",
+    "/student/plan",
     "/student/classes",
     "/student/messages",
     "/student/messages/new",

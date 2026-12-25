@@ -23,6 +23,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   const params = await searchParams;
   const t = await getTranslations("admin");
   const nav = await getTranslations("nav.items");
+  const queue = await getTranslations("krs.queue");
   const locale = await getLocale();
   const format = await getFormatter();
   const weekday = (day: number) => format.dateTime(atJakarta(addDays(A_MONDAY, day - 1), "12:00"), { weekday: "long" });
@@ -36,7 +37,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   );
 
   const supabase = await createServerSupabase();
-  const [courses, classes] =
+  const [courses, classes, totals] =
     semester && program
       ? await Promise.all([
           supabase
@@ -54,8 +55,10 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
             .eq("semester_id", semester.id)
             .eq("courses.study_program_id", program.value)
             .then(rows),
+          supabase.rpc("waitlist_totals", { p_semester_id: semester.id }).then(rows),
         ])
-      : [[], []];
+      : [[], [], []];
+  const waiting = new Map(totals.map((row) => [row.class_id, row.waiting]));
   const nameOf = (row: (typeof classes)[number]) =>
     t("className", { course: `${row.courses.code} ${localized(row.courses.name, locale)}`, section: row.section });
   const sorted = classes.toSorted((a, b) =>
@@ -182,7 +185,14 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
               key: "seats",
               label: t("columns.seats"),
               isNumber: true,
-              cell: (row) => t("seats", { taken: row.enrollments[0]?.count ?? 0, total: row.capacity }),
+              cell: (row) => (
+                <>
+                  {t("seats", { taken: row.enrollments[0]?.count ?? 0, total: row.capacity })}
+                  {waiting.has(row.id) ? (
+                    <span className="block text-sm">{queue("waiting", { count: waiting.get(row.id)! })}</span>
+                  ) : null}
+                </>
+              ),
             },
             {
               key: "actions",

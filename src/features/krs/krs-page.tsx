@@ -6,16 +6,19 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { getKrsFeeNotice } from "@/features/payments/bill-parts";
 import { FULL_DATE } from "@/i18n/formats";
+import { canWait, krsProblems } from "@/lib/academic/krs";
 
 import { ChosenClasses } from "./chosen-classes";
 import { KrsEditor } from "./krs-editor";
 import { getOwnKrs, isKrsOpen } from "./queries";
 import { ReviewNote } from "./review-note";
+import { Waitlist } from "./waitlist";
 
 /** The student's own KRS: an editor while it can be changed, and a summary afterwards. */
 export async function KrsPage({ profileId }: { profileId: string }) {
   const t = await getTranslations("krs");
   const term = await getTranslations("semester");
+  const plan = await getTranslations("plan");
   const format = await getFormatter();
   const data = await getOwnKrs(profileId);
   if (!data) {
@@ -38,6 +41,16 @@ export async function KrsPage({ profileId }: { profileId: string }) {
     isOpen && student.status === "active" && (!krs || krs.status === "draft" || krs.status === "rejected");
   const feeNotice = canEdit ? await getKrsFeeNotice(student.id, semester.id) : null;
   const chosen = offer.filter(({ id }) => krs?.classIds.includes(id));
+
+  // A submitted KRS cannot be changed, but it can still get a seat from a queue.
+  const full =
+    isOpen && student.status === "active" && krs?.status === "submitted"
+      ? offer.filter(
+          (item) =>
+            !chosen.includes(item) &&
+            (item.place !== null || canWait(krsProblems(item, { attempts: results, chosen, limit }))),
+        )
+      : [];
 
   return (
     <div className="flex flex-col gap-6">
@@ -77,6 +90,12 @@ export async function KrsPage({ profileId }: { profileId: string }) {
 
       {feeNotice}
 
+      {canEdit ? (
+        <Button asChild variant="outline" className="self-start">
+          <Link href="/student/plan">{plan("open")}</Link>
+        </Button>
+      ) : null}
+
       {student.status !== "active" ? (
         <p>{t("notActive")}</p>
       ) : canEdit ? (
@@ -96,6 +115,7 @@ export async function KrsPage({ profileId }: { profileId: string }) {
       ) : chosen.length > 0 ? (
         <>
           <ChosenClasses classes={chosen} attempts={results} />
+          <Waitlist classes={full} />
           {krs?.status === "approved" ? (
             <div className="flex flex-wrap gap-3">
               <Button asChild variant="outline">

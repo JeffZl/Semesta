@@ -14,6 +14,9 @@ export type OfferedClass = KrsClass & {
   recommendedSemester: number;
   /** Whether there is a published RPS to read before choosing. */
   hasSyllabus: boolean;
+  /** How many students wait for a seat, and this student's own place among them. */
+  waiting: number;
+  place: number | null;
 };
 
 export type SavedKrs = {
