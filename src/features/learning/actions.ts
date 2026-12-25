@@ -7,7 +7,7 @@ import { atJakarta } from "@/lib/academic/dates";
 import { getProfile } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
 
-import { done, fail, firstIssue, orNull, signedInAs } from "./action-helpers";
+import { done, fail, firstIssue, orNull, resultArguments, signedInAs } from "./action-helpers";
 import {
   announcementSchema,
   assignmentSchema,
@@ -135,8 +135,8 @@ export async function reviewSubmission(input: unknown): Promise<LearningResult> 
   const supabase = await createServerSupabase();
   const { error } = await supabase.rpc("review_submission", {
     p_submission_id: parsed.data.submissionId,
-    p_score: parsed.data.score,
     p_feedback: parsed.data.feedback,
+    ...resultArguments(parsed.data),
   });
   return error ? fail(error.message) : done();
 }

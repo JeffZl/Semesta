@@ -7,6 +7,7 @@ import { getActiveSemester, lecturerNames } from "@/features/schedule/queries";
 import { jakartaDate } from "@/lib/academic/dates";
 import type { AssignmentTiming } from "@/lib/academic/assignments";
 import type { GroupMode, GroupRules } from "@/lib/academic/groups";
+import type { Criterion } from "@/lib/academic/rubric";
 import type { SessionCell, SessionState } from "@/lib/academic/session-strip";
 import type { Role } from "@/lib/auth/roles";
 import type { Json, Tables } from "@/lib/supabase/database.types";
@@ -148,6 +149,8 @@ export type Submission = {
   studentId: string;
   submittedAt: string;
   score: number | null;
+  /** By criterion, when the assignment has a rubric and there is a score. */
+  points: Record<string, number> | null;
   feedback: string;
 };
 export type Assignment = {
@@ -162,6 +165,8 @@ export type Assignment = {
   scoresPublishedAt: string | null;
   /** Null for individual work. */
   groupRules: GroupRules | null;
+  /** Empty without a rubric. */
+  rubric: Criterion[];
   /** The group of each student. For a student only their own, and for the lecturer everyone's. */
   placed: { studentId: string; groupId: string }[];
   /** For a student only their own, and for the lecturer everyone's. */
@@ -171,15 +176,23 @@ export type Assignment = {
 const ASSIGNMENT_COLUMNS = `
   id, class_id, session_id, title, instructions, due_at, allow_late, attachment_path, scores_published_at,
   group_mode, group_min, group_max, groups_close_at, project_group_members(student_id, group_id),
-  submissions(id, student_id, submitted_at, submission_reviews(score, feedback))
+  rubric_criteria(id, number, title, description, points),
+  submissions(id, student_id, submitted_at, submission_reviews(score, feedback, rubric_scores(criterion_id, points)))
 ` as const;
 // PostgREST also lists the database function add_group as a column of this table. Nobody may call it.
 type AssignmentRow = Omit<Tables<"assignments">, "created_at" | "is_demo" | "add_group"> & {
   project_group_members: Pick<Tables<"project_group_members">, "student_id" | "group_id">[];
+  rubric_criteria: Pick<Tables<"rubric_criteria">, "id" | "number" | "title" | "description" | "points">[];
   submissions: (Pick<Tables<"submissions">, "id" | "student_id" | "submitted_at"> & {
-    submission_reviews: Pick<Tables<"submission_reviews">, "score" | "feedback"> | null;
+    submission_reviews:
+      | (Pick<Tables<"submission_reviews">, "score" | "feedback"> & {
+          rubric_scores: Pick<Tables<"rubric_scores">, "criterion_id" | "points">[];
+        })
+      | null;
   })[];
 };
+const toPoints = (rows: readonly Pick<Tables<"rubric_scores">, "criterion_id" | "points">[]) =>
+  rows.length === 0 ? null : Object.fromEntries(rows.map((row) => [row.criterion_id, Number(row.points)]));
 const toAssignment = (row: AssignmentRow): Assignment => ({
   id: row.id,
   classId: row.class_id,
@@ -194,12 +207,16 @@ const toAssignment = (row: AssignmentRow): Assignment => ({
     row.group_mode === null || row.group_min === null || row.group_max === null
       ? null
       : { mode: row.group_mode as GroupMode, min: row.group_min, max: row.group_max, closesAt: row.groups_close_at },
+  rubric: row.rubric_criteria
+    .toSorted((a, b) => a.number - b.number)
+    .map(({ id, title, description, points }) => ({ id, title, description, points })),
   placed: row.project_group_members.map((item) => ({ studentId: item.student_id, groupId: item.group_id })),
   submissions: row.submissions.map((item) => ({
     id: item.id,
     studentId: item.student_id,
     submittedAt: item.submitted_at,
     score: item.submission_reviews ? Number(item.submission_reviews.score) : null,
+    points: toPoints(item.submission_reviews?.rubric_scores ?? []),
     feedback: item.submission_reviews?.feedback ?? "",
   })),
 });

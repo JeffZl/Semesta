@@ -24,6 +24,7 @@ import { defenseScore, possibleResults, THESIS_STATUSES } from "@/lib/academic/t
 import { buildDemoData, type DemoData } from "./build";
 import { COURSES } from "./curriculum";
 import { PERIODS, PERIOD_WEEK, type Period } from "./periods";
+import { splitScore } from "./rubrics";
 
 const accounts = {
   student: "00000000-0000-4000-a000-000000000001",
@@ -568,6 +569,77 @@ describe.each(cases)("materials and assignments on $name, period $period", ({ mo
     }
     const pairs = data.submissions.map((row) => `${row.assignment_id}/${row.student_id}`);
     expect(new Set(pairs).size).toBe(pairs.length);
+  });
+});
+
+describe.each(cases)("RPS and rubrics on $name, period $period", ({ moment, period }) => {
+  const data = build(moment, period);
+  const time = new Date(moment).getTime();
+  const lecturer = lecturerOf(data);
+  const activeId = data.semesters.find((row) => row.is_active)!.id;
+  const thesisCourses = new Set(data.courses.filter((row) => row.kind === "thesis").map(({ id }) => id));
+  const active = data.classes.filter((row) => row.semester_id === activeId && !thesisCourses.has(row.course_id));
+
+  it("has an RPS for every class, except one to copy to and one draft", () => {
+    const planned = new Map(data.class_syllabi.map((row) => [row.class_id, row]));
+    const without = active.filter(({ id }) => !planned.has(id));
+    expect(without).toHaveLength(1);
+    expect(without[0]!.lecturer_id).toBe(lecturer.id);
+    const source = active.find((row) => row.course_id === without[0]!.course_id && planned.has(row.id))!;
+    expect(source.lecturer_id).toBe(lecturer.id);
+    expect(planned.get(source.id)!.published_at).not.toBeNull();
+
+    const drafts = data.class_syllabi.filter((row) => row.published_at === null);
+    expect(drafts).toHaveLength(1);
+    expect(active.find(({ id }) => id === drafts[0]!.class_id)!.lecturer_id).not.toBe(lecturer.id);
+    expect(data.class_syllabi).toHaveLength(active.length - 1);
+    expect(data.class_syllabi.every((row) => Date.parse(row.updated_at) <= time)).toBe(true);
+  });
+
+  it("plans every lecture of a published RPS, and no exam", () => {
+    const sessions = new Map(data.class_sessions.map((row) => [row.id, row]));
+    const plans = data.session_plans.map((row) => sessions.get(row.session_id)!);
+    expect(plans.every((row) => row.type === "lecture")).toBe(true);
+    for (const row of data.class_syllabi.filter(({ published_at }) => published_at)) {
+      expect(plans.filter(({ class_id }) => class_id === row.class_id)).toHaveLength(14);
+      const lectures = data.class_sessions.filter((item) => item.class_id === row.class_id && item.type === "lecture");
+      expect(lectures.every(({ topic }) => topic)).toBe(true);
+    }
+  });
+
+  it("scores work with a rubric as the sum of its points", () => {
+    if (period === "krs") {
+      expect([data.rubric_criteria, data.rubric_scores].flat()).toEqual([]);
+      return;
+    }
+    const assignments = [...new Set(data.rubric_criteria.map((row) => row.assignment_id))];
+    expect(assignments.length).toBeGreaterThanOrEqual(2);
+    const criteria = new Map(data.rubric_criteria.map((row) => [row.id, row]));
+    const sum = (rows: readonly { points: number }[]) => rows.reduce((total, row) => total + row.points, 0);
+    let exceptions = 0;
+    for (const id of assignments) {
+      expect(sum(data.rubric_criteria.filter((row) => row.assignment_id === id))).toBe(100);
+      const work = new Set(data.submissions.filter((row) => row.assignment_id === id).map((row) => row.id));
+      for (const review of data.submission_reviews.filter((row) => work.has(row.submission_id))) {
+        const points = data.rubric_scores.filter((row) => row.review_id === review.id);
+        expect(points.every((row) => criteria.get(row.criterion_id)!.assignment_id === id)).toBe(true);
+        expect(points.every((row) => row.points >= 0 && row.points <= criteria.get(row.criterion_id)!.points)).toBe(
+          true,
+        );
+        if (sum(points) !== review.score) exceptions += 1;
+      }
+    }
+    // Only the one member who has another score than their group.
+    expect(exceptions).toBe(1);
+  });
+});
+
+describe("splitScore", () => {
+  it.each([0, 1, 37, 62, 99, 100])("splits %i without going over a limit", (score) => {
+    const limits = [40, 25, 20, 15];
+    const points = splitScore(score, limits);
+    expect(points.reduce((sum, value) => sum + value, 0)).toBe(score);
+    expect(points.every((value, index) => value >= 0 && value <= limits[index]!)).toBe(true);
   });
 });
 

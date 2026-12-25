@@ -12,17 +12,22 @@ export const canChooseGroup = ({ mode, closesAt }: GroupRules, now: Date): boole
 
 /**
  * Turns the scores of a group back into one score and its exceptions. The score that most members have is
- * the one for the group. Null when nobody has a score.
+ * the one for the group, unless it is already known from a rubric. Null when nobody has a score.
  */
-export function splitGroupScores(scores: readonly { studentId: string; score: number | null }[]): {
+export function splitGroupScores(
+  scores: readonly { studentId: string; score: number | null }[],
+  known: number | null = null,
+): {
   score: number | null;
   exceptions: ReadonlyMap<string, number>;
 } {
   const given = scores.flatMap(({ studentId, score }) => (score === null ? [] : [{ studentId, score }]));
   const counts = new Map<number, number>();
   for (const { score } of given) counts.set(score, (counts.get(score) ?? 0) + 1);
-  let common: number | null = null;
-  for (const [score, count] of counts) if (common === null || count > counts.get(common)!) common = score;
+  let common = known;
+  if (known === null) {
+    for (const [score, count] of counts) if (common === null || count > counts.get(common)!) common = score;
+  }
   return {
     score: common,
     exceptions: new Map(given.flatMap(({ studentId, score }) => (score === common ? [] : [[studentId, score]]))),

@@ -34,6 +34,12 @@ describe("splitGroupScores", () => {
     expect(splitGroupScores(members(80, 80)).exceptions.size).toBe(0);
   });
 
+  it("uses the score of a rubric when it is known, even when nobody has it", () => {
+    const { score, exceptions } = splitGroupScores(members(70, 70), 80);
+    expect(score).toBe(80);
+    expect(exceptions.size).toBe(2);
+  });
+
   it("leaves out members without a score", () => {
     expect(splitGroupScores(members(null, 75))).toEqual({ score: 75, exceptions: new Map() });
     expect(splitGroupScores(members(null, null)).score).toBeNull();

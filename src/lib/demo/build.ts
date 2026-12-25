@@ -28,6 +28,8 @@ import { buildLearning, type DemoAccounts, type LearningClass } from "./learning
 import { pickNames } from "./names";
 import { PERIOD_WEEK, type Period } from "./periods";
 import { createRandom } from "./random";
+import { buildRubrics } from "./rubrics";
+import { buildSyllabi } from "./syllabi";
 import { buildTheses, FINISHED_STORIES, STORIES } from "./theses";
 import { createTimetable } from "./timetable";
 
@@ -408,7 +410,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     audiences: ["main"],
     fixed: { weekday: mainDay, slot: 2 },
   });
-  addClass({
+  const otherSection = addClass({
     code: twiceTaught,
     section: "B",
     lecturer: demoLecturer,
@@ -799,6 +801,28 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     nameOf: demoName,
   });
 
+  const syllabi = buildSyllabi({
+    random,
+    now,
+    writtenAt: new Date(Date.parse(activeSemester.krs_opens_at) - 7 * 24 * 60 * 60 * 1000),
+    classes: learningClasses,
+    sessions: class_sessions,
+    emptyClassId: otherSection,
+    draftClassId: learningClasses.find(
+      ({ lecturerId }) => lecturerId !== demoLecturer.id && lecturerId !== colleague.id,
+    )!.id,
+  });
+  const submissions = [...learning.submissions, ...projects.submissions];
+  const submission_reviews = [...learning.submission_reviews, ...projects.submission_reviews];
+  const rubrics = buildRubrics({
+    random,
+    written: learning.assignments.filter((row) => row.class_id === mainClass && row.title.startsWith("Tugas 2")),
+    projects: projects.assignments.filter((row) => row.class_id === mainClass),
+    submissions,
+    reviews: submission_reviews,
+    members: projects.project_group_members,
+  });
+
   return {
     faculties,
     study_programs,
@@ -812,6 +836,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     classes,
     class_meetings,
     class_sessions,
+    ...syllabi,
     enrollments,
     grades: [...history.grades, ...exams.grades, ...theses.grades],
     exam_seats: exams.exam_seats,
@@ -828,8 +853,9 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       })),
       ...projects.assignments,
     ],
-    submissions: [...learning.submissions, ...projects.submissions],
-    submission_reviews: [...learning.submission_reviews, ...projects.submission_reviews],
+    submissions,
+    submission_reviews,
+    ...rubrics,
     project_groups: projects.project_groups,
     project_group_members: projects.project_group_members,
     group_tasks: projects.group_tasks,

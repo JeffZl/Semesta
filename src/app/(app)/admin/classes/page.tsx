@@ -48,8 +48,8 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
           supabase
             .from("classes")
             .select(
-              `id, section, capacity, lecturer_id, courses!inner(code, name, study_program_id),
-               class_meetings(weekday, start_time, end_time, room), enrollments(count)`,
+              `id, section, capacity, lecturer_id, courses!inner(code, name, kind, study_program_id),
+               class_meetings(weekday, start_time, end_time, room), enrollments(count), class_syllabi(published_at)`,
             )
             .eq("semester_id", semester.id)
             .eq("courses.study_program_id", program.value)
@@ -61,6 +61,16 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   const sorted = classes.toSorted((a, b) =>
     `${a.courses.code} ${a.section}`.localeCompare(`${b.courses.code} ${b.section}`),
   );
+  // A thesis has no sessions, so there is nothing to plan.
+  const syllabusState = (row: (typeof classes)[number]) =>
+    row.courses.kind === "thesis"
+      ? null
+      : !row.class_syllabi
+        ? "none"
+        : row.class_syllabi.published_at
+          ? "published"
+          : "draft";
+  const withoutSyllabus = sorted.filter((row) => ["none", "draft"].includes(syllabusState(row) ?? "")).length;
   const href = (change: { semester?: string; program?: string }) =>
     `/admin/classes?${new URLSearchParams({ semester: semester?.id ?? "", program: program?.value ?? "", ...change })}`;
 
@@ -115,6 +125,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
           />
         </div>
       ) : null}
+      {sorted.length > 0 ? <p className="tabular-nums">{t("syllabus.summary", { count: withoutSyllabus })}</p> : null}
       {sorted.length === 0 ? (
         <p className="text-muted-foreground">{t("empty.classes")}</p>
       ) : (
@@ -158,6 +169,14 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
                         })}
                       </span>
                     )),
+            },
+            {
+              key: "syllabus",
+              label: t("columns.syllabus"),
+              cell: (row) => {
+                const state = syllabusState(row);
+                return state ? <span className="whitespace-nowrap">{t(`syllabus.${state}`)}</span> : null;
+              },
             },
             {
               key: "seats",

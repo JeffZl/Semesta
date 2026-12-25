@@ -12,6 +12,8 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 - **Course registration (KRS):** checks the credit limit, prerequisites, schedule clashes, and seats, and says exactly why a class cannot be taken. Two students can never get the same last seat.
 - **Classes:** materials, assignments, scores, announcements, and online meeting links, visible only to the people in the class.
 - **Group projects:** students form groups or the lecturer arranges them, with one button for everyone who is left over. Each group has a to-do list that shows who does what. One member hands in for everyone, and the lecturer gives one score with exceptions where needed. Two students can never both take the last place in a group.
+- **Course plans (RPS):** learning outcomes, references, and a plan for every session, which students can read before they choose a class. A plan can be copied from another section and downloaded as a PDF.
+- **Rubrics:** the lecturer gives points per criterion, students see the criteria before they hand in, and the database adds the points up to the score. A rubric is locked once the first score is given.
 - **Discussions:** every class has questions and answers, and the person who asked or the lecturer marks the best one. Every project group has its own thread, which the lecturer can read. New posts appear within a few seconds.
 - **Personal messages:** students write to classmates, their lecturers, their advisor, and their thesis supervisors, and lecturers write back. Parents and admins have no messages and cannot read any. A notification says who wrote, never what.
 - **Final grades and transcripts:** the lecturer sets the weights, enters scores, and publishes. Publishing locks the grades. Students get a semester report (KHS) and a transcript on screen and as a PDF, with every attempt at a repeated course.
@@ -42,6 +44,8 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 ![Course evaluation: average answers of students for each class of the lecturer](docs/screenshots/evaluations.png)
 
 ![Group project: students without a group, and the groups with their members, work, and score](docs/screenshots/group-project.png)
+
+![Grading with a rubric: points per criterion, and their sum](docs/screenshots/rubric.png)
 
 ![Class discussion: a question with its answers, and the best one on top](docs/screenshots/discussion.png)
 

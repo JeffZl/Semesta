@@ -512,6 +512,51 @@ export type Database = {
           },
         ];
       };
+      class_syllabi: {
+        Row: {
+          class_id: string;
+          created_at: string;
+          description: string;
+          id: string;
+          is_demo: boolean;
+          outcomes: string[];
+          published_at: string | null;
+          readings: string[];
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          class_id: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          is_demo?: boolean;
+          outcomes?: string[];
+          published_at?: string | null;
+          readings?: string[];
+          updated_at?: string;
+        };
+        Update: {
+          class_id?: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          is_demo?: boolean;
+          outcomes?: string[];
+          published_at?: string | null;
+          readings?: string[];
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "class_syllabi_class_id_fkey";
+            columns: ["class_id"];
+            isOneToOne: true;
+            referencedRelation: "classes";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       classes: {
         Row: {
           capacity: number;
@@ -1973,6 +2018,91 @@ export type Database = {
           },
         ];
       };
+      rubric_criteria: {
+        Row: {
+          assignment_id: string;
+          created_at: string;
+          description: string;
+          id: string;
+          is_demo: boolean;
+          number: number;
+          points: number;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          assignment_id: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          is_demo?: boolean;
+          number: number;
+          points: number;
+          title: string;
+        };
+        Update: {
+          assignment_id?: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          is_demo?: boolean;
+          number?: number;
+          points?: number;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rubric_criteria_assignment_id_fkey";
+            columns: ["assignment_id"];
+            isOneToOne: false;
+            referencedRelation: "assignments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      rubric_scores: {
+        Row: {
+          created_at: string;
+          criterion_id: string;
+          id: string;
+          is_demo: boolean;
+          points: number;
+          review_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          criterion_id: string;
+          id?: string;
+          is_demo?: boolean;
+          points: number;
+          review_id: string;
+        };
+        Update: {
+          created_at?: string;
+          criterion_id?: string;
+          id?: string;
+          is_demo?: boolean;
+          points?: number;
+          review_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "rubric_scores_criterion_id_fkey";
+            columns: ["criterion_id"];
+            isOneToOne: false;
+            referencedRelation: "rubric_criteria";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "rubric_scores_review_id_fkey";
+            columns: ["review_id"];
+            isOneToOne: false;
+            referencedRelation: "submission_reviews";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       semesters: {
         Row: {
           academic_year: string;
@@ -2012,6 +2142,42 @@ export type Database = {
           term?: Database["public"]["Enums"]["semester_term"];
         };
         Relationships: [];
+      };
+      session_plans: {
+        Row: {
+          activity: string;
+          created_at: string;
+          goal: string;
+          id: string;
+          is_demo: boolean;
+          session_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity?: string;
+          created_at?: string;
+          goal?: string;
+          id?: string;
+          is_demo?: boolean;
+          session_id: string;
+        };
+        Update: {
+          activity?: string;
+          created_at?: string;
+          goal?: string;
+          id?: string;
+          is_demo?: boolean;
+          session_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "session_plans_session_id_fkey";
+            columns: ["session_id"];
+            isOneToOne: true;
+            referencedRelation: "class_sessions";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       student_semesters: {
         Row: {
@@ -2709,6 +2875,7 @@ export type Database = {
         Returns: boolean;
       };
       can_read_review: { Args: { p_submission_id: string }; Returns: boolean };
+      can_read_syllabus: { Args: { p_class_id: string }; Returns: boolean };
       can_read_thesis: { Args: { p_thesis_id: string }; Returns: boolean };
       can_read_thesis_scores: {
         Args: { p_defense_id: string };
@@ -2802,7 +2969,22 @@ export type Database = {
           taken: number;
         }[];
       };
+      class_syllabus: {
+        Args: { p_class_id: string };
+        Returns: {
+          description: string;
+          is_published: boolean;
+          outcomes: string[];
+          readings: string[];
+          sessions: Json;
+          updated_at: string;
+        }[];
+      };
       class_totals: { Args: { p_class_id: string }; Returns: Json };
+      clean_lines: {
+        Args: { p_limit: number; p_lines: string[] };
+        Returns: string[];
+      };
       close_attendance: { Args: { p_session_id: string }; Returns: undefined };
       close_krs_period: {
         Args: { p_semester_id: string; p_study_program_id?: string };
@@ -2813,6 +2995,10 @@ export type Database = {
       confirm_upload: { Args: { p_upload_id: string }; Returns: undefined };
       conversation_with: { Args: { p_person_id: string }; Returns: string };
       coordinates_thesis: { Args: { p_thesis_id: string }; Returns: boolean };
+      copy_syllabus: {
+        Args: { p_class_id: string; p_from_class_id: string };
+        Returns: undefined;
+      };
       correct_attendance: {
         Args: {
           p_reason: string;
@@ -3065,6 +3251,29 @@ export type Database = {
         SetofOptions: {
           from: "*";
           to: "assignments";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
+      lock_for_syllabus: {
+        Args: { p_class_id: string };
+        Returns: {
+          capacity: number;
+          course_id: string;
+          created_at: string;
+          grades_published_at: string | null;
+          id: string;
+          is_demo: boolean;
+          lecturer_id: string;
+          section: string;
+          semester_id: string;
+          weight_assignment: number;
+          weight_uas: number;
+          weight_uts: number;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "classes";
           isOneToOne: true;
           isSetofReturn: false;
         };
@@ -3529,6 +3738,7 @@ export type Database = {
         Args: {
           p_feedback: string;
           p_group_id: string;
+          p_points?: Json;
           p_score: number;
           p_scores: Json;
         };
@@ -3555,7 +3765,12 @@ export type Database = {
         Returns: undefined;
       };
       review_submission: {
-        Args: { p_feedback: string; p_score: number; p_submission_id: string };
+        Args: {
+          p_feedback: string;
+          p_points?: Json;
+          p_score: number;
+          p_submission_id: string;
+        };
         Returns: undefined;
       };
       review_thesis: {
@@ -3566,6 +3781,10 @@ export type Database = {
           p_thesis_id: string;
         };
         Returns: undefined;
+      };
+      rubric_total: {
+        Args: { p_assignment_id: string; p_points: Json };
+        Returns: number;
       };
       save_assignment: {
         Args: {
@@ -3663,6 +3882,25 @@ export type Database = {
           p_profile_id: string;
         };
         Returns: string;
+      };
+      save_rubric: {
+        Args: { p_assignment_id: string; p_criteria: Json };
+        Returns: undefined;
+      };
+      save_rubric_scores: {
+        Args: { p_points: Json; p_review_ids: string[] };
+        Returns: undefined;
+      };
+      save_syllabus: {
+        Args: {
+          p_class_id: string;
+          p_description: string;
+          p_is_published: boolean;
+          p_outcomes: string[];
+          p_readings: string[];
+          p_sessions: Json;
+        };
+        Returns: undefined;
       };
       schedule_defense: {
         Args: {

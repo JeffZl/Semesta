@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { GroupBoard } from "@/features/groups/group-board";
 import { OwnGroup } from "@/features/groups/own-group";
+import { RubricSection } from "@/features/rubrics/rubric-section";
 import { getGroups } from "@/features/groups/queries";
 import { LONG_DAY, TIME } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
@@ -85,6 +86,7 @@ export async function AssignmentPage({ role, profileId, classId, assignmentId }:
           ) : null}
         </div>
       ) : null}
+      <RubricSection role={role} assignment={assignment} />
       {role === "student" ? (
         <>
           {groupRules ? <OwnGroup assignment={assignment} rules={groupRules} /> : null}
@@ -243,7 +245,14 @@ async function Submissions({ assignment, canGrade }: { assignment: Assignment; c
                       </a>
                     </Button>
                     {canGrade ? (
-                      <GradeDialog submissionId={own.id} name={person.name} score={own.score} feedback={own.feedback} />
+                      <GradeDialog
+                        submissionId={own.id}
+                        name={person.name}
+                        score={own.score}
+                        feedback={own.feedback}
+                        rubric={assignment.rubric}
+                        points={own.points}
+                      />
                     ) : null}
                   </>
                 ) : null,

@@ -419,7 +419,16 @@
       "task_limit": "This list already has 50 items. Delete the ones you no longer need.",
       "posting_stopped": "The owner has stopped all posting for now. Try again later.",
       "posting_too_fast": "Too fast. A demo account can post 10 times per minute. Wait a moment, then try again.",
-      "posting_limit": "This demo account has reached its limit of 100 posts per day. Try again tomorrow."
+      "posting_limit": "This demo account has reached its limit of 100 posts per day. Try again tomorrow.",
+      "syllabus_incomplete": "Fill in the description, at least one outcome, and every topic before publishing.",
+      "syllabus_final": "The final grades are published, so the course plan can no longer change.",
+      "syllabus_exists": "This class already has a course plan. Reload the page.",
+      "too_many_lines": "Too many lines. Combine or remove some.",
+      "rubric_in_use": "This assignment already has scores, so the rubric cannot change.",
+      "rubric_count": "Fill in 2 to 8 criteria.",
+      "criterion_required": "Write a name for every criterion.",
+      "rubric_total": "Use whole numbers for the points. They must add up to 100.",
+      "invalid_points": "Fill in the points for every criterion, within its limit."
     },
     "attendance": {
       "invalid_code": "This is not a valid attendance code. Scan the one on the lecturer's or organizer's screen.",
@@ -875,7 +884,8 @@
       "email": "Email",
       "program": "Study program",
       "role": "Role",
-      "advisor": "Advisor"
+      "advisor": "Advisor",
+      "syllabus": "RPS"
     },
     "fields": {
       "code": "Code",
@@ -931,6 +941,12 @@
       "classStudents": "There are no students in this class yet.",
       "people": "There is nobody in this list yet.",
       "search": "Nothing matches. Try another name or number."
+    },
+    "syllabus": {
+      "summary": "{count, plural, =0 {Every class here has a published course plan (RPS).} one {1 class has no published course plan (RPS).} other {{count} classes have no published course plan (RPS).}}",
+      "published": "Published",
+      "draft": "Draft",
+      "none": "None yet"
     }
   },
   "krs": {
@@ -1065,7 +1081,9 @@
       "reviewAction": "Review KRS"
     },
     "classLine": "{code}, class {section}, {sks} SKS",
-    "chosenLine": "Class {section}, {sks} SKS"
+    "chosenLine": "Class {section}, {sks} SKS",
+    "syllabus": "See course plan",
+    "syllabusLabel": "See the course plan of {course}, class {section}"
   },
   "learning": {
     "mine": "My classes",
@@ -1081,6 +1099,7 @@
     "tabs": {
       "label": "Class sections",
       "materials": "Materials",
+      "syllabus": "RPS (course plan)",
       "assignments": "Assignments",
       "discussion": "Discussion",
       "announcements": "Announcements",
@@ -1290,7 +1309,8 @@
       "question_asked": "{student} asked a question in {course}, class {section}: {title}",
       "question_answered": "Your question in {course} has an answer: {title}",
       "answer_chosen": "Your answer was chosen as the best one in {course}: {title}",
-      "message_received": "New message from {name}."
+      "message_received": "New message from {name}.",
+      "syllabus_published": "The course plan of {course}, class {section}, is published."
     },
     "onDevice": "Notifications on this device"
   },
@@ -2514,5 +2534,71 @@
     "write": "Write a message",
     "send": "Send message",
     "closed": "You no longer share a class or guidance with this person. Old messages can still be read."
+  },
+  "syllabus": {
+    "title": "Course plan (RPS)",
+    "heading": "Course plan (RPS): {course}",
+    "course": "Course",
+    "class": "Class",
+    "classValue": "{section}, {sks} SKS",
+    "lecturer": "Lecturer",
+    "updated": "Last changed",
+    "description": "Description",
+    "descriptionHint": "What this course is about, for students who have not taken it yet.",
+    "outcomes": "Learning outcomes",
+    "outcomesHint": "One outcome per line, at most 10.",
+    "readings": "References",
+    "readingsHint": "One reference per line, at most 20.",
+    "weights": "Grade weights",
+    "weightsLine": "Assignments {assignment}%, UTS {uts}%, UAS {uas}%",
+    "plan": "Session plan",
+    "planHint": "Topics also appear in the schedule and the materials.",
+    "session": "Session",
+    "topic": "Topic",
+    "goal": "What students can do afterwards",
+    "activity": "Learning activity",
+    "notFilled": "Not filled in yet",
+    "empty": "No course plan yet. It appears here once the lecturer publishes it.",
+    "emptyLecturer": "This class has no course plan yet. Students read it to learn what the class is about and how it is planned.",
+    "create": "Create course plan",
+    "edit": "Edit course plan",
+    "copy": "Copy course plan",
+    "copyFrom": "Start from the plan of another class",
+    "copyHint": "Saved as a draft. Topics that are already filled in stay.",
+    "source": "Class {section}, {semester}, {lecturer}",
+    "draftNote": "This is still a draft. Students cannot see it yet.",
+    "download": "Download PDF",
+    "back": "Back to the course plan",
+    "backToKrs": "Back to KRS",
+    "publish": "Publish for students",
+    "save": "Save course plan",
+    "incomplete": "Cannot be published yet. Fill in first: {missing}.",
+    "missingTopics": "topics of sessions {sessions}"
+  },
+  "rubric": {
+    "title": "Rubric",
+    "hint": "The work is scored on these criteria.",
+    "none": "No rubric yet. With a rubric, students know what counts, and the score is added up from the points for each criterion.",
+    "locked": "The rubric can no longer change, because there are scores.",
+    "create": "Create rubric",
+    "edit": "Edit rubric",
+    "save": "Save rubric",
+    "remove": "Delete rubric",
+    "removeTitle": "Delete this rubric?",
+    "removeBody": "This assignment goes back to a single score. This cannot be undone.",
+    "dialogHint": "Fill in 2 to 8 criteria. Their points must add up to 100.",
+    "criterion": "Criterion {number}",
+    "removeCriterion": "Delete criterion {number}",
+    "add": "Add criterion",
+    "name": "Name",
+    "description": "Explanation (optional)",
+    "pointsLabel": "Points",
+    "sum": "{points} of {max} points",
+    "points": "{points, plural, one {# point} other {# points}}",
+    "given": "{points} of {max}",
+    "max": "of {points}",
+    "total": "Total",
+    "score": "Score",
+    "ownScore": "Your score is {score}, which differs from the rubric score of the group."
   }
 }

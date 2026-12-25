@@ -136,13 +136,17 @@ for (const role of ["student", "lecturer", "admin"] as const) {
             .first()
             .getAttribute("href"))!,
         ];
+        // This one has a rubric.
+        details.push((await assignments.filter({ hasText: /^Tugas 2/ }).getAttribute("href"))!);
+        if (role === "lecturer") details.push(`${path}/syllabus`);
+        if (role === "student") details.push(path.replace("/classes/", "/krs/"));
         if (role !== "student") {
           await page.goto(`${path}?tab=attendance`);
           details.push((await page.locator("main td a").first().getAttribute("href"))!);
         }
 
         await chooseLanguage(page, locale);
-        const names = ["materials", "assignments", "attendance", "grades", "announcements", "people"];
+        const names = ["materials", "syllabus", "assignments", "attendance", "grades", "announcements", "people"];
         if (role !== "student") names.push("analytics");
         if (role !== "admin") names.push("discussion");
         const tabs = names.map((tab) => `${path}?tab=${tab}`);
@@ -156,6 +160,13 @@ for (const role of ["student", "lecturer", "admin"] as const) {
             await opener.click();
             await expect(page.locator("[role=dialog], [role=alertdialog]")).toBeVisible();
             expect(await layoutProblems(page), `${locale} ${address} dialog`).toEqual([]);
+            await page.keyboard.press("Escape");
+          }
+          const grade = page.locator("main td button[aria-haspopup=dialog]").first();
+          if (role === "lecturer" && address === details[1]) {
+            await grade.click();
+            await expect(page.getByRole("dialog").getByRole("group")).toBeVisible();
+            expect(await layoutProblems(page), `${locale} ${address} points`).toEqual([]);
           }
         }
       });

@@ -15,6 +15,7 @@ export const MESSAGE_KEYS = [
   "krs_approved",
   "krs_rejected",
   "material_published",
+  "syllabus_published",
   "assignment_posted",
   "scores_published",
   "group_placed",

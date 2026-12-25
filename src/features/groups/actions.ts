@@ -2,7 +2,7 @@
 
 import { z } from "zod";
 
-import { done, fail, firstIssue, orNull, signedInAs } from "@/features/learning/action-helpers";
+import { done, fail, firstIssue, orNull, resultArguments, signedInAs } from "@/features/learning/action-helpers";
 import {
   groupReviewSchema,
   groupTaskSchema,
@@ -65,9 +65,14 @@ export async function fillGroups(
 export async function reviewGroup(input: unknown): Promise<LearningResult> {
   const parsed = groupReviewSchema.safeParse(input);
   if (!parsed.success) return firstIssue(parsed.error);
-  const { groupId, score, feedback, scores } = parsed.data;
+  const { groupId, feedback, scores } = parsed.data;
   return run("lecturer", [groupId], (db) =>
-    db.rpc("review_group", { p_group_id: groupId, p_score: score, p_feedback: feedback, p_scores: scores }),
+    db.rpc("review_group", {
+      p_group_id: groupId,
+      p_feedback: feedback,
+      p_scores: scores,
+      ...resultArguments(parsed.data),
+    }),
   );
 }
 

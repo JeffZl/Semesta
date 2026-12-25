@@ -46,6 +46,15 @@ export const LEARNING_ERRORS = [
   "group_submitted",
   "already_in_group",
   "task_limit",
+  "syllabus_incomplete",
+  "syllabus_final",
+  "syllabus_exists",
+  "too_many_lines",
+  "rubric_in_use",
+  "rubric_count",
+  "criterion_required",
+  "rubric_total",
+  "invalid_points",
   "posting_stopped",
   "posting_too_fast",
   "posting_limit",
@@ -132,13 +141,43 @@ const score = z
   .transform((value) => Number(value.replace(",", ".")))
   .refine((value) => value <= 100, { error: "invalid_score" });
 const feedback = z.string().trim().max(2000, { error: "too_long" });
-export const reviewSchema = z.object({ submissionId: z.uuid(), score, feedback });
-/** One score for the group, and other scores by student. */
-export const groupReviewSchema = z.object({
-  groupId: z.uuid(),
-  score,
-  feedback,
-  scores: z.record(z.uuid(), score),
+/** Typed points by criterion, for work with a rubric. The database knows the limit of each one and adds them up. */
+const points = z.record(
+  z.uuid(),
+  z
+    .string()
+    .trim()
+    .regex(/^\d{1,3}([.,]\d{1,2})?$/, { error: "invalid_points" })
+    .transform((value) => Number(value.replace(",", "."))),
+);
+/** One score, or points for a rubric. */
+const result = { score: score.nullable(), points: points.nullable().default(null), feedback };
+const hasResult = (value: { score: number | null; points: object | null }) =>
+  (value.score === null) !== (value.points === null);
+export const reviewSchema = z
+  .object({ submissionId: z.uuid(), ...result })
+  .refine(hasResult, { error: "invalid_score", path: ["score"] });
+/** One result for the group, and other scores by student. */
+export const groupReviewSchema = z
+  .object({ groupId: z.uuid(), ...result, scores: z.record(z.uuid(), score) })
+  .refine(hasResult, { error: "invalid_score", path: ["score"] });
+
+/** Whether the points fit together is checked by `rubricProblem`. */
+export const rubricSchema = z.object({
+  assignmentId: z.uuid(),
+  criteria: z
+    .array(
+      z.object({
+        title: z.string().trim().max(100, { error: "too_long" }),
+        description: z.string().trim().max(500, { error: "too_long" }),
+        points: z
+          .string()
+          .trim()
+          .regex(/^\d{1,3}$/, { error: "rubric_total" })
+          .transform(Number),
+      }),
+    )
+    .max(20, { error: "rubric_count" }),
 });
 
 export const groupTaskSchema = z.object({

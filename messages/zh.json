@@ -419,7 +419,16 @@
       "task_limit": "清单已有 50 项任务，请删除不需要的任务。",
       "posting_stopped": "所有者已暂停所有发布。请稍后再试。",
       "posting_too_fast": "发送太快。演示账号每分钟最多发布 10 次。请稍等片刻再试。",
-      "posting_limit": "此演示账号已达到每天 100 次发布的上限。请明天再试。"
+      "posting_limit": "此演示账号已达到每天 100 次发布的上限。请明天再试。",
+      "syllabus_incomplete": "发布前请填写课程简介、至少一项学习成果和所有主题。",
+      "syllabus_final": "最终成绩已发布，教学计划无法再修改。",
+      "syllabus_exists": "这个班级已有教学计划。请刷新页面。",
+      "too_many_lines": "行数过多，请合并或删除一些。",
+      "rubric_in_use": "此作业已有分数，无法修改评分标准。",
+      "rubric_count": "请填写 2 至 8 项标准。",
+      "criterion_required": "请填写每项标准的名称。",
+      "rubric_total": "分值须为整数，且合计必须为 100。",
+      "invalid_points": "请填写每项标准的得分，且不得超过上限。"
     },
     "attendance": {
       "invalid_code": "这不是有效的考勤二维码。请扫描教师或主办方屏幕上的二维码。",
@@ -875,7 +884,8 @@
       "email": "邮箱",
       "program": "专业",
       "role": "角色",
-      "advisor": "导师"
+      "advisor": "导师",
+      "syllabus": "RPS"
     },
     "fields": {
       "code": "代码",
@@ -931,6 +941,12 @@
       "classStudents": "该班级还没有学生。",
       "people": "此列表中还没有用户。",
       "search": "没有匹配结果，请尝试其他姓名或编号。"
+    },
+    "syllabus": {
+      "summary": "{count, plural, =0 {这里的所有班级都已发布教学计划 (RPS)。} other {{count} 个班级尚未发布教学计划 (RPS)。}}",
+      "published": "已发布",
+      "draft": "草稿",
+      "none": "暂无"
     }
   },
   "krs": {
@@ -1065,7 +1081,9 @@
       "reviewAction": "审核 KRS"
     },
     "classLine": "{code}，{section} 班，{sks} SKS",
-    "chosenLine": "{section} 班，{sks} SKS"
+    "chosenLine": "{section} 班，{sks} SKS",
+    "syllabus": "查看教学计划",
+    "syllabusLabel": "查看 {course} {section} 班的教学计划"
   },
   "learning": {
     "mine": "我的班级",
@@ -1081,6 +1099,7 @@
     "tabs": {
       "label": "班级栏目",
       "materials": "资料",
+      "syllabus": "RPS（教学计划）",
       "assignments": "作业",
       "discussion": "讨论",
       "announcements": "公告",
@@ -1290,7 +1309,8 @@
       "question_asked": "{student}在{course} {section} 班提问：{title}",
       "question_answered": "您在{course}的提问有了回答：{title}",
       "answer_chosen": "您在{course}的回答被选为最佳答案：{title}",
-      "message_received": "来自{name}的新私信。"
+      "message_received": "来自{name}的新私信。",
+      "syllabus_published": "{course} {section} 班的教学计划已发布。"
     },
     "onDevice": "设置此设备的通知"
   },
@@ -2514,5 +2534,71 @@
     "write": "写私信",
     "send": "发送私信",
     "closed": "您与此人已不在同一班级，也没有指导关系。旧私信仍可阅读。"
+  },
+  "syllabus": {
+    "title": "课程教学计划 (RPS)",
+    "heading": "{course} 教学计划 (RPS)",
+    "course": "课程",
+    "class": "班级",
+    "classValue": "{section} 班，{sks} SKS",
+    "lecturer": "教师",
+    "updated": "最后修改",
+    "description": "课程简介",
+    "descriptionHint": "向尚未选修的学生介绍这门课程的内容。",
+    "outcomes": "学习成果",
+    "outcomesHint": "每行一项，最多 10 项。",
+    "readings": "参考资料",
+    "readingsHint": "每行一项，最多 20 项。",
+    "weights": "成绩比例",
+    "weightsLine": "作业 {assignment}%，UTS {uts}%，UAS {uas}%",
+    "plan": "课次安排",
+    "planHint": "主题也会显示在课表和资料中。",
+    "session": "课次",
+    "topic": "主题",
+    "goal": "学习目标",
+    "activity": "学习活动",
+    "notFilled": "尚未填写",
+    "empty": "还没有教学计划。教师发布后会显示在这里。",
+    "emptyLecturer": "这个班级还没有教学计划。学生可以通过它了解课程内容和安排。",
+    "create": "创建教学计划",
+    "edit": "修改教学计划",
+    "copy": "复制教学计划",
+    "copyFrom": "从其他班级的教学计划开始",
+    "copyHint": "将保存为草稿。已填写的主题不会被替换。",
+    "source": "{section} 班，{semester}，{lecturer}",
+    "draftNote": "这仍是草稿，学生还看不到。",
+    "download": "下载 PDF",
+    "back": "返回教学计划",
+    "backToKrs": "返回 KRS",
+    "publish": "向学生发布",
+    "save": "保存教学计划",
+    "incomplete": "暂时无法发布。请先填写：{missing}。",
+    "missingTopics": "第 {sessions} 次课的主题"
+  },
+  "rubric": {
+    "title": "评分标准",
+    "hint": "作业将按以下标准评分。",
+    "none": "还没有评分标准。有了评分标准，学生会知道评分依据，分数由各项得分相加得出。",
+    "locked": "已有分数，评分标准无法再修改。",
+    "create": "创建评分标准",
+    "edit": "修改评分标准",
+    "save": "保存评分标准",
+    "remove": "删除评分标准",
+    "removeTitle": "删除这份评分标准？",
+    "removeBody": "此作业将恢复为只打一个分数。此操作无法撤销。",
+    "dialogHint": "请填写 2 至 8 项标准，分值合计必须为 100。",
+    "criterion": "标准 {number}",
+    "removeCriterion": "删除标准 {number}",
+    "add": "添加标准",
+    "name": "名称",
+    "description": "说明（可选）",
+    "pointsLabel": "分值",
+    "sum": "共 {points} 分，应为 {max} 分",
+    "points": "{points} 分",
+    "given": "{points} / {max}",
+    "max": "/ {points}",
+    "total": "合计",
+    "score": "分数",
+    "ownScore": "您的分数是 {score}，与小组的评分标准得分不同。"
   }
 }

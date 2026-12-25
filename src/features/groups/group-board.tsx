@@ -9,6 +9,7 @@ import { countWaiting, getClassPeople, type Assignment } from "@/features/learni
 import { TIME } from "@/i18n/formats";
 import { isLate } from "@/lib/academic/assignments";
 import { canChooseGroup, splitGroupScores, type GroupRules } from "@/lib/academic/groups";
+import { sumPoints } from "@/lib/academic/rubric";
 
 import { FillButton } from "./fill-button";
 import { GroupGradeDialog } from "./group-grade-dialog";
@@ -39,11 +40,14 @@ export async function GroupBoard({ role, assignment, rules }: Props) {
 
   const rows = groups.map((group) => {
     const work = group.members.flatMap(({ id }) => workOf.get(id) ?? []);
-    const { score, exceptions } = splitGroupScores(work);
+    const points = work.find((row) => row.points !== null)?.points ?? null;
+    // With a rubric the score of the group is the sum of its points, whatever its members have.
+    const { score, exceptions } = splitGroupScores(work, points && sumPoints(Object.values(points)));
     return {
       group,
       file: work[0],
       score,
+      points,
       exceptions,
       feedback: work.find((row) => row.score !== null)?.feedback ?? "",
     };
@@ -151,7 +155,7 @@ export async function GroupBoard({ role, assignment, rules }: Props) {
               key: "actions",
               label: grading("actions"),
               isAction: true,
-              cell: ({ group, file, score, exceptions, feedback }) =>
+              cell: ({ group, file, score, points, exceptions, feedback }) =>
                 file ? (
                   <>
                     <Button asChild variant="outline">
@@ -169,6 +173,8 @@ export async function GroupBoard({ role, assignment, rules }: Props) {
                         group={{ id: group.id, number: group.number }}
                         score={score}
                         feedback={feedback}
+                        rubric={assignment.rubric}
+                        points={points}
                         members={group.members.map((member) => ({
                           ...member,
                           exception: exceptions.get(member.id) ?? null,

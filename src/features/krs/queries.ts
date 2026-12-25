@@ -33,7 +33,7 @@ async function getOffer(semesterId: string, programId: string) {
       .select(
         `id, course_id, section, capacity, lecturer_id,
          courses!inner(code, name, sks, is_required, kind, recommended_semester, study_program_id),
-         class_meetings(weekday, start_time, end_time, room)`,
+         class_meetings(weekday, start_time, end_time, room), class_syllabi(published_at)`,
       )
       .eq("semester_id", semesterId)
       .eq("courses.study_program_id", programId)
@@ -62,6 +62,7 @@ async function getOffer(semesterId: string, programId: string) {
       isRequired: row.courses.is_required,
       isThesis: row.courses.kind === "thesis",
       recommendedSemester: row.courses.recommended_semester,
+      hasSyllabus: Boolean(row.class_syllabi?.published_at),
       lecturerName: lecturers.get(row.lecturer_id) ?? "",
       requires: required.flatMap((rule) => (rule.course_id === row.course_id ? [rule.required_course_id] : [])),
       meetings: row.class_meetings.map((meeting) => ({

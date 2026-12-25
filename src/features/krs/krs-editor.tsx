@@ -1,6 +1,7 @@
 "use client";
 
 import { X } from "lucide-react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 
@@ -265,6 +266,15 @@ function ClassRow({ item, isChosen, isSwap, problems, onAdd, onRemove }: RowProp
             </p>
           ))}
         </div>
+        {item.hasSyllabus ? (
+          <Link
+            href={`/student/krs/${item.id}`}
+            aria-label={t("syllabusLabel", label)}
+            className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4"
+          >
+            {t("syllabus")}
+          </Link>
+        ) : null}
       </div>
       {isChosen ? (
         <Button variant="outline" aria-label={t("removeLabel", label)} onClick={onRemove}>

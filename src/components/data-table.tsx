@@ -52,35 +52,42 @@ export function DataTable<Row>({ label, columns, rows, rowKey }: Props<Row>) {
         <tbody role="rowgroup" className="divide-y max-md:block">
           {rows.map((row) => (
             <tr key={rowKey(row)} role="row" className="max-md:flex max-md:flex-col max-md:gap-1 max-md:p-4">
-              {columns.map((column) => (
-                <td
-                  key={column.key}
-                  role="cell"
-                  className={cn(
-                    "min-w-0 [overflow-wrap:anywhere] md:px-3 md:py-2",
-                    column.isTitle && "font-medium",
-                    column.isDetail && "hidden lg:table-cell",
-                    !column.isTitle &&
-                      !column.isAction &&
-                      !column.isDetail &&
-                      "max-md:flex max-md:justify-between max-md:gap-4 max-md:text-right",
-                    column.isExtra && "md:max-lg:hidden",
-                    column.isNumber && "whitespace-nowrap tabular-nums md:text-right",
-                    column.isAction && "max-md:pt-2 md:text-right",
-                  )}
-                >
-                  {column.isTitle || column.isAction ? null : (
-                    <span aria-hidden className="shrink-0 text-left text-muted-foreground md:hidden">
-                      {column.label}
-                    </span>
-                  )}
-                  {column.isAction ? (
-                    <div className="flex flex-wrap gap-2 md:flex-nowrap md:justify-end">{column.cell(row)}</div>
-                  ) : (
-                    <div className="min-w-0">{column.cell(row)}</div>
-                  )}
-                </td>
-              ))}
+              {columns.map((column) => {
+                const content = column.cell(row);
+                // On a phone a label without a value says nothing.
+                const isEmpty = content === null || content === undefined || content === "";
+                return (
+                  <td
+                    key={column.key}
+                    role="cell"
+                    className={cn(
+                      "min-w-0 [overflow-wrap:anywhere] md:px-3 md:py-2",
+                      column.isTitle && "font-medium",
+                      column.isDetail && "hidden lg:table-cell",
+                      !column.isTitle &&
+                        !column.isAction &&
+                        !column.isDetail &&
+                        (isEmpty
+                          ? "max-md:hidden"
+                          : "max-md:flex max-md:justify-between max-md:gap-4 max-md:text-right"),
+                      column.isExtra && "md:max-lg:hidden",
+                      column.isNumber && "whitespace-nowrap tabular-nums md:text-right",
+                      column.isAction && "max-md:pt-2 md:text-right",
+                    )}
+                  >
+                    {column.isTitle || column.isAction ? null : (
+                      <span aria-hidden className="shrink-0 text-left text-muted-foreground md:hidden">
+                        {column.label}
+                      </span>
+                    )}
+                    {column.isAction ? (
+                      <div className="flex flex-wrap gap-2 md:flex-nowrap md:justify-end">{content}</div>
+                    ) : (
+                      <div className="min-w-0">{content}</div>
+                    )}
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>

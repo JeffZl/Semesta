@@ -12,6 +12,8 @@ export type OfferedClass = KrsClass & {
   lecturerName: string;
   room: string | null;
   recommendedSemester: number;
+  /** Whether there is a published RPS to read before choosing. */
+  hasSyllabus: boolean;
 };
 
 export type SavedKrs = {

@@ -419,7 +419,16 @@
       "task_limit": "Daftar ini sudah berisi 50 tugas. Hapus yang tidak dipakai.",
       "posting_stopped": "Pemilik sedang menghentikan semua kiriman. Coba lagi nanti.",
       "posting_too_fast": "Terlalu cepat. Akun demo bisa mengirim 10 kali per menit. Tunggu sebentar, lalu coba lagi.",
-      "posting_limit": "Akun demo ini sudah mencapai batas 100 kiriman per hari. Coba lagi besok."
+      "posting_limit": "Akun demo ini sudah mencapai batas 100 kiriman per hari. Coba lagi besok.",
+      "syllabus_incomplete": "Isi deskripsi, paling sedikit satu capaian, dan semua topik sebelum menerbitkan.",
+      "syllabus_final": "Nilai akhir sudah terbit, jadi RPS tidak bisa diubah.",
+      "syllabus_exists": "Kelas ini sudah punya RPS. Muat ulang halaman.",
+      "too_many_lines": "Terlalu banyak baris. Gabungkan atau hapus beberapa.",
+      "rubric_in_use": "Sudah ada nilai untuk tugas ini, jadi rubrik tidak bisa diubah.",
+      "rubric_count": "Isi 2 sampai 8 kriteria.",
+      "criterion_required": "Tulis nama setiap kriteria.",
+      "rubric_total": "Isi poin dengan angka bulat, dan jumlahnya harus 100.",
+      "invalid_points": "Isi poin setiap kriteria, dan jangan melebihi batasnya."
     },
     "attendance": {
       "invalid_code": "Kode ini bukan kode presensi yang sah. Scan kode di layar dosen atau panitia.",
@@ -875,7 +884,8 @@
       "email": "Email",
       "program": "Program studi",
       "role": "Peran",
-      "advisor": "Dosen wali"
+      "advisor": "Dosen wali",
+      "syllabus": "RPS"
     },
     "fields": {
       "code": "Kode",
@@ -931,6 +941,12 @@
       "classStudents": "Belum ada mahasiswa di kelas ini.",
       "people": "Belum ada pengguna di daftar ini.",
       "search": "Tidak ada yang cocok. Coba nama atau nomor lain."
+    },
+    "syllabus": {
+      "summary": "{count, plural, =0 {Semua kelas di sini punya RPS yang terbit.} other {{count} kelas belum punya RPS yang terbit.}}",
+      "published": "Terbit",
+      "draft": "Draf",
+      "none": "Belum ada"
     }
   },
   "krs": {
@@ -1065,7 +1081,9 @@
       "reviewAction": "Periksa KRS"
     },
     "classLine": "{code}, kelas {section}, {sks} SKS",
-    "chosenLine": "Kelas {section}, {sks} SKS"
+    "chosenLine": "Kelas {section}, {sks} SKS",
+    "syllabus": "Lihat RPS",
+    "syllabusLabel": "Lihat RPS {course}, kelas {section}"
   },
   "learning": {
     "mine": "Kelas saya",
@@ -1081,6 +1099,7 @@
     "tabs": {
       "label": "Bagian kelas",
       "materials": "Materi",
+      "syllabus": "RPS",
       "assignments": "Tugas",
       "discussion": "Diskusi",
       "announcements": "Pengumuman",
@@ -1290,7 +1309,8 @@
       "question_asked": "{student} bertanya di {course} kelas {section}: {title}",
       "question_answered": "Ada jawaban untuk pertanyaan Anda di {course}: {title}",
       "answer_chosen": "Jawaban Anda dipilih sebagai jawaban terbaik di {course}: {title}",
-      "message_received": "Pesan baru dari {name}."
+      "message_received": "Pesan baru dari {name}.",
+      "syllabus_published": "RPS {course} kelas {section} sudah terbit."
     },
     "onDevice": "Atur notifikasi di perangkat ini"
   },
@@ -2514,5 +2534,71 @@
     "write": "Tulis pesan",
     "send": "Kirim pesan",
     "closed": "Anda tidak lagi satu kelas atau satu bimbingan dengan orang ini. Pesan lama tetap bisa dibaca."
+  },
+  "syllabus": {
+    "title": "Rencana Pembelajaran Semester (RPS)",
+    "heading": "RPS {course}",
+    "course": "Mata kuliah",
+    "class": "Kelas",
+    "classValue": "{section}, {sks} SKS",
+    "lecturer": "Dosen",
+    "updated": "Terakhir diubah",
+    "description": "Deskripsi",
+    "descriptionHint": "Isi mata kuliah ini, untuk mahasiswa yang belum mengambilnya.",
+    "outcomes": "Capaian pembelajaran",
+    "outcomesHint": "Satu capaian per baris, paling banyak 10.",
+    "readings": "Pustaka",
+    "readingsHint": "Satu sumber per baris, paling banyak 20.",
+    "weights": "Bobot nilai",
+    "weightsLine": "Tugas {assignment}%, UTS {uts}%, UAS {uas}%",
+    "plan": "Rencana pertemuan",
+    "planHint": "Topik juga tampil di Jadwal dan Materi.",
+    "session": "Pertemuan",
+    "topic": "Topik",
+    "goal": "Kemampuan akhir",
+    "activity": "Kegiatan belajar",
+    "notFilled": "Belum diisi",
+    "empty": "Belum ada RPS. RPS muncul di sini setelah dosen menerbitkannya.",
+    "emptyLecturer": "Kelas ini belum punya RPS. Mahasiswa membacanya untuk tahu isi dan rencana kelas.",
+    "create": "Buat RPS",
+    "edit": "Ubah RPS",
+    "copy": "Salin RPS",
+    "copyFrom": "Mulai dari RPS kelas lain",
+    "copyHint": "Disimpan sebagai draf. Topik yang sudah terisi tidak diganti.",
+    "source": "Kelas {section}, {semester}, {lecturer}",
+    "draftNote": "Ini masih draf. Mahasiswa belum bisa melihatnya.",
+    "download": "Unduh PDF",
+    "back": "Kembali ke RPS",
+    "backToKrs": "Kembali ke KRS",
+    "publish": "Terbitkan untuk mahasiswa",
+    "save": "Simpan RPS",
+    "incomplete": "Belum bisa diterbitkan. Isi dulu: {missing}.",
+    "missingTopics": "topik pertemuan {sessions}"
+  },
+  "rubric": {
+    "title": "Rubrik penilaian",
+    "hint": "Pekerjaan dinilai dengan kriteria ini.",
+    "none": "Belum ada rubrik. Dengan rubrik, mahasiswa tahu apa yang dinilai, dan nilai dihitung dari poin setiap kriteria.",
+    "locked": "Rubrik tidak bisa diubah lagi karena sudah ada nilai.",
+    "create": "Buat rubrik",
+    "edit": "Ubah rubrik",
+    "save": "Simpan rubrik",
+    "remove": "Hapus rubrik",
+    "removeTitle": "Hapus rubrik ini?",
+    "removeBody": "Tugas ini kembali dinilai dengan satu angka. Ini tidak bisa dibatalkan.",
+    "dialogHint": "Isi 2 sampai 8 kriteria. Jumlah poinnya harus 100.",
+    "criterion": "Kriteria {number}",
+    "removeCriterion": "Hapus kriteria {number}",
+    "add": "Tambah kriteria",
+    "name": "Nama kriteria",
+    "description": "Penjelasan (opsional)",
+    "pointsLabel": "Poin",
+    "sum": "{points} dari {max} poin",
+    "points": "{points} poin",
+    "given": "{points} dari {max}",
+    "max": "dari {points}",
+    "total": "Jumlah",
+    "score": "Nilai",
+    "ownScore": "Nilai Anda {score}, berbeda dari nilai rubrik kelompok."
   }
 }
