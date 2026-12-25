@@ -2,6 +2,7 @@ import { Download } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 
+import { Avatar } from "@/components/avatar";
 import { DataTable, type Column } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import type { ClassSummary } from "@/features/learning/queries";
@@ -112,13 +113,16 @@ async function Attention({ rows, classId }: { rows: StudentRow[]; classId: strin
     <ul className="divide-y rounded-md border bg-surface">
       {rows.map((row) => (
         <li key={row.id} className="flex flex-col gap-3 p-4 md:flex-row md:items-center md:justify-between">
-          <div>
-            <h3 className="font-medium">{row.name}</h3>
-            <ul className="flex flex-wrap gap-x-6 text-sm text-absent">
-              {row.reasons.map((reason) => (
-                <li key={reason.code}>{reasonText(reason)}</li>
-              ))}
-            </ul>
+          <div className="flex min-w-0 gap-3">
+            <Avatar name={row.name} />
+            <div className="min-w-0">
+              <h3 className="font-medium">{row.name}</h3>
+              <ul className="flex flex-wrap gap-x-6 text-sm text-absent">
+                {row.reasons.map((reason) => (
+                  <li key={reason.code}>{reasonText(reason)}</li>
+                ))}
+              </ul>
+            </div>
           </div>
           {classId ? <MessageDialog classId={classId} studentId={row.id} name={row.name} /> : null}
         </li>

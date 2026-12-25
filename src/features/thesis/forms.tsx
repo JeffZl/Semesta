@@ -37,7 +37,7 @@ const FILE_CODES: readonly ThesisError[] = [
 ];
 const textOf = (form: FormData, name: string) => String(form.get(name) ?? "");
 
-function LecturerSelect({
+export function LecturerSelect({
   label,
   name,
   lecturers,

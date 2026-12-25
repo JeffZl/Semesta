@@ -84,6 +84,8 @@ export function KrsEditor({ offer, names, attempts, limit, chosenIds, advisorNam
         });
       case "clash":
         return t("problems.clash", { course: nameOf(problem.classId) });
+      case "internship_requirements":
+        return t("problems.internship_requirements", { need: problem.need });
       case "over_limit":
         return t("problems.over_limit", { total: problem.total, limit: problem.limit });
       default:

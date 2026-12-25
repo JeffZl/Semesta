@@ -1,5 +1,6 @@
 import { useFormatter, useTranslations } from "next-intl";
 
+import { Avatar } from "@/components/avatar";
 import { ConfirmButton } from "@/features/learning/confirm-button";
 import { LONG_DAY, TIME } from "@/i18n/formats";
 import { jakartaDate } from "@/lib/academic/dates";
@@ -19,10 +20,12 @@ type Props = {
   items: readonly ChatItem[];
   /** Which posts this person may delete. Personal messages have none. */
   canDelete?: "own" | "all";
+  /** Off between two people, where every message would show the same picture. */
+  hasPictures?: boolean;
 };
 
 /** Messages under their day. Plain text: an address in it is never a link. */
-export function ChatList({ label, empty, items, canDelete }: Props) {
+export function ChatList({ label, empty, items, canDelete, hasPictures = false }: Props) {
   const t = useTranslations("discussion");
   const format = useFormatter();
   if (items.length === 0) return <p className="text-muted-foreground">{empty}</p>;
@@ -45,6 +48,7 @@ export function ChatList({ label, empty, items, canDelete }: Props) {
                 </p>
               ) : null}
               <div className={cn("flex max-w-[85%] items-start gap-2", item.isMine && "flex-row-reverse self-end")}>
+                {hasPictures && !item.isMine && item.author ? <Avatar name={item.author} /> : null}
                 <div className={cn("min-w-0 rounded-md border px-3 py-2", item.isMine ? "bg-muted" : "bg-background")}>
                   <p className="text-sm text-muted-foreground tabular-nums">
                     {name ? <span className="mr-2 font-medium text-foreground">{name}</span> : null}

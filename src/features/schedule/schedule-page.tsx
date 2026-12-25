@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
 import { ViewLinks } from "@/components/view-links";
+import { getAppointments } from "@/features/consultations/queries";
 import { FULL_DATE, LONG_DAY } from "@/i18n/formats";
 import { addDays, atJakarta, isIsoDate, jakartaDate, mondayOf } from "@/lib/academic/dates";
 import { TEACHING_WEEKS, weekNumber } from "@/lib/academic/semester";
@@ -44,10 +45,12 @@ export async function SchedulePage({ role, searchParams, child }: Props) {
   const t = await getTranslations("schedule");
   const format = await getFormatter();
   const [from, to] = [atJakarta(monday, "00:00"), atJakarta(addDays(monday, 7), "00:00")];
-  const [entries, deadlines, semester, hasFile] = await Promise.all([
+  const [entries, deadlines, appointments, semester, hasFile] = await Promise.all([
     (child?.getEntries ?? getSchedule)(from, to).then((found) => (role === "student" ? withOwnStatus(found) : found)),
     // Parents do not see assignments.
     role === "parent" ? [] : getDeadlines(role, from, to, now),
+    // Nor what the student and the dosen wali talk about.
+    role === "parent" ? [] : getAppointments(from, to),
     getActiveSemester(),
     (child?.hasSessions ?? hasOwnSessions)(),
   ]);
@@ -57,12 +60,17 @@ export async function SchedulePage({ role, searchParams, child }: Props) {
   const href = (target: string, targetView: string = view) =>
     `${basePath}?date=${target}${targetView === "day" ? "&view=day" : ""}`;
   const busy = [
-    ...new Set(entries.filter((entry) => !entry.isCancelled).map((entry) => jakartaDate(new Date(entry.startsAt)))),
+    ...new Set(
+      [...entries.filter((entry) => !entry.isCancelled), ...appointments].map(({ startsAt }) =>
+        jakartaDate(new Date(startsAt)),
+      ),
+    ),
   ];
   const week = semester ? weekNumber(semester.starts_on, monday) : 0;
-  const isEmptyDay = !entries.some((entry) =>
-    [entry.startsAt, entry.originalStartsAt].some((moment) => moment && jakartaDate(new Date(moment)) === date),
-  );
+  const isEmptyDay = ![
+    ...entries.flatMap((entry) => [entry.startsAt, entry.originalStartsAt]),
+    ...appointments.map(({ startsAt }) => startsAt),
+  ].some((moment) => moment && jakartaDate(new Date(moment)) === date);
 
   const day = (
     <div className="flex flex-col gap-4">
@@ -70,7 +78,7 @@ export async function SchedulePage({ role, searchParams, child }: Props) {
       <h2 className="text-lg font-bold">{format.dateTime(atJakarta(date, "12:00"), LONG_DAY)}</h2>
       {isEmptyDay ? <p className="text-muted-foreground">{t("emptyDay")}</p> : null}
       {isEmptyDay && date !== today ? null : (
-        <DayTimeline role={role} date={date} entries={entries} now={now.toISOString()} />
+        <DayTimeline role={role} date={date} entries={entries} appointments={appointments} now={now.toISOString()} />
       )}
       {role === "parent" ? null : (
         <DeadlineList role={role} deadlines={deadlines.filter(({ dueAt }) => jakartaDate(new Date(dueAt)) === date)} />
@@ -117,8 +125,17 @@ export async function SchedulePage({ role, searchParams, child }: Props) {
       <div className={cn(view === "week" && "md:hidden")}>{day}</div>
       {view === "week" ? (
         <div className="hidden flex-col gap-4 md:flex">
-          {entries.length === 0 ? <p className="text-muted-foreground">{t("emptyWeek")}</p> : null}
-          <WeekGrid role={role} monday={monday} entries={entries} deadlines={deadlines} now={now.toISOString()} />
+          {entries.length + appointments.length === 0 ? (
+            <p className="text-muted-foreground">{t("emptyWeek")}</p>
+          ) : null}
+          <WeekGrid
+            role={role}
+            monday={monday}
+            entries={entries}
+            appointments={appointments}
+            deadlines={deadlines}
+            now={now.toISOString()}
+          />
         </div>
       ) : null}
       {hasFile ? (

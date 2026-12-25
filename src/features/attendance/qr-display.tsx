@@ -9,13 +9,15 @@ const QUIET_ZONE = 4;
 
 type Props = {
   code: string;
+  /** What it is, for screen readers. */
+  label?: string;
   /** How much of the time of this code is over, in milliseconds. */
   elapsed: number;
   duration: number;
 };
 
 /** White behind the code in both themes, because scanners need the contrast. The ring counts down. */
-export function QrDisplay({ code, elapsed, duration }: Props) {
+export function QrDisplay({ code, label, elapsed, duration }: Props) {
   const t = useTranslations("attendance");
   const { path, size } = useMemo(() => {
     const modules = encodeQR(code, "raw", { border: QUIET_ZONE, ecc: "medium" });
@@ -29,7 +31,7 @@ export function QrDisplay({ code, elapsed, duration }: Props) {
     <div className="relative aspect-square w-full rounded-md bg-white">
       <svg
         role="img"
-        aria-label={t("qrLabel")}
+        aria-label={label ?? t("qrLabel")}
         data-code={code}
         viewBox={`0 0 ${size} ${size}`}
         shapeRendering="crispEdges"

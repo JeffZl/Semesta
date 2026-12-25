@@ -171,7 +171,7 @@ export type Defense = Awaited<ReturnType<typeof getDefenses>>[number];
 
 export type LecturerOption = { id: string; name: string };
 
-async function lecturersOf(facultyId: string): Promise<LecturerOption[]> {
+export async function lecturersOf(facultyId: string): Promise<LecturerOption[]> {
   const supabase = await createServerSupabase();
   return read(
     await supabase.from("lecturer_directory").select("id, full_name").eq("faculty_id", facultyId).order("full_name"),

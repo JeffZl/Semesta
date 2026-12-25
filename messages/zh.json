@@ -87,6 +87,13 @@
       "final": "终稿阶段",
       "finished": "已完成"
     },
+    "internship": {
+      "submitted": "单位已提交",
+      "returned": "单位已退回",
+      "active": "进行中",
+      "report": "报告已提交",
+      "finished": "已完成"
+    },
     "guidance": {
       "pending": "等待确认",
       "confirmed": "已确认",
@@ -119,6 +126,24 @@
       "check_in": "签到中",
       "attended": "已参加",
       "missed": "未参加"
+    },
+    "request": {
+      "advisor": "等待学业导师",
+      "admin": "等待管理员",
+      "approved": "已批准",
+      "rejected": "已拒绝"
+    },
+    "appeal": {
+      "lecturer": "等待教师",
+      "admin": "更正等待管理员确认",
+      "kept": "维持原成绩",
+      "corrected": "成绩已更改",
+      "refused": "更正未通过"
+    },
+    "consultation": {
+      "free": "空闲",
+      "booked": "已预约",
+      "cancelled": "已取消"
     }
   },
   "nav": {
@@ -174,6 +199,10 @@
       "thesis": {
         "label": "毕业论文",
         "short": "论文"
+      },
+      "internship": {
+        "label": "实习与社会实践",
+        "short": "实习"
       },
       "status": {
         "label": "学籍状态",
@@ -254,6 +283,14 @@
       "more": {
         "label": "更多",
         "short": "更多"
+      },
+      "services": {
+        "label": "证明与申请",
+        "short": "申请"
+      },
+      "consultations": {
+        "label": "导师面谈",
+        "short": "面谈"
       }
     }
   },
@@ -324,7 +361,7 @@
       "reason_required": "请填写简短原因，最多 300 个字符。",
       "room_required": "请输入教室名称。",
       "meeting_url_required": "请粘贴以 https:// 开头的会议链接。",
-      "lecturer_busy": "教师在此时间已有其他课程，请选择其他时间。",
+      "lecturer_busy": "教师在此时间有其他课程、答辩或面谈。请选择其他时间。",
       "room_busy": "该教室在此时间已被占用，请选择其他教室或时间。",
       "session_over": "此课次已结束，无法更改。",
       "not_allowed": "只有本班教师和管理员可以更改课次。",
@@ -361,6 +398,7 @@
       "already_passed": "此课程已以 B- 或更高成绩通过。",
       "prerequisite_missing": "此课程的先修课程尚未通过。",
       "thesis_requirements": "毕业论文需通过 120 SKS 且 IPK 不低于 2.00。",
+      "internship_requirements": "专业实习需通过 80 SKS，社会实践需通过 100 SKS。",
       "same_course": "同一课程被选择了两次。",
       "clash": "与 KRS 中另一班级时间冲突。",
       "class_full": "最后一个名额刚被占用，请选择其他班级。",
@@ -482,7 +520,7 @@
       "examiner_is_supervisor": "指导教师不能担任考官。请选择其他教师。",
       "scores_exist": "该场答辩已有评分，无法更改时间。",
       "lecturer_busy": "有指导教师或考官在该时间已有安排。请选择其他时间。",
-      "student_busy": "学生在该时间有课。请选择其他时间。",
+      "student_busy": "学生在此时间有课程或面谈。请选择其他时间。",
       "room_busy": "该地点在该时间已被占用。请选择其他地点或时间。",
       "defense_not_started": "答辩开始后才能评分。",
       "invalid_score": "请填写 0 至 100 的分数，最多两位小数。",
@@ -497,6 +535,32 @@
       "upload_missing": "文件未送达服务器。请重新上传。",
       "upload_limit": "演示账号今天的上传次数已用完。请明天再试。",
       "not_ready": "尚未满足全部毕业条件。请刷新页面。",
+      "not_allowed": "此账号无权执行该操作。",
+      "unavailable": "更改未保存。请稍后重试。"
+    },
+    "internship": {
+      "place_required": "请填写单位名称，最多 200 个字符。",
+      "location_required": "请填写城市或村庄，最多 200 个字符。",
+      "plan_required": "请填写活动计划，最多 2,000 个字符。",
+      "mentor_required": "请填写现场指导人姓名，最多 100 个字符。",
+      "invalid_dates": "结束日期必须晚于开始日期，且不超过一年。",
+      "supervisor_required": "请选择指导教师。",
+      "note_required": "请填写备注，让学生知道需要做什么，最多 1,000 个字符。",
+      "invalid_date": "请选择活动期间内、不晚于今天的日期。",
+      "activity_required": "请填写所做的工作，最多 2,000 个字符。",
+      "entry_exists": "这一天已有日志。请修改已有的记录。",
+      "already_reviewed": "已经审核过了。请刷新页面。",
+      "logbook_missing": "至少需要 8 条已确认的日志。",
+      "invalid_score": "请填写两项 0 至 100 的分数，最多两位小数。",
+      "not_registered": "请先在 KRS 中选择这门课程。",
+      "wrong_step": "该活动已进入其他步骤。请刷新页面。",
+      "pdf_only": "报告必须是 PDF。",
+      "file_required": "请先选择文件。",
+      "file_type": "无法使用此类文件，或文件内容与名称不符。",
+      "file_size": "文件超过 20 MB 或为空。请选择其他文件。",
+      "upload_failed": "上传失败。请检查网络后重试。",
+      "upload_missing": "文件未送达服务器。请重新上传。",
+      "upload_limit": "演示账号今天的上传次数已用完。请明天再试。",
       "not_allowed": "此账号无权执行该操作。",
       "unavailable": "更改未保存。请稍后重试。"
     },
@@ -572,6 +636,51 @@
       "demo_row_protected": "演示账号不能更改此数据。",
       "not_allowed": "您没有选修此班级。",
       "unavailable": "评价未能提交。请检查网络后重试。"
+    },
+    "services": {
+      "reason_required": "请写明用途或原因。",
+      "note_required": "请写备注，让学生知道原因。",
+      "too_long": "内容太长，请缩短一些。",
+      "invalid_score": "请输入 0 到 100 的分数，最多两位小数。",
+      "nothing_changed": "分数与原来相同。请更改其中一项，或维持成绩。",
+      "uas_blocked": "因缺勤过多，该学生的 UAS 分数必须保持为 0。",
+      "grades_open": "此班级的成绩正在重新开放。教师需要先公布成绩。",
+      "grade_moved": "申诉后此成绩已发生变化。请拒绝此更正。",
+      "already_appealed": "您已经对此班级提出过申诉。",
+      "appeal_closed": "此成绩的申诉期限已过。",
+      "already_waiting": "您之前的申请仍在等待决定。",
+      "already_decided": "此项已有决定。请刷新页面。",
+      "not_your_turn": "需要学业导师先作决定。",
+      "request_outdated": "此申请属于其他学期，无法再批准。请写备注并拒绝。",
+      "no_semester": "目前没有进行中的学期。",
+      "not_active": "此证明只适用于本学期在读的学生。",
+      "not_studying": "休学只适用于仍在就读的学生。",
+      "has_krs": "本学期的 KRS 已提交或批准，因此无法申请休学。",
+      "demo_row_protected": "演示账户不能更改此内容。",
+      "not_allowed": "此账户无权执行此操作。",
+      "unavailable": "更改尚未保存。请稍后再试。"
+    },
+    "consultations": {
+      "date_required": "请选择日期。",
+      "time_required": "请输入开始时间，例如 13:00。",
+      "invalid_time": "请选择尚未过去的时间，最多提前 90 天。所有时间必须在同一天结束。",
+      "invalid_slots": "请选择 1 到 8 个时间。",
+      "room_required": "请输入教室名称。",
+      "meeting_url_required": "请粘贴以 https:// 开头的会议链接。",
+      "lecturer_busy": "您在此时间有课程、答辩或其他面谈。请选择其他时间。",
+      "too_many_slots": "已有 100 个未来的时间。请先删除一些。",
+      "topic_required": "请写下您想谈的内容。",
+      "reason_required": "请写明原因，让学生知道。",
+      "too_long": "内容太长，请缩短一些。",
+      "slot_taken": "其他学生刚刚预约了此时间。请选择其他时间。",
+      "slot_gone": "此时间已不存在。请刷新页面。",
+      "has_booking": "您已有一个即将到来的面谈。",
+      "student_busy": "此时间与您的课程或答辩冲突。请选择其他时间。",
+      "too_late": "此面谈已经开始或结束。",
+      "too_early": "面谈开始后才能写备注。",
+      "demo_row_protected": "演示账户不能更改此内容。",
+      "not_allowed": "此账户无权执行此操作。",
+      "unavailable": "更改尚未保存。请稍后再试。"
     }
   },
   "notReady": {
@@ -716,6 +825,11 @@
     "deadlines": {
       "title": "截止事项",
       "one": "截止 {time}"
+    },
+    "consultation": {
+      "with": "与 {name} 面谈",
+      "at": "{time}，与 {name} 面谈",
+      "short": "面谈"
     }
   },
   "semester": {
@@ -852,7 +966,9 @@
     },
     "courseKinds": {
       "regular": "普通课程",
-      "thesis": "毕业论文"
+      "thesis": "毕业论文",
+      "internship": "Kerja Praktik（专业实习）",
+      "community": "KKN（社会实践）"
     },
     "columns": {
       "name": "名称",
@@ -926,7 +1042,7 @@
       "translation": "可留空，将使用印尼语名称。",
       "firstYear": "2026 表示 2026/2027 学年。",
       "monday": "必须是星期一。",
-      "thesis": "毕业论文请将星期、教室和时间留空。",
+      "thesis": "论文、专业实习和社会实践请将星期、教室和时间留空。",
       "fakePerson": "请使用虚构姓名。这是演示，请勿输入真实人员信息。",
       "earlier": "须来自更早的学期。"
     },
@@ -982,6 +1098,7 @@
       "already_passed": "已以 B- 或更高成绩通过。",
       "prerequisite_missing": "先修课程未通过：{courses}。",
       "thesis_requirements": "需通过 120 SKS 且 IPK 不低于 2.00。",
+      "internship_requirements": "需通过 {need} SKS。",
       "same_course": "已选择该课程的其他班级。",
       "clash": "与 {course} 时间冲突。",
       "class_full": "班级已满。",
@@ -1092,6 +1209,7 @@
     "emptyTeaching": "您本学期没有授课班级。",
     "classLine": "{code}，{section} 班",
     "thesisClass": "论文班，无每周课程",
+    "internshipClass": "没有每周课程。相关活动请见“实习与社会实践”页面。",
     "next": "下次：{time}",
     "noNext": "所有课程已结束",
     "back": "返回班级列表",
@@ -1112,7 +1230,8 @@
       "count": "{count} 名学生",
       "name": "姓名",
       "nim": "NIM（学号）",
-      "empty": "此班级还没有学生。"
+      "empty": "此班级还没有学生。",
+      "program": "专业"
     },
     "session": "第 {number} 次课",
     "form": {
@@ -1292,6 +1411,16 @@
       "revisions_confirmed": "您的修改已确认。请上传终稿。",
       "thesis_final": "{student} 上传了论文终稿。",
       "thesis_graded": "您的论文成绩已公布：{letter}。",
+      "internship_submitted": "{student} 提交了{course}单位：{title}",
+      "internship_approved": "您的{course}单位已批准：{title}",
+      "internship_returned": "您的{course}单位已退回。备注：{note}",
+      "internship_supervisor": "您已成为 {student} 的{course}指导教师：{title}",
+      "logbook_written": "{student} 填写了日志。",
+      "logbook_confirmed": "您的 {number} 条{course}日志已确认。",
+      "logbook_returned": "您的{course}日志需要修改。备注：{note}",
+      "internship_report": "{student} 上传了{course}报告。",
+      "internship_report_returned": "您的{course}报告需要修改。备注：{note}",
+      "internship_graded": "您的{course}成绩已公布：{letter}。",
       "graduated": "恭喜，您已正式毕业。",
       "status_changed": "您的学籍状态现为：{status}。",
       "bill_issued": "{kind, select, registration {注册费} other {SKS 学费}}账单已生成，请在 {day} 前缴费。",
@@ -1310,7 +1439,22 @@
       "question_answered": "您在{course}的提问有了回答：{title}",
       "answer_chosen": "您在{course}的回答被选为最佳答案：{title}",
       "message_received": "来自{name}的新私信。",
-      "syllabus_published": "{course} {section} 班的教学计划已发布。"
+      "syllabus_published": "{course} {section} 班的教学计划已发布。",
+      "request_passed_on": "学业导师已批准您的休学申请，现在等待管理员。",
+      "request_rejected": "您的{kind, select, active_letter {在读证明申请} other {休学申请}}被拒绝。备注：{note}",
+      "letter_ready": "您的在读证明可以下载了。",
+      "leave_of_absence_requested": "{student} 申请休学，等待您的决定。",
+      "appeal_submitted": "{student} 对 {course} {section} 班的成绩提出申诉。",
+      "appeal_kept": "{course} 成绩申诉：教师维持您的成绩。",
+      "appeal_corrected": "{course} 成绩申诉：您的成绩现为 {letter}。",
+      "appeal_refused": "{course} 成绩申诉：管理员未确认更正，成绩保持不变。",
+      "correction_confirmed": "{student} 在 {course} 的成绩更正已确认。",
+      "correction_refused": "{student} 在 {course} 的成绩更正被管理员拒绝。",
+      "consultation_open": "{name} 开放了新的面谈时间。",
+      "consultation_booked": "{student} 预约了面谈，{to}。",
+      "consultation_given_back": "{student} 取消了 {to} 的面谈。",
+      "consultation_cancelled": "{name} 取消了 {to} 的面谈。原因：{reason}",
+      "consultation_note": "{name} 为您写了面谈备注。"
     },
     "onDevice": "设置此设备的通知"
   },
@@ -1527,6 +1671,7 @@
       "reason": "原因",
       "empty": "此班级还没有学生。",
       "thesis": "毕业论文成绩在论文页面发布。",
+      "internship": "成绩在“实习与社会实践”页面公布。",
       "ownPending": "教师发布后，您的最终成绩会显示在这里。",
       "part": "部分",
       "weight": "权重",
@@ -1902,6 +2047,163 @@
       }
     }
   },
+  "internship": {
+    "you": "您",
+    "theStudent": "学生",
+    "back": "返回列表",
+    "courses": "课程",
+    "studentLine": "{course}，{nim}，{program}",
+    "nextStep": "下一步",
+    "done": "已完成",
+    "next": {
+      "wait_place": "协调教师正在审核该单位，并将指定指导教师。",
+      "change_place": "{who}需要按备注修改申请，然后重新提交。",
+      "write_logbook": "{who}填写日志，由指导教师确认。所需的 {need} 条中已确认 {have} 条。",
+      "upload_report": "日志数量已足够。{who}可以上传报告。",
+      "wait_grade": "报告已提交。指导教师审核后给出成绩。",
+      "finished": "成绩已公布并记入成绩单。",
+      "failed": "成绩已公布，但未通过。{who}需要在 KRS 中重修这门课程。"
+    },
+    "placeNote": "协调教师备注：{note}",
+    "reportNote": "报告需要修改。备注：{note}",
+    "noteForStudent": "给学生的备注",
+    "optional": "可以留空。",
+    "progress": "步骤",
+    "steps": {
+      "place": "单位获批",
+      "logbook": "日志",
+      "report": "报告",
+      "grade": "成绩"
+    },
+    "start": {
+      "noCourse": "您的专业尚未开设实习或社会实践课程。",
+      "requirement": "{course}要求",
+      "sks": "已通过 {have} / {need} SKS",
+      "met": "已满足",
+      "notMet": "未满足",
+      "eligible": "已满足要求。请在 KRS 中选择{course}。KRS 通过后，即可在此提交单位。",
+      "notEligible": "满足该要求后，即可在 KRS 中选择{course}。",
+      "openKrs": "打开 KRS",
+      "how": "流程说明",
+      "steps": {
+        "place": "提交单位。协调教师批准并指定指导教师。",
+        "logbook": "活动期间填写日志。指导教师确认每条记录。",
+        "report": "8 条日志确认后上传报告。",
+        "grade": "成绩由现场指导人（40%）和指导教师（60%）组成。"
+      },
+      "title": "提交单位",
+      "titleHint": "协调教师会审核您的申请，并指定指导教师。"
+    },
+    "placeForm": {
+      "place": "单位名称",
+      "placeHint": "公司、机构或项目名称。",
+      "location": "城市或村庄",
+      "locationHint": "例如 Bandung。",
+      "plan": "活动计划",
+      "planHint": "您将在那里做什么。",
+      "mentor": "现场指导人",
+      "mentorHint": "在该单位指导您的人。这是演示，请使用虚构姓名。",
+      "startsOn": "开始日期",
+      "endsOn": "结束日期",
+      "submit": "提交单位"
+    },
+    "returnPlace": "退回申请",
+    "approve": {
+      "label": "批准单位",
+      "body": "指导教师负责确认日志、审核报告并给出成绩。",
+      "supervisor": "指导教师",
+      "choose": "选择教师"
+    },
+    "entryForm": {
+      "add": "填写日志",
+      "change": "修改记录",
+      "save": "保存记录",
+      "date": "日期",
+      "activity": "工作内容",
+      "activityHint": "当天做了什么，结果如何。"
+    },
+    "report": {
+      "add": "上传报告",
+      "replace": "更换报告",
+      "open": "打开报告",
+      "file": "报告",
+      "hint": "PDF，最大 20 MB。"
+    },
+    "returnReport": "要求修改报告",
+    "returnReportHint": "学生修改后会重新上传报告。",
+    "grade": {
+      "label": "给出成绩",
+      "body": "成绩立即公布，记入 KHS 和成绩单，之后无法修改。",
+      "field": "现场指导人分数",
+      "fieldHint": "由 {name} 给出，占 {percent}%。",
+      "supervisor": "您作为指导教师的分数",
+      "supervisorHint": "占 {percent}%。",
+      "final": "最终成绩",
+      "unknown": "尚不完整",
+      "result": "{letter}（{score}）"
+    },
+    "scores": {
+      "title": "分数",
+      "field": "现场指导人（{percent}%）",
+      "supervisor": "指导教师（{percent}%）"
+    },
+    "details": {
+      "title": "活动信息",
+      "location": "地点",
+      "dates": "日期",
+      "mentor": "现场指导人",
+      "supervisor": "指导教师",
+      "noSupervisor": "尚未指定",
+      "plan": "活动计划"
+    },
+    "logbook": {
+      "title": "日志",
+      "count": "已确认 {have} / {need} 条",
+      "empty": "尚无日志。",
+      "emptyOwn": "暂无日志。请写下第一天的工作。",
+      "notStarted": "{date}起可以填写日志。",
+      "feedback": "指导教师反馈：{note}",
+      "changeOne": "修改 {date} 的记录",
+      "return": "要求修改",
+      "returnOne": "要求修改 {date} 的记录",
+      "confirm": "确认",
+      "confirmOne": "确认 {date} 的记录",
+      "confirmAll": "全部确认（{count}）",
+      "confirmAllBody": "一次确认所有待确认的记录。已确认的记录无法再修改。"
+    },
+    "list": {
+      "waiting": "等待您处理",
+      "nothing": "没有等待您处理的事项。",
+      "running": "进行中",
+      "finished": "已完成",
+      "emptyLecturer": "当您担任协调教师或指导教师时，学生会显示在这里。",
+      "emptyAdmin": "暂无内容。学生提交单位后会显示在这里。",
+      "student": "学生",
+      "place": "单位",
+      "status": "阶段",
+      "task": "待办事项",
+      "duty": "您的角色"
+    },
+    "tasks": {
+      "review_place": "审核单位",
+      "confirm_logbook": "确认日志",
+      "grade": "审核报告并给出成绩"
+    },
+    "duties": {
+      "coordinator": "协调教师",
+      "supervisor": "指导教师"
+    },
+    "home": {
+      "label": "实习与社会实践",
+      "open": "打开",
+      "review": "查看列表",
+      "propose": "您的实习或社会实践还没有单位。请提交单位以便开始。",
+      "proposeAction": "提交单位",
+      "change_place": "您的{course}单位已退回。请修改后重新提交。",
+      "upload_report": "您的{course}日志数量已足够。请上传报告。",
+      "waiting": "{count} 项实习或社会实践等待您处理。"
+    }
+  },
   "devUi": {
     "title": "界面预览",
     "intro": "此页面仅在开发时可用。切换语言和外观，检查每个部分。",
@@ -2234,19 +2536,24 @@
       "checkAt": "验证地址：{address}"
     },
     "verify": {
-      "title": "验证证书",
-      "intro": "请输入证书底部的验证码，或扫描证书上的二维码。",
+      "title": "验证证书或证明",
+      "intro": "请输入文件底部的验证码，或扫描二维码。",
       "code": "验证码",
       "codeHint": "12 位字母和数字，例如 7KQM-2XWB-9TRA。",
       "badCode": "验证码为 12 位字母和数字，不含 0、1、I 和 O。请重新检查。",
-      "check": "验证证书",
+      "check": "验证",
       "found": "证书记录有效",
-      "foundBody": "请将以下信息与证书内容核对。",
+      "foundBody": "请将这些信息与文件上的内容核对。",
       "notFound": "未找到该验证码",
-      "notFoundBody": "请重新核对字符。演示数据每晚更新，旧证书将无法再验证。",
+      "notFoundBody": "请再次检查字母。演示数据每晚都会更换，因此旧文件无法再验证。",
       "name": "姓名",
       "event": "活动",
-      "demo": "演示：该大学、活动和人物均为虚构。"
+      "demo": "演示：该大学、活动和人物均为虚构。",
+      "letterFound": "此证明已登记",
+      "document": "文件",
+      "letter": "在读证明",
+      "activeIn": "在读学期",
+      "issued": "签发日期"
     }
   },
   "device": {
@@ -2359,7 +2666,8 @@
       "grade_changed": "修改成绩",
       "grades_published": "发布成绩",
       "grades_reopened": "重新开放成绩",
-      "thesis_graded": "发布论文成绩"
+      "thesis_graded": "发布论文成绩",
+      "internship_graded": "已公布实习或社会实践成绩"
     },
     "fromTo": "由“{before}”改为“{after}”",
     "partFromTo": "{part}：由 {before} 改为 {after}",
@@ -2600,5 +2908,178 @@
     "total": "合计",
     "score": "分数",
     "ownScore": "您的分数是 {score}，与小组的评分标准得分不同。"
+  },
+  "services": {
+    "active_letter": {
+      "name": "在读证明",
+      "intro": "证明您本学期在读，例如用于奖学金或保险。管理员审核后，您可以下载带验证码的 PDF。",
+      "who": "管理员会审核此申请。",
+      "ask": "申请证明",
+      "reason": "用途",
+      "reasonHint": "用途会印在证明上，例如申请奖学金。",
+      "download": "下载证明",
+      "paper": {
+        "title": "在读证明",
+        "opening": "Universitas Semesta 兹证明以下学生：",
+        "statement": "在{semester}注册并在读。",
+        "purpose": "本证明用途：{purpose}",
+        "issued": "签发日期：{date}。",
+        "codeLabel": "验证码",
+        "checkAt": "请在 {address} 验证本证明"
+      }
+    },
+    "study_leave": {
+      "name": "休学 (Cuti)",
+      "intro": "暂停学业一个学期。先由学业导师决定，再由管理员决定。休学学期没有 IPS，也不影响 IPK。",
+      "who": "学业导师先阅读此申请，然后是管理员。",
+      "ask": "申请休学",
+      "reason": "原因",
+      "reasonHint": "只有学业导师和管理员可以阅读，家长看不到。"
+    },
+    "withdraw": "撤回",
+    "withdrawOne": "撤回：{name}",
+    "withdrawBody": "此申请将被删除。您可以随时重新申请。",
+    "sentAt": "提交于 {time}",
+    "advisorNote": "学业导师的备注",
+    "adminNote": "管理员的备注",
+    "review": {
+      "lecturer": "您指导的学生的休学申请，以及您班级的成绩申诉。",
+      "admin": "证明、学业导师已批准的休学申请，以及教师提出的成绩更正。",
+      "waiting": "等待您的决定",
+      "others": "其他",
+      "nothing": "没有待处理的申请。",
+      "nothingElse": "其他申请会显示在这里。",
+      "home": "{count, plural, other {有 {count} 项申请等待您的决定。}}",
+      "open": "打开申请",
+      "approve": "批准",
+      "approveOne": "批准：{name}",
+      "reject": "拒绝",
+      "rejectOne": "拒绝：{name}",
+      "letterBody": "证明会立即签发，学生可以下载。",
+      "leaveBody": "本学期的学籍状态会立即变为休学。",
+      "leaveAdvisorBody": "此申请会转交管理员，由管理员作最终决定。",
+      "studentNote": "给学生的备注",
+      "adminNote": "给管理员和学生的备注",
+      "optional": "可以留空。",
+      "statusReason": "学籍状态中显示的原因",
+      "statusReasonHint": "家长也能看到，请不要复制学生的私人原因。",
+      "statusReasonDefault": "休学申请已批准"
+    },
+    "appeal": {
+      "name": "成绩申诉",
+      "intro": "认为最终成绩有误？请在成绩公布后 {days} 天内申诉，每个班级限一次。教师会复查，更改由管理员确认。",
+      "none": "目前没有可以申诉的成绩。",
+      "open": "成绩 {letter}。可申诉至 {time}。",
+      "ask": "申诉成绩",
+      "askOne": "申诉成绩：{course}",
+      "askBody": "您目前的成绩是 {letter}。此班级只能申诉一次。",
+      "reason": "申诉原因",
+      "reasonHint": "请说明哪里有误，例如 UAS 第 4 题没有评分。",
+      "note": "成绩有误？您可以在 {time} 之前申诉。",
+      "grade": "申诉时的成绩：{letter} ({score})",
+      "keep": "维持成绩",
+      "keepOne": "维持 {name} 的成绩",
+      "explain": "给学生的说明",
+      "explainHint": "学生和管理员会阅读此说明。",
+      "correct": "提出更正",
+      "correctOne": "为 {name} 提出更正",
+      "correctBody": "管理员确认后成绩才会更改。其他学生的成绩不变。",
+      "sendCorrection": "提交给管理员",
+      "scores": "新分数",
+      "uasBlocked": "因缺勤过多，UAS 分数保持为 0。",
+      "change": "{before} 改为 {after} ({score})",
+      "part": "{part}：{before} 改为 {after}",
+      "proposal": "建议的更正",
+      "corrected": "成绩更改",
+      "lecturerNote": "教师的说明",
+      "confirm": "确认更正",
+      "confirmOne": "确认 {name} 的更正",
+      "confirmBody": "成绩会立即更改：{change}。更改会被记录。",
+      "refuse": "拒绝更正",
+      "refuseOne": "拒绝 {name} 的更正",
+      "refuseBody": "原成绩保持不变。",
+      "result": "{letter} ({score})"
+    }
+  },
+  "card": {
+    "title": "学生证",
+    "name": "学生证 (KTM)",
+    "showCode": "显示二维码",
+    "codeTitle": "您的学生证二维码",
+    "codeHint": "扫描的人会看到此学生证有效。二维码每分钟更换，旧的二维码几分钟后失效。",
+    "codeLabel": "学生证二维码",
+    "codeLoading": "正在准备二维码…",
+    "codeFailed": "无法加载二维码。请检查网络连接，我们会再次尝试。",
+    "check": {
+      "title": "验证学生证",
+      "valid": "此学生证有效",
+      "left": "此学生证已失效",
+      "checkedAt": "验证时间：{time}",
+      "demo": "DEMO：此大学和此人均为虚构。",
+      "invalid": {
+        "title": "无法识别此学生证",
+        "body": "地址不完整或已被更改。请直接从学生的屏幕上重新扫描二维码。"
+      },
+      "expired": {
+        "title": "此二维码已过期",
+        "body": "学生证二维码只在几分钟内有效。请让学生打开学生证，然后扫描新的二维码。"
+      }
+    }
+  },
+  "consultations": {
+    "advisor": "您的学业导师",
+    "noAdvisor": "您还没有学业导师。请联系管理员。",
+    "yours": "您的预约",
+    "free": "空闲时间",
+    "freeHint": "请选择一个时间，并写下您想谈的内容。",
+    "oneAtATime": "下一次面谈结束或取消后，您才能再次预约。",
+    "noFree": "目前没有空闲时间。学业导师开放时间后，您会收到通知。",
+    "clash": "与您的课程冲突",
+    "upcoming": "即将到来",
+    "noSlots": "还没有面谈时间。请开放一些时间供学生预约。",
+    "lecturerIntro": "您指导的学生选择时间并写下主题。这些时间不能与您的课程或答辩冲突。",
+    "history": "以往记录",
+    "span": "{from} 至 {to}",
+    "when": "{day}，{span}",
+    "topic": "主题：{topic}",
+    "cancelled": "取消原因：{reason}",
+    "noteFrom": "教师备注：{note}",
+    "open": {
+      "button": "开放面谈时间",
+      "body": "同一天内连续的多个时间。您指导的学生会收到通知。",
+      "length": "每次面谈时长",
+      "minutes": "{minutes} 分钟",
+      "count": "时间数量"
+    },
+    "book": {
+      "button": "预约",
+      "one": "预约 {when}",
+      "title": "预约面谈",
+      "save": "预约此时间",
+      "topic": "主题",
+      "topicHint": "例如下学期选哪些课程。学业导师会在面谈前阅读。"
+    },
+    "giveBack": {
+      "button": "取消面谈",
+      "title": "取消面谈？",
+      "body": "{when}。此时间会重新开放给其他学生，学业导师会收到通知。"
+    },
+    "cancel": {
+      "button": "取消",
+      "one": "取消 {when}",
+      "body": "{name} 会收到通知并看到您的原因。",
+      "reason": "原因",
+      "remove": "删除",
+      "removeOne": "删除 {when}"
+    },
+    "note": {
+      "add": "写备注",
+      "addOne": "为 {name} 写备注",
+      "change": "修改备注",
+      "changeOne": "修改给 {name} 的备注",
+      "label": "备注",
+      "hint": "学生可以阅读，家长看不到。留空即可删除。",
+      "save": "保存备注"
+    }
   }
 }

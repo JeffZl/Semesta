@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { getActiveSemester, lecturerNames } from "@/features/schedule/queries";
 import { jakartaDate } from "@/lib/academic/dates";
+import type { CourseKind } from "@/lib/academic/krs";
 import type { AssignmentTiming } from "@/lib/academic/assignments";
 import type { GroupMode, GroupRules } from "@/lib/academic/groups";
 import type { Criterion } from "@/lib/academic/rubric";
@@ -30,7 +31,7 @@ export type ClassSummary = {
   code: string;
   name: Json;
   section: string;
-  isThesis: boolean;
+  kind: CourseKind;
   lecturerId: string;
   lecturerName: string;
   sessions: SessionRow[];
@@ -49,7 +50,7 @@ const toSummary = (row: ClassRow, names: Map<string, string>): ClassSummary => (
   code: row.courses.code,
   name: row.courses.name,
   section: row.section,
-  isThesis: row.courses.kind === "thesis",
+  kind: row.courses.kind,
   lecturerId: row.lecturer_id,
   lecturerName: names.get(row.lecturer_id) ?? "",
   sessions: row.class_sessions.toSorted((a, b) => a.number - b.number),
@@ -262,13 +263,15 @@ export async function getAssignment(assignmentId: string, classId: string): Prom
   return data && toAssignment(data);
 }
 
-export type Person = { id: string; name: string; nim: string | null };
+/** Classmates have no NIM. */
+export type Person = { id: string; name: string; nim: string | null; program: Json };
 export const getClassPeople = cache(async (classId: string): Promise<Person[]> => {
   const supabase = await createServerSupabase();
   return read(await supabase.rpc("class_people", { p_class_id: classId })).map((row) => ({
     id: row.student_id,
     name: row.full_name,
-    nim: row.nim,
+    nim: row.nim as string | null,
+    program: row.program,
   }));
 });
 

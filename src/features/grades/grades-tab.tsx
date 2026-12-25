@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { DataTable } from "@/components/data-table";
 import type { ClassRole } from "@/features/learning/class-frame";
 import type { ClassSummary } from "@/features/learning/queries";
+import { AppealNote } from "@/features/services/pages";
 import { FULL_DATE } from "@/i18n/formats";
 
 import { Gradebook } from "./gradebook";
@@ -13,7 +14,9 @@ const PARTS = ["assignment", "uts", "uas"] as const;
 /** Final grades of one class: the lecturer enters them, admins reopen them, students see their own. */
 export async function GradesTab({ role, found }: { role: ClassRole; found: ClassSummary }) {
   const t = await getTranslations("grades.book");
-  if (found.isThesis) return <p className="text-muted-foreground">{t("thesis")}</p>;
+  if (found.kind !== "regular") {
+    return <p className="text-muted-foreground">{t(found.kind === "thesis" ? "thesis" : "internship")}</p>;
+  }
   const grading = await getGrading(found.id);
   if (role === "student") return <OwnGrade classId={found.id} grading={grading} />;
 
@@ -77,6 +80,7 @@ async function OwnGrade({ classId, grading }: { classId: string; grading: Awaite
             : []),
         ]}
       />
+      {grade ? <AppealNote classId={classId} /> : null}
     </div>
   );
 }

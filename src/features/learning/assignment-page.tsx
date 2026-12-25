@@ -2,6 +2,7 @@ import { Paperclip } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
+import { Person } from "@/components/avatar";
 import { DataTable } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -205,7 +206,12 @@ async function Submissions({ assignment, canGrade }: { assignment: Assignment; c
           rows={rows}
           rowKey={({ person }) => person.id}
           columns={[
-            { key: "student", label: t("student"), isTitle: true, cell: ({ person }) => person.name },
+            {
+              key: "student",
+              label: t("student"),
+              isTitle: true,
+              cell: ({ person }) => <Person name={person.name} detail={person.nim} />,
+            },
             {
               key: "time",
               label: t("time"),

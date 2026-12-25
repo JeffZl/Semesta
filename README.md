@@ -25,6 +25,12 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 - **Payments, simulated:** bills for registration and credits, a dummy virtual account number with a 24-hour countdown, and a receipt as a PDF. No money moves. Pressing pay twice, or from two devices at once, creates one payment. Registration must be paid before a KRS can be submitted.
 - **Parents:** follow the schedule, attendance, published grades, and bills of their children, and can pay a bill. Submitted files, feedback, leave reasons, and meeting links never reach them.
 - **Leave requests:** a student uploads a letter, and the lecturer approves or rejects it with a note.
+- **Letters and leave of absence:** students ask for an enrollment letter and download it as a PDF with a code that anyone can check at `/verify`. A leave of absence goes to the advisor first, then to an admin.
+- **Grade appeals:** within seven days, once per class. The lecturer keeps the grade or proposes a correction, and it changes only after an admin confirms it. No other grade changes.
+- **Student card:** on the profile page, with a QR code that opens a page confirming the card. The code changes every minute and stops working after about five, so a screenshot is worth nothing.
+- **Consultations:** lecturers open time slots, and their advisees book one with a topic. Two students can never get the same slot, and none of them clash with a class or a thesis defense.
+- **Internship and community service:** taken like a course, but without weekly sessions. The student proposes a place, the coordinator approves it and assigns a supervisor, and the logbook, the report, and the grade follow in that order. The field supervisor counts for 40% and the lecturer for 60%.
+- **Profile pictures:** drawn in the browser from each made-up name, so there are no photos and no uploads.
 - **Schedule and academic calendar:** day and week views with assignment deadlines, moved and cancelled sessions with the reason, a PDF of the calendar, and the semester's sessions as a file for any calendar app.
 - **Search:** Ctrl K (or Command K) finds classes, people, and pages. Everyone finds only what they may open.
 - **Course evaluation:** five anonymous questions that a student answers before the semester report opens. Lecturers see averages only, after grades are published and with at least five answers.
@@ -48,6 +54,8 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 ![Grading with a rubric: points per criterion, and their sum](docs/screenshots/rubric.png)
 
 ![Class discussion: a question with its answers, and the best one on top](docs/screenshots/discussion.png)
+
+![Consultations: time slots of an advisor, with the students who booked them and their topics](docs/screenshots/consultations.png)
 
 ![Thesis: the next step, the logged meetings, and the timeline to the grade](docs/screenshots/thesis.png)
 

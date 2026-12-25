@@ -51,7 +51,7 @@ async function getOffer(semesterId: string, programId: string) {
 
   const offer = found
     // A class started for the demo has no weekly time, so nobody can choose it.
-    .filter((row) => row.courses.kind === "thesis" || row.class_meetings.length > 0)
+    .filter((row) => row.courses.kind !== "regular" || row.class_meetings.length > 0)
     .map((row): OfferedClass => ({
       id: row.id,
       courseId: row.course_id,
@@ -60,7 +60,7 @@ async function getOffer(semesterId: string, programId: string) {
       section: row.section,
       sks: row.courses.sks,
       isRequired: row.courses.is_required,
-      isThesis: row.courses.kind === "thesis",
+      kind: row.courses.kind,
       recommendedSemester: row.courses.recommended_semester,
       hasSyllabus: Boolean(row.class_syllabi?.published_at),
       lecturerName: lecturers.get(row.lecturer_id) ?? "",

@@ -159,12 +159,16 @@ const place = (assignment: string, student: string, group: string | null, isNew 
   });
 const start = (user: TestUser, assignment: string) =>
   user.client.rpc("start_upload", { p_bucket: "submissions", p_target_id: assignment, p_extension: "pdf" });
-const handIn = async (user: TestUser, assignment: string) => {
+/** An uploaded and checked file. Call the result to hand it in. */
+const upload = async (user: TestUser, assignment: string) => {
   const { upload_id, path } = must(await start(user, assignment))[0]!;
   must(await server.rpc("confirm_upload", { p_upload_id: upload_id }).then(({ error }) => ({ data: true, error })));
-  const result = await user.client.rpc("submit_assignment", { p_assignment_id: assignment, p_upload_id: upload_id });
-  return { ...result, path };
+  return async () => {
+    const result = await user.client.rpc("submit_assignment", { p_assignment_id: assignment, p_upload_id: upload_id });
+    return { ...result, path };
+  };
 };
+const handIn = async (user: TestUser, assignment: string) => (await upload(user, assignment))();
 const membersOf = async (group: string) =>
   must(await server.from("project_group_members").select("student_id").eq("group_id", group))
     .map((row) => row.student_id)
@@ -345,7 +349,9 @@ describe("work of a group", () => {
     const group = must(await create(people[0]!, assignment));
     expect((await join(people[1]!, group)).error).toBeNull();
     await change(assignment, { groups_close_at: at(-2 * HOUR), due_at: at(-HOUR) });
-    const results = await Promise.all([handIn(people[0]!, assignment), handIn(people[1]!, assignment)]);
+    // Both files are ready first, so the two really arrive at the same moment.
+    const files = await Promise.all([upload(people[0]!, assignment), upload(people[1]!, assignment)]);
+    const results = await Promise.all(files.map((submit) => submit()));
     expect(results.map(message).toSorted()).toEqual(["already_final", undefined]);
     expect(await workOf(assignment)).toHaveLength(2);
   });

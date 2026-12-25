@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
+import { Person } from "@/components/avatar";
 import { Button } from "@/components/ui/button";
 import { GroupDiscussion } from "@/features/discussions/group-discussion";
 import { BackLink, classPath, type ClassRole } from "@/features/learning/class-frame";
@@ -83,7 +84,7 @@ export async function GroupPage({ role, profileId, classId, assignmentId, groupI
             <ul className="divide-y rounded-md border bg-surface">
               {group.members.map((member) => (
                 <li key={member.id} className="flex min-h-11 items-center justify-between gap-4 px-4 py-2">
-                  <span className="min-w-0 [overflow-wrap:anywhere]">{member.name}</span>
+                  <Person name={member.name} />
                   {canMove ? (
                     <PlaceDialog
                       assignmentId={assignment.id}

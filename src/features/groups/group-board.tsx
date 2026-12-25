@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 
+import { Person } from "@/components/avatar";
 import { DataTable } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import { classPath, type ClassRole } from "@/features/learning/class-frame";
@@ -77,7 +78,7 @@ export async function GroupBoard({ role, assignment, rules }: Props) {
           <ul className="grid gap-x-6 md:grid-cols-2">
             {unplaced.map((person) => (
               <li key={person.id} className="flex min-h-11 items-center justify-between gap-4 border-t py-2">
-                <span className="min-w-0 [overflow-wrap:anywhere]">{person.name}</span>
+                <Person name={person.name} />
                 {canEdit ? (
                   <PlaceDialog
                     assignmentId={assignment.id}

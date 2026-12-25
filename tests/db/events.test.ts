@@ -20,15 +20,18 @@ let demoStudent: TestUser;
 /** An event made directly, so a test can also start in the middle of one. */
 async function addEvent(values: { from?: number; to?: number; closes?: number; quota?: number } = {}) {
   const { from = 24, to = from + 2, closes = Math.min(from, 12), quota = 10 } = values;
+  // One clock for all three, or a millisecond in between puts the deadline after the start.
+  const now = Date.now();
+  const moment = (hours: number) => new Date(now + hours * HOUR).toISOString();
   const row = {
     title: `${TEST_CODE}E${tag} ${randomUUID().slice(0, 8)}`,
     description: "Test",
     kind: "seminar" as const,
     location: "Aula",
-    starts_at: at(from),
-    ends_at: at(to),
+    starts_at: moment(from),
+    ends_at: moment(to),
     quota,
-    registration_closes_at: at(closes),
+    registration_closes_at: moment(closes),
   };
   return must(await server.from("events").insert(row).select("*").single());
 }

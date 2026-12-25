@@ -1,3 +1,5 @@
+import type { CourseKind } from "@/lib/academic/krs";
+
 export type Localized = { id: string; en: string; zh: string };
 
 export type CourseSpec = {
@@ -5,7 +7,7 @@ export type CourseSpec = {
   name: Localized;
   sks: number;
   semester: number;
-  kind: "regular" | "thesis";
+  kind: CourseKind;
   requires: readonly string[];
 };
 
@@ -124,7 +126,7 @@ const INFORMATICS: readonly CourseSpec[] = [
   course("IF603", 3, "Sistem Terdistribusi", "Distributed Systems", "分布式系统", ["IF303"]),
   course("IF604", 3, "Pengujian Perangkat Lunak", "Software Testing", "软件测试", ["IF404"]),
   course("IF605", 3, "Grafika Komputer", "Computer Graphics", "计算机图形学", ["IF305"]),
-  course("IF606", 3, "Kerja Praktik", "Internship", "专业实习"),
+  { ...course("IF606", 3, "Kerja Praktik", "Internship", "专业实习"), kind: "internship" },
   course("IF607", 2, "Technopreneurship", "Technology Entrepreneurship", "科技创业", ["IF307"]),
 
   course("IF701", 3, "Visi Komputer", "Computer Vision", "计算机视觉", ["IF601"]),
@@ -132,7 +134,7 @@ const INFORMATICS: readonly CourseSpec[] = [
   course("IF703", 3, "Internet of Things", "Internet of Things", "物联网", ["IF402"]),
   course("IF704", 3, "Audit Sistem Informasi", "Information Systems Auditing", "信息系统审计", ["IF502"]),
   course("IF705", 3, "Kapita Selekta Informatika", "Selected Topics in Informatics", "计算机科学专题"),
-  course("IF706", 2, "Kuliah Kerja Nyata", "Community Service Program", "社会实践"),
+  { ...course("IF706", 2, "Kuliah Kerja Nyata", "Community Service Program", "社会实践"), kind: "community" },
 
   { ...course("IF801", 6, "Skripsi", "Undergraduate Thesis", "毕业论文", ["IF506"]), kind: "thesis" },
 ];
@@ -244,3 +246,5 @@ export const OFFERINGS = {
 } as const;
 
 export const THESIS_COURSE = "IF801";
+/** Kerja Praktik and Kuliah Kerja Nyata, without sessions. */
+export const INTERNSHIP_COURSES = { internship: "IF606", community: "IF706" } as const;

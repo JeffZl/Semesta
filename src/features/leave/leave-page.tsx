@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { Person } from "@/components/avatar";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { useDayTime } from "@/features/learning/moment";
@@ -44,7 +45,9 @@ function List({ items }: { items: readonly LeaveToReview[] }) {
           <li key={item.id} className="flex flex-col gap-3 p-4">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="font-medium">{item.studentName}</h3>
+                <h3 className="font-medium">
+                  <Person name={item.studentName} />
+                </h3>
                 <p className="text-sm">{line}</p>
                 <p className="text-sm text-muted-foreground tabular-nums">
                   {t("sessionAt", { time: dayTime(item.startsAt) })}

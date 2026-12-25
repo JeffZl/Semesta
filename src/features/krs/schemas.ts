@@ -10,6 +10,7 @@ export const KRS_ERRORS = [
   "already_passed",
   "prerequisite_missing",
   "thesis_requirements",
+  "internship_requirements",
   "same_course",
   "clash",
   "class_full",

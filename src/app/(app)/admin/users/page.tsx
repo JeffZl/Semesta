@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
+import { Person } from "@/components/avatar";
 import { DataTable, type Column } from "@/components/data-table";
 import { ViewLinks } from "@/components/view-links";
 import { emptyValues, type Field } from "@/features/admin/fields";
@@ -67,14 +68,16 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
       isTitle: true,
       cell: (row) =>
         row.studentId ? (
-          <Link
-            href={`/admin/users/${row.studentId}`}
-            className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline"
-          >
-            {row.name}
-          </Link>
+          <Person name={row.name}>
+            <Link
+              href={`/admin/users/${row.studentId}`}
+              className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline"
+            >
+              {row.name}
+            </Link>
+          </Person>
         ) : (
-          row.name
+          <Person name={row.name} />
         ),
     },
     {

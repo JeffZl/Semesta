@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 
+import { Person } from "@/components/avatar";
 import { FormField } from "@/components/ui/form-field";
 import { Input } from "@/components/ui/input";
 import { localized } from "@/i18n/localized";
@@ -40,15 +41,17 @@ export function ContactList({ role, contacts }: { role: "student" | "lecturer"; 
             <li key={person.id}>
               <Link
                 href={`/${role}/messages/${person.id}`}
-                className="flex min-h-14 flex-col justify-center rounded-md px-4 py-2 [overflow-wrap:anywhere] hover:bg-accent"
+                className="flex min-h-14 items-center rounded-md px-4 py-2 hover:bg-accent"
               >
-                {person.name}
-                <span className="text-sm text-muted-foreground">
-                  {t(`relations.${person.relation}`, {
-                    course: localized(person.course, locale),
-                    section: person.section ?? "",
-                  })}
-                </span>
+                <Person name={person.name}>
+                  {person.name}
+                  <span className="block text-sm text-muted-foreground">
+                    {t(`relations.${person.relation}`, {
+                      course: localized(person.course, locale),
+                      section: person.section ?? "",
+                    })}
+                  </span>
+                </Person>
               </Link>
             </li>
           ))}

@@ -7,6 +7,7 @@ import type { Localized } from "./curriculum";
 import type { DemoAccounts } from "./learning";
 import type { Period } from "./periods";
 import type { Random } from "./random";
+import { LEAVE_REASON } from "./services";
 
 type Student = { id: string; profile_id: string; study_program_id: string; entry_year: number; status: StudentStatus };
 type Semester = { id: string; academic_year: string; starts_on: string; krs_closes_at: string };
@@ -140,7 +141,7 @@ export function buildFinance(input: FinanceInput) {
       add(semester, student.status === "graduated" && index === earlier.length - 1 ? "graduated" : "active");
     });
     if (krsOf.get(student.id)?.status === "approved") add(activeSemester, "active");
-    if (student.status === "on_leave") add(activeSemester, "on_leave", "Magang penuh waktu di luar kota");
+    if (student.status === "on_leave") add(activeSemester, "on_leave", LEAVE_REASON);
     // During KRS nobody is Non-Aktif by itself, so an admin did it.
     if (student.status === "inactive") {
       add(activeSemester, "inactive", period === "krs" ? "Tidak melapor sampai batas registrasi" : null);

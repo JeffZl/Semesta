@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { Person } from "@/components/avatar";
 import { DataTable } from "@/components/data-table";
 import { AnalyticsTab } from "@/features/analytics/analytics-tab";
 import { AttendanceTab } from "@/features/attendance/attendance-tab";
@@ -44,11 +45,12 @@ export async function ClassPage({ role, profileId, classId, tab: wanted }: Props
   if (!found) notFound();
   const t = await getTranslations("learning");
   const locale = await getLocale();
-  // Students never see analytics, and a thesis class has no sessions to look at or to plan.
+  const hasSessions = found.kind === "regular";
+  // Students never see analytics, and a thesis or internship has no sessions to look at or to plan.
   // The discussion is only for the people in the class, not for admins.
   const isHidden: Partial<Record<(typeof TABS)[number], boolean>> = {
-    syllabus: found.isThesis,
-    analytics: found.isThesis || role === "student",
+    syllabus: !hasSessions,
+    analytics: !hasSessions || role === "student",
     discussion: role === "admin",
   };
   const tabs = TABS.filter((value) => !isHidden[value]);
@@ -68,10 +70,10 @@ export async function ClassPage({ role, profileId, classId, tab: wanted }: Props
           {role === "lecturer" ? null : <span className="block">{found.lecturerName}</span>}
         </p>
       </div>
-      {found.isThesis ? (
-        <p className="text-muted-foreground">{t("thesisClass")}</p>
-      ) : (
+      {hasSessions ? (
         <SessionStrip size="large" cells={toCells(found.sessions, states, new Date())} />
+      ) : (
+        <p className="text-muted-foreground">{t(found.kind === "thesis" ? "thesisClass" : "internshipClass")}</p>
       )}
       <TabLinks
         label={t("tabs.label")}
@@ -106,8 +108,10 @@ async function AnnouncementsTab({ role, classId }: { role: ClassRole; classId: s
   );
 }
 
+/** Everyone sees names and study programs. Only the lecturer and admins see the NIM. */
 async function PeopleTab({ classId, showNim }: { classId: string; showNim: boolean }) {
   const t = await getTranslations("learning");
+  const locale = await getLocale();
   const people = await getClassPeople(classId);
   if (people.length === 0) return <p className="text-muted-foreground">{t("people.empty")}</p>;
   return (
@@ -118,10 +122,19 @@ async function PeopleTab({ classId, showNim }: { classId: string; showNim: boole
         rows={people}
         rowKey={(row) => row.id}
         columns={[
-          { key: "name", label: t("people.name"), isTitle: true, cell: (row) => row.name },
+          { key: "name", label: t("people.name"), isTitle: true, cell: (row) => <Person name={row.name} /> },
           ...(showNim
-            ? [{ key: "nim", label: t("people.nim"), isNumber: true, cell: (row: (typeof people)[number]) => row.nim }]
+            ? [
+                {
+                  key: "nim",
+                  label: t("people.nim"),
+                  cell: (row: (typeof people)[number]) => (
+                    <span className="whitespace-nowrap tabular-nums">{row.nim}</span>
+                  ),
+                },
+              ]
             : []),
+          { key: "program", label: t("people.program"), cell: (row) => localized(row.program, locale) },
         ]}
       />
     </div>

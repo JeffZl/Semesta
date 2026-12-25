@@ -2,13 +2,13 @@ import "server-only";
 
 import { Document, Page, Path, renderToBuffer, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
-import { encodeQR } from "qr";
 
 import { FULL_DATE } from "@/i18n/formats";
 import { HTML_LANG } from "@/i18n/locales";
 import { showCertificateCode } from "@/lib/academic/events";
 import { registerPdfFonts } from "@/lib/pdf/fonts";
 import { paperStyles, PDF_COLORS } from "@/lib/pdf/paper";
+import { qrPath } from "@/lib/pdf/qr-path";
 
 import type { Certificate } from "./queries";
 
@@ -42,11 +42,7 @@ export async function renderCertificate(certificate: Certificate, origin: string
   const format = await getFormatter();
   const language = HTML_LANG[await getLocale()];
   const date = (moment: Date) => format.dateTime(moment, FULL_DATE);
-  // The library always adds a border. The empty paper around the code already does that job.
-  const modules = encodeQR(`${origin}/verify/${certificate.code}`, "raw", { border: 1, ecc: "medium" })
-    .slice(1, -1)
-    .map((row) => row.slice(1, -1));
-  const path = modules.flatMap((row, y) => row.flatMap((isDark, x) => (isDark ? [`M${x} ${y}h1v1h-1z`] : []))).join("");
+  const qr = qrPath(`${origin}/verify/${certificate.code}`);
 
   return renderToBuffer(
     <Document title={t("title")} language={language}>
@@ -73,8 +69,8 @@ export async function renderCertificate(certificate: Certificate, origin: string
         </View>
         <View style={styles.bottom}>
           <View style={styles.check}>
-            <Svg width={72} height={72} viewBox={`0 0 ${modules.length} ${modules.length}`}>
-              <Path d={path} fill="#000000" />
+            <Svg width={72} height={72} viewBox={`0 0 ${qr.size} ${qr.size}`}>
+              <Path d={qr.path} fill="#000000" />
             </Svg>
             <View>
               <Text style={styles.small}>{t("codeLabel")}</Text>

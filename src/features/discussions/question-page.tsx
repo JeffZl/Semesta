@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
 
+import { Avatar } from "@/components/avatar";
 import { RunButton } from "@/features/groups/run-button";
 import { BackLink } from "@/features/learning/class-frame";
 import { ConfirmButton } from "@/features/learning/confirm-button";
@@ -119,9 +120,12 @@ function Author({ post }: { post: Post }) {
   const t = useTranslations("discussion");
   const dayTime = useDayTime();
   return (
-    <p className="text-sm text-muted-foreground tabular-nums">
-      {t(post.isByLecturer ? "byLecturer" : "by", { name: post.author })}
-      <span className="block">{dayTime(post.at)}</span>
-    </p>
+    <div className="flex items-center gap-3 text-sm text-muted-foreground tabular-nums">
+      <Avatar name={post.author} />
+      <p>
+        {t(post.isByLecturer ? "byLecturer" : "by", { name: post.author })}
+        <span className="block">{dayTime(post.at)}</span>
+      </p>
+    </div>
   );
 }

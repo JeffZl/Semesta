@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 
+import { Person } from "@/components/avatar";
 import { DataTable } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ type Props = {
   session: { id: string; startsAt: string; endsAt: string; isCancelled: boolean };
   title: string;
   subtitle: string;
-  people: readonly { id: string; name: string }[];
+  people: readonly { id: string; name: string; nim: string | null }[];
   marks: readonly Mark[];
   /** Null when attendance was never opened. */
   window: { closedAt: string | null } | null;
@@ -122,7 +123,12 @@ export function AttendancePanel(props: Props) {
             rows={rows}
             rowKey={({ id }) => id}
             columns={[
-              { key: "student", label: t("student"), isTitle: true, cell: ({ name }) => name },
+              {
+                key: "student",
+                label: t("student"),
+                isTitle: true,
+                cell: ({ name, nim }) => <Person name={name} detail={nim} />,
+              },
               ...(seats
                 ? [
                     {

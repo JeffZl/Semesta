@@ -1,10 +1,13 @@
 import { Check, X } from "lucide-react";
 import type { Metadata } from "next";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
+import { FactList } from "@/components/fact-list";
 import { verifyCertificate } from "@/features/events/queries";
 import { VerifyForm } from "@/features/events/verify-form";
+import { verifyLetter } from "@/features/services/queries";
 import { FULL_DATE } from "@/i18n/formats";
+import { localized } from "@/i18n/localized";
 import { readCertificateCode, showCertificateCode } from "@/lib/academic/events";
 
 /** The page names a person, so search engines leave it out. */
@@ -19,8 +22,9 @@ export default async function Page({ params }: { params: Promise<{ code: string 
   const format = await getFormatter();
   const code = readCertificateCode((await params).code);
   const certificate = code ? await verifyCertificate(code) : null;
+  const letter = code && !certificate ? await verifyLetter(code) : null;
 
-  if (!certificate) {
+  if (!code || !(certificate || letter)) {
     return (
       <>
         <div className="flex flex-col gap-3">
@@ -32,30 +36,51 @@ export default async function Page({ params }: { params: Promise<{ code: string 
       </>
     );
   }
-  const facts = [
-    { key: "name", label: t("name"), value: certificate.name },
-    { key: "event", label: t("event"), value: certificate.title },
-    { key: "kind", label: events("form.kind"), value: events(`kinds.${certificate.kind}`) },
-    { key: "date", label: events("facts.date"), value: format.dateTime(new Date(certificate.startsAt), FULL_DATE) },
-    { key: "location", label: events("facts.location"), value: certificate.location },
-    { key: "code", label: t("code"), value: showCertificateCode(certificate.code) },
-  ];
+  const shownCode = { key: "code", label: t("code"), value: showCertificateCode(code) };
+  const facts = letter
+    ? [...(await letterFacts(letter)), shownCode]
+    : certificate
+      ? [
+          { key: "name", label: t("name"), value: certificate.name },
+          { key: "event", label: t("event"), value: certificate.title },
+          { key: "kind", label: events("form.kind"), value: events(`kinds.${certificate.kind}`) },
+          {
+            key: "date",
+            label: events("facts.date"),
+            value: format.dateTime(new Date(certificate.startsAt), FULL_DATE),
+          },
+          { key: "location", label: events("facts.location"), value: certificate.location },
+          shownCode,
+        ]
+      : [];
   return (
     <>
       <div className="flex flex-col gap-3">
         <Check aria-hidden className="size-12 text-present" />
-        <h1 className="text-xl font-bold">{t("found")}</h1>
+        <h1 className="text-xl font-bold">{t(letter ? "letterFound" : "found")}</h1>
         <p className="text-muted-foreground">{t("foundBody")}</p>
       </div>
-      <dl className="divide-y border-y">
-        {facts.map(({ key, label, value }) => (
-          <div key={key} className="flex flex-col gap-1 py-3 md:flex-row md:gap-6">
-            <dt className="text-muted-foreground md:w-40 md:shrink-0">{label}</dt>
-            <dd className="min-w-0 font-medium [overflow-wrap:anywhere] tabular-nums">{value}</dd>
-          </div>
-        ))}
-      </dl>
+      <FactList facts={facts} />
       <p className="font-medium">{t("demo")}</p>
     </>
   );
+}
+
+async function letterFacts(letter: NonNullable<Awaited<ReturnType<typeof verifyLetter>>>) {
+  const t = await getTranslations("events.verify");
+  const papers = await getTranslations("grades.paper");
+  const names = await getTranslations("semester");
+  const format = await getFormatter();
+  const locale = await getLocale();
+  return [
+    { key: "name", label: t("name"), value: letter.name },
+    { key: "kind", label: t("document"), value: t("letter") },
+    { key: "program", label: papers("program"), value: localized(letter.program, locale) },
+    {
+      key: "semester",
+      label: t("activeIn"),
+      value: names("name", { term: names(`terms.${letter.term}`), year: letter.year }),
+    },
+    { key: "issued", label: t("issued"), value: format.dateTime(new Date(letter.issuedAt), FULL_DATE) },
+  ];
 }

@@ -81,7 +81,7 @@ export async function ChangeTable({ changes }: { changes: Change[] }) {
 async function getDetailText() {
   const t = await getTranslations("history");
   const status = await getTranslations("status.attendance");
-  const thesis = await getTranslations("grades.columns");
+  const columns = await getTranslations("grades.columns");
   const book = await getTranslations("grades.book");
   const format = await getFormatter();
   const score = (value: number | null) => (value === null ? t("blank") : format.number(value));
@@ -103,6 +103,6 @@ async function getDetailText() {
         }),
       );
     }
-    return detail.kind === "thesis" ? [`${thesis("letter")}: ${detail.letter}`] : [];
+    return detail.kind === "letter" ? [`${columns("letter")}: ${detail.letter}`] : [];
   };
 }

@@ -13,36 +13,50 @@ import { cn } from "@/lib/utils";
 
 import type { Deadline } from "./deadlines";
 import { useMoment } from "./session-labels";
-import type { ScheduleEntry, TimetableRole } from "./types";
+import type { Appointment, ScheduleEntry, TimetableRole } from "./types";
 
 const HOUR_HEIGHT = 60;
+/** The smallest block that can be touched. One pixel is one minute here. */
+const MIN_HEIGHT = 44;
 
 type Props = {
   role: TimetableRole;
   monday: IsoDate;
   entries: readonly ScheduleEntry[];
+  appointments: readonly Appointment[];
   /** Shown above the hours, because most are due at the end of the day. */
   deadlines: readonly Deadline[];
   now: string;
 };
 
 /** The whole week with a time axis, for tablets and desktops. Weekend days appear only when needed. */
-export function WeekGrid({ role, monday, entries, deadlines, now: initialNow }: Props) {
+export function WeekGrid({ role, monday, entries, appointments, deadlines, now: initialNow }: Props) {
   const t = useTranslations("schedule");
   const format = useFormatter();
   const now = useNow(initialNow);
   const today = jakartaDate(now);
 
-  const blocks = entries.flatMap((entry) => {
+  const classBlocks = entries.flatMap((entry) => {
     const length = (Date.parse(entry.endsAt) - Date.parse(entry.startsAt)) / 60_000;
     const place = (moment: string, isHere: boolean) => {
       const start = jakartaMinutes(new Date(moment));
-      return { entry, isHere, date: jakartaDate(new Date(moment)), start, end: start + length };
+      return { kind: "class" as const, entry, isHere, date: jakartaDate(new Date(moment)), start, end: start + length };
     };
     return entry.originalStartsAt
       ? [place(entry.startsAt, true), place(entry.originalStartsAt, false)]
       : [place(entry.startsAt, true)];
   });
+  const blocks = [
+    ...classBlocks,
+    ...appointments.map((appointment) => {
+      const from = new Date(appointment.startsAt);
+      const start = jakartaMinutes(from);
+      const length = (Date.parse(appointment.endsAt) - from.getTime()) / 60_000;
+      // A short meeting is drawn taller, so the next one goes beside it.
+      const end = start + Math.max(MIN_HEIGHT, length);
+      return { kind: "appointment" as const, appointment, date: jakartaDate(from), start, end };
+    }),
+  ];
   const week = Array.from({ length: 7 }, (_, index) => addDays(monday, index));
   const inWeek = blocks.filter(({ date }) => week.includes(date));
   const dueOn = (day: IsoDate) => deadlines.filter(({ dueAt }) => jakartaDate(new Date(dueAt)) === day);
@@ -125,26 +139,54 @@ export function WeekGrid({ role, monday, entries, deadlines, now: initialNow }: 
                 style={{ top: top(nowMinutes) }}
               />
             ) : null}
-            {placeSideBySide(inWeek.filter(({ date }) => date === day)).map(
-              ({ entry, isHere, start, end, lane, lanes }) => (
+            {placeSideBySide(inWeek.filter(({ date }) => date === day)).map((block) => {
+              const { start, end, lane, lanes } = block;
+              return (
                 <li
-                  key={`${entry.id}-${isHere}`}
+                  key={block.kind === "class" ? `${block.entry.id}-${block.isHere}` : block.appointment.id}
                   className="absolute p-0.5"
                   style={{
                     top: top(start),
-                    height: Math.max(44, top(Math.min(end, 24 * 60)) - top(start)),
+                    height: Math.max(MIN_HEIGHT, top(Math.min(end, 24 * 60)) - top(start)),
                     left: `${(lane / lanes) * 100}%`,
                     width: `${100 / lanes}%`,
                   }}
                 >
-                  <GridBlock role={role} entry={entry} isHere={isHere} now={now} />
+                  {block.kind === "class" ? (
+                    <GridBlock role={role} entry={block.entry} isHere={block.isHere} now={now} />
+                  ) : (
+                    <AppointmentBlock role={role} appointment={block.appointment} now={now} />
+                  )}
                 </li>
-              ),
-            )}
+              );
+            })}
           </ul>
         ))}
       </div>
     </div>
+  );
+}
+
+function AppointmentBlock({ role, appointment, now }: { role: TimetableRole; appointment: Appointment; now: Date }) {
+  const t = useTranslations("schedule");
+  const format = useFormatter();
+  const isOver = now.getTime() >= Date.parse(appointment.endsAt);
+  return (
+    <Link
+      href={`/${role}/consultations`}
+      aria-label={t("consultation.at", {
+        name: appointment.person,
+        time: format.dateTime(new Date(appointment.startsAt), TIME),
+      })}
+      className={cn(
+        "flex size-full flex-col overflow-hidden rounded-md border bg-surface px-1.5 py-1 text-xs [overflow-wrap:anywhere] hover:border-foreground",
+        isOver && "text-muted-foreground",
+      )}
+    >
+      <span className="tabular-nums">{format.dateTime(new Date(appointment.startsAt), TIME)}</span>
+      <span className="font-bold">{t("consultation.short")}</span>
+      <span>{appointment.person}</span>
+    </Link>
   );
 }
 

@@ -87,6 +87,13 @@
       "final": "Naskah akhir",
       "finished": "Selesai"
     },
+    "internship": {
+      "submitted": "Tempat diajukan",
+      "returned": "Tempat dikembalikan",
+      "active": "Sedang berjalan",
+      "report": "Laporan masuk",
+      "finished": "Selesai"
+    },
     "guidance": {
       "pending": "Menunggu konfirmasi",
       "confirmed": "Dikonfirmasi",
@@ -119,6 +126,24 @@
       "check_in": "Check-in dibuka",
       "attended": "Hadir",
       "missed": "Tidak hadir"
+    },
+    "request": {
+      "advisor": "Menunggu dosen wali",
+      "admin": "Menunggu admin",
+      "approved": "Disetujui",
+      "rejected": "Ditolak"
+    },
+    "appeal": {
+      "lecturer": "Menunggu dosen",
+      "admin": "Koreksi menunggu admin",
+      "kept": "Nilai tetap",
+      "corrected": "Nilai diubah",
+      "refused": "Koreksi ditolak"
+    },
+    "consultation": {
+      "free": "Kosong",
+      "booked": "Dipesan",
+      "cancelled": "Dibatalkan"
     }
   },
   "nav": {
@@ -174,6 +199,10 @@
       "thesis": {
         "label": "Skripsi",
         "short": "Skripsi"
+      },
+      "internship": {
+        "label": "Magang dan KKN",
+        "short": "Magang"
       },
       "status": {
         "label": "Status Kuliah",
@@ -254,6 +283,14 @@
       "more": {
         "label": "Lainnya",
         "short": "Lainnya"
+      },
+      "services": {
+        "label": "Layanan Surat",
+        "short": "Layanan"
+      },
+      "consultations": {
+        "label": "Konsultasi Wali",
+        "short": "Konsultasi"
       }
     }
   },
@@ -324,7 +361,7 @@
       "reason_required": "Tulis alasan singkat, paling banyak 300 huruf.",
       "room_required": "Tulis nama ruangan.",
       "meeting_url_required": "Tempel tautan rapat yang diawali https://.",
-      "lecturer_busy": "Dosen sudah mengajar kelas lain pada waktu ini. Pilih waktu lain.",
+      "lecturer_busy": "Dosen punya kelas, sidang, atau konsultasi lain pada waktu ini. Pilih waktu lain.",
       "room_busy": "Ruangan ini sudah dipakai pada waktu itu. Pilih ruangan atau waktu lain.",
       "session_over": "Pertemuan ini sudah selesai dan tidak bisa diubah.",
       "not_allowed": "Hanya dosen kelas ini dan admin yang bisa mengubah pertemuan.",
@@ -361,6 +398,7 @@
       "already_passed": "Mata kuliah ini sudah lulus dengan B- atau lebih baik.",
       "prerequisite_missing": "Prasyarat mata kuliah ini belum lulus.",
       "thesis_requirements": "Skripsi butuh 120 SKS lulus dan IPK minimal 2,00.",
+      "internship_requirements": "Kerja Praktik butuh 80 SKS lulus, dan Kuliah Kerja Nyata 100 SKS.",
       "same_course": "Mata kuliah yang sama dipilih dua kali.",
       "clash": "Waktunya bentrok dengan kelas lain di KRS.",
       "class_full": "Kursi terakhir baru saja diambil. Pilih kelas lain.",
@@ -482,7 +520,7 @@
       "examiner_is_supervisor": "Pembimbing tidak bisa menjadi penguji. Pilih dosen lain.",
       "scores_exist": "Sudah ada nilai untuk sidang ini, jadi jadwalnya tidak bisa diubah.",
       "lecturer_busy": "Salah satu pembimbing atau penguji punya jadwal lain pada waktu ini. Pilih waktu lain.",
-      "student_busy": "Mahasiswa punya kelas pada waktu ini. Pilih waktu lain.",
+      "student_busy": "Mahasiswa punya kelas atau konsultasi pada waktu ini. Pilih waktu lain.",
       "room_busy": "Ruangan ini sudah dipakai pada waktu itu. Pilih ruangan atau waktu lain.",
       "defense_not_started": "Nilai bisa diisi setelah sidang dimulai.",
       "invalid_score": "Tulis nilai dari 0 sampai 100, paling banyak dua angka di belakang koma.",
@@ -497,6 +535,32 @@
       "upload_missing": "Berkas tidak sampai ke server. Unggah lagi.",
       "upload_limit": "Batas unggahan akun demo hari ini sudah habis. Coba lagi besok.",
       "not_ready": "Belum semua syarat kelulusan terpenuhi. Muat ulang halaman.",
+      "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
+    },
+    "internship": {
+      "place_required": "Tulis nama tempat, paling banyak 200 huruf.",
+      "location_required": "Tulis kota atau desanya, paling banyak 200 huruf.",
+      "plan_required": "Tulis rencana kegiatan, paling banyak 2.000 huruf.",
+      "mentor_required": "Tulis nama pembimbing lapangan, paling banyak 100 huruf.",
+      "invalid_dates": "Tanggal selesai harus setelah tanggal mulai, paling lama satu tahun.",
+      "supervisor_required": "Pilih dosen pembimbing.",
+      "note_required": "Tulis catatan agar mahasiswa tahu apa yang harus dikerjakan, paling banyak 1.000 huruf.",
+      "invalid_date": "Pilih tanggal dalam masa kegiatan, paling lambat hari ini.",
+      "activity_required": "Tulis apa yang dikerjakan, paling banyak 2.000 huruf.",
+      "entry_exists": "Hari ini sudah ada di logbook. Ubah catatan yang ada.",
+      "already_reviewed": "Ini sudah diperiksa. Muat ulang halaman.",
+      "logbook_missing": "Butuh paling sedikit 8 catatan logbook yang dikonfirmasi.",
+      "invalid_score": "Tulis kedua nilai dari 0 sampai 100, paling banyak dua angka di belakang koma.",
+      "not_registered": "Ambil mata kuliah ini di KRS dulu.",
+      "wrong_step": "Kegiatan ini sudah ada di langkah lain. Muat ulang halaman.",
+      "pdf_only": "Laporan harus berupa PDF.",
+      "file_required": "Pilih berkas dulu.",
+      "file_type": "Jenis berkas ini tidak bisa dipakai, atau isinya tidak sesuai namanya.",
+      "file_size": "Berkas lebih dari 20 MB atau kosong. Pilih berkas lain.",
+      "upload_failed": "Berkas gagal diunggah. Periksa koneksi, lalu coba lagi.",
+      "upload_missing": "Berkas tidak sampai ke server. Unggah lagi.",
+      "upload_limit": "Batas unggahan akun demo hari ini sudah habis. Coba lagi besok.",
       "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
       "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
     },
@@ -572,6 +636,51 @@
       "demo_row_protected": "Data ini tidak bisa diubah oleh akun demo.",
       "not_allowed": "Anda tidak terdaftar di kelas ini.",
       "unavailable": "Evaluasi belum terkirim. Periksa koneksi, lalu coba lagi."
+    },
+    "services": {
+      "reason_required": "Tulis keperluan atau alasannya.",
+      "note_required": "Tulis catatan agar mahasiswa tahu alasannya.",
+      "too_long": "Tulisan ini terlalu panjang. Persingkat sedikit.",
+      "invalid_score": "Tulis nilai dari 0 sampai 100, paling banyak dua angka di belakang koma.",
+      "nothing_changed": "Skor ini sama dengan yang lama. Ubah salah satu, atau pertahankan nilai.",
+      "uas_blocked": "Skor UAS mahasiswa ini harus tetap 0 karena batas alpa terlewati.",
+      "grades_open": "Nilai kelas ini sedang dibuka lagi. Dosen harus menerbitkannya dulu.",
+      "grade_moved": "Nilai ini sudah berubah sejak banding diajukan. Tolak koreksi ini.",
+      "already_appealed": "Anda sudah mengajukan banding untuk kelas ini.",
+      "appeal_closed": "Batas waktu banding untuk nilai ini sudah lewat.",
+      "already_waiting": "Permintaan Anda sebelumnya masih menunggu keputusan.",
+      "already_decided": "Ini sudah diputuskan. Muat ulang halaman.",
+      "not_your_turn": "Dosen wali harus memutuskan lebih dulu.",
+      "request_outdated": "Permintaan ini dari semester lain dan tidak bisa disetujui lagi. Tolak dengan catatan.",
+      "no_semester": "Belum ada semester aktif.",
+      "not_active": "Surat ini hanya untuk mahasiswa yang aktif semester ini.",
+      "not_studying": "Cuti hanya untuk mahasiswa yang masih kuliah.",
+      "has_krs": "Cuti tidak bisa diajukan karena KRS semester ini sudah diajukan atau disetujui.",
+      "demo_row_protected": "Data ini tidak bisa diubah dari akun demo.",
+      "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
+    },
+    "consultations": {
+      "date_required": "Pilih tanggal.",
+      "time_required": "Isi jam mulai, misalnya 13:00.",
+      "invalid_time": "Pilih waktu yang belum lewat, paling jauh 90 hari lagi. Semua waktu harus selesai pada hari yang sama.",
+      "invalid_slots": "Pilih 1 sampai 8 waktu.",
+      "room_required": "Tulis nama ruangan.",
+      "meeting_url_required": "Tempel tautan rapat yang diawali https://.",
+      "lecturer_busy": "Anda punya kelas, sidang, atau konsultasi lain pada waktu ini. Pilih waktu lain.",
+      "too_many_slots": "Sudah ada 100 waktu yang akan datang. Hapus beberapa dulu.",
+      "topic_required": "Tulis apa yang ingin Anda bicarakan.",
+      "reason_required": "Tulis alasannya agar mahasiswa tahu.",
+      "too_long": "Tulisan ini terlalu panjang. Persingkat sedikit.",
+      "slot_taken": "Mahasiswa lain baru saja mengambil waktu ini. Pilih waktu lain.",
+      "slot_gone": "Waktu ini sudah tidak ada. Muat ulang halaman.",
+      "has_booking": "Anda sudah punya konsultasi yang akan datang.",
+      "student_busy": "Waktu ini bentrok dengan kelas atau sidang Anda. Pilih waktu lain.",
+      "too_late": "Konsultasi ini sudah dimulai atau selesai.",
+      "too_early": "Catatan bisa ditulis setelah konsultasi dimulai.",
+      "demo_row_protected": "Data ini tidak bisa diubah dari akun demo.",
+      "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
     }
   },
   "notReady": {
@@ -716,6 +825,11 @@
     "deadlines": {
       "title": "Tenggat",
       "one": "Tenggat {time}"
+    },
+    "consultation": {
+      "with": "Konsultasi dengan {name}",
+      "at": "{time}, konsultasi dengan {name}",
+      "short": "Konsultasi"
     }
   },
   "semester": {
@@ -852,7 +966,9 @@
     },
     "courseKinds": {
       "regular": "Kuliah biasa",
-      "thesis": "Skripsi"
+      "thesis": "Skripsi",
+      "internship": "Kerja Praktik",
+      "community": "Kuliah Kerja Nyata"
     },
     "columns": {
       "name": "Nama",
@@ -926,7 +1042,7 @@
       "translation": "Boleh kosong. Nama Indonesia akan dipakai.",
       "firstYear": "2026 berarti 2026/2027.",
       "monday": "Harus hari Senin.",
-      "thesis": "Untuk skripsi, kosongkan hari, ruangan, dan jam.",
+      "thesis": "Untuk skripsi, Kerja Praktik, dan KKN, kosongkan hari, ruangan, dan jam.",
       "fakePerson": "Pakai nama fiktif. Ini demo, jangan masukkan data orang asli.",
       "earlier": "Dari semester yang lebih awal."
     },
@@ -982,6 +1098,7 @@
       "already_passed": "Sudah lulus dengan B- atau lebih baik.",
       "prerequisite_missing": "Prasyarat belum lulus: {courses}.",
       "thesis_requirements": "Butuh 120 SKS lulus dan IPK minimal 2,00.",
+      "internship_requirements": "Butuh {need} SKS lulus.",
       "same_course": "Mata kuliah ini sudah dipilih di kelas lain.",
       "clash": "Bentrok dengan {course}.",
       "class_full": "Kelas penuh.",
@@ -1092,6 +1209,7 @@
     "emptyTeaching": "Anda belum mengajar kelas pada semester ini.",
     "classLine": "{code}, kelas {section}",
     "thesisClass": "Kelas skripsi, tanpa pertemuan mingguan",
+    "internshipClass": "Tanpa pertemuan mingguan. Kegiatannya ada di halaman Magang dan KKN.",
     "next": "Berikutnya: {time}",
     "noNext": "Semua pertemuan sudah selesai",
     "back": "Kembali ke daftar kelas",
@@ -1112,7 +1230,8 @@
       "count": "{count} mahasiswa",
       "name": "Nama",
       "nim": "NIM",
-      "empty": "Belum ada mahasiswa di kelas ini."
+      "empty": "Belum ada mahasiswa di kelas ini.",
+      "program": "Program studi"
     },
     "session": "Pertemuan {number}",
     "form": {
@@ -1292,6 +1411,16 @@
       "revisions_confirmed": "Revisi Anda dikonfirmasi. Unggah naskah akhir.",
       "thesis_final": "{student} mengunggah naskah akhir skripsi.",
       "thesis_graded": "Nilai skripsi Anda sudah terbit: {letter}.",
+      "internship_submitted": "{student} mengajukan tempat {course}: {title}",
+      "internship_approved": "Tempat {course} Anda disetujui: {title}",
+      "internship_returned": "Tempat {course} Anda dikembalikan. Catatan: {note}",
+      "internship_supervisor": "Anda menjadi pembimbing {course} {student}: {title}",
+      "logbook_written": "{student} mengisi logbook.",
+      "logbook_confirmed": "{number} catatan logbook {course} Anda dikonfirmasi.",
+      "logbook_returned": "Catatan logbook {course} Anda perlu diperbaiki. Catatan: {note}",
+      "internship_report": "{student} mengunggah laporan {course}.",
+      "internship_report_returned": "Laporan {course} Anda perlu diperbaiki. Catatan: {note}",
+      "internship_graded": "Nilai {course} Anda sudah terbit: {letter}.",
       "graduated": "Selamat, Anda dinyatakan lulus.",
       "status_changed": "Status kuliah Anda sekarang: {status}.",
       "bill_issued": "Tagihan {kind, select, registration {biaya registrasi} other {biaya SKS}} terbit. Bayar paling lambat {day}.",
@@ -1310,7 +1439,22 @@
       "question_answered": "Ada jawaban untuk pertanyaan Anda di {course}: {title}",
       "answer_chosen": "Jawaban Anda dipilih sebagai jawaban terbaik di {course}: {title}",
       "message_received": "Pesan baru dari {name}.",
-      "syllabus_published": "RPS {course} kelas {section} sudah terbit."
+      "syllabus_published": "RPS {course} kelas {section} sudah terbit.",
+      "request_passed_on": "Dosen wali menyetujui permohonan cuti Anda. Sekarang menunggu admin.",
+      "request_rejected": "{kind, select, active_letter {Permintaan surat keterangan aktif} other {Permohonan cuti}} Anda ditolak. Catatan: {note}",
+      "letter_ready": "Surat keterangan aktif Anda sudah bisa diunduh.",
+      "leave_of_absence_requested": "{student} mengajukan cuti kuliah dan menunggu keputusan Anda.",
+      "appeal_submitted": "{student} mengajukan banding nilai {course} kelas {section}.",
+      "appeal_kept": "Banding nilai {course}: dosen mempertahankan nilai Anda.",
+      "appeal_corrected": "Banding nilai {course}: nilai Anda sekarang {letter}.",
+      "appeal_refused": "Banding nilai {course}: admin tidak mengesahkan koreksi, jadi nilai Anda tetap.",
+      "correction_confirmed": "Koreksi nilai {student} di {course} disahkan.",
+      "correction_refused": "Koreksi nilai {student} di {course} ditolak admin.",
+      "consultation_open": "{name} membuka waktu konsultasi baru.",
+      "consultation_booked": "{student} memesan konsultasi, {to}.",
+      "consultation_given_back": "{student} membatalkan konsultasi {to}.",
+      "consultation_cancelled": "{name} membatalkan konsultasi {to}. Alasan: {reason}",
+      "consultation_note": "{name} menulis catatan konsultasi untuk Anda."
     },
     "onDevice": "Atur notifikasi di perangkat ini"
   },
@@ -1527,6 +1671,7 @@
       "reason": "Alasan",
       "empty": "Belum ada mahasiswa di kelas ini.",
       "thesis": "Nilai skripsi diterbitkan dari halaman Skripsi.",
+      "internship": "Nilai diterbitkan dari halaman Magang dan KKN.",
       "ownPending": "Nilai akhir muncul di sini setelah dosen menerbitkannya.",
       "part": "Bagian",
       "weight": "Bobot",
@@ -1902,6 +2047,163 @@
       }
     }
   },
+  "internship": {
+    "you": "Anda",
+    "theStudent": "Mahasiswa",
+    "back": "Kembali ke daftar",
+    "courses": "Mata kuliah",
+    "studentLine": "{course}, {nim}, {program}",
+    "nextStep": "Langkah berikutnya",
+    "done": "Selesai",
+    "next": {
+      "wait_place": "Koordinator memeriksa tempat ini dan menentukan dosen pembimbing.",
+      "change_place": "{who} perlu memperbaiki pengajuan sesuai catatan, lalu mengirimnya lagi.",
+      "write_logbook": "{who} mengisi logbook, dan pembimbing mengonfirmasinya. {have} dari {need} catatan yang dibutuhkan sudah dikonfirmasi.",
+      "upload_report": "Logbook sudah cukup. {who} bisa mengunggah laporan.",
+      "wait_grade": "Laporan sudah ada. Pembimbing memeriksanya, lalu memberi nilai.",
+      "finished": "Nilai sudah terbit dan masuk ke transkrip.",
+      "failed": "Nilai sudah terbit, tetapi belum lulus. {who} perlu mengambil mata kuliah ini lagi di KRS."
+    },
+    "placeNote": "Catatan koordinator: {note}",
+    "reportNote": "Laporan perlu diperbaiki. Catatan: {note}",
+    "noteForStudent": "Catatan untuk mahasiswa",
+    "optional": "Boleh dikosongkan.",
+    "progress": "Tahapan",
+    "steps": {
+      "place": "Tempat disetujui",
+      "logbook": "Logbook",
+      "report": "Laporan",
+      "grade": "Nilai"
+    },
+    "start": {
+      "noCourse": "Program studi Anda belum punya mata kuliah magang atau KKN.",
+      "requirement": "Syarat {course}",
+      "sks": "{have} dari {need} SKS lulus",
+      "met": "Terpenuhi",
+      "notMet": "Belum",
+      "eligible": "Syarat terpenuhi. Pilih {course} di KRS. Setelah KRS disetujui, tempatnya bisa diajukan di sini.",
+      "notEligible": "{course} bisa dipilih di KRS setelah syarat ini terpenuhi.",
+      "openKrs": "Buka KRS",
+      "how": "Cara kerjanya",
+      "steps": {
+        "place": "Ajukan tempat. Koordinator menyetujuinya dan menentukan dosen pembimbing.",
+        "logbook": "Isi logbook selama kegiatan. Pembimbing mengonfirmasi setiap catatan.",
+        "report": "Unggah laporan setelah 8 catatan dikonfirmasi.",
+        "grade": "Nilai terdiri dari 40% pembimbing lapangan dan 60% dosen pembimbing."
+      },
+      "title": "Ajukan tempat",
+      "titleHint": "Koordinator memeriksa pengajuan Anda dan menentukan dosen pembimbing."
+    },
+    "placeForm": {
+      "place": "Nama tempat",
+      "placeHint": "Perusahaan, instansi, atau nama kegiatan.",
+      "location": "Kota atau desa",
+      "locationHint": "Misalnya Bandung.",
+      "plan": "Rencana kegiatan",
+      "planHint": "Apa yang akan Anda kerjakan di sana.",
+      "mentor": "Pembimbing lapangan",
+      "mentorHint": "Orang di tempat itu yang membimbing Anda. Ini demo, jadi pakai nama rekaan.",
+      "startsOn": "Tanggal mulai",
+      "endsOn": "Tanggal selesai",
+      "submit": "Ajukan tempat"
+    },
+    "returnPlace": "Kembalikan pengajuan",
+    "approve": {
+      "label": "Setujui tempat",
+      "body": "Pembimbing mengonfirmasi logbook, memeriksa laporan, dan memberi nilai.",
+      "supervisor": "Dosen pembimbing",
+      "choose": "Pilih dosen"
+    },
+    "entryForm": {
+      "add": "Isi logbook",
+      "change": "Ubah catatan",
+      "save": "Simpan catatan",
+      "date": "Tanggal",
+      "activity": "Kegiatan",
+      "activityHint": "Apa yang dikerjakan hari itu, dan apa hasilnya."
+    },
+    "report": {
+      "add": "Unggah laporan",
+      "replace": "Ganti laporan",
+      "open": "Buka laporan",
+      "file": "Laporan",
+      "hint": "PDF, paling besar 20 MB."
+    },
+    "returnReport": "Minta perbaikan laporan",
+    "returnReportHint": "Mahasiswa mengunggah laporan lagi setelah memperbaikinya.",
+    "grade": {
+      "label": "Beri nilai",
+      "body": "Nilai langsung terbit, masuk ke KHS dan transkrip, dan tidak bisa diubah.",
+      "field": "Nilai pembimbing lapangan",
+      "fieldHint": "Dari {name}, dihitung {percent}%.",
+      "supervisor": "Nilai Anda sebagai pembimbing",
+      "supervisorHint": "Dihitung {percent}%.",
+      "final": "Nilai akhir",
+      "unknown": "Belum lengkap",
+      "result": "{letter} ({score})"
+    },
+    "scores": {
+      "title": "Nilai",
+      "field": "Pembimbing lapangan ({percent}%)",
+      "supervisor": "Dosen pembimbing ({percent}%)"
+    },
+    "details": {
+      "title": "Tentang kegiatan",
+      "location": "Lokasi",
+      "dates": "Tanggal",
+      "mentor": "Pembimbing lapangan",
+      "supervisor": "Dosen pembimbing",
+      "noSupervisor": "Belum ditentukan",
+      "plan": "Rencana kegiatan"
+    },
+    "logbook": {
+      "title": "Logbook",
+      "count": "{have} dari {need} catatan dikonfirmasi",
+      "empty": "Belum ada catatan.",
+      "emptyOwn": "Belum ada catatan. Tulis kegiatan hari pertama Anda.",
+      "notStarted": "Logbook bisa diisi mulai {date}.",
+      "feedback": "Tanggapan pembimbing: {note}",
+      "changeOne": "Ubah catatan {date}",
+      "return": "Minta perbaikan",
+      "returnOne": "Minta perbaikan catatan {date}",
+      "confirm": "Konfirmasi",
+      "confirmOne": "Konfirmasi catatan {date}",
+      "confirmAll": "Konfirmasi semua ({count})",
+      "confirmAllBody": "Semua catatan yang menunggu dikonfirmasi sekaligus. Catatan yang sudah dikonfirmasi tidak bisa diubah lagi."
+    },
+    "list": {
+      "waiting": "Perlu tindakan Anda",
+      "nothing": "Tidak ada yang menunggu Anda.",
+      "running": "Sedang berjalan",
+      "finished": "Selesai",
+      "emptyLecturer": "Mahasiswa muncul di sini jika Anda menjadi koordinator atau pembimbing mereka.",
+      "emptyAdmin": "Belum ada kegiatan. Kegiatan muncul setelah mahasiswa mengajukan tempat.",
+      "student": "Mahasiswa",
+      "place": "Tempat",
+      "status": "Tahap",
+      "task": "Yang perlu dilakukan",
+      "duty": "Peran Anda"
+    },
+    "tasks": {
+      "review_place": "Periksa tempat",
+      "confirm_logbook": "Konfirmasi logbook",
+      "grade": "Periksa laporan dan beri nilai"
+    },
+    "duties": {
+      "coordinator": "Koordinator",
+      "supervisor": "Pembimbing"
+    },
+    "home": {
+      "label": "Magang dan KKN",
+      "open": "Buka",
+      "review": "Lihat daftar",
+      "propose": "Magang atau KKN Anda belum punya tempat. Ajukan agar bisa dimulai.",
+      "proposeAction": "Ajukan tempat",
+      "change_place": "Tempat {course} Anda dikembalikan. Perbaiki, lalu ajukan lagi.",
+      "upload_report": "Logbook {course} Anda sudah cukup. Unggah laporannya.",
+      "waiting": "{count} magang atau KKN menunggu tindakan Anda."
+    }
+  },
   "devUi": {
     "title": "Pratinjau tampilan",
     "intro": "Halaman ini hanya ada saat pengembangan. Ganti bahasa dan tampilan untuk memeriksa setiap bagian.",
@@ -2234,19 +2536,24 @@
       "checkAt": "Periksa di {address}"
     },
     "verify": {
-      "title": "Periksa sertifikat",
-      "intro": "Ketik kode di bagian bawah sertifikat, atau scan kode QR-nya.",
+      "title": "Periksa sertifikat atau surat",
+      "intro": "Ketik kode di bagian bawah dokumen, atau scan kode QR-nya.",
       "code": "Kode verifikasi",
       "codeHint": "12 huruf dan angka, misalnya 7KQM-2XWB-9TRA.",
       "badCode": "Kode terdiri dari 12 huruf dan angka, tanpa 0, 1, I, dan O. Periksa lagi.",
-      "check": "Periksa sertifikat",
+      "check": "Periksa kode",
       "found": "Sertifikat ini terdaftar",
-      "foundBody": "Bandingkan data ini dengan yang tertulis di sertifikat.",
+      "foundBody": "Bandingkan data ini dengan yang tertulis di dokumen.",
       "notFound": "Kode ini tidak ditemukan",
-      "notFoundBody": "Periksa lagi hurufnya. Data demo juga diganti setiap malam, jadi sertifikat lama tidak bisa diperiksa lagi.",
+      "notFoundBody": "Periksa lagi hurufnya. Data demo juga diganti setiap malam, jadi dokumen lama tidak bisa diperiksa lagi.",
       "name": "Nama",
       "event": "Acara",
-      "demo": "DEMO: universitas, acara, dan orang ini fiktif."
+      "demo": "DEMO: universitas, acara, dan orang ini fiktif.",
+      "letterFound": "Surat ini terdaftar",
+      "document": "Dokumen",
+      "letter": "Surat keterangan aktif kuliah",
+      "activeIn": "Aktif pada",
+      "issued": "Diterbitkan"
     }
   },
   "device": {
@@ -2359,7 +2666,8 @@
       "grade_changed": "Nilai diubah",
       "grades_published": "Nilai diterbitkan",
       "grades_reopened": "Nilai dibuka lagi",
-      "thesis_graded": "Nilai skripsi diterbitkan"
+      "thesis_graded": "Nilai skripsi diterbitkan",
+      "internship_graded": "Nilai magang atau KKN diterbitkan"
     },
     "fromTo": "{before} menjadi {after}",
     "partFromTo": "{part}: {before} menjadi {after}",
@@ -2600,5 +2908,178 @@
     "total": "Jumlah",
     "score": "Nilai",
     "ownScore": "Nilai Anda {score}, berbeda dari nilai rubrik kelompok."
+  },
+  "services": {
+    "active_letter": {
+      "name": "Surat keterangan aktif",
+      "intro": "Surat yang menyatakan Anda aktif kuliah semester ini, misalnya untuk beasiswa atau BPJS. Admin memeriksanya, lalu Anda mengunduh PDF dengan kode verifikasi.",
+      "who": "Admin memeriksa permintaan ini.",
+      "ask": "Minta surat",
+      "reason": "Keperluan",
+      "reasonHint": "Keperluan ini tercetak di surat, misalnya pengajuan beasiswa.",
+      "download": "Unduh surat",
+      "paper": {
+        "title": "Surat Keterangan Aktif Kuliah",
+        "opening": "Universitas Semesta menerangkan bahwa mahasiswa berikut:",
+        "statement": "terdaftar dan aktif kuliah pada {semester}.",
+        "purpose": "Surat ini dibuat untuk keperluan: {purpose}",
+        "issued": "Diterbitkan pada {date}.",
+        "codeLabel": "Kode verifikasi",
+        "checkAt": "Periksa keaslian surat ini di {address}"
+      }
+    },
+    "study_leave": {
+      "name": "Cuti kuliah",
+      "intro": "Berhenti kuliah untuk satu semester. Dosen wali memutuskan lebih dulu, lalu admin. Semester cuti tidak punya IPS dan tidak mengubah IPK.",
+      "who": "Dosen wali membaca permohonan ini lebih dulu, lalu admin.",
+      "ask": "Ajukan cuti",
+      "reason": "Alasan",
+      "reasonHint": "Hanya dosen wali dan admin yang bisa membacanya. Orang tua tidak."
+    },
+    "withdraw": "Tarik kembali",
+    "withdrawOne": "Tarik kembali: {name}",
+    "withdrawBody": "Permintaan ini dihapus. Anda bisa membuat yang baru kapan saja.",
+    "sentAt": "Dikirim {time}",
+    "advisorNote": "Catatan dosen wali",
+    "adminNote": "Catatan admin",
+    "review": {
+      "lecturer": "Permohonan cuti dari mahasiswa wali Anda, dan banding nilai dari kelas Anda.",
+      "admin": "Surat, cuti yang sudah disetujui dosen wali, dan koreksi nilai dari dosen.",
+      "waiting": "Menunggu keputusan Anda",
+      "others": "Lainnya",
+      "nothing": "Tidak ada yang menunggu.",
+      "nothingElse": "Permintaan lain akan muncul di sini.",
+      "home": "{count, plural, other {{count} permintaan menunggu keputusan Anda.}}",
+      "open": "Buka layanan surat",
+      "approve": "Setujui",
+      "approveOne": "Setujui: {name}",
+      "reject": "Tolak",
+      "rejectOne": "Tolak: {name}",
+      "letterBody": "Surat langsung terbit dan bisa diunduh mahasiswa.",
+      "leaveBody": "Status kuliah semester ini langsung menjadi Cuti.",
+      "leaveAdvisorBody": "Permohonan ini diteruskan ke admin, yang membuat keputusan akhir.",
+      "studentNote": "Catatan untuk mahasiswa",
+      "adminNote": "Catatan untuk admin dan mahasiswa",
+      "optional": "Boleh dikosongkan.",
+      "statusReason": "Alasan di Status Kuliah",
+      "statusReasonHint": "Orang tua juga bisa membacanya, jadi jangan salin alasan pribadi mahasiswa.",
+      "statusReasonDefault": "Permohonan cuti disetujui"
+    },
+    "appeal": {
+      "name": "Banding nilai",
+      "intro": "Ada nilai akhir yang menurut Anda keliru? Ajukan banding paling lambat {days} hari setelah nilai terbit, satu kali untuk setiap kelas. Dosen memeriksanya, dan admin mengesahkan perubahan.",
+      "none": "Tidak ada nilai yang bisa dibanding sekarang.",
+      "open": "Nilai {letter}. Bisa dibanding sampai {time}.",
+      "ask": "Ajukan banding",
+      "askOne": "Ajukan banding: {course}",
+      "askBody": "Nilai Anda sekarang {letter}. Banding hanya bisa satu kali untuk kelas ini.",
+      "reason": "Alasan banding",
+      "reasonHint": "Sebutkan bagian yang keliru, misalnya soal UAS nomor 4 belum dinilai.",
+      "note": "Nilainya keliru? Anda bisa mengajukan banding sampai {time}.",
+      "grade": "Nilai saat diajukan: {letter} ({score})",
+      "keep": "Pertahankan nilai",
+      "keepOne": "Pertahankan nilai {name}",
+      "explain": "Penjelasan untuk mahasiswa",
+      "explainHint": "Mahasiswa dan admin membaca penjelasan ini.",
+      "correct": "Usulkan koreksi",
+      "correctOne": "Usulkan koreksi untuk {name}",
+      "correctBody": "Nilai baru berubah setelah admin mengesahkannya. Nilai mahasiswa lain tidak ikut berubah.",
+      "sendCorrection": "Kirim ke admin",
+      "scores": "Skor baru",
+      "uasBlocked": "Skor UAS tetap 0 karena batas alpa terlewati.",
+      "change": "{before} menjadi {after} ({score})",
+      "part": "{part}: {before} menjadi {after}",
+      "proposal": "Usulan koreksi",
+      "corrected": "Perubahan nilai",
+      "lecturerNote": "Penjelasan dosen",
+      "confirm": "Sahkan koreksi",
+      "confirmOne": "Sahkan koreksi {name}",
+      "confirmBody": "Nilai langsung berubah: {change}. Perubahan ini dicatat.",
+      "refuse": "Tolak koreksi",
+      "refuseOne": "Tolak koreksi {name}",
+      "refuseBody": "Nilai lama tetap berlaku.",
+      "result": "{letter} ({score})"
+    }
+  },
+  "card": {
+    "title": "Kartu mahasiswa",
+    "name": "Kartu Tanda Mahasiswa (KTM)",
+    "showCode": "Tampilkan kode QR",
+    "codeTitle": "Kode QR kartu Anda",
+    "codeHint": "Siapa pun yang memindainya melihat bahwa kartu ini berlaku. Kode berganti setiap menit, dan kode lama berhenti berfungsi setelah beberapa menit.",
+    "codeLabel": "Kode QR kartu mahasiswa",
+    "codeLoading": "Menyiapkan kode…",
+    "codeFailed": "Kode tidak bisa dimuat. Periksa koneksi Anda. Kami mencoba lagi.",
+    "check": {
+      "title": "Periksa kartu mahasiswa",
+      "valid": "Kartu ini berlaku",
+      "left": "Kartu ini tidak berlaku lagi",
+      "checkedAt": "Diperiksa {time}",
+      "demo": "DEMO: universitas dan orang ini fiktif.",
+      "invalid": {
+        "title": "Kartu ini tidak dikenal",
+        "body": "Alamatnya tidak lengkap atau sudah diubah. Scan lagi kode QR langsung dari layar mahasiswa."
+      },
+      "expired": {
+        "title": "Kode ini sudah kedaluwarsa",
+        "body": "Kode kartu hanya berlaku beberapa menit. Minta mahasiswa membuka kartunya, lalu scan kode yang baru."
+      }
+    }
+  },
+  "consultations": {
+    "advisor": "Dosen wali Anda",
+    "noAdvisor": "Anda belum punya dosen wali. Hubungi admin.",
+    "yours": "Jadwal Anda",
+    "free": "Waktu kosong",
+    "freeHint": "Pilih satu waktu dan tulis apa yang ingin Anda bicarakan.",
+    "oneAtATime": "Anda bisa memesan lagi setelah konsultasi berikutnya selesai, atau setelah membatalkannya.",
+    "noFree": "Belum ada waktu kosong. Anda akan diberi tahu saat dosen wali membukanya.",
+    "clash": "Bentrok dengan jadwal kelas Anda",
+    "upcoming": "Akan datang",
+    "noSlots": "Belum ada waktu konsultasi. Buka beberapa agar mahasiswa wali Anda bisa memesan.",
+    "lecturerIntro": "Mahasiswa wali Anda memilih satu waktu dan menulis topiknya. Jadwal ini tidak bisa bentrok dengan kelas atau sidang Anda.",
+    "history": "Sebelumnya",
+    "span": "{from} sampai {to}",
+    "when": "{day}, {span}",
+    "topic": "Topik: {topic}",
+    "cancelled": "Alasan pembatalan: {reason}",
+    "noteFrom": "Catatan dosen: {note}",
+    "open": {
+      "button": "Buka waktu konsultasi",
+      "body": "Beberapa waktu berurutan pada satu hari. Mahasiswa wali Anda diberi tahu.",
+      "length": "Lama setiap konsultasi",
+      "minutes": "{minutes} menit",
+      "count": "Jumlah waktu"
+    },
+    "book": {
+      "button": "Pesan",
+      "one": "Pesan {when}",
+      "title": "Pesan konsultasi",
+      "save": "Pesan waktu ini",
+      "topic": "Topik",
+      "topicHint": "Misalnya pilihan mata kuliah semester depan. Dosen wali membacanya sebelum bertemu."
+    },
+    "giveBack": {
+      "button": "Batalkan konsultasi",
+      "title": "Batalkan konsultasi?",
+      "body": "{when}. Waktu ini kembali kosong untuk mahasiswa lain, dan dosen wali diberi tahu."
+    },
+    "cancel": {
+      "button": "Batalkan",
+      "one": "Batalkan {when}",
+      "body": "{name} akan diberi tahu dan membaca alasan Anda.",
+      "reason": "Alasan",
+      "remove": "Hapus",
+      "removeOne": "Hapus waktu {when}"
+    },
+    "note": {
+      "add": "Tulis catatan",
+      "addOne": "Tulis catatan untuk {name}",
+      "change": "Ubah catatan",
+      "changeOne": "Ubah catatan untuk {name}",
+      "label": "Catatan",
+      "hint": "Mahasiswa bisa membacanya. Orang tua tidak. Kosongkan untuk menghapusnya.",
+      "save": "Simpan catatan"
+    }
   }
 }

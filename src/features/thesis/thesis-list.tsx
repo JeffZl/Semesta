@@ -2,6 +2,7 @@ import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 
+import { Person } from "@/components/avatar";
 import { DataTable } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
 import { lecturerTasks, needsSchedule } from "@/lib/academic/thesis";
@@ -76,12 +77,14 @@ function Theses({ label, rows, role }: { label: string; rows: readonly Row[]; ro
           label: t("list.student"),
           isTitle: true,
           cell: ({ thesis }) => (
-            <Link
-              href={`/${role}/thesis/${thesis.id}`}
-              className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline"
-            >
-              {thesis.studentName}
-            </Link>
+            <Person name={thesis.studentName}>
+              <Link
+                href={`/${role}/thesis/${thesis.id}`}
+                className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline"
+              >
+                {thesis.studentName}
+              </Link>
+            </Person>
           ),
         },
         { key: "title", label: t("list.title"), isExtra: true, cell: ({ thesis }) => thesis.title },

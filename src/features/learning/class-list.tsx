@@ -39,8 +39,10 @@ export async function ClassList({ role, profileId }: { role: "student" | "lectur
                   {role === "student" ? <span className="block">{item.lecturerName}</span> : null}
                 </p>
               </div>
-              {item.isThesis ? (
-                <p className="text-sm text-muted-foreground">{t("thesisClass")}</p>
+              {item.kind !== "regular" ? (
+                <p className="text-sm text-muted-foreground">
+                  {t(item.kind === "thesis" ? "thesisClass" : "internshipClass")}
+                </p>
               ) : (
                 <>
                   <SessionStrip cells={toCells(item.sessions, states, now)} />

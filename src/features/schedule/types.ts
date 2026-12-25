@@ -26,6 +26,19 @@ export type ScheduleEntry = {
   ownStatus: AttendanceStatus | null;
 };
 
+/** A booked consultation with the dosen wali, between the classes. */
+export type Appointment = {
+  id: string;
+  startsAt: string;
+  endsAt: string;
+  mode: "onsite" | "online";
+  room: string | null;
+  meetingUrl: string | null;
+  /** The lecturer for a student, and the student for a lecturer. */
+  person: string;
+  topic: string;
+};
+
 /** The roles with their own timetable. */
 export type ScheduleRole = "student" | "lecturer";
 /** Parents see the same timetable, but there is no page behind a session for them. */

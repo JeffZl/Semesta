@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { Person } from "@/components/avatar";
 import { DataTable } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ export async function KrsTable({ label, rows, path, canReview = false }: Props) 
       rows={rows}
       rowKey={(row) => row.studentId}
       columns={[
-        { key: "student", label: t("columns.student"), isTitle: true, cell: (row) => row.name },
+        { key: "student", label: t("columns.student"), isTitle: true, cell: (row) => <Person name={row.name} /> },
         {
           key: "nim",
           label: t("columns.nim"),

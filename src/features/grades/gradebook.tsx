@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 
+import { Person } from "@/components/avatar";
 import { DataTable, type Column } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -122,7 +123,12 @@ export function Gradebook({ role, classId, rows, weights, publishedAt, isEarly }
     },
   });
   const columns: Column<Row>[] = [
-    { key: "student", label: t("student"), isTitle: true, cell: ({ name }) => name },
+    {
+      key: "student",
+      label: t("student"),
+      isTitle: true,
+      cell: ({ name, nim }) => <Person name={name} detail={nim} />,
+    },
     ...PARTS.map(partColumn),
     {
       key: "final",

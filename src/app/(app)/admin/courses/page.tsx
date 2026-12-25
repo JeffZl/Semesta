@@ -43,7 +43,10 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
       name: "kind",
       type: "select",
       isHalf: true,
-      options: (["regular", "thesis"] as const).map((value) => ({ value, label: t(`courseKinds.${value}`) })),
+      options: (["regular", "thesis", "internship", "community"] as const).map((value) => ({
+        value,
+        label: t(`courseKinds.${value}`),
+      })),
     },
     ...NAME_FIELDS,
     { name: "sks", type: "number" },

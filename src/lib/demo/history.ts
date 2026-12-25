@@ -81,7 +81,7 @@ export function buildHistory(input: HistoryInput) {
 
   for (const cohort of cohorts) {
     const coursesOf = (semester: number) =>
-      // A thesis is not graded with its class. Its own data is made elsewhere.
+      // A thesis or an internship is not graded with its class. Their data is made elsewhere.
       COURSES.filter(
         ({ code, kind, semester: planned }) =>
           code.startsWith(cohort.program) && kind === "regular" && planned === semester,

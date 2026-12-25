@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 import { expect, test } from "@playwright/test";
 
 import { addDays, jakartaDate, mondayOf } from "@/lib/academic/dates";
@@ -26,22 +28,35 @@ const PAGES = {
     "/student/grades?view=history",
     "/student/grades?view=graduation",
     "/student/thesis",
+    "/student/internship",
+    "/student/internship?course=community",
+    "/student/services",
+    "/student/consultations",
     "/student/exams",
     "/student/status",
     "/student/payments",
     "/student/profile",
     "/student/notifications",
   ],
-  finalStudent: ["/student", "/student/thesis", "/student/grades?view=graduation"],
+  finalStudent: [
+    "/student",
+    "/student/thesis",
+    "/student/internship",
+    "/student/internship?course=internship",
+    "/student/grades?view=graduation",
+  ],
   lecturer: [
     "/lecturer",
     "/lecturer/thesis",
+    "/lecturer/internship",
     "/lecturer/schedule",
     "/lecturer/guidance",
     "/lecturer/classes",
     "/lecturer/messages",
     "/lecturer/messages/new",
     "/lecturer/leave",
+    "/lecturer/services",
+    "/lecturer/consultations",
     "/lecturer/evaluations",
     "/lecturer/events",
     "/lecturer/events/scan",
@@ -69,11 +84,13 @@ const PAGES = {
     "/admin/classes",
     "/admin/krs",
     "/admin/thesis",
+    "/admin/internship",
     "/admin/graduation",
     "/admin/exams",
     "/admin/exams?type=uas",
     "/admin/users",
     "/admin/status",
+    "/admin/services",
     "/admin/payments",
     "/admin/parents",
     "/admin/users?view=lecturers",
@@ -288,6 +305,44 @@ for (const role of ["lecturer", "admin"] as const) {
   });
 }
 
+for (const role of ["lecturer", "admin"] as const) {
+  test.describe(`internships of a ${role}`, () => {
+    test.use({ storageState: authFile(role) });
+
+    for (const locale of LOCALES)
+      test(`fit at every step (${locale})`, async ({ page }) => {
+        test.slow();
+        await chooseLanguage(page, locale);
+        const messages = JSON.parse(readFileSync(`messages/${locale}.json`, "utf8")) as {
+          status: { internship: Record<string, string> };
+        };
+        await page.goto(`/${role}/internship`);
+        const rows = page.locator("main tbody tr");
+        await expect(rows.first()).toBeVisible();
+        // Many are finished and look the same, so one for each step is enough.
+        const paths: string[] = [];
+        for (const status of Object.values(messages.status.internship)) {
+          const row = rows.filter({ has: page.getByText(status, { exact: true }) });
+          if ((await row.count()) > 0) paths.push((await row.first().getByRole("link").getAttribute("href"))!);
+        }
+        expect(paths.length).toBeGreaterThanOrEqual(role === "admin" ? 5 : 4);
+        for (const path of paths) {
+          await page.goto(path);
+          await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+          expect(await layoutProblems(page), path).toEqual([]);
+          const openers = page.locator("main button[aria-haspopup=dialog]");
+          for (let index = 0; index < Math.min(await openers.count(), 3); index += 1) {
+            await openers.nth(index).click();
+            await expect(page.getByRole("dialog")).toBeVisible();
+            expect(await layoutProblems(page), `${path} dialog ${index}`).toEqual([]);
+            await page.keyboard.press("Escape");
+            await expect(page.getByRole("dialog")).toBeHidden();
+          }
+        }
+      });
+  });
+}
+
 for (const role of ["parent", "admin"] as const) {
   test.describe(`bills of a ${role}`, () => {
     test.use({ storageState: authFile(role) });
@@ -341,10 +396,10 @@ for (const role of ["student", "lecturer", "admin"] as const) {
   });
 }
 
-test("the public certificate page fits in every language", async ({ page }) => {
+test("the public pages fit in every language", async ({ page }) => {
   for (const locale of LOCALES) {
     await chooseLanguage(page, locale);
-    for (const path of ["/verify", "/verify?code=salah", "/verify/222222222222"]) {
+    for (const path of ["/verify", "/verify?code=salah", "/verify/222222222222", "/card/salah"]) {
       await page.goto(path);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       expect(await layoutProblems(page), `${locale} ${path}`).toEqual([]);

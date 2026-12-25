@@ -14,19 +14,21 @@ import { cn } from "@/lib/utils";
 import { AttendanceLink } from "@/features/attendance/attendance-link";
 import { JoinButton } from "./join-button";
 import { SessionLabels, useMoment } from "./session-labels";
-import type { ScheduleEntry, TimetableRole } from "./types";
+import type { Appointment, ScheduleEntry, TimetableRole } from "./types";
 
 type Props = {
   role: TimetableRole;
   date: IsoDate;
   entries: readonly ScheduleEntry[];
+  appointments?: readonly Appointment[];
   now: string;
   /** Makes the running or next session the largest item, for Hari Ini. */
   highlightNext?: boolean;
 };
 
 /** One day from top to bottom, with a line that shows the current time. */
-export function DayTimeline({ role, date, entries, now: initialNow, highlightNext = false }: Props) {
+export function DayTimeline(props: Props) {
+  const { role, date, entries, appointments = [], now: initialNow, highlightNext = false } = props;
   const t = useTranslations("schedule");
   const format = useFormatter();
   const now = useNow(initialNow);
@@ -45,7 +47,27 @@ export function DayTimeline({ role, date, entries, now: initialNow, highlightNex
         now,
       )
     : undefined;
-  const nowIndex = items.filter(({ time }) => Date.parse(time) <= now.getTime()).length;
+  const rows = [
+    ...items.map((item) => ({
+      time: item.time,
+      node: (
+        <TimelineItem
+          key={`${item.entry.id}-${item.isHere}`}
+          {...item}
+          role={role}
+          now={now}
+          isNext={item.entry === next}
+        />
+      ),
+    })),
+    ...appointments
+      .filter(({ startsAt }) => jakartaDate(new Date(startsAt)) === date)
+      .map((appointment) => ({
+        time: appointment.startsAt,
+        node: <AppointmentItem key={appointment.id} role={role} appointment={appointment} now={now} />,
+      })),
+  ].sort((a, b) => Date.parse(a.time) - Date.parse(b.time));
+  const nowIndex = rows.filter(({ time }) => Date.parse(time) <= now.getTime()).length;
 
   const nowLine = isToday ? (
     <li key="now" className="flex items-center gap-3 text-sm font-bold">
@@ -57,26 +79,48 @@ export function DayTimeline({ role, date, entries, now: initialNow, highlightNex
 
   return (
     <ol className="flex flex-col gap-4">
-      {items.slice(0, nowIndex).map((item) => (
-        <TimelineItem
-          key={`${item.entry.id}-${item.isHere}`}
-          {...item}
-          role={role}
-          now={now}
-          isNext={item.entry === next}
-        />
-      ))}
+      {rows.slice(0, nowIndex).map(({ node }) => node)}
       {nowLine}
-      {items.slice(nowIndex).map((item) => (
-        <TimelineItem
-          key={`${item.entry.id}-${item.isHere}`}
-          {...item}
-          role={role}
-          now={now}
-          isNext={item.entry === next}
-        />
-      ))}
+      {rows.slice(nowIndex).map(({ node }) => node)}
     </ol>
+  );
+}
+
+function AppointmentItem({ role, appointment, now }: { role: TimetableRole; appointment: Appointment; now: Date }) {
+  const t = useTranslations("schedule");
+  const format = useFormatter();
+  const isOver = now.getTime() >= Date.parse(appointment.endsAt);
+  return (
+    <li className="flex gap-3">
+      <div className="w-12 shrink-0 pt-3 text-sm tabular-nums">
+        <span className="font-medium">{format.dateTime(new Date(appointment.startsAt), TIME)}</span>
+        <span className="block text-muted-foreground">{format.dateTime(new Date(appointment.endsAt), TIME)}</span>
+      </div>
+      <article className="flex min-w-0 flex-1 flex-col gap-3 rounded-md border bg-surface p-3">
+        <div className="flex flex-col">
+          <h3 className={cn("font-medium", isOver && "text-muted-foreground")}>
+            <Link
+              href={`/${role}/consultations`}
+              className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline"
+            >
+              {t("consultation.with", { name: appointment.person })}
+            </Link>
+          </h3>
+          <p className="text-sm [overflow-wrap:anywhere] text-muted-foreground">{appointment.topic}</p>
+        </div>
+        <p className="flex items-center gap-2">
+          {appointment.mode === "online" ? (
+            <Video aria-hidden className="size-5 shrink-0" />
+          ) : (
+            <MapPin aria-hidden className="size-5 shrink-0" />
+          )}
+          {appointment.mode === "online" ? t("online") : appointment.room}
+        </p>
+        <div className="empty:hidden">
+          <JoinButton entry={{ ...appointment, isCancelled: false }} now={now} />
+        </div>
+      </article>
+    </li>
   );
 }
 

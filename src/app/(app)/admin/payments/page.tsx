@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
+import { Person } from "@/components/avatar";
 import { DataTable } from "@/components/data-table";
 import { LinkSelect } from "@/components/link-select";
 import { StatusBadge } from "@/components/status-badge";
@@ -80,10 +81,10 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
                 label: t("columns.student"),
                 isTitle: true,
                 cell: (bill) => (
-                  <>
+                  <Person name={bill.name}>
                     {bill.name}
                     <span className="block text-sm font-normal text-muted-foreground tabular-nums">{bill.nim}</span>
-                  </>
+                  </Person>
                 ),
               },
               {

@@ -4,8 +4,8 @@ import { getTranslations } from "next-intl/server";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 
-/** For people without an account, such as an employer who got a certificate. */
-export default async function VerifyLayout({ children }: { children: React.ReactNode }) {
+/** For people without an account, such as an employer who got a certificate or checks a student card. */
+export default async function PublicLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations("app");
   return (
     <main className="mx-auto flex min-h-dvh max-w-160 flex-col gap-10 px-4 py-8 md:px-8 md:py-16">

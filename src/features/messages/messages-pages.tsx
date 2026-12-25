@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { useTranslations } from "next-intl";
 
+import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/ui/button";
 import { ChatList } from "@/features/discussions/chat-list";
 import { LiveUpdates } from "@/features/discussions/live-updates";
@@ -89,9 +90,12 @@ export async function ConversationPage({ role, personId }: { role: MessageRole; 
           )}
         </div>
         <div className="flex min-w-0 flex-col gap-4">
-          <div>
-            <h1 className="text-xl font-bold [overflow-wrap:anywhere]">{person.name}</h1>
-            <p className="text-muted-foreground">{roles(person.role)}</p>
+          <div className="flex items-center gap-3">
+            <Avatar name={person.name} className="size-11" />
+            <div className="min-w-0">
+              <h1 className="text-xl font-bold [overflow-wrap:anywhere]">{person.name}</h1>
+              <p className="text-muted-foreground">{roles(person.role)}</p>
+            </div>
           </div>
           <SharedNote />
           <ChatList

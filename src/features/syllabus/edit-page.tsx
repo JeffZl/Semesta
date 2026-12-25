@@ -10,7 +10,7 @@ import { SyllabusForm } from "./syllabus-form";
 
 export async function EditSyllabusPage({ classId, profileId }: { classId: string; profileId: string }) {
   const [found, syllabus] = await Promise.all([getClass(classId, "lecturer", profileId), getSyllabus(classId)]);
-  if (!found || !syllabus || found.isThesis || syllabus.isFinal) notFound();
+  if (!found || !syllabus || found.kind !== "regular" || syllabus.isFinal) notFound();
   const t = await getTranslations("syllabus");
   const learning = await getTranslations("learning");
   const locale = await getLocale();

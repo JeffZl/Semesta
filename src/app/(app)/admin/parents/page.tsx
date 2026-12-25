@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 
+import { Person } from "@/components/avatar";
 import { DataTable } from "@/components/data-table";
 import { matches, pageOf, Pager, queryOf, SearchForm } from "@/features/admin/list-parts";
 import { navMetadata, PageHeader, type Search } from "@/features/admin/page-parts";
@@ -36,13 +37,18 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
           rows={shown}
           rowKey={({ id }) => id}
           columns={[
-            { key: "parent", label: t("admin.parent"), isTitle: true, cell: ({ parent }) => parent.name },
+            {
+              key: "parent",
+              label: t("admin.parent"),
+              isTitle: true,
+              cell: ({ parent }) => <Person name={parent.name} />,
+            },
             {
               key: "relationship",
               label: t("admin.relationship"),
               cell: ({ relationship }) => t(`relationships.${relationship}`),
             },
-            { key: "student", label: t("admin.student"), cell: ({ student }) => student.name },
+            { key: "student", label: t("admin.student"), cell: ({ student }) => <Person name={student.name} /> },
             {
               key: "nim",
               label: admin("columns.nim"),

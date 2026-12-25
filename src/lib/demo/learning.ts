@@ -12,6 +12,7 @@ export const SEED_FILES = {
   answer: { bucket: "submissions", path: `${SEED_FOLDER}tugas-contoh.pdf`, title: "Contoh jawaban tugas" },
   letter: { bucket: "leave-letters", path: `${SEED_FOLDER}surat-contoh.pdf`, title: "Contoh surat izin" },
   draft: { bucket: "theses", path: `${SEED_FOLDER}draf-contoh.pdf`, title: "Contoh draf skripsi" },
+  report: { bucket: "internships", path: `${SEED_FOLDER}laporan-contoh.pdf`, title: "Contoh laporan kegiatan" },
   thesis: { bucket: "theses", path: `${SEED_FOLDER}skripsi-contoh.pdf`, title: "Contoh naskah akhir skripsi" },
 } as const;
 

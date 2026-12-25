@@ -1,4 +1,5 @@
 import { bestAttempts, canImprove, cumulativeGpa, isPassed, passedSks, type Attempt } from "./grades";
+import { INTERNSHIP_MIN_SKS, isInternship, type InternshipKind } from "./internship";
 
 export const FIRST_SEMESTER_SKS = 20;
 const SKS_LIMITS = [
@@ -16,6 +17,9 @@ export const THESIS_MIN_GPA = 2.0;
 export const sksLimit = (previousGpa: number | null): number =>
   previousGpa === null ? FIRST_SEMESTER_SKS : (SKS_LIMITS.find(({ from }) => previousGpa >= from)?.limit ?? 12);
 
+/** Everything except a regular course has no weekly time, and a grade for one student at a time. */
+export type CourseKind = "regular" | "thesis" | InternshipKind;
+
 export type Meeting = { weekday: number; startTime: string; endTime: string };
 
 export type KrsClass = {
@@ -23,7 +27,7 @@ export type KrsClass = {
   courseId: string;
   sks: number;
   isRequired: boolean;
-  isThesis: boolean;
+  kind: CourseKind;
   requires: readonly string[];
   meetings: readonly Meeting[];
   capacity: number;
@@ -48,6 +52,7 @@ export type KrsProblem =
   | { code: "already_passed" }
   | { code: "prerequisite_missing"; courseIds: string[] }
   | { code: "thesis_requirements" }
+  | { code: "internship_requirements"; need: number }
   | { code: "same_course"; classId: string }
   | { code: "clash"; classId: string }
   | { code: "class_full" }
@@ -74,8 +79,12 @@ export function krsProblems(candidate: KrsClass, { attempts, chosen, limit }: Co
   const missing = candidate.requires.filter((courseId) => !isPassed(best.get(courseId)?.points ?? 0));
   if (missing.length > 0) problems.push({ code: "prerequisite_missing", courseIds: missing });
 
-  if (candidate.isThesis && (passedSks(attempts) < THESIS_MIN_SKS || (cumulativeGpa(attempts) ?? 0) < THESIS_MIN_GPA)) {
+  const passed = passedSks(attempts);
+  if (candidate.kind === "thesis" && (passed < THESIS_MIN_SKS || (cumulativeGpa(attempts) ?? 0) < THESIS_MIN_GPA)) {
     problems.push({ code: "thesis_requirements" });
+  }
+  if (isInternship(candidate.kind) && passed < INTERNSHIP_MIN_SKS[candidate.kind]) {
+    problems.push({ code: "internship_requirements", need: INTERNSHIP_MIN_SKS[candidate.kind] });
   }
 
   const same = others.find(({ courseId }) => courseId === candidate.courseId);

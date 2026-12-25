@@ -8,7 +8,7 @@ const klass = (id: string, change: Partial<KrsClass> = {}): KrsClass => ({
   courseId: `course-${id}`,
   sks: 3,
   isRequired: true,
-  isThesis: false,
+  kind: "regular",
   requires: [],
   meetings: [],
   capacity: 30,
@@ -113,10 +113,22 @@ describe("krsProblems", () => {
   });
 
   it("asks for 120 SKS and an IPK of 2.00 before the thesis", () => {
-    const thesis = klass("t", { isThesis: true, sks: 6 });
+    const thesis = klass("t", { kind: "thesis", sks: 6 });
     const record = (count: number, points: number) => Array.from({ length: count }, (_, i) => attempt(`c${i}`, points));
     expect(codes(thesis, [], record(39, 3))).toEqual(["thesis_requirements"]);
     expect(codes(thesis, [], record(40, 3))).toEqual([]);
     expect(codes(thesis, [], [...record(40, 2), attempt("bad", 0)])).toEqual(["thesis_requirements"]);
+  });
+
+  it.each([
+    ["internship", 80],
+    ["community", 100],
+  ] as const)("asks for enough SKS before the %s, whatever the IPK is", (kind, need) => {
+    const candidate = klass("i", { kind });
+    const record = (sks: number) => [attempt("a", 2, sks), attempt("failed", 1, 20)];
+    expect(krsProblems(candidate, { chosen: [], attempts: record(need - 1), limit: 24 })).toEqual([
+      { code: "internship_requirements", need },
+    ]);
+    expect(codes(candidate, [], record(need))).toEqual([]);
   });
 });

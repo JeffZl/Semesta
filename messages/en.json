@@ -87,6 +87,13 @@
       "final": "Final file",
       "finished": "Finished"
     },
+    "internship": {
+      "submitted": "Place proposed",
+      "returned": "Place returned",
+      "active": "In progress",
+      "report": "Report handed in",
+      "finished": "Finished"
+    },
     "guidance": {
       "pending": "Waiting for confirmation",
       "confirmed": "Confirmed",
@@ -119,6 +126,24 @@
       "check_in": "Check-in open",
       "attended": "Attended",
       "missed": "Did not attend"
+    },
+    "request": {
+      "advisor": "Waiting for the advisor",
+      "admin": "Waiting for an admin",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "appeal": {
+      "lecturer": "Waiting for the lecturer",
+      "admin": "Correction waiting for an admin",
+      "kept": "Grade kept",
+      "corrected": "Grade changed",
+      "refused": "Correction refused"
+    },
+    "consultation": {
+      "free": "Free",
+      "booked": "Booked",
+      "cancelled": "Cancelled"
     }
   },
   "nav": {
@@ -174,6 +199,10 @@
       "thesis": {
         "label": "Thesis",
         "short": "Thesis"
+      },
+      "internship": {
+        "label": "Internship and service",
+        "short": "Internship"
       },
       "status": {
         "label": "Enrollment status",
@@ -254,6 +283,14 @@
       "more": {
         "label": "More",
         "short": "More"
+      },
+      "services": {
+        "label": "Letters and requests",
+        "short": "Requests"
+      },
+      "consultations": {
+        "label": "Consultations",
+        "short": "Consult"
       }
     }
   },
@@ -324,7 +361,7 @@
       "reason_required": "Write a short reason, up to 300 characters.",
       "room_required": "Enter the room name.",
       "meeting_url_required": "Paste a meeting link that starts with https://.",
-      "lecturer_busy": "The lecturer already teaches another class at this time. Choose another time.",
+      "lecturer_busy": "The lecturer has another class, a thesis defense, or a consultation at this time. Choose another time.",
       "room_busy": "This room is already in use at that time. Choose another room or time.",
       "session_over": "This session has ended and cannot be changed.",
       "not_allowed": "Only the lecturer of this class and admins can change sessions.",
@@ -361,6 +398,7 @@
       "already_passed": "This course is already passed with B- or better.",
       "prerequisite_missing": "A prerequisite of this course is not passed yet.",
       "thesis_requirements": "The thesis needs 120 SKS passed and an IPK of at least 2.00.",
+      "internship_requirements": "The internship needs 80 SKS passed, and community service 100 SKS.",
       "same_course": "The same course is chosen twice.",
       "clash": "Its time clashes with another class in the KRS.",
       "class_full": "The last seat was just taken. Choose another class.",
@@ -482,7 +520,7 @@
       "examiner_is_supervisor": "A supervisor cannot be an examiner. Choose another lecturer.",
       "scores_exist": "This defense already has scores, so its time cannot change.",
       "lecturer_busy": "A supervisor or examiner has something else at this time. Choose another time.",
-      "student_busy": "The student has a class at this time. Choose another time.",
+      "student_busy": "The student has a class or a consultation at this time. Choose another time.",
       "room_busy": "This room is taken at that time. Choose another room or time.",
       "defense_not_started": "Scores can be given once the defense has started.",
       "invalid_score": "Write a score from 0 to 100, with at most two decimals.",
@@ -497,6 +535,32 @@
       "upload_missing": "The file did not reach the server. Upload it again.",
       "upload_limit": "The demo account has used all of its uploads for today. Try again tomorrow.",
       "not_ready": "Not every graduation requirement is met. Reload the page.",
+      "not_allowed": "This account may not do this.",
+      "unavailable": "The change was not saved. Try again in a moment."
+    },
+    "internship": {
+      "place_required": "Write the name of the place, up to 200 characters.",
+      "location_required": "Write the city or village, up to 200 characters.",
+      "plan_required": "Write what you will do, up to 2,000 characters.",
+      "mentor_required": "Write the name of the field supervisor, up to 100 characters.",
+      "invalid_dates": "The last day must be after the first day, within one year.",
+      "supervisor_required": "Choose a supervisor.",
+      "note_required": "Write a note so the student knows what to do, up to 1,000 characters.",
+      "invalid_date": "Choose a day within the period, up to today.",
+      "activity_required": "Write what was done, up to 2,000 characters.",
+      "entry_exists": "This day is already in the logbook. Change that entry instead.",
+      "already_reviewed": "This has already been reviewed. Reload the page.",
+      "logbook_missing": "At least 8 confirmed logbook entries are needed.",
+      "invalid_score": "Enter both scores from 0 to 100, with at most two decimals.",
+      "not_registered": "Take this course in your KRS first.",
+      "wrong_step": "This has moved to another step. Reload the page.",
+      "pdf_only": "The report must be a PDF.",
+      "file_required": "Choose a file first.",
+      "file_type": "This kind of file cannot be used, or its content does not match its name.",
+      "file_size": "The file is larger than 20 MB or empty. Choose another one.",
+      "upload_failed": "The upload failed. Check your connection, then try again.",
+      "upload_missing": "The file did not reach the server. Upload it again.",
+      "upload_limit": "The demo account has used all of its uploads for today. Try again tomorrow.",
       "not_allowed": "This account may not do this.",
       "unavailable": "The change was not saved. Try again in a moment."
     },
@@ -572,6 +636,51 @@
       "demo_row_protected": "Demo accounts cannot change this data.",
       "not_allowed": "You are not enrolled in this class.",
       "unavailable": "The evaluation was not sent. Check your connection and try again."
+    },
+    "services": {
+      "reason_required": "Write the purpose or the reason.",
+      "note_required": "Write a note so the student knows why.",
+      "too_long": "This text is too long. Shorten it a little.",
+      "invalid_score": "Write a score from 0 to 100, with at most two decimals.",
+      "nothing_changed": "These scores are the same as before. Change one, or keep the grade.",
+      "uas_blocked": "The UAS score of this student must stay 0 because of too many absences.",
+      "grades_open": "The grades of this class are open again. The lecturer has to publish them first.",
+      "grade_moved": "This grade has changed since the appeal. Refuse this correction.",
+      "already_appealed": "You have already appealed the grade of this class.",
+      "appeal_closed": "The time to appeal this grade is over.",
+      "already_waiting": "Your earlier request is still waiting for a decision.",
+      "already_decided": "This has already been decided. Reload the page.",
+      "not_your_turn": "The academic advisor has to decide first.",
+      "request_outdated": "This request is from another semester and can no longer be approved. Reject it with a note.",
+      "no_semester": "There is no active semester yet.",
+      "not_active": "This letter is only for students who are active this semester.",
+      "not_studying": "Leave is only for students who are still studying.",
+      "has_krs": "You cannot request leave because your KRS for this semester was submitted or approved.",
+      "demo_row_protected": "A demo account cannot change this.",
+      "not_allowed": "This account is not allowed to do this.",
+      "unavailable": "The change is not saved yet. Try again in a moment."
+    },
+    "consultations": {
+      "date_required": "Choose a date.",
+      "time_required": "Enter a start time, for example 13:00.",
+      "invalid_time": "Choose a time that has not passed, at most 90 days ahead. All times must end on the same day.",
+      "invalid_slots": "Choose 1 to 8 times.",
+      "room_required": "Write the name of the room.",
+      "meeting_url_required": "Paste a meeting link that starts with https://.",
+      "lecturer_busy": "You have a class, a thesis defense, or another consultation at this time. Choose another time.",
+      "too_many_slots": "There are already 100 times ahead. Remove some first.",
+      "topic_required": "Write what you want to talk about.",
+      "reason_required": "Write the reason so the student knows.",
+      "too_long": "This text is too long. Shorten it a little.",
+      "slot_taken": "Another student just took this time. Choose another one.",
+      "slot_gone": "This time is no longer there. Reload the page.",
+      "has_booking": "You already have an upcoming consultation.",
+      "student_busy": "This time clashes with your class or thesis defense. Choose another time.",
+      "too_late": "This consultation has started or is over.",
+      "too_early": "You can write a note once the consultation has started.",
+      "demo_row_protected": "A demo account cannot change this.",
+      "not_allowed": "This account is not allowed to do this.",
+      "unavailable": "The change is not saved yet. Try again in a moment."
     }
   },
   "notReady": {
@@ -716,6 +825,11 @@
     "deadlines": {
       "title": "Deadlines",
       "one": "Due {time}"
+    },
+    "consultation": {
+      "with": "Consultation with {name}",
+      "at": "{time}, consultation with {name}",
+      "short": "Consultation"
     }
   },
   "semester": {
@@ -852,7 +966,9 @@
     },
     "courseKinds": {
       "regular": "Regular course",
-      "thesis": "Thesis"
+      "thesis": "Thesis",
+      "internship": "Kerja Praktik (Internship)",
+      "community": "KKN (Community Service)"
     },
     "columns": {
       "name": "Name",
@@ -926,7 +1042,7 @@
       "translation": "May be empty. The Indonesian name is used instead.",
       "firstYear": "2026 means 2026/2027.",
       "monday": "Must be a Monday.",
-      "thesis": "For a thesis, leave the day, room, and times empty.",
+      "thesis": "For a thesis, an internship, or community service, leave the day, room, and times empty.",
       "fakePerson": "Use a made-up name. This is a demo, so never enter a real person.",
       "earlier": "From an earlier semester."
     },
@@ -982,6 +1098,7 @@
       "already_passed": "Already passed with B- or better.",
       "prerequisite_missing": "Prerequisite not passed: {courses}.",
       "thesis_requirements": "Needs 120 SKS passed and an IPK of at least 2.00.",
+      "internship_requirements": "Needs {need} SKS passed.",
       "same_course": "You already chose another class of this course.",
       "clash": "Clashes with {course}.",
       "class_full": "Class full.",
@@ -1092,6 +1209,7 @@
     "emptyTeaching": "You are not teaching any classes this semester.",
     "classLine": "{code}, class {section}",
     "thesisClass": "Thesis class, without weekly sessions",
+    "internshipClass": "No weekly sessions. The work is on the Internship and service page.",
     "next": "Next: {time}",
     "noNext": "All sessions are finished",
     "back": "Back to classes",
@@ -1112,7 +1230,8 @@
       "count": "{count, plural, one {# student} other {# students}}",
       "name": "Name",
       "nim": "NIM (Student number)",
-      "empty": "No students in this class yet."
+      "empty": "No students in this class yet.",
+      "program": "Study program"
     },
     "session": "Session {number}",
     "form": {
@@ -1292,6 +1411,16 @@
       "revisions_confirmed": "Your revisions were confirmed. Upload the final file.",
       "thesis_final": "{student} uploaded the final thesis file.",
       "thesis_graded": "Your thesis grade is published: {letter}.",
+      "internship_submitted": "{student} proposed a place for {course}: {title}",
+      "internship_approved": "Your place for {course} is approved: {title}",
+      "internship_returned": "Your place for {course} was returned. Note: {note}",
+      "internship_supervisor": "You now supervise {student} for {course}: {title}",
+      "logbook_written": "{student} wrote in the logbook.",
+      "logbook_confirmed": "{number, plural, one {# logbook entry} other {# logbook entries}} for {course} confirmed.",
+      "logbook_returned": "Your logbook entry for {course} needs changes. Note: {note}",
+      "internship_report": "{student} uploaded the report for {course}.",
+      "internship_report_returned": "Your report for {course} needs changes. Note: {note}",
+      "internship_graded": "Your grade for {course} is published: {letter}.",
       "graduated": "Congratulations, you have graduated.",
       "status_changed": "Your enrollment status is now: {status}.",
       "bill_issued": "The {kind, select, registration {registration fee} other {SKS fee}} bill is ready. Pay it by {day}.",
@@ -1310,7 +1439,22 @@
       "question_answered": "Your question in {course} has an answer: {title}",
       "answer_chosen": "Your answer was chosen as the best one in {course}: {title}",
       "message_received": "New message from {name}.",
-      "syllabus_published": "The course plan of {course}, class {section}, is published."
+      "syllabus_published": "The course plan of {course}, class {section}, is published.",
+      "request_passed_on": "Your advisor approved your leave request. It is now waiting for an admin.",
+      "request_rejected": "Your {kind, select, active_letter {request for an enrollment letter} other {leave request}} was rejected. Note: {note}",
+      "letter_ready": "Your enrollment letter is ready to download.",
+      "leave_of_absence_requested": "{student} requested a leave of absence and is waiting for your decision.",
+      "appeal_submitted": "{student} appealed the grade of {course}, class {section}.",
+      "appeal_kept": "Appeal for {course}: the lecturer kept your grade.",
+      "appeal_corrected": "Appeal for {course}: your grade is now {letter}.",
+      "appeal_refused": "Appeal for {course}: the admin did not confirm the correction, so your grade stays.",
+      "correction_confirmed": "The correction for {student} in {course} was confirmed.",
+      "correction_refused": "The correction for {student} in {course} was refused by the admin.",
+      "consultation_open": "{name} opened new consultation times.",
+      "consultation_booked": "{student} booked a consultation, {to}.",
+      "consultation_given_back": "{student} cancelled the consultation on {to}.",
+      "consultation_cancelled": "{name} cancelled the consultation on {to}. Reason: {reason}",
+      "consultation_note": "{name} wrote you a note about your consultation."
     },
     "onDevice": "Notifications on this device"
   },
@@ -1527,6 +1671,7 @@
       "reason": "Reason",
       "empty": "No students in this class yet.",
       "thesis": "Thesis grades are published from the Thesis page.",
+      "internship": "This grade is published from the Internship and service page.",
       "ownPending": "Your final grade appears here once the lecturer publishes it.",
       "part": "Part",
       "weight": "Weight",
@@ -1902,6 +2047,163 @@
       }
     }
   },
+  "internship": {
+    "you": "You",
+    "theStudent": "The student",
+    "back": "Back to the list",
+    "courses": "Courses",
+    "studentLine": "{course}, {nim}, {program}",
+    "nextStep": "Next step",
+    "done": "Finished",
+    "next": {
+      "wait_place": "The coordinator reviews this place and assigns a supervisor.",
+      "change_place": "{who} can correct the proposal using the note, and then send it again.",
+      "write_logbook": "{who} can write in the logbook, and the supervisor confirms it. {have} of the {need} entries needed are confirmed.",
+      "upload_report": "The logbook is complete enough. {who} can upload the report.",
+      "wait_grade": "The report is in. The supervisor reviews it and gives the grade.",
+      "finished": "The grade is published and in the transcript.",
+      "failed": "The grade is published, but it is not a pass. {who} can take this course again in the KRS."
+    },
+    "placeNote": "Note from the coordinator: {note}",
+    "reportNote": "The report needs changes. Note: {note}",
+    "noteForStudent": "Note for the student",
+    "optional": "You can leave this empty.",
+    "progress": "Steps",
+    "steps": {
+      "place": "Place approved",
+      "logbook": "Logbook",
+      "report": "Report",
+      "grade": "Grade"
+    },
+    "start": {
+      "noCourse": "Your study program has no internship or community service course yet.",
+      "requirement": "Requirement for {course}",
+      "sks": "{have} of {need} SKS passed",
+      "met": "Met",
+      "notMet": "Not yet",
+      "eligible": "The requirement is met. Choose {course} in your KRS. Once the KRS is approved, you can propose a place here.",
+      "notEligible": "You can choose {course} in your KRS once this is met.",
+      "openKrs": "Open KRS",
+      "how": "How it works",
+      "steps": {
+        "place": "Propose a place. The coordinator approves it and assigns a supervisor.",
+        "logbook": "Write in the logbook while you are there. The supervisor confirms every entry.",
+        "report": "Upload the report once 8 entries are confirmed.",
+        "grade": "The grade is 40% from the field supervisor and 60% from the supervising lecturer."
+      },
+      "title": "Propose a place",
+      "titleHint": "The coordinator reviews your proposal and assigns a supervisor."
+    },
+    "placeForm": {
+      "place": "Name of the place",
+      "placeHint": "A company, an institution, or the name of the project.",
+      "location": "City or village",
+      "locationHint": "For example Bandung.",
+      "plan": "Plan",
+      "planHint": "What you will do there.",
+      "mentor": "Field supervisor",
+      "mentorHint": "The person there who guides you. This is a demo, so use a made-up name.",
+      "startsOn": "First day",
+      "endsOn": "Last day",
+      "submit": "Propose place"
+    },
+    "returnPlace": "Return proposal",
+    "approve": {
+      "label": "Approve place",
+      "body": "The supervisor confirms the logbook, reviews the report, and gives the grade.",
+      "supervisor": "Supervisor",
+      "choose": "Choose a lecturer"
+    },
+    "entryForm": {
+      "add": "Write in logbook",
+      "change": "Change entry",
+      "save": "Save entry",
+      "date": "Date",
+      "activity": "Work done",
+      "activityHint": "What you did that day, and what came out of it."
+    },
+    "report": {
+      "add": "Upload report",
+      "replace": "Replace report",
+      "open": "Open report",
+      "file": "Report",
+      "hint": "PDF, up to 20 MB."
+    },
+    "returnReport": "Ask for changes to the report",
+    "returnReportHint": "The student uploads the report again after changing it.",
+    "grade": {
+      "label": "Give grade",
+      "body": "The grade is published at once, goes into the KHS and transcript, and cannot be changed.",
+      "field": "Score from the field supervisor",
+      "fieldHint": "From {name}, counts {percent}%.",
+      "supervisor": "Your score as the supervisor",
+      "supervisorHint": "Counts {percent}%.",
+      "final": "Final grade",
+      "unknown": "Not complete",
+      "result": "{letter} ({score})"
+    },
+    "scores": {
+      "title": "Scores",
+      "field": "Field supervisor ({percent}%)",
+      "supervisor": "Supervising lecturer ({percent}%)"
+    },
+    "details": {
+      "title": "Details",
+      "location": "Location",
+      "dates": "Dates",
+      "mentor": "Field supervisor",
+      "supervisor": "Supervising lecturer",
+      "noSupervisor": "Not assigned yet",
+      "plan": "Plan"
+    },
+    "logbook": {
+      "title": "Logbook",
+      "count": "{have} of {need} entries confirmed",
+      "empty": "There are no entries yet.",
+      "emptyOwn": "Nothing here yet. Write what you did on your first day.",
+      "notStarted": "You can write in the logbook from {date}.",
+      "feedback": "Feedback from the supervisor: {note}",
+      "changeOne": "Change the entry of {date}",
+      "return": "Ask for changes",
+      "returnOne": "Ask for changes to the entry of {date}",
+      "confirm": "Confirm",
+      "confirmOne": "Confirm the entry of {date}",
+      "confirmAll": "Confirm all ({count})",
+      "confirmAllBody": "Every waiting entry is confirmed at once. A confirmed entry cannot be changed any more."
+    },
+    "list": {
+      "waiting": "Waiting for you",
+      "nothing": "Nothing is waiting for you.",
+      "running": "In progress",
+      "finished": "Finished",
+      "emptyLecturer": "Students appear here when you are their coordinator or supervisor.",
+      "emptyAdmin": "Nothing here yet. Internships appear once students propose a place.",
+      "student": "Student",
+      "place": "Place",
+      "status": "Stage",
+      "task": "To do",
+      "duty": "Your role"
+    },
+    "tasks": {
+      "review_place": "Review the place",
+      "confirm_logbook": "Confirm the logbook",
+      "grade": "Review the report and give a grade"
+    },
+    "duties": {
+      "coordinator": "Coordinator",
+      "supervisor": "Supervisor"
+    },
+    "home": {
+      "label": "Internship and service",
+      "open": "Open",
+      "review": "See the list",
+      "propose": "Your internship or community service has no place yet. Propose one to get started.",
+      "proposeAction": "Propose place",
+      "change_place": "Your place for {course} was returned. Correct it and send it again.",
+      "upload_report": "Your logbook for {course} is complete enough. Upload the report.",
+      "waiting": "{count, plural, one {# internship or service project is} other {# internships or service projects are}} waiting for you."
+    }
+  },
   "devUi": {
     "title": "Interface preview",
     "intro": "This page only exists during development. Change the language and appearance to check every part.",
@@ -2234,19 +2536,24 @@
       "checkAt": "Check it at {address}"
     },
     "verify": {
-      "title": "Check a certificate",
-      "intro": "Type the code at the bottom of the certificate, or scan its QR code.",
+      "title": "Check a certificate or letter",
+      "intro": "Type the code at the bottom of the document, or scan its QR code.",
       "code": "Verification code",
       "codeHint": "12 letters and numbers, such as 7KQM-2XWB-9TRA.",
       "badCode": "A code has 12 letters and numbers, without 0, 1, I, and O. Check it again.",
-      "check": "Check the certificate",
+      "check": "Check code",
       "found": "This certificate is on record",
-      "foundBody": "Compare these details with the certificate.",
+      "foundBody": "Compare these details with what the document says.",
       "notFound": "This code was not found",
-      "notFoundBody": "Check the letters again. The demo data is also replaced every night, so older certificates can no longer be checked.",
+      "notFoundBody": "Check the letters again. Demo data is also replaced every night, so an old document can no longer be checked.",
       "name": "Name",
       "event": "Event",
-      "demo": "DEMO: this university, event, and person are made up."
+      "demo": "DEMO: this university, event, and person are made up.",
+      "letterFound": "This letter is registered",
+      "document": "Document",
+      "letter": "Letter of active enrollment",
+      "activeIn": "Active in",
+      "issued": "Issued"
     }
   },
   "device": {
@@ -2359,7 +2666,8 @@
       "grade_changed": "Grade changed",
       "grades_published": "Grades published",
       "grades_reopened": "Grades reopened",
-      "thesis_graded": "Thesis grade published"
+      "thesis_graded": "Thesis grade published",
+      "internship_graded": "Internship or community service graded"
     },
     "fromTo": "From {before} to {after}",
     "partFromTo": "{part}: from {before} to {after}",
@@ -2600,5 +2908,178 @@
     "total": "Total",
     "score": "Score",
     "ownScore": "Your score is {score}, which differs from the rubric score of the group."
+  },
+  "services": {
+    "active_letter": {
+      "name": "Enrollment letter",
+      "intro": "A letter that says you are an active student this semester, for example for a scholarship or insurance. An admin checks it, and you download a PDF with a verification code.",
+      "who": "An admin checks this request.",
+      "ask": "Request a letter",
+      "reason": "Purpose",
+      "reasonHint": "The purpose is printed on the letter, for example a scholarship application.",
+      "download": "Download letter",
+      "paper": {
+        "title": "Letter of Active Enrollment",
+        "opening": "Universitas Semesta certifies that the following student:",
+        "statement": "is enrolled and active in {semester}.",
+        "purpose": "This letter was made for the following purpose: {purpose}",
+        "issued": "Issued on {date}.",
+        "codeLabel": "Verification code",
+        "checkAt": "Check this letter at {address}"
+      }
+    },
+    "study_leave": {
+      "name": "Leave of absence (Cuti)",
+      "intro": "Pause your studies for one semester. Your academic advisor decides first, then an admin. A semester on leave has no IPS and does not change your IPK.",
+      "who": "Your academic advisor reads this request first, then an admin.",
+      "ask": "Request leave",
+      "reason": "Reason",
+      "reasonHint": "Only your academic advisor and the admins can read it. Parents cannot."
+    },
+    "withdraw": "Withdraw",
+    "withdrawOne": "Withdraw: {name}",
+    "withdrawBody": "This request is deleted. You can make a new one at any time.",
+    "sentAt": "Sent {time}",
+    "advisorNote": "Note from the advisor",
+    "adminNote": "Note from the admin",
+    "review": {
+      "lecturer": "Leave requests from your advisees, and grade appeals from your classes.",
+      "admin": "Letters, leave that the advisor has approved, and grade corrections from lecturers.",
+      "waiting": "Waiting for your decision",
+      "others": "Others",
+      "nothing": "Nothing is waiting.",
+      "nothingElse": "Other requests will appear here.",
+      "home": "{count, plural, one {{count} request is waiting for your decision.} other {{count} requests are waiting for your decision.}}",
+      "open": "Open requests",
+      "approve": "Approve",
+      "approveOne": "Approve: {name}",
+      "reject": "Reject",
+      "rejectOne": "Reject: {name}",
+      "letterBody": "The letter is issued right away and the student can download it.",
+      "leaveBody": "The status of this semester becomes Leave (Cuti) right away.",
+      "leaveAdvisorBody": "This request goes on to an admin, who makes the final decision.",
+      "studentNote": "Note for the student",
+      "adminNote": "Note for the admin and the student",
+      "optional": "You can leave this empty.",
+      "statusReason": "Reason in Study Status",
+      "statusReasonHint": "Parents can read it too, so do not copy the student's private reason.",
+      "statusReasonDefault": "Leave request approved"
+    },
+    "appeal": {
+      "name": "Grade appeal",
+      "intro": "Is a final grade wrong? Appeal within {days} days after it was published, once for each class. The lecturer checks it, and an admin confirms any change.",
+      "none": "There is no grade you can appeal now.",
+      "open": "Grade {letter}. You can appeal until {time}.",
+      "ask": "Appeal the grade",
+      "askOne": "Appeal the grade: {course}",
+      "askBody": "Your grade is {letter} now. You can appeal only once for this class.",
+      "reason": "Reason for the appeal",
+      "reasonHint": "Say what is wrong, for example that question 4 of the UAS was not marked.",
+      "note": "Is this grade wrong? You can appeal until {time}.",
+      "grade": "Grade when appealed: {letter} ({score})",
+      "keep": "Keep the grade",
+      "keepOne": "Keep the grade of {name}",
+      "explain": "Explanation for the student",
+      "explainHint": "The student and the admins read this explanation.",
+      "correct": "Propose a correction",
+      "correctOne": "Propose a correction for {name}",
+      "correctBody": "The grade changes only after an admin confirms it. Other students keep their grades.",
+      "sendCorrection": "Send to the admin",
+      "scores": "New scores",
+      "uasBlocked": "The UAS score stays 0 because of too many absences.",
+      "change": "{before} to {after} ({score})",
+      "part": "{part}: {before} to {after}",
+      "proposal": "Proposed correction",
+      "corrected": "Change of grade",
+      "lecturerNote": "Explanation from the lecturer",
+      "confirm": "Confirm the correction",
+      "confirmOne": "Confirm the correction for {name}",
+      "confirmBody": "The grade changes right away: {change}. The change is logged.",
+      "refuse": "Refuse the correction",
+      "refuseOne": "Refuse the correction for {name}",
+      "refuseBody": "The old grade stays.",
+      "result": "{letter} ({score})"
+    }
+  },
+  "card": {
+    "title": "Student card",
+    "name": "Student card (KTM)",
+    "showCode": "Show QR code",
+    "codeTitle": "QR code of your card",
+    "codeHint": "Anyone who scans it sees that this card is valid. The code changes every minute, and an old one stops working after a few minutes.",
+    "codeLabel": "QR code of the student card",
+    "codeLoading": "Preparing the code…",
+    "codeFailed": "The code could not be loaded. Check your connection. We are trying again.",
+    "check": {
+      "title": "Check a student card",
+      "valid": "This card is valid",
+      "left": "This card is no longer valid",
+      "checkedAt": "Checked {time}",
+      "demo": "DEMO: this university and this person are made up.",
+      "invalid": {
+        "title": "This card is not known",
+        "body": "The address is incomplete or was changed. Scan the QR code again, straight from the student's screen."
+      },
+      "expired": {
+        "title": "This code has expired",
+        "body": "The code of a card works for a few minutes only. Ask the student to open their card, and scan the new code."
+      }
+    }
+  },
+  "consultations": {
+    "advisor": "Your academic advisor",
+    "noAdvisor": "You do not have an academic advisor yet. Ask an admin.",
+    "yours": "Your booking",
+    "free": "Free times",
+    "freeHint": "Choose a time and write what you want to talk about.",
+    "oneAtATime": "You can book again after your next consultation is over, or after you cancel it.",
+    "noFree": "There are no free times yet. You will be notified when your advisor opens some.",
+    "clash": "Clashes with your classes",
+    "upcoming": "Coming up",
+    "noSlots": "There are no consultation times yet. Open some so your advisees can book.",
+    "lecturerIntro": "Your advisees choose a time and write the topic. These times cannot clash with your classes or thesis defenses.",
+    "history": "Earlier",
+    "span": "{from} to {to}",
+    "when": "{day}, {span}",
+    "topic": "Topic: {topic}",
+    "cancelled": "Reason for cancelling: {reason}",
+    "noteFrom": "Note from the lecturer: {note}",
+    "open": {
+      "button": "Open consultation times",
+      "body": "Several times in a row on one day. Your advisees are notified.",
+      "length": "Length of each consultation",
+      "minutes": "{minutes} minutes",
+      "count": "Number of times"
+    },
+    "book": {
+      "button": "Book",
+      "one": "Book {when}",
+      "title": "Book a consultation",
+      "save": "Book this time",
+      "topic": "Topic",
+      "topicHint": "For example which courses to take next semester. Your advisor reads it before you meet."
+    },
+    "giveBack": {
+      "button": "Cancel the consultation",
+      "title": "Cancel the consultation?",
+      "body": "{when}. This time becomes free for other students, and your advisor is notified."
+    },
+    "cancel": {
+      "button": "Cancel",
+      "one": "Cancel {when}",
+      "body": "{name} will be notified and will read your reason.",
+      "reason": "Reason",
+      "remove": "Remove",
+      "removeOne": "Remove {when}"
+    },
+    "note": {
+      "add": "Write a note",
+      "addOne": "Write a note for {name}",
+      "change": "Change the note",
+      "changeOne": "Change the note for {name}",
+      "label": "Note",
+      "hint": "The student can read it. Parents cannot. Leave it empty to remove it.",
+      "save": "Save note"
+    }
   }
 }

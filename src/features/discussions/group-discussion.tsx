@@ -26,6 +26,7 @@ export async function GroupDiscussion({ role, groupId, path }: Props) {
         <p className="text-sm text-muted-foreground">{t(isMember ? "group.memberNote" : "group.lecturerNote")}</p>
       </div>
       <ChatList
+        hasPictures
         label={t("group.title")}
         empty={t(isMember ? "group.empty" : "group.emptyReader")}
         items={posts}

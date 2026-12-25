@@ -1,4 +1,5 @@
 import { addDays, atJakarta, isWeekend, jakartaDate, weekdayOf, type IsoDate } from "@/lib/academic/dates";
+import { DEFAULT_WEIGHTS, finalScore, gradeFor } from "@/lib/academic/grades";
 import {
   academicYearLabel,
   academicYearOfStart,
@@ -10,13 +11,23 @@ import {
   WEEKS_BETWEEN_STARTS,
   type Term,
 } from "@/lib/academic/semester";
+import { INTERNSHIP_KINDS, type InternshipKind } from "@/lib/academic/internship";
 import { SESSION_COUNT, sessionType } from "@/lib/academic/session-strip";
 
 import { DEMO_ACCOUNTS } from "./accounts";
 import { buildAttendance } from "./attendance";
 import { holidaysBetween, KRS_OPENS_DAYS_BEFORE, semesterCalendar } from "./calendar";
 import { buildChanges } from "./changes";
-import { COURSES, FACULTIES, OFFERINGS, PROGRAMS, THESIS_COURSE, type FacultyKey, type ProgramKey } from "./curriculum";
+import {
+  COURSES,
+  FACULTIES,
+  INTERNSHIP_COURSES,
+  OFFERINGS,
+  PROGRAMS,
+  THESIS_COURSE,
+  type FacultyKey,
+  type ProgramKey,
+} from "./curriculum";
 import { buildDiscussions } from "./discussions";
 import { buildEvaluations } from "./evaluations";
 import { buildEvents } from "./events";
@@ -24,11 +35,13 @@ import { buildExams } from "./exams";
 import { buildFinance } from "./finance";
 import { buildHistory, type Cohort } from "./history";
 import { buildGroupProjects } from "./groups";
+import { buildInternships, STORY_COUNT } from "./internships";
 import { buildLearning, type DemoAccounts, type LearningClass } from "./learning";
 import { pickNames } from "./names";
 import { PERIOD_WEEK, type Period } from "./periods";
 import { createRandom } from "./random";
 import { buildRubrics } from "./rubrics";
+import { buildServices } from "./services";
 import { buildSyllabi } from "./syllabi";
 import { buildTheses, FINISHED_STORIES, STORIES } from "./theses";
 import { createTimetable } from "./timetable";
@@ -47,13 +60,15 @@ const ROOMS: Record<FacultyKey, readonly string[]> = {
   FEB: ["B101", "B102", "B103"],
 };
 /** 80 students in total. */
-const COHORT = { main: 20, lower: 7, final: 2, thesis: STORIES.length, SI: 14, MN: 13, AK: 13 };
+const COHORT = { main: 20, lower: 8, final: 2, thesis: STORIES.length, SI: 13, MN: 13, AK: 13 };
 const SIBLING_NAME = "Dinda Pratama";
 const FINAL_YEARS_AGO = 3;
-/** They finished every other course, and only the thesis is left. */
+/** They finished every other course. Only the thesis is left, and for six of them their Kerja Praktik. */
 const THESIS_YEARS_AGO = 4;
 const SATURDAY_OFFSET = 5;
 const MAKE_UP_TIME = "09:00";
+const GRADES_PUBLISHED_DAYS_AGO = 3;
+const LOW_UAS = 64;
 const TODAY_TIME = "13:00";
 /** In the KRS period, for the demo lecturer's other advisees from the demo student's year. */
 const KRS_OF_ADVISEES = [
@@ -278,6 +293,11 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     MN: makeStudents("MN", COHORT.MN, lowerEntry, facultyLecturers("FEB").slice(0, 3)),
     AK: makeStudents("AK", COHORT.AK, lowerEntry, facultyLecturers("FEB").slice(3)),
   };
+  // Without a KRS, and an advisee of the demo lecturer, who has to decide on their cuti.
+  const leaver = cohorts.lower.at(-1)!;
+  leaver.advisor_id = demoLecturer.id;
+  // Nobody is Non-Aktif before the KRS period closes.
+  if (period !== "krs") leaver.status = "inactive";
   cohorts.SI.at(-1)!.status = "on_leave";
   cohorts.MN.at(-1)!.status = "inactive";
   cohorts.thesis.at(-1)!.status = "graduated";
@@ -352,7 +372,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       grades_published_at: null,
     });
     for (const student of enrolled) choices.set(student.id, [...(choices.get(student.id) ?? []), id]);
-    if (course.kind === "thesis") return id;
+    if (course.kind !== "regular") return id;
     learningClasses.push({
       id,
       name: course.name,
@@ -480,6 +500,27 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     audiences: ["final"],
   });
 
+  // The final-year demo student takes KKN now, and four older students a late Kerja Praktik. Two more took it last
+  // semester and are not done. The demo lecturer coordinates Kerja Praktik, and a colleague KKN.
+  const lateFrom = 1 + STORY_COUNT.internship;
+  const interns = cohorts.thesis.slice(1, lateFrom);
+  const lateInterns = cohorts.thesis.slice(lateFrom, lateFrom + STORY_COUNT.late);
+  const coordinators = { internship: demoLecturer, community: colleague };
+  const internshipClasses = {
+    internship: addClass({
+      code: INTERNSHIP_COURSES.internship,
+      lecturer: coordinators.internship,
+      students: interns,
+      audiences: ["final"],
+    }),
+    community: addClass({
+      code: INTERNSHIP_COURSES.community,
+      lecturer: coordinators.community,
+      students: cohorts.final,
+      audiences: ["final"],
+    }),
+  };
+
   // Earlier semesters ------------------------------------------------------------------------------
 
   const cohort = (
@@ -529,6 +570,26 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     },
     strugglingId: struggling.id,
   });
+  // Published again a few days ago, after a correction. Its grades can still be appealed.
+  const recentClass = history.classes.find(
+    (row) =>
+      row.semester_id === semesters[pastCount - 1]!.id &&
+      row.lecturer_id === demoLecturer.id &&
+      history.enrollments.some(({ class_id, student_id }) => class_id === row.id && student_id === demoStudent.id),
+  )!;
+  recentClass.grades_published_at = atJakarta(addDays(today, -GRADES_PUBLISHED_DAYS_AGO), "10:00").toISOString();
+  // A UAS score that stands out below the others, so there is a reason to appeal.
+  const ownRecent = history.enrollments.find(
+    ({ class_id, student_id }) => class_id === recentClass.id && student_id === demoStudent.id,
+  )!;
+  const ownGrade = history.grades.find((row) => row.enrollment_id === ownRecent.id)!;
+  ownGrade.uas_score = Math.min(ownGrade.uas_score, LOW_UAS);
+  const lowered = finalScore(
+    { assignment: ownGrade.assignment_score, uts: ownGrade.uts_score, uas: ownGrade.uas_score },
+    DEFAULT_WEIGHTS,
+  )!;
+  const { letter, points } = gradeFor(lowered);
+  Object.assign(ownGrade, { final_score: lowered, letter, points });
   classes.push(...history.classes);
   enrollments.push(...history.enrollments);
 
@@ -543,12 +604,59 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     enrollments.push({ id: random.id(), student_id: student.id, class_id: previousThesisClass });
   }
 
+  // Internships of earlier semesters, in one class for each course and semester.
+  const planned = (kind: InternshipKind) => COURSES.find(({ code }) => code === INTERNSHIP_COURSES[kind])!.semester;
+  const pastInternshipClass = new Map<string, string>();
+  const takeInternship = (kind: InternshipKind, student: (typeof students)[number], semester: { id: string }) => {
+    const key = `${kind} ${semester.id}`;
+    let classId = pastInternshipClass.get(key);
+    if (!classId) {
+      classId = random.id();
+      pastInternshipClass.set(key, classId);
+      const isLast = semester === semesters[pastCount - 1];
+      classes.push({
+        ...classes.find(({ id }) => id === internshipClasses[kind])!,
+        id: classId,
+        semester_id: semester.id,
+        lecturer_id: (isLast ? coordinators[kind] : otherFti[0]!).id,
+      });
+    }
+    const enrollmentId = random.id();
+    enrollments.push({ id: enrollmentId, student_id: student.id, class_id: classId });
+    return enrollmentId;
+  };
+  type TakenBefore = { kind: InternshipKind; student: (typeof students)[number]; semester: (typeof semesters)[number] };
+  const finishedInternships = [
+    { people: cohorts.final, kinds: ["internship"] as const, now: finalSemester },
+    { people: cohorts.thesis, kinds: INTERNSHIP_KINDS, now: pastCount + 1 },
+  ].flatMap((group) =>
+    group.people.flatMap((student) =>
+      group.kinds
+        .filter((kind) => kind === "community" || ![...interns, ...lateInterns].includes(student))
+        .map((kind): TakenBefore => ({ kind, student, semester: semesters[pastCount - group.now + planned(kind)]! })),
+    ),
+  );
+  const lateInternships = lateInterns.map((student): TakenBefore => ({
+    kind: "internship",
+    student,
+    semester: semesters[pastCount - 1]!,
+  }));
+  const [takenLate, takenBefore] = [lateInternships, finishedInternships].map((list) =>
+    list.map(({ kind, student, semester }) => ({
+      kind,
+      student,
+      enrollmentId: takeInternship(kind, student, semester),
+      semesterStartsOn: semester.starts_on,
+    })),
+  );
+
   // KRS --------------------------------------------------------------------------------------------
 
   type KrsStatus = "draft" | "submitted" | "approved" | "rejected";
   /** During the KRS period every status can be seen, and the demo lecturer has work waiting. */
   const krsStatusOf = (student: (typeof students)[number]): KrsStatus | null => {
     if (period !== "krs") return "approved";
+    if (student === leaver) return null;
     const position = cohorts.main.indexOf(student);
     if (student === demoStudent || student === debtor || cohorts.final.includes(student)) return "draft";
     // These fill section B of the main class.
@@ -694,6 +802,32 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     nameOf: (profileId) => nameOf.get(profileId) ?? finalStudentName,
   });
 
+  const takenNow = (kind: InternshipKind, people: typeof students) =>
+    people.flatMap((student) => {
+      const taken = enrollments.find(
+        ({ class_id, student_id }) => class_id === internshipClasses[kind] && student_id === student.id,
+      );
+      return taken ? [{ kind, student, enrollmentId: taken.id, semesterStartsOn: startsOn }] : [];
+    });
+  const courseNameOf = (code: string) => COURSES.find((course) => course.code === code)!.name;
+  const internships = buildInternships({
+    random,
+    now,
+    period,
+    community: takenNow("community", cohorts.final),
+    internship: takenNow("internship", interns),
+    late: takenLate!,
+    finished: takenBefore!,
+    demoLecturer,
+    coordinators,
+    lecturers: facultyLecturers("FTI"),
+    courseNames: {
+      internship: courseNameOf(INTERNSHIP_COURSES.internship),
+      community: courseNameOf(INTERNSHIP_COURSES.community),
+    },
+    nameOf: (profileId) => nameOf.get(profileId) ?? finalStudentName,
+  });
+
   const exams = buildExams({
     random,
     now,
@@ -737,9 +871,9 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     people: [...students, ...lecturers].map((row) => row.profile_id).filter((id) => nameOf.has(id)),
   });
 
-  const thesisCourse = courseId(THESIS_COURSE);
+  const regularCourses = new Set(courses.filter(({ kind }) => kind === "regular").map(({ id }) => id));
   const regularClassesOf = (semesterId: string) =>
-    classes.filter((row) => row.semester_id === semesterId && row.course_id !== thesisCourse);
+    classes.filter((row) => row.semester_id === semesterId && regularCourses.has(row.course_id));
   const pastClasses = regularClassesOf(semesters[pastCount - 1]!.id);
   const currentClasses = regularClassesOf(activeSemester.id);
   const evaluations = buildEvaluations({
@@ -801,6 +935,39 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     nameOf: demoName,
   });
 
+  const services = buildServices({
+    random,
+    now,
+    period,
+    accounts,
+    demoLecturerId: demoLecturer.id,
+    demoStudent,
+    // The final-year student has no approved KRS yet in the KRS period.
+    letterStudent: period === "krs" ? cohorts.main[half]! : cohorts.final[0]!,
+    leaver,
+    waitingLeaver: cohorts.MN.at(-1)!,
+    onLeave: cohorts.SI.at(-1)!,
+    advisees: [cohorts.main[1]!, struggling, cohorts.main[2]!],
+    activeSemesterId: activeSemester.id,
+    previousSemester: semesters[pastCount - 1]!,
+    recentClass: {
+      ...recentClass,
+      course: courses.find(({ id }) => id === recentClass.course_id)!.name,
+    },
+    otherClasses: pastClasses.flatMap(({ id, lecturer_id, grades_published_at }) =>
+      grades_published_at && lecturer_id !== demoLecturer.id ? [{ id, grades_published_at }] : [],
+    ),
+    enrollments,
+    grades: history.grades,
+    usedGradeIds: new Set(changes.audit_logs.map(({ entity_id }) => entity_id)),
+    sessions: class_sessions,
+    lecturerClassIds: new Set(classes.filter(({ lecturer_id }) => lecturer_id === demoLecturer.id).map(({ id }) => id)),
+    defenses: theses.thesis_defenses.filter(({ id }) =>
+      theses.thesis_scores.some((row) => row.defense_id === id && row.lecturer_id === demoLecturer.id),
+    ),
+    nameOf: demoName,
+  });
+
   const syllabi = buildSyllabi({
     random,
     now,
@@ -838,7 +1005,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     class_sessions,
     ...syllabi,
     enrollments,
-    grades: [...history.grades, ...exams.grades, ...theses.grades],
+    grades: [...history.grades, ...exams.grades, ...theses.grades, ...internships.grades],
     exam_seats: exams.exam_seats,
     krs,
     krs_items,
@@ -864,6 +1031,10 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     messages: talks.messages,
     ...attendance,
     ...changes,
+    audit_logs: [...changes.audit_logs, ...services.audit_logs],
+    service_requests: services.service_requests,
+    grade_appeals: services.grade_appeals,
+    consultation_slots: services.consultation_slots,
     ...evaluations,
     theses: theses.theses,
     thesis_enrollments: theses.thesis_enrollments,
@@ -871,6 +1042,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     thesis_guidance_logs: theses.thesis_guidance_logs,
     thesis_defenses: theses.thesis_defenses,
     thesis_scores: theses.thesis_scores,
+    internships: internships.internships,
+    internship_logs: internships.internship_logs,
     student_semesters: finance.student_semesters,
     bills: finance.bills,
     bill_items: finance.bill_items,
@@ -882,9 +1055,11 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       ...learning.notifications,
       ...attendance.notifications,
       ...theses.notifications,
+      ...internships.notifications,
       ...finance.notifications,
       ...projects.notifications,
       ...talks.notifications,
+      ...services.notifications,
     ],
   };
 }

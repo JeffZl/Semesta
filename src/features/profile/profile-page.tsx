@@ -1,6 +1,9 @@
 import { getLocale, getTranslations } from "next-intl/server";
+import { cache } from "react";
 
+import { Avatar, Person } from "@/components/avatar";
 import { StatusBadge } from "@/components/status-badge";
+import { StudentCard } from "@/features/card/student-card";
 import { getChildren, getMyParents, type Relationship } from "@/features/parents/queries";
 import { getDevice } from "@/features/push/device";
 import { DeviceSettings } from "@/features/pwa/device-settings";
@@ -23,7 +26,10 @@ export async function ProfilePage({ role }: { role: "student" | "lecturer" | "pa
 
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="text-xl font-bold">{nav("profile.label")}</h1>
+      <div className="flex items-center gap-4">
+        <Avatar name={profile.full_name} className="size-16" />
+        <h1 className="text-xl font-bold">{nav("profile.label")}</h1>
+      </div>
       <section className="flex max-w-220 flex-col gap-3">
         <Facts
           facts={[
@@ -38,6 +44,7 @@ export async function ProfilePage({ role }: { role: "student" | "lecturer" | "pa
         />
         <p className="text-sm text-muted-foreground">{t("changeHint")}</p>
       </section>
+      {role === "student" ? <OwnCard profileId={profile.id} /> : null}
       {role === "student" ? (
         <People title={t("parents")} hint={t("parentsHint")} empty={t("noParents")} people={await getMyParents()} />
       ) : role === "parent" ? (
@@ -52,27 +59,36 @@ export async function ProfilePage({ role }: { role: "student" | "lecturer" | "pa
   );
 }
 
+async function OwnCard({ profileId }: { profileId: string }) {
+  const found = await getOwnStudent(profileId);
+  return found ? <StudentCard {...found} /> : null;
+}
+
+/** The student with what only this page shows. Null without student data. */
+const getOwnStudent = cache(async (profileId: string) => {
+  const id = await getOwnStudentId(profileId);
+  const record = id && (await getRecord(id));
+  if (!record) return null;
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.from("students").select("entry_year, status").eq("id", id).single();
+  if (error) throw new Error(`Could not read the student: ${error.code}`);
+  return { student: record.student, entryYear: data.entry_year, status: data.status };
+});
+
 async function studentFacts(profileId: string): Promise<Fact[]> {
   const t = await getTranslations("profile");
   const grades = await getTranslations("grades.paper");
   const locale = await getLocale();
-  const id = await getOwnStudentId(profileId);
-  const record = id && (await getRecord(id));
-  if (!record) return [];
-  const supabase = await createServerSupabase();
-  const { data } = await supabase.from("students").select("entry_year, status").eq("id", id).single();
-  const { student } = record;
+  const found = await getOwnStudent(profileId);
+  if (!found) return [];
+  const { student, entryYear, status } = found;
   return [
     { key: "nim", label: grades("nim"), value: student.nim },
     { key: "program", label: grades("program"), value: `${localized(student.program, locale)} (${student.degree})` },
     { key: "faculty", label: grades("faculty"), value: localized(student.faculty, locale) },
     { key: "advisor", label: grades("advisor"), value: student.advisor ?? t("noAdvisor") },
-    ...(data
-      ? [
-          { key: "entry", label: t("entryYear"), value: String(data.entry_year) },
-          { key: "status", label: t("status"), value: <StatusBadge status={`student.${data.status}`} /> },
-        ]
-      : []),
+    { key: "entry", label: t("entryYear"), value: String(entryYear) },
+    { key: "status", label: t("status"), value: <StatusBadge status={`student.${status}`} /> },
   ];
 }
 
@@ -127,14 +143,12 @@ async function People({ title, hint, empty, people }: PeopleProps) {
         <>
           <ul className="divide-y rounded-md border bg-surface">
             {people.map(({ name, detail, relationship }) => (
-              <li key={`${name}-${detail ?? ""}`} className="flex items-baseline justify-between gap-4 px-4 py-3">
-                <span className="min-w-0 font-medium">
-                  {name}
-                  {detail ? (
-                    <span className="block text-sm font-normal text-muted-foreground tabular-nums">{detail}</span>
-                  ) : null}
-                </span>
-                <span className="text-muted-foreground">{t(relationship)}</span>
+              <li
+                key={`${name}-${detail ?? ""}`}
+                className="flex items-center justify-between gap-4 px-4 py-2 font-medium"
+              >
+                <Person name={name} detail={detail} />
+                <span className="font-normal text-muted-foreground">{t(relationship)}</span>
               </li>
             ))}
           </ul>

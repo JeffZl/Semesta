@@ -61,9 +61,9 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   const sorted = classes.toSorted((a, b) =>
     `${a.courses.code} ${a.section}`.localeCompare(`${b.courses.code} ${b.section}`),
   );
-  // A thesis has no sessions, so there is nothing to plan.
+  // A thesis or an internship has no sessions, so there is nothing to plan.
   const syllabusState = (row: (typeof classes)[number]) =>
-    row.courses.kind === "thesis"
+    row.courses.kind !== "regular"
       ? null
       : !row.class_syllabi
         ? "none"

@@ -4,6 +4,7 @@ import { ChevronDown, LogOut } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
+import { Avatar } from "@/components/avatar";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Button } from "@/components/ui/button";
@@ -61,10 +62,8 @@ export function Header({ role, name, isDemoMode, canSwitchRole, unread, hidden }
             ))}
             <Popover>
               <PopoverTrigger asChild>
-                <Button variant="outline" size="icon" aria-label={account("open", { name })}>
-                  <span aria-hidden className="font-bold">
-                    {initials(name)}
-                  </span>
+                <Button variant="outline" size="icon" aria-label={account("open", { name })} className="p-0">
+                  <Avatar name={name} className="size-full" />
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="flex flex-col gap-4">
@@ -114,11 +113,4 @@ function DemoMode({ canSwitchRole }: { canSwitchRole: boolean }) {
       </PopoverContent>
     </Popover>
   );
-}
-
-function initials(name: string): string {
-  const words = name.split(/\s+/).filter((word) => word && !word.endsWith("."));
-  return [words[0], words.length > 1 ? words[words.length - 1] : undefined]
-    .map((word) => word?.[0]?.toUpperCase() ?? "")
-    .join("");
 }

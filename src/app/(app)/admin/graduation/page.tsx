@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 
+import { Person } from "@/components/avatar";
 import { DataTable } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
 import { navMetadata, PageHeader } from "@/features/admin/page-parts";
@@ -39,12 +40,14 @@ export default async function Page() {
               label: t("columns.student"),
               isTitle: true,
               cell: (row) => (
-                <Link
-                  href={`/admin/users/${row.id}?view=graduation`}
-                  className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline"
-                >
-                  {row.name}
-                </Link>
+                <Person name={row.name}>
+                  <Link
+                    href={`/admin/users/${row.id}?view=graduation`}
+                    className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline"
+                  >
+                    {row.name}
+                  </Link>
+                </Person>
               ),
             },
             { key: "nim", label: t("columns.nim"), isDetail: true, cell: (row) => row.nim },

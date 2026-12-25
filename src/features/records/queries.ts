@@ -58,7 +58,7 @@ export const getRecord = cache(async (studentId: string) => {
     year: row.academic_year,
   }));
   const summaries = semesterSummaries(results);
-  // A thesis that was not finished in its semester. It is shown, but stays out of the IPS and IPK.
+  // A thesis or an internship that was not finished in its semester. It is shown, but stays out of the IPS and IPK.
   const inProgress = read(unfinished).map((row) => ({
     courseId: row.course_id,
     semesterId: row.semester_id,
@@ -131,7 +131,7 @@ export async function getPendingCourses(studentId: string): Promise<Json[]> {
         .eq("classes.semester_id", semester.id)
         .is("classes.grades_published_at", null),
     )
-      // A thesis has its own grade, while its class is never published.
+      // A thesis or an internship has its own grade, while its class is never published.
       .filter((row) => !row.grades?.points)
       .map((row) => row.classes.courses.name)
   );

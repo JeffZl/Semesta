@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 
+import { Person } from "@/components/avatar";
 import { Button } from "@/components/ui/button";
 import type { KrsRow } from "@/features/krs/queries";
 import { isLowGpa } from "@/lib/academic/grades";
@@ -51,12 +52,14 @@ export async function LowGpaAdvisees({ advisees }: { advisees: readonly KrsRow[]
       <ul className="divide-y rounded-md border bg-surface">
         {low.map((row) => (
           <li key={row.studentId} className="flex items-center justify-between gap-4 px-4 py-2">
-            <Link
-              href={`/lecturer/guidance/${row.studentId}/grades`}
-              className="inline-flex min-h-11 min-w-11 items-center font-medium underline-offset-4 hover:underline"
-            >
-              {row.name}
-            </Link>
+            <Person name={row.name}>
+              <Link
+                href={`/lecturer/guidance/${row.studentId}/grades`}
+                className="inline-flex min-h-11 min-w-11 items-center font-medium underline-offset-4 hover:underline"
+              >
+                {row.name}
+              </Link>
+            </Person>
             <span className="font-bold text-absent tabular-nums">{format.number(row.gpa, GPA)}</span>
           </li>
         ))}

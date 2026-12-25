@@ -9,7 +9,7 @@ import type { OfferedClass } from "./types";
 const A_MONDAY = "2024-01-01";
 export const weekdayDate = (weekday: number) => atJakarta(addDays(A_MONDAY, weekday - 1), "12:00");
 
-/** Such as "Senin, 07.30-10.00", or a note that a thesis has no weekly time. */
+/** Such as "Senin, 07.30-10.00", or a note that a thesis or an internship has no weekly time. */
 export function MeetingTime({ meetings }: Pick<OfferedClass, "meetings">) {
   const t = useTranslations("krs");
   const format = useFormatter();

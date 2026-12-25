@@ -34,7 +34,7 @@ export type ExamRow = Exam & { classId: string; given: number; total: number };
 
 /** The student's own UTS and UAS in the active semester, in order of time. */
 export async function getOwnExams(profileId: string): Promise<OwnExam[]> {
-  const classes = (await getMyClasses("student", profileId)).filter(({ isThesis }) => !isThesis);
+  const classes = (await getMyClasses("student", profileId)).filter(({ kind }) => kind === "regular");
   if (classes.length === 0) return [];
   const ids = classes.map(({ id }) => id);
   const supabase = await createServerSupabase();

@@ -26,7 +26,7 @@ export type ChangeDetail =
       after: z.infer<typeof attendance>["status"];
     }
   | { kind: "grade"; before: GradeParts; after: GradeParts }
-  | { kind: "thesis"; letter: string }
+  | { kind: "letter"; letter: string }
   | { kind: "none" };
 
 function readDetail(action: string, before: unknown, after: unknown): ChangeDetail {
@@ -40,9 +40,9 @@ function readDetail(action: string, before: unknown, after: unknown): ChangeDeta
     const [old, now] = [parts.safeParse(before), parts.safeParse(after)];
     if (old.success && now.success) return { kind: "grade", before: old.data, after: now.data };
   }
-  if (action === "thesis_graded") {
+  if (action === "thesis_graded" || action === "internship_graded") {
     const letter = z.object({ letter: z.string() }).safeParse(after);
-    if (letter.success) return { kind: "thesis", letter: letter.data.letter };
+    if (letter.success) return { kind: "letter", letter: letter.data.letter };
   }
   return { kind: "none" };
 }
@@ -53,6 +53,7 @@ export const CHANGE_ACTIONS = [
   "grades_published",
   "grades_reopened",
   "thesis_graded",
+  "internship_graded",
 ] as const;
 
 /** One page of the history. A page past the end goes back to the first. */

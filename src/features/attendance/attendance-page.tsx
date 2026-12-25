@@ -53,7 +53,7 @@ export async function AttendancePage({ role, classId, sessionId }: Props) {
         session={{ id: entry.id, startsAt: entry.startsAt, endsAt: entry.endsAt, isCancelled: entry.isCancelled }}
         title={title}
         subtitle={subtitle}
-        people={people.map(({ id, name }) => ({ id, name }))}
+        people={people.map(({ id, name, nim }) => ({ id, name, nim }))}
         marks={marks}
         window={window}
         seats={seats}

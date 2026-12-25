@@ -47,9 +47,12 @@ beforeAll(async () => {
 afterAll(async () => {
   await replace(build(periodBefore, Date.now()), periodBefore);
   await removeTestUsers();
-});
+}, 60_000);
 
-describe("replace_demo_data", () => {
+/** The cloud database sometimes pauses. It stops a replacement itself after 45 seconds, and a test does up to two. */
+const REPLACE_MS = 100_000;
+
+describe("replace_demo_data", { timeout: REPLACE_MS }, () => {
   it("replaces everything, keeps the logins, and remembers the period", async () => {
     for (const [seed, period] of [
       [1, "krs"],
@@ -86,6 +89,9 @@ describe("replace_demo_data", () => {
         "attendance",
         "leave_requests",
         "exam_seats",
+        "service_requests",
+        "grade_appeals",
+        "consultation_slots",
         "announcements",
         "notifications",
         "evaluation_receipts",

@@ -94,7 +94,7 @@ export const SCHEMAS = {
     lecturerId: pick,
     section: text(10),
     capacity: whole(1, 500),
-    // A thesis class has no weekly time. The database asks for these when the course needs them.
+    // The class of a thesis or an internship has no weekly time. The database asks for these when the course needs them.
     weekday: emptyToNull(whole(1, 7)),
     startTime: emptyToNull(z.string().regex(/^\d{2}:\d{2}$/, { error: "invalid_time" })),
     endTime: emptyToNull(z.string().regex(/^\d{2}:\d{2}$/, { error: "invalid_time" })),

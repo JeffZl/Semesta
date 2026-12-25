@@ -42,7 +42,7 @@ export async function removeTestRows(server: SupabaseClient<Database>, codePatte
   // Registrations go with the event.
   check(await server.from("events").delete().like("title", codePattern).eq("is_demo", false));
   check(await server.from("event_registrations").delete().in("profile_id", profiles));
-  for (const bucket of ["materials", "submissions", "leave-letters", "theses", "event-posters"]) {
+  for (const bucket of ["materials", "submissions", "leave-letters", "theses", "internships", "event-posters"]) {
     const uploads = await server.from("file_uploads").select("path").eq("bucket", bucket).in("profile_id", profiles);
     if (uploads.error) throw new Error(uploads.error.message);
     const paths = uploads.data.map((row) => row.path);
@@ -57,6 +57,9 @@ export async function removeTestRows(server: SupabaseClient<Database>, codePatte
   check(await server.from("parent_links").delete().in("student_id", students));
   check(await server.from("profiles").delete().in("id", parents).like("email", "ortu-%").eq("is_demo", false));
   check(await server.from("student_semesters").delete().in("student_id", students));
+  // Appeals and internships go with the enrollment.
+  check(await server.from("service_requests").delete().in("student_id", students));
+  check(await server.from("consultation_slots").delete().in("student_id", students));
   // Lines, numbers, and payments go with the bill.
   check(await server.from("bills").delete().in("student_id", students));
   // Supervisors, meetings, and defenses go with the thesis.
@@ -71,6 +74,8 @@ export async function removeTestRows(server: SupabaseClient<Database>, codePatte
   check(await server.from("class_meetings").delete().in("class_id", classIds));
   check(await server.from("classes").delete().in("id", classIds));
   check(await server.from("students").delete().in("study_program_id", programs));
+  const lecturers = await idsOf(server.from("lecturers").select("id").in("faculty_id", faculties));
+  check(await server.from("consultation_slots").delete().in("lecturer_id", lecturers));
   check(await server.from("lecturers").delete().in("faculty_id", faculties));
   const courses = await idsOf(server.from("courses").select("id").in("study_program_id", programs));
   check(await server.from("course_prerequisites").delete().in("course_id", courses));

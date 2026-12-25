@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { Person } from "@/components/avatar";
 import { DataTable } from "@/components/data-table";
 import { LinkSelect } from "@/components/link-select";
 import { StatusBadge } from "@/components/status-badge";
@@ -79,12 +80,14 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
               label: admin("columns.name"),
               isTitle: true,
               cell: (row) => (
-                <Link
-                  href={`/admin/status/${row.id}`}
-                  className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline"
-                >
-                  {row.name}
-                </Link>
+                <Person name={row.name}>
+                  <Link
+                    href={`/admin/status/${row.id}`}
+                    className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline"
+                  >
+                    {row.name}
+                  </Link>
+                </Person>
               ),
             },
             {

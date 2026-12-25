@@ -152,9 +152,11 @@ describe("reading", () => {
     for (const user of [outsider, colleague]) expect(must(await read(user))).toEqual([]);
   });
 
-  it("gives classmates names without NIM, and the lecturer both", async () => {
+  it("gives classmates names and study programs without NIM, and the lecturer all three", async () => {
     const read = (user: TestUser) => user.client.rpc("class_people", { p_class_id: ids.classA });
-    expect(must(await read(enrolled))).toEqual([{ student_id: ids.enrolled, full_name: "Test student", nim: null }]);
+    expect(must(await read(enrolled))).toEqual([
+      { student_id: ids.enrolled, full_name: "Test student", nim: null, program: name("Prodi") },
+    ]);
     expect(must(await read(teacher))[0]?.nim).toBe(`${tag}1`);
     expect(must(await read(admin))[0]?.nim).toBe(`${tag}1`);
     expect((await read(outsider)).error?.message).toBe("not_allowed");

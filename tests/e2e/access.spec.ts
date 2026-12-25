@@ -14,6 +14,9 @@ const PAGES = {
     "/student/calendar",
     "/student/krs",
     "/student/thesis",
+    "/student/internship",
+    "/student/services",
+    "/student/consultations",
     "/student/status",
     "/student/payments",
     "/student/profile",
@@ -27,11 +30,14 @@ const PAGES = {
     "/lecturer/messages",
     "/lecturer/messages/new",
     "/lecturer/leave",
+    "/lecturer/services",
+    "/lecturer/consultations",
     "/lecturer/events",
     "/lecturer/events/scan",
     "/lecturer/calendar",
     "/lecturer/guidance",
     "/lecturer/thesis",
+    "/lecturer/internship",
     "/lecturer/evaluations",
     "/lecturer/profile",
     "/lecturer/notifications",
@@ -55,9 +61,11 @@ const PAGES = {
     "/admin/classes",
     "/admin/krs",
     "/admin/thesis",
+    "/admin/internship",
     "/admin/graduation",
     "/admin/users",
     "/admin/status",
+    "/admin/services",
     "/admin/payments",
     "/admin/parents",
     "/admin/calendar",
@@ -83,7 +91,7 @@ for (const role of PASSWORD_ROLES) {
     test.use({ storageState: authFile(role) });
 
     test("opens its own pages and is sent home from all others", async ({ request }) => {
-      // About 50 pages, one after another.
+      // About 60 pages, one after another.
       test.slow();
       for (const path of ALL_PAGES) {
         const response = await request.get(path, { maxRedirects: 0 });

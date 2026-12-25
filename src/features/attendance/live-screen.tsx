@@ -3,6 +3,7 @@
 import { Dialog as DialogPrimitive } from "radix-ui";
 import { useFormatter, useTranslations } from "next-intl";
 
+import { Person } from "@/components/avatar";
 import { Button } from "@/components/ui/button";
 import { TIME } from "@/i18n/formats";
 
@@ -69,7 +70,9 @@ export function LiveScreen({ title, subtitle, total, arrivals, code, empty, acti
                     key={id}
                     className="flex min-h-12 animate-[check-in_200ms_ease-out] items-center justify-between gap-3 py-1 motion-reduce:animate-none"
                   >
-                    <span className="min-w-0 font-medium [overflow-wrap:anywhere]">{name}</span>
+                    <span className="min-w-0 font-medium">
+                      <Person name={name} />
+                    </span>
                     <span className="flex shrink-0 items-center gap-3">
                       <span className="text-sm text-muted-foreground tabular-nums">
                         {format.dateTime(new Date(checkedInAt), TIME)}
