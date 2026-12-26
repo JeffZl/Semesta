@@ -6,69 +6,104 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 
 ![The lecturer's attendance screen: a large QR code with a countdown ring, and the students who have checked in](docs/screenshots/attendance-lecturer.png)
 
-## What it does
+## Try it as anyone
 
-- **QR attendance:** the lecturer shows a code that changes every 10 seconds, students scan it, and names appear on the lecturer's screen within seconds.
-- **Course registration (KRS):** checks the credit limit, prerequisites, schedule clashes, and seats, and says exactly why a class cannot be taken. Two students can never get the same last seat. An approved KRS can be downloaded as a PDF.
-- **Waitlist:** a full class has a queue. A free seat goes at once to the first student who has submitted a KRS and still meets every rule, and is added to that KRS.
-- **Degree planner:** students plan their courses until graduation, with warnings about prerequisites, terms, and credits. Expected grades show the averages they would give, and never become real grades.
-- **Short semester (semester antara):** the same 16 sessions in eight weeks, only for repeating a course and with at most 9 credits. It has no registration fee and never changes the next credit limit.
-- **Classes:** materials, assignments, scores, announcements, and online meeting links, visible only to the people in the class.
-- **Group projects:** students form groups or the lecturer arranges them, with one button for everyone who is left over. Each group has a to-do list that shows who does what. One member hands in for everyone, and the lecturer gives one score with exceptions where needed. Two students can never both take the last place in a group.
-- **Course plans (RPS):** learning outcomes, references, and a plan for every session, which students can read before they choose a class. A plan can be copied from another section and downloaded as a PDF.
-- **Class journal (Berita Acara):** after each lecture the lecturer notes what was taught, next to the planned topic and the attendance. Admins see which sessions have none. Students do not see it.
-- **Rubrics:** the lecturer gives points per criterion, students see the criteria before they hand in, and the database adds the points up to the score. A rubric is locked once the first score is given.
-- **Discussions:** every class has questions and answers, and the person who asked or the lecturer marks the best one. Every project group has its own thread, which the lecturer can read. New posts appear within a few seconds.
-- **Personal messages:** students write to classmates, their lecturers, their advisor, and their thesis supervisors, and lecturers write back. Parents and admins have no messages and cannot read any. A notification says who wrote, never what.
-- **Final grades and transcripts:** the lecturer sets the weights, enters scores, and publishes. Publishing locks the grades. Students get a semester report (KHS) and a transcript on screen and as a PDF, with every attempt at a repeated course.
-- **Class analytics:** which students need help and why, attendance by session, and which assignment was hard. The rules are plain and always show their reason.
-- **Thesis:** from the title to the grade, with a timeline that says what is needed next. Students log their meetings, supervisors confirm them, and admins plan a defense only when the whole panel, the student, and the room are free. An unfinished thesis continues in the next semester.
-- **Graduation (yudisium):** every requirement with what is still missing, from credits and activity points to unpaid bills and library books. Students register during an open period, and an admin decides after the database has checked everything again. The result has honors by fixed rules.
-- **Activity points:** checking in to an event adds points by itself. For anything else the student uploads proof, and the academic advisor decides.
-- **First year (Mahasiswa Baru):** a checklist that ticks itself from real data, such as the paid fee and the approved KRS, never by hand. The orientation (PKKMB) has days, groups with an older student as mentor, and QR check-in. Coming every day gives a PDF certificate at once, and a corrected day takes it back.
-- **Graduation ceremony (wisuda):** gown size, guests, and a seat number at once. Two graduates can never get the same last seat, and check-in uses the rotating QR code. The graduation letter and the diploma supplement (SKPI) are PDFs with a code that anyone can check at `/verify`.
-- **Graduate survey:** four anonymous questions. Admins see totals only, from five answers.
-- **Exams:** date, room, and seat number, and a clear reason when a student has missed too many classes to sit the final exam. The exam card is a PDF that says the same.
-- **Enrollment status:** one row for every semester with credits and averages, a small chart, and a PDF.
-- **Payments, simulated:** bills for registration and credits, a dummy virtual account number with a 24-hour countdown, and a receipt as a PDF. No money moves. Pressing pay twice, or from two devices at once, creates one payment. Registration must be paid before a KRS can be submitted.
-- **Help with payments:** scholarships with a quota, a minimum GPA, and a deadline, relief for a single bill, and paying in 2 or 3 parts. The last scholarship place goes to exactly one student, a bill never gets two discounts, and no part can be paid twice. The first part of the registration fee is enough to submit a KRS.
-- **Parents:** follow the schedule, attendance, published grades, and bills of their children, and can pay a bill. Submitted files, feedback, leave reasons, and meeting links never reach them.
-- **Leave requests:** a student uploads a letter, and the lecturer approves or rejects it with a note.
-- **Letters and leave of absence:** students ask for an enrollment letter, or a letter that introduces them to a place for an internship or research. Each one is a PDF with a code that anyone can check at `/verify`. A leave of absence goes to the advisor first, then to an admin.
-- **Grade appeals:** within seven days, once per class. The lecturer keeps the grade or proposes a correction, and it changes only after an admin confirms it. No other grade changes.
-- **Student card:** on the profile page, with a QR code that opens a page confirming the card. The code changes every minute and stops working after about five, so a screenshot is worth nothing.
-- **Consultations:** lecturers open time slots, and their advisees book one with a topic. Two students can never get the same slot, and none of them clash with a class or a thesis defense.
-- **Internship and community service:** taken like a course, but without weekly sessions. The student proposes a place, the coordinator approves it and assigns a supervisor, and the logbook, the report, and the grade follow in that order. The field supervisor counts for 40% and the lecturer for 60%.
-- **Assistants:** students apply to help one class (asisten dosen) or to work for a campus unit such as the library (asisten mahasiswa). The rules are checked again when someone is chosen, the last place goes to exactly one student, and nobody has two positions. A class assistant can open the QR attendance, answer questions with a label, and prepare materials and scores as drafts that only the lecturer publishes. They never see final grades. Hours are logged and confirmed, and a finished semester gives a PDF certificate and activity points.
-- **A semester elsewhere (MBKM):** one semester of exchange, work, teaching, or research that replaces up to 20 credits of courses. The advisor and then an admin decide, a supervisor grades every course, and the results appear in the transcript like any other.
-- **Profile pictures:** drawn in the browser from each made-up name, so there are no photos and no uploads.
-- **Schedule and academic calendar:** day and week views with assignment deadlines, moved and cancelled sessions with the reason, a PDF of the calendar, and the semester's sessions as a file for any calendar app.
-- **Search:** Ctrl K (or Command K) finds classes, people, and pages. Everyone finds only what they may open.
-- **Course evaluation:** five anonymous questions that a student answers before the semester report opens. Lecturers see averages only, after grades are published and with at least five answers.
-- **Change history:** every corrected attendance and every grade that was reopened or changed, with who did it and why.
-- **Events:** seminars, workshops, and student club activities with a poster and a limited number of places. Two people can never get the same last place. Check-in uses the same rotating QR code as a class, and everyone who came gets a certificate with a code that anyone can check at `/verify`.
-- **Installable app:** works from the home screen, with push messages in the language of each device. They stop when someone logs out.
-- **Demo data:** generated relative to today, so there is always a class to try. It is rebuilt every night.
+The login page signs you in with one click, and the **Mode Demo** menu switches between accounts at any time.
+
+| Button | What there is to try |
+| --- | --- |
+| **Mahasiswa** | Scan attendance, hand in work, form a project group, plan the degree, pay a bill, apply as an assistant |
+| **Mahasiswa Baru** | The first steps of a new student, and the last day of the orientation |
+| **Mahasiswa Tingkat Akhir** | A thesis, community service with a logbook, and assisting a class |
+| **Calon Wisudawan** | Every requirement is met: register to graduate, then for the ceremony |
+| **Dosen** | Start a class with a QR code, grade, answer students, and advise them |
+| **Admin** | Decide on letters, scholarships, and graduation, and manage the whole university |
+| **Orang Tua** | Follow two children, and pay a bill |
+
+The data is made relative to today, so there is always a class now, a deadline today, and something waiting for every account. It is rebuilt every night. The owner can also choose the point in the semester: a normal week, course registration, midterms, finals, or the short semester.
+
+## What it does
 
 | Today, for a student | Scan result | Attendance of a class |
 | --- | --- | --- |
 | ![Student home page with today's classes](docs/screenshots/student-today.png) | ![Full-screen confirmation after a scan](docs/screenshots/scan-result.png) | ![Session strip and absences left](docs/screenshots/attendance-student.png) |
 
-![Class analytics: students who need attention with the exact reason, and attendance by session](docs/screenshots/class-analytics.png)
+### Attendance and schedule
 
-![Events with their posters, places left, and registration status](docs/screenshots/events.png)
+- **QR attendance:** the lecturer shows a code that changes every 10 seconds, students scan it, and names appear on the lecturer's screen within seconds.
+- **Leave requests:** a student uploads a letter, and the lecturer approves or rejects it with a note.
+- **Schedule and academic calendar:** day and week views with assignment deadlines, moved and cancelled sessions with the reason, a PDF of the calendar, and the semester's sessions as a file for any calendar app.
+- **Exams:** date, room, and seat number, and a clear reason when a student has missed too many classes to sit the final exam. The exam card is a PDF that says the same.
 
-![Course evaluation: average answers of students for each class of the lecturer](docs/screenshots/evaluations.png)
+### Classes
 
-![Group project: students without a group, and the groups with their members, work, and score](docs/screenshots/group-project.png)
+- **Materials and assignments:** files, scores, feedback, announcements, and online meeting links, visible only to the people in the class.
+- **Group projects:** students form groups or the lecturer arranges them. Each group has a to-do list, one member hands in for everyone, and the lecturer gives one score with exceptions where needed.
+- **Course plans (RPS):** learning outcomes, references, and a plan for every session, which students can read before they choose a class. A plan can be copied from another section and downloaded as a PDF.
+- **Rubrics:** points per criterion that students see before they hand in. The database adds them up, and a rubric is locked once the first score is given.
+- **Discussions and messages:** every class has questions with a best answer, every project group has its own thread, and students and lecturers can write to each other. Parents and admins cannot read any messages.
+- **Class journal (Berita Acara):** after each lecture the lecturer notes what was taught. Admins see which sessions have none.
+- **Class analytics:** which students need help and why, attendance by session, and which assignment was hard. The rules are plain and always show their reason.
+- **Assistants:** students apply to help one class or to work for a campus unit such as the library. A class assistant can open the QR attendance, answer questions with a label, and prepare materials and scores as drafts that only the lecturer publishes. They never see final grades. Hours are logged and confirmed, and a finished semester gives a certificate.
 
-![Grading with a rubric: points per criterion, and their sum](docs/screenshots/rubric.png)
+| Class analytics | Grading with a rubric |
+| --- | --- |
+| ![Students who need attention with the exact reason, and attendance by session](docs/screenshots/class-analytics.png) | ![Points per criterion, and their sum](docs/screenshots/rubric.png) |
+| **Group project** | **Class discussion** |
+| ![Groups with their members, work, and score](docs/screenshots/group-project.png) | ![A question with its answers, and the best one on top](docs/screenshots/discussion.png) |
+| **Assistants of a lecturer** | **Course evaluation** |
+| ![An applicant with their grades, and the assistant who helps the class now](docs/screenshots/assistants.png) | ![Average answers of students for each class](docs/screenshots/evaluations.png) |
 
-![Class discussion: a question with its answers, and the best one on top](docs/screenshots/discussion.png)
+### Registration and grades
 
-![Consultations: time slots of an advisor, with the students who booked them and their topics](docs/screenshots/consultations.png)
+- **Course registration (KRS):** checks the credit limit, prerequisites, schedule clashes, and seats, and says exactly why a class cannot be taken.
+- **Waitlist:** a full class has a queue. A free seat goes at once to the first student who has submitted a KRS and still meets every rule.
+- **Degree planner:** students plan their courses until graduation, with warnings about prerequisites, terms, and credits. Expected grades show the averages they would give, and never become real grades.
+- **Final grades and transcripts:** the lecturer sets the weights, enters scores, and publishes, which locks them. Students get a semester report (KHS) and a transcript on screen and as a PDF, with every attempt at a repeated course.
+- **Grade appeals:** within seven days, once per class. The lecturer keeps the grade or proposes a correction, and it changes only after an admin confirms it.
+- **Course evaluation:** five anonymous questions that a student answers before the semester report opens. Lecturers see averages only, after grades are published and with at least five answers.
+- **Short semester (semester antara):** the same 16 sessions in eight weeks, only for repeating a course and with at most 9 credits.
+- **Enrollment status:** one row for every semester with credits and averages, a small chart, and a PDF.
 
-![Thesis: the next step, the logged meetings, and the timeline to the grade](docs/screenshots/thesis.png)
+### Beyond the classroom
+
+- **First year (Mahasiswa Baru):** a checklist that ticks itself from real data, never by hand. The orientation (PKKMB) has days, groups with an older student as mentor, and QR check-in.
+- **Internship and community service:** the student proposes a place, the coordinator approves it and assigns a supervisor, and the logbook, the report, and the grade follow in that order.
+- **A semester elsewhere (MBKM):** exchange, work, teaching, or research that replaces up to 20 credits of courses. The advisor and an admin decide, and the results appear in the transcript like any other.
+- **Thesis:** from the title to the grade, with a timeline that says what is needed next. A defense is planned only when the whole panel, the student, and the room are free. An unfinished thesis continues in the next semester.
+- **Activity points:** events, the orientation, and work as an assistant add points by themselves. For anything else the student uploads proof, and the advisor decides.
+- **Graduation (yudisium):** every requirement with what is still missing, from credits to unpaid bills and library books. An admin decides after the database has checked everything again.
+- **Graduation ceremony (wisuda):** gown size, guests, a seat number at once, and QR check-in. Then come the graduation letter and the diploma supplement (SKPI) as PDFs, and an anonymous survey for graduates.
+
+| Degree planner | Thesis |
+| --- | --- |
+| ![Expected grades for each course, and the averages they would give](docs/screenshots/planner.png) | ![The next step, the logged meetings, and the timeline to the grade](docs/screenshots/thesis.png) |
+| **First steps of a new student** | **Requirements to graduate** |
+| ![Five steps, two of them done](docs/screenshots/first-year.png) | ![Every requirement with its current value](docs/screenshots/graduation.png) |
+
+### Services and payments
+
+- **Letters and leave of absence:** an enrollment letter, or one that introduces a student for an internship or research. A leave of absence goes to the advisor first, then to an admin.
+- **Consultations:** lecturers open time slots, and their advisees book one with a topic. None of them clash with a class or a thesis defense.
+- **Student card:** its QR code opens a page confirming the card. The code changes every minute and stops working after about five, so a screenshot is worth nothing.
+- **Payments, simulated:** bills, a dummy virtual account number with a 24-hour countdown, and a receipt as a PDF. No money moves. Pressing pay twice, or from two devices at once, creates one payment.
+- **Help with payments:** scholarships with a quota and a minimum GPA, relief for a single bill, and paying in 2 or 3 parts. A bill never gets two discounts.
+- **Parents:** follow the schedule, attendance, published grades, and bills of their children. Submitted files, feedback, leave reasons, and meeting links never reach them.
+- **Events:** seminars, workshops, and student club activities with a poster, a limited number of places, and QR check-in.
+
+| Consultations | Events |
+| --- | --- |
+| ![Time slots of an advisor, with the students who booked them and their topics](docs/screenshots/consultations.png) | ![Events with their posters, places left, and registration status](docs/screenshots/events.png) |
+
+### Everywhere
+
+- **The last place goes to one person.** Seats in a class, places in a group, consultation slots, scholarships, assistants, events, and the ceremony: two people can never both get the last one, even at the same moment.
+- **Certificates and letters can be checked.** Each has a code that anyone can look up at `/verify`, and a "DEMO" mark on the paper.
+- **Three languages,** including dates, numbers, error messages, notifications, and PDFs.
+- **Search:** Ctrl K (or Command K) finds classes, people, and pages. Everyone finds only what they may open.
+- **Change history:** every corrected attendance and every grade that was reopened or changed, with who did it and why.
+- **Installable app:** works from the home screen, with push messages in the language of each device. They stop when someone logs out.
+- **Drawn profile pictures** made from each made-up name, so there are no photos and no uploads.
 
 ## Try QR attendance with one device
 
@@ -86,17 +121,17 @@ A fixed QR code could be photographed once and used all semester. Here each code
 SEMESTA1.<session>.<10-second window>.<signature>
 ```
 
-Events and graduation ceremonies use the same code with their own prefixes, so a code for an event never works for a class.
+Events, orientation days, and graduation ceremonies use the same code with their own prefixes, so a code for an event never works for a class.
 
 The signature is an HMAC-SHA256 of the session and the window, made with a secret that never leaves the server. When a student scans, the server checks, in this order:
 
-1. The person is signed in, as a student for a class, as a student or lecturer for an event, or as a graduate with a seat for a ceremony.
+1. The person is signed in, as a student for a class, as a student or lecturer for an event, as a first-year student for the orientation, or as a graduate with a seat for a ceremony.
 2. The signature is right. A code that was edited, or made by someone else, fails here.
 3. The window is the current one or the one before it. Older codes fail.
 4. The student is enrolled in that class.
-5. The lecturer has opened attendance and has not closed it.
+5. The lecturer, or an assistant of the class, has opened attendance, and the lecturer has not closed it.
 
-The database records the check-in in one transaction, with one row per student and session, so scanning twice changes nothing. Students cannot write attendance themselves: the function that records it can only be called by the server. Only the lecturer of the class can fetch codes, and every correction by hand is logged with who made it.
+The database records the check-in in one transaction, with one row per student and session, so scanning twice changes nothing. Students cannot write attendance themselves: the function that records it can only be called by the server. Only the lecturer of the class and its assistants can fetch codes, and every correction by hand is logged with who made it.
 
 **What it does not prevent.** A photo sent to a friend within about 10 to 20 seconds can still work, and so can lending someone your account. The live list with names helps the lecturer notice both. A location check for onsite classes would make it harder, and is not built.
 
