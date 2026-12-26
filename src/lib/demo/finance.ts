@@ -34,8 +34,8 @@ type FinanceInput = {
   sibling: Student;
   /** Has an overdue bill. */
   debtor: Student;
-  /** Finished the thesis last semester, and only waits for the graduation. */
-  waiting: Student;
+  /** Finished the thesis last semester, and only wait for the yudisium. The last one is the demo account. */
+  waiting: readonly Student[];
   nameOf: (profileId: string) => string;
   addParent: (fullName: string, emailName: string) => string;
 };
@@ -226,7 +226,7 @@ export function buildFinance(input: FinanceInput) {
   };
 
   // Earlier semesters, only for the people whose pages visitors open. All of them are paid.
-  for (const student of [demoStudent, finalStudent, sibling]) {
+  for (const student of [demoStudent, finalStudent, sibling, waiting.at(-1)!]) {
     const earlier = semestersOf(student);
     earlier.forEach((semester, index) => {
       const opens = registrationOpens(semester);
@@ -264,7 +264,7 @@ export function buildFinance(input: FinanceInput) {
 
   let demoBill: { id: string; kind: BillKind; issuedAt: number; dueAt: number } | undefined;
   for (const student of input.students) {
-    if (student.status !== "active" || student === waiting) continue;
+    if (student.status !== "active" || waiting.includes(student)) continue;
     const krs = krsOf.get(student.id);
     const opens = registrationOpens(activeSemester);
     const closes = Date.parse(activeSemester.krs_closes_at);

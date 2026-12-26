@@ -27,7 +27,10 @@ const PAGES = {
     "/student/grades",
     "/student/grades?view=transcript",
     "/student/grades?view=history",
-    "/student/grades?view=graduation",
+    "/student/graduation",
+    "/student/graduation?view=points",
+    "/student/graduation?view=yudisium",
+    "/student/graduation?view=ceremony",
     "/student/thesis",
     "/student/internship",
     "/student/internship?course=community",
@@ -44,7 +47,14 @@ const PAGES = {
     "/student/thesis",
     "/student/internship",
     "/student/internship?course=internship",
-    "/student/grades?view=graduation",
+    "/student/graduation?view=points",
+  ],
+  graduate: [
+    "/student",
+    "/student/graduation",
+    "/student/graduation?view=points",
+    "/student/graduation?view=yudisium",
+    "/student/graduation?view=ceremony",
   ],
   lecturer: [
     "/lecturer",
@@ -70,7 +80,7 @@ const PAGES = {
     "/parent/schedule?view=day",
     "/parent/attendance",
     "/parent/grades",
-    "/parent/grades?view=graduation",
+    "/parent/graduation",
     "/parent/status",
     "/parent/payments",
     "/parent/calendar",
@@ -88,6 +98,8 @@ const PAGES = {
     "/admin/thesis",
     "/admin/internship",
     "/admin/graduation",
+    "/admin/graduation?view=ceremony",
+    "/admin/graduation?view=tracer",
     "/admin/exams",
     "/admin/exams?type=uas",
     "/admin/users",
@@ -574,5 +586,25 @@ test.describe("results of a student", () => {
     const other = others.map((href) => href.split("/").at(-1)!).find((id) => id !== own)!;
     expect((await page.request.get(`/api/records/${other}/transcript`)).status()).toBe(404);
     await admin.close();
+  });
+});
+
+test.describe("graduation of one person", () => {
+  test.use({ storageState: authFile("owner") });
+
+  test("the admin pages of a student and a ceremony fit in every language", async ({ page }) => {
+    for (const locale of LOCALES) {
+      await chooseLanguage(page, locale);
+      for (const [list, link] of [
+        ["/admin/graduation", "main a[href^='/admin/graduation/']"],
+        ["/admin/graduation?view=ceremony", "main a[href^='/admin/graduation/ceremonies/']"],
+      ] as const) {
+        await page.goto(list);
+        const href = (await page.locator(link).first().getAttribute("href"))!;
+        await page.goto(href);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        expect(await layoutProblems(page), `${locale} ${href}`).toEqual([]);
+      }
+    }
   });
 });

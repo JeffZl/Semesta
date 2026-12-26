@@ -633,7 +633,8 @@ describe("access", () => {
       call("writer").rpc("defense_score", { p_defense_id: id }),
       call("writer").rpc("lock_thesis", { p_thesis_id: id, p_duty: "student", p_steps: ["final"] }),
       visitor().rpc("thesis_overview"),
-      visitor().rpc("confirm_graduation", { p_student_id: ids.writer }),
+      call("writer").rpc("can_graduate", { p_student_id: ids.writer }),
+      visitor().rpc("register_graduation"),
     ];
     for (const { error } of await Promise.all(internal)) expect(error?.code).toBe(DENIED);
   });
@@ -641,7 +642,6 @@ describe("access", () => {
 
 describe("graduation", () => {
   const progress = (who: Person) => call(who).rpc("graduation_progress", { p_student_id: ids.writer });
-  const graduate = (who: Person) => codeOf(call(who).rpc("confirm_graduation", { p_student_id: ids.writer }));
 
   it("shows the student, their advisor, and admins what is missing", async () => {
     for (const who of ["writer", "coordinator", "admin"] as const) {
@@ -656,10 +656,7 @@ describe("graduation", () => {
     expect(candidates).toEqual(expect.arrayContaining([ids.writer, ids.slow, ids.late]));
   });
 
-  it("is confirmed by an admin only when every requirement is met", async () => {
-    expect(await graduate("coordinator")).toBe("not_allowed");
-    expect(await graduate("admin")).toBe("not_ready");
-
+  it("counts the best grade of every required course", async () => {
     const enrolled = pastClasses.map((row) => ({ id: randomUUID(), student_id: ids.writer, class_id: row.id }));
     must(await server.from("enrollments").insert(enrolled).select("id"));
     const graded = enrolled.map((row, index) => ({
@@ -671,15 +668,10 @@ describe("graduation", () => {
     must(await server.from("grades").insert(graded).select("id"));
     // One required course is failed.
     expect(must(await progress("writer"))[0]).toMatchObject({ passed_sks: 138, missing: [{ code: courses[0]!.code }] });
-    expect(await graduate("admin")).toBe("not_ready");
 
     await server.from("grades").update({ letter: "C", points: 2 }).eq("enrollment_id", enrolled[0]!.id);
     expect(must(await progress("writer"))[0]).toMatchObject({ passed_sks: 144, missing: [] });
-    expect(await graduate("admin")).toBeNull();
-    expect(await graduate("admin")).toBe("not_allowed");
-    expect(must(await server.from("students").select("status").eq("id", ids.writer).single()).status).toBe("graduated");
-    expect(await notified("writer", "graduated")).toHaveLength(1);
-    const logged = must(await server.from("audit_logs").select("action").eq("entity_id", ids.writer));
-    expect(logged).toEqual([{ action: "graduated" }]);
+    // What else a yudisium needs is tested in graduation.test.ts.
+    expect(must(await progress("writer"))[0]).toMatchObject({ points: 0, library: false, lab: false });
   });
 });

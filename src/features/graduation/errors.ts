@@ -1,0 +1,41 @@
+/** Codes from the forms and the database functions for activity points, yudisium, wisuda, and the tracer study. */
+export const GRADUATION_ERRORS = [
+  "title_required",
+  "invalid_date",
+  "too_many_waiting",
+  "file_required",
+  "file_type",
+  "file_size",
+  "upload_failed",
+  "upload_missing",
+  "upload_limit",
+  "note_required",
+  "already_decided",
+  "no_semester",
+  "invalid_dates",
+  "period_closed",
+  "not_ready",
+  "already_registered",
+  "location_required",
+  "invalid_quota",
+  "quota_too_small",
+  "ceremony_over",
+  "ceremony_full",
+  "has_visitors",
+  "not_graduated",
+  "toga_required",
+  "invalid_guests",
+  "registration_closed",
+  "not_registered",
+  "check_in_closed",
+  "tracer_incomplete",
+  "tracer_answered",
+  "demo_row_protected",
+  "not_found",
+  "not_allowed",
+  "unavailable",
+] as const;
+export type GraduationError = (typeof GRADUATION_ERRORS)[number];
+export const toGraduationError = (value: unknown): GraduationError =>
+  GRADUATION_ERRORS.find((code) => code === value) ?? "unavailable";
+export type GraduationResult = { ok: true } | { ok: false; code: GraduationError };

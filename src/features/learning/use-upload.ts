@@ -2,17 +2,15 @@
 
 import { extensionOf, MAX_FILE_BYTES, MAX_POSTER_BYTES } from "@/lib/files/file-types";
 
+import type { Bucket } from "@/features/files/storage";
+
 import { requestUpload } from "./actions";
 import type { LearningError } from "./schemas";
 
 type Uploaded = { ok: true; uploadId: string } | { ok: false; code: LearningError };
 
 /** Sends a file straight to private storage. The server checks it again before anything uses it. */
-export async function uploadFile(
-  file: File,
-  bucket: "materials" | "submissions" | "leave-letters" | "theses" | "internships" | "event-posters",
-  targetId: string,
-): Promise<Uploaded> {
+export async function uploadFile(file: File, bucket: Bucket, targetId: string): Promise<Uploaded> {
   const extension = extensionOf(file.name);
   if (!extension) return { ok: false, code: "file_type" };
   const longest = bucket === "event-posters" ? MAX_POSTER_BYTES : MAX_FILE_BYTES;

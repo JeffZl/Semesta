@@ -56,6 +56,14 @@ describe("attendance code", () => {
       expect(check(text)).toEqual({ ok: false, reason: "invalid_code" });
   });
 
+  it("does not mix up an event and a ceremony, even with the same ID", () => {
+    const event = createCode("event", SESSION, START, SECRET).code;
+    const ceremony = createCode("ceremony", SESSION, START, SECRET).code;
+    expect(check(ceremony)).toEqual({ ok: true, kind: "ceremony", id: SESSION });
+    for (const text of [ceremony.replace("SEMESTA1W", "SEMESTA1E"), event.replace("SEMESTA1E", "SEMESTA1W")])
+      expect(check(text)).toEqual({ ok: false, reason: "invalid_code" });
+  });
+
   it("prepares the next code before this one ends", () => {
     const [current, next] = upcomingCodes("event", SESSION, after(3), SECRET);
     expect(current).toEqual({ code: createCode("event", SESSION, START, SECRET).code, startsIn: -3000, endsIn: 7000 });

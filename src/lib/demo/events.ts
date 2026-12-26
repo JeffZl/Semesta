@@ -120,7 +120,7 @@ const PLANS: readonly Plan[] = [
     closesBefore: 24,
     quota: 150,
     registered: 58,
-    accounts: ["student", "finalStudent", "lecturer"],
+    accounts: ["student", "finalStudent", "graduate", "lecturer"],
   },
   {
     poster: "workshop-data",
@@ -136,7 +136,7 @@ const PLANS: readonly Plan[] = [
     closesBefore: 48,
     quota: 30,
     registered: 27,
-    accounts: ["finalStudent"],
+    accounts: ["finalStudent", "graduate"],
   },
 ];
 
@@ -148,14 +148,15 @@ type Input = {
   people: readonly string[];
 };
 
+/** As new_certificate_code in the database, but the same for the same seed. */
+export const certificateCode = (random: Random) =>
+  Array.from({ length: 12 }, () => CODE_LETTERS[Math.floor(random.next() * CODE_LETTERS.length)]).join("");
+
 /** Six events around today: one today, three to register for, and two that are over. */
 export function buildEvents({ random, now, accounts, people }: Input) {
   const time = now.getTime();
   const today = addDays(jakartaDate(now), jakartaMinutes(now) >= EVENING ? 1 : 0);
   const iso = (moment: number) => new Date(moment).toISOString();
-  const certificateCode = () =>
-    Array.from({ length: 12 }, () => CODE_LETTERS[Math.floor(random.next() * CODE_LETTERS.length)]).join("");
-
   const event_registrations: {
     id: string;
     created_at: string;
@@ -187,7 +188,7 @@ export function buildEvents({ random, now, accounts, people }: Input) {
         event_id: id,
         profile_id: profileId,
         checked_in_at: isHere ? iso(arrivesAt) : null,
-        certificate_code: isHere ? certificateCode() : null,
+        certificate_code: isHere ? certificateCode(random) : null,
       });
     }
     return {

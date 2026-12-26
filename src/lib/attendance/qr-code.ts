@@ -3,12 +3,13 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 /** A new code every 10 seconds. The one before it still works, so a slow scan does not fail. */
 export const WINDOW_SECONDS = 10;
 const WINDOW_MS = WINDOW_SECONDS * 1000;
-/** A code for a class session never works for an event, or the other way around. */
-const PREFIXES = { attendance: "SEMESTA1", event: "SEMESTA1E" } as const;
+/** A code for a class session never works for an event or a wisuda, or the other way around. */
+const PREFIXES = { attendance: "SEMESTA1", event: "SEMESTA1E", ceremony: "SEMESTA1W" } as const;
 export type CodeKind = keyof typeof PREFIXES;
+const KINDS = Object.keys(PREFIXES) as CodeKind[];
 /** 128 bits are far too many to guess within 20 seconds, and keep the code easy to scan. */
 const SIGNATURE_BYTES = 16;
-const SHAPE = /^(SEMESTA1E?)\.([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.([0-9a-z]{1,11})\.([A-Za-z0-9_-]{22})$/;
+const SHAPE = /^(SEMESTA1[EW]?)\.([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\.([0-9a-z]{1,11})\.([A-Za-z0-9_-]{22})$/;
 
 const windowOf = (now: Date) => Math.floor(now.getTime() / WINDOW_MS);
 const sign = (kind: CodeKind, id: string, window: number, secret: string) =>
@@ -41,7 +42,7 @@ export function verifyCode(code: string, now: Date, secret: string): CodeCheck {
   const [, prefix, id, windowText, signature] = SHAPE.exec(code) ?? [];
   if (!prefix || !id || !windowText || !signature) return { ok: false, reason: "invalid_code" };
 
-  const kind = prefix === PREFIXES.event ? "event" : "attendance";
+  const kind = KINDS.find((value) => PREFIXES[value] === prefix)!;
   const window = parseInt(windowText, 36);
   const expected = sign(kind, id, window, secret);
   const given = Buffer.from(signature, "base64url");

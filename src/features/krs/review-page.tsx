@@ -24,6 +24,7 @@ export async function ReviewPage({ studentId, role, listPath }: Props) {
   const grades = await getTranslations("grades");
   const status = await getTranslations("studentStatus");
   const plan = await getTranslations("plan");
+  const graduation = await getTranslations("graduation");
   const format = await getFormatter();
   const data = await getStudentKrs(studentId);
   if (!data) notFound();
@@ -68,6 +69,13 @@ export async function ReviewPage({ studentId, role, listPath }: Props) {
         <Button asChild variant="outline" className="self-start">
           <Link href={role === "admin" ? `/admin/status/${student.id}` : `/lecturer/guidance/${student.id}/status`}>
             {status("open")}
+          </Link>
+        </Button>
+        <Button asChild variant="outline" className="self-start">
+          <Link
+            href={role === "admin" ? `/admin/graduation/${student.id}` : `/lecturer/guidance/${student.id}/graduation`}
+          >
+            {graduation("open")}
           </Link>
         </Button>
         {role === "lecturer" ? (

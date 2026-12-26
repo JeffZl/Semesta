@@ -107,7 +107,8 @@
     "graduation": {
       "waiting": "Belum siap",
       "ready": "Siap lulus",
-      "graduated": "Lulus"
+      "graduated": "Lulus",
+      "submitted": "Menunggu keputusan"
     },
     "student": {
       "active": "Aktif",
@@ -144,6 +145,16 @@
       "free": "Kosong",
       "booked": "Dipesan",
       "cancelled": "Dibatalkan"
+    },
+    "activity": {
+      "pending": "Menunggu dosen wali",
+      "approved": "Diterima",
+      "rejected": "Tidak diterima"
+    },
+    "clearance": {
+      "unchecked": "Belum diperiksa",
+      "cleared": "Bebas tanggungan",
+      "blocked": "Masih ada tanggungan"
     }
   },
   "nav": {
@@ -317,7 +328,8 @@
       "finalStudent": "Mahasiswa Tingkat Akhir",
       "parent": "Orang Tua",
       "lecturer": "Dosen",
-      "admin": "Admin"
+      "admin": "Admin",
+      "graduate": "Calon Wisudawan"
     }
   },
   "account": {
@@ -497,7 +509,8 @@
       "uas_blocked": "Anda tidak bisa ikut UAS karena alpa lebih dari 3 kali.",
       "not_registered": "Anda tidak terdaftar di acara ini.",
       "check_in_closed": "Check-in acara ini sedang tidak dibuka. Check-in dibuka satu jam sebelum mulai sampai acara selesai.",
-      "students_only": "Kode ini untuk presensi kelas, dan hanya mahasiswa yang bisa memakainya."
+      "students_only": "Kode ini untuk presensi kelas, dan hanya mahasiswa yang bisa memakainya.",
+      "no_seat": "Anda belum terdaftar di wisuda ini."
     },
     "grades": {
       "weights_not_100": "Jumlah bobot harus 100%.",
@@ -698,6 +711,42 @@
     "plan": {
       "plan_invalid": "Rencana ini tidak bisa disimpan. Muat ulang halaman, lalu coba lagi.",
       "not_allowed": "Akun ini tidak boleh mengubah rencana.",
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
+    },
+    "graduation": {
+      "title_required": "Tulis nama kegiatan, paling banyak 200 huruf.",
+      "invalid_date": "Pilih tanggal selama masa kuliah Anda, paling lambat hari ini.",
+      "too_many_waiting": "Sudah ada 10 bukti yang menunggu. Tunggu dosen wali memeriksanya dulu.",
+      "file_required": "Pilih berkas bukti kegiatan.",
+      "file_type": "Bukti harus berupa PDF, PNG, atau JPG.",
+      "file_size": "Berkas lebih dari 20 MB atau kosong. Pilih berkas lain.",
+      "upload_failed": "Berkas gagal diunggah. Periksa koneksi, lalu coba lagi.",
+      "upload_missing": "Berkas tidak sampai ke server. Unggah lagi.",
+      "upload_limit": "Akun demo ini sudah mencapai batas 30 unggahan per hari. Coba lagi besok.",
+      "note_required": "Tulis alasannya, paling banyak 1.000 huruf.",
+      "already_decided": "Ini sudah diputuskan. Muat ulang halaman.",
+      "no_semester": "Belum ada semester aktif. Pilih satu di halaman Semester.",
+      "invalid_dates": "Periksa tanggal dan jam. Yang akhir harus setelah yang awal dan belum lewat, dan pendaftaran ditutup sebelum acara mulai.",
+      "period_closed": "Pendaftaran yudisium sedang tidak dibuka.",
+      "not_ready": "Masih ada syarat yang belum terpenuhi. Muat ulang halaman untuk melihatnya.",
+      "already_registered": "Pendaftaran ini sudah ada. Muat ulang halaman.",
+      "location_required": "Tulis tempat wisuda.",
+      "invalid_quota": "Isi angka dari 1 sampai 5000.",
+      "quota_too_small": "Jumlah kursi tidak boleh di bawah nomor kursi yang sudah diberikan.",
+      "ceremony_over": "Wisuda ini sudah selesai dan tidak bisa diubah.",
+      "ceremony_full": "Kursi terakhir baru saja diambil orang lain.",
+      "has_visitors": "Sudah ada yang hadir, jadi wisuda ini tidak bisa dihapus.",
+      "not_graduated": "Ini hanya untuk mahasiswa yang sudah lulus yudisium.",
+      "toga_required": "Pilih ukuran toga.",
+      "invalid_guests": "Pilih jumlah tamu dari 0 sampai 2.",
+      "registration_closed": "Pendaftaran wisuda sudah ditutup.",
+      "not_registered": "Kursi ini sudah tidak ada. Muat ulang halaman.",
+      "check_in_closed": "Kehadiran bisa dicatat mulai satu jam sebelum wisuda.",
+      "tracer_incomplete": "Jawab semua pertanyaan dulu.",
+      "tracer_answered": "Anda sudah mengisi tracer study.",
+      "demo_row_protected": "Akun demo bersama tidak bisa mengubah data ini.",
+      "not_found": "Data ini sudah tidak ada. Muat ulang halaman.",
+      "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
       "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
     }
   },
@@ -1461,7 +1510,7 @@
       "internship_report": "{student} mengunggah laporan {course}.",
       "internship_report_returned": "Laporan {course} Anda perlu diperbaiki. Catatan: {note}",
       "internship_graded": "Nilai {course} Anda sudah terbit: {letter}.",
-      "graduated": "Selamat, Anda dinyatakan lulus.",
+      "graduated": "Selamat, Anda dinyatakan lulus dalam yudisium. Surat keterangan lulus sudah bisa diunduh.",
       "status_changed": "Status kuliah Anda sekarang: {status}.",
       "bill_issued": "Tagihan {kind, select, registration {biaya registrasi} other {biaya SKS}} terbit. Bayar paling lambat {day}.",
       "bill_due": "Tagihan {kind, select, registration {biaya registrasi} other {biaya SKS}} belum dibayar. Batasnya {day}.",
@@ -1495,7 +1544,15 @@
       "consultation_given_back": "{student} membatalkan konsultasi {to}.",
       "consultation_cancelled": "{name} membatalkan konsultasi {to}. Alasan: {reason}",
       "consultation_note": "{name} menulis catatan konsultasi untuk Anda.",
-      "waitlist_seat": "Anda mendapat kursi di {course} kelas {section} dari antrean. Kelas ini sudah masuk ke KRS Anda."
+      "waitlist_seat": "Anda mendapat kursi di {course} kelas {section} dari antrean. Kelas ini sudah masuk ke KRS Anda.",
+      "graduation_rejected": "Pendaftaran yudisium Anda dikembalikan. Buka halaman Kelulusan untuk melihat alasannya.",
+      "activity_waiting": "{student} mengirim bukti aktivitas untuk diperiksa.",
+      "activity_approved": "Aktivitas “{title}” diterima dan memberi Anda {points} poin.",
+      "activity_rejected": "Aktivitas “{title}” tidak diterima. Alasannya ada di halaman Kelulusan.",
+      "clearance_done": "{kind, select, library {Bagian perpustakaan} other {Bagian laboratorium}} menyatakan Anda bebas tanggungan.",
+      "clearance_blocked": "Masih ada tanggungan di {kind, select, library {bagian perpustakaan} other {bagian laboratorium}}. Buka halaman Kelulusan untuk rinciannya.",
+      "ceremony_changed": "Wisuda Anda berubah: {starts}, {location}.",
+      "ceremony_cancelled": "Wisuda {starts} dibatalkan. Tunggu tanggal baru, lalu daftar lagi."
     },
     "onDevice": "Atur notifikasi di perangkat ini"
   },
@@ -1585,7 +1642,10 @@
     "open": "Scan kehadiran",
     "eventTitle": "Check-in acara",
     "simulateEventHint": "Khusus demo, untuk mencoba dengan satu perangkat. Pemeriksaannya sama dengan scan sungguhan.",
-    "backToEvent": "Kembali ke acara"
+    "backToEvent": "Kembali ke acara",
+    "ceremonyTitle": "Check-in wisuda",
+    "backToCeremony": "Kembali ke wisuda",
+    "seat": "Wisuda, kursi nomor {number}"
   },
   "leave": {
     "title": "Permohonan Izin",
@@ -1623,8 +1683,7 @@
       "label": "Tampilan nilai",
       "khs": "KHS",
       "transcript": "Transkrip",
-      "history": "Riwayat",
-      "graduation": "Kelulusan"
+      "history": "Riwayat"
     },
     "empty": "Nilai muncul di sini setelah dosen menerbitkannya.",
     "semester": "Pilih semester",
@@ -1824,14 +1883,19 @@
   },
   "graduation": {
     "title": "Progres kelulusan",
-    "ready": "Semua syarat terpenuhi. Admin tinggal mengonfirmasi kelulusan.",
-    "notReady": "Admin mengonfirmasi kelulusan setelah semua syarat ini terpenuhi.",
-    "graduated": "Kelulusan sudah dikonfirmasi.",
+    "ready": "Semua syarat terpenuhi. Langkah berikutnya adalah mendaftar yudisium.",
+    "notReady": "Setelah semua syarat ini terpenuhi, mahasiswa bisa mendaftar yudisium.",
+    "graduated": "Sudah dinyatakan lulus dalam yudisium.",
     "checks": {
       "sks": "SKS lulus",
       "courses": "Mata kuliah wajib",
       "gpa": "IPK",
-      "thesis": "Skripsi"
+      "thesis": "Skripsi",
+      "points": "Poin aktivitas (SKKM)",
+      "bills": "Pembayaran",
+      "file": "Naskah akhir skripsi",
+      "library": "Perpustakaan",
+      "lab": "Laboratorium"
     },
     "sksDetail": "{have} dari {need} SKS",
     "coursesDetail": "{count, plural, =0 {Semua sudah lulus} other {{count} belum lulus}}",
@@ -1839,7 +1903,6 @@
     "noThesis": "Belum dimulai",
     "missing": "Mata kuliah wajib yang belum lulus",
     "sks": "{count} SKS",
-    "hint": "Mahasiswa yang mengerjakan skripsi. Yang siap lulus ada di atas: 144 SKS, semua mata kuliah wajib, IPK minimal 2,00, dan nilai skripsi sudah terbit.",
     "empty": "Belum ada mahasiswa yang mengerjakan skripsi.",
     "of": "{have} dari {need}",
     "columns": {
@@ -1847,14 +1910,277 @@
       "nim": "NIM",
       "sks": "SKS lulus",
       "gpa": "IPK",
-      "missing": "Wajib belum lulus",
-      "thesis": "Skripsi",
       "status": "Status",
-      "action": "Tindakan"
+      "action": "Tindakan",
+      "points": "Poin",
+      "clear": "Bebas tanggungan"
     },
-    "confirm": "Konfirmasi lulus",
-    "confirmOne": "Konfirmasi kelulusan {name}",
-    "confirmBody": "Status mahasiswa menjadi Lulus, dan mahasiswa mendapat notifikasi. Syarat diperiksa sekali lagi."
+    "back": "Kembali ke daftar",
+    "open": "Buka kelulusan",
+    "ofStudent": "Kelulusan {name}",
+    "noStudent": "Akun ini belum punya data mahasiswa.",
+    "views": {
+      "label": "Bagian kelulusan",
+      "progress": "Syarat",
+      "points": "Poin Aktivitas",
+      "yudisium": "Yudisium",
+      "ceremony": "Wisuda",
+      "candidates": "Calon lulusan",
+      "tracer": "Tracer study"
+    },
+    "submitted": "Pendaftaran yudisium sudah dikirim dan menunggu keputusan admin.",
+    "graduatedOn": "Lulus pada {date}. Predikat: {predicate}.",
+    "groups": {
+      "study": "Akademik dan aktivitas",
+      "clear": "Bebas tanggungan"
+    },
+    "pointsDetail": "{have} dari {need} poin",
+    "billsPaid": "Semua tagihan lunas",
+    "billsOpen": "Masih ada tagihan yang belum dibayar",
+    "fileThere": "Sudah diterima",
+    "fileMissing": "Diunggah di tahap terakhir skripsi",
+    "waiting": "{count, plural, =0 {Tidak ada pendaftaran yudisium yang menunggu.} other {{count} pendaftaran yudisium menunggu keputusan.}}",
+    "check": "Periksa",
+    "checkOne": "Periksa pendaftaran {name}",
+    "see": "Lihat",
+    "openOne": "Lihat kelulusan {name}",
+    "clearance": {
+      "title": "Perpustakaan dan laboratorium",
+      "hint": "Catat di sini setelah perpustakaan dan laboratorium memeriksanya. Tagihan dan naskah akhir diperiksa oleh sistem.",
+      "library": "Perpustakaan",
+      "lab": "Laboratorium",
+      "cleared": "Tidak ada tanggungan",
+      "unchecked": "Belum diperiksa admin",
+      "clear": "Nyatakan bebas",
+      "clearOne": "Nyatakan bebas tanggungan: {name}",
+      "clearBody": "Mahasiswa mendapat notifikasi. Ini masih bisa diubah sampai yudisium.",
+      "block": "Catat tanggungan",
+      "blockOne": "Catat tanggungan: {name}",
+      "note": "Yang belum selesai",
+      "noteHint": "Mahasiswa membaca catatan ini, misalnya buku yang belum kembali."
+    },
+    "points": {
+      "title": "Poin aktivitas (SKKM)",
+      "total": "{points} dari {need} poin",
+      "events": "Check-in di {count, plural, other {{count} acara}}, masing-masing {points} poin.",
+      "intro": "Check-in di acara kampus langsung menambah poin. Untuk kegiatan lain, kirim buktinya dan dosen wali memeriksanya.",
+      "seeEvents": "Lihat acara",
+      "proofs": "Bukti kegiatan",
+      "noneOwn": "Belum ada bukti yang dikirim. Kirim sertifikat atau surat keterangan dari kegiatan Anda.",
+      "none": "Mahasiswa ini belum mengirim bukti kegiatan.",
+      "worth": "Nilai setiap kegiatan",
+      "event": "Check-in di acara kampus",
+      "kinds": {
+        "organization": "Pengurus organisasi",
+        "competition": "Lomba atau kompetisi",
+        "committee": "Panitia kegiatan",
+        "volunteer": "Kegiatan sosial",
+        "training": "Pelatihan atau sertifikasi"
+      },
+      "kindOption": "{kind} ({points} poin)",
+      "line": "{kind}, {points} poin, {date}",
+      "add": "Kirim bukti kegiatan",
+      "send": "Kirim bukti",
+      "addBody": "Dosen wali Anda memeriksanya. Poin masuk setelah diterima.",
+      "kind": "Jenis kegiatan",
+      "name": "Nama kegiatan",
+      "nameHint": "Misalnya Panitia Pekan Olahraga Kampus.",
+      "date": "Tanggal kegiatan",
+      "proof": "Bukti",
+      "proofTypes": "PDF, PNG, atau JPG. Paling besar 20 MB.",
+      "withdraw": "Tarik kembali",
+      "withdrawOne": "Tarik kembali “{title}”",
+      "withdrawBody": "Bukti ini dihapus dan tidak diperiksa lagi. Anda bisa mengirimnya lagi nanti.",
+      "approve": "Terima",
+      "approveOne": "Terima “{title}”",
+      "approveBody": "Mahasiswa mendapat {points} poin dan sebuah notifikasi.",
+      "reject": "Tolak",
+      "rejectOne": "Tolak “{title}”",
+      "reason": "Alasan",
+      "reasonHint": "Mahasiswa membaca alasan ini.",
+      "rejectedBecause": "Alasan: {note}",
+      "openProof": "Buka bukti",
+      "openProofOne": "Buka bukti “{title}”",
+      "waiting": "Bukti kegiatan yang menunggu",
+      "waitingHint": "Buka buktinya, lalu terima atau tolak. Poin dihitung untuk syarat yudisium."
+    },
+    "period": {
+      "title": "Periode yudisium",
+      "none": "Periode yudisium semester ini belum ditentukan.",
+      "early": "Pendaftaran yudisium: {dates}. Belum dibuka.",
+      "open": "Pendaftaran yudisium dibuka: {dates}.",
+      "closed": "Pendaftaran yudisium sudah ditutup: {dates}.",
+      "edit": "Ubah periode",
+      "save": "Simpan periode",
+      "openAction": "Buka periode yudisium",
+      "body": "Berlaku untuk semester aktif. Mahasiswa yang memenuhi semua syarat bisa mendaftar di antara dua tanggal ini.",
+      "opensOn": "Hari pertama",
+      "closesOn": "Hari terakhir"
+    },
+    "yudisium": {
+      "title": "Pendaftaran yudisium",
+      "intro": "Dalam yudisium, universitas memutuskan apakah Anda lulus dan dengan predikat apa. Wisuda adalah upacaranya, dan datang setelah ini.",
+      "register": "Daftar yudisium",
+      "registerBody": "Admin memeriksa semua syarat sekali lagi, lalu memutuskan. Anda mendapat notifikasi.",
+      "sent": "Dikirim {date}. Admin sedang memeriksanya, dan Anda mendapat notifikasi setelah ada keputusan.",
+      "withdraw": "Batalkan pendaftaran",
+      "withdrawBody": "Anda bisa mendaftar lagi selama periode masih dibuka.",
+      "rejected": "Pendaftaran sebelumnya dikembalikan",
+      "missing": "{count, plural, other {{count} syarat belum terpenuhi:}}",
+      "seeProgress": "Lihat rincian syarat",
+      "passed": "Lulus yudisium",
+      "date": "Tanggal lulus",
+      "length": "Lama studi",
+      "semesters": "{count} semester",
+      "code": "Kode verifikasi"
+    },
+    "predicate": {
+      "title": "Predikat kelulusan",
+      "satisfactory": "Memuaskan",
+      "very_satisfactory": "Sangat Memuaskan",
+      "honors": "Dengan Pujian",
+      "none": "Tanpa predikat",
+      "rules": {
+        "satisfactory": "IPK 2,76 - 3,00",
+        "very_satisfactory": "IPK 3,01 - 3,50, atau lebih tinggi tanpa syarat tambahan",
+        "honors": "IPK di atas 3,50, paling lama 8 semester, tanpa mata kuliah gagal"
+      },
+      "now": "Dengan nilai Anda sekarang: {predicate}.",
+      "nowNone": "Dengan IPK di bawah 2,76 belum ada predikat."
+    },
+    "documents": {
+      "letter": "Surat keterangan lulus",
+      "skpi": "SKPI",
+      "hint": "Keduanya PDF demo dengan kode verifikasi yang sama. Ini bukan ijazah."
+    },
+    "decide": {
+      "title": "Keputusan yudisium",
+      "sent": "Pendaftaran dikirim {date}. Predikat menurut nilai: {predicate}.",
+      "notReady": "Ada syarat yang tidak terpenuhi lagi, jadi mahasiswa ini belum bisa diluluskan.",
+      "approve": "Luluskan",
+      "approveOne": "Luluskan {name}",
+      "approveBody": "Status mahasiswa menjadi Lulus, surat keterangan lulus terbit, dan mahasiswa mendapat notifikasi. Ini tidak bisa diurungkan.",
+      "reject": "Kembalikan",
+      "rejectOne": "Kembalikan pendaftaran {name}",
+      "reason": "Alasan",
+      "reasonHint": "Mahasiswa membaca alasan ini, lalu bisa mendaftar lagi."
+    },
+    "ceremony": {
+      "title": "Wisuda",
+      "intro": "Pilih ukuran toga dan jumlah tamu. Anda langsung mendapat nomor kursi.",
+      "introLater": "Pendaftaran wisuda terbuka untuk Anda setelah lulus yudisium.",
+      "none": "Tanggal wisuda berikutnya belum ditentukan.",
+      "emptyAdmin": "Belum ada wisuda. Tambahkan tanggal, tempat, dan jumlah kursinya.",
+      "back": "Kembali ke wisuda",
+      "date": "Tanggal",
+      "time": "Waktu",
+      "location": "Tempat",
+      "seats": "Kursi terisi",
+      "seatsTaken": "{taken} dari {quota}",
+      "closes": "Hari terakhir mendaftar",
+      "seat": "Nomor kursi",
+      "seatLine": "Toga {size}, {guests}",
+      "nim": "NIM",
+      "toga": "Ukuran toga",
+      "guests": "Tamu",
+      "guestsHint": "Paling banyak {max} orang.",
+      "guestCount": "{count, plural, =0 {tanpa tamu} other {{count} tamu}}",
+      "register": "Daftar wisuda",
+      "registerBody": "Kursi terdepan yang masih kosong menjadi milik Anda.",
+      "change": "Ubah toga atau tamu",
+      "saveChange": "Simpan perubahan",
+      "changeBody": "Nomor kursi Anda tetap.",
+      "cancel": "Batalkan kursi",
+      "cancelBody": "Kursi Anda diberikan ke orang lain. Anda bisa mendaftar lagi selama masih ada tempat.",
+      "scan": "Scan untuk check-in",
+      "hints": {
+        "registered": "Scan kode QR di pintu masuk, mulai satu jam sebelum acara.",
+        "check_in": "Check-in sedang dibuka. Scan kode QR di pintu masuk.",
+        "attended": "Kehadiran Anda sudah tercatat.",
+        "missed": "Anda tidak check-in di wisuda ini. Anda bisa mendaftar wisuda berikutnya."
+      },
+      "form": {
+        "add": "Tambah wisuda",
+        "edit": "Ubah wisuda",
+        "save": "Simpan wisuda",
+        "changeHint": "Peserta mendapat notifikasi jika waktu atau tempat berubah.",
+        "location": "Tempat",
+        "date": "Tanggal",
+        "startTime": "Mulai",
+        "endTime": "Selesai",
+        "closesOn": "Hari terakhir mendaftar",
+        "closesOnHint": "Sampai hari ini mahasiswa juga bisa mengubah toga dan tamu.",
+        "quota": "Jumlah kursi"
+      },
+      "delete": {
+        "button": "Hapus wisuda",
+        "title": "Hapus wisuda ini?",
+        "body": "{count, plural, =0 {Wisuda ini hilang dari daftar.} other {{count} peserta mendapat kabar bahwa wisuda ini batal.}} Ini tidak bisa diurungkan."
+      }
+    },
+    "tracer": {
+      "title": "Tracer study",
+      "intro": "Empat pertanyaan singkat tentang kegiatan Anda setelah lulus. Jawaban tidak disimpan bersama nama Anda.",
+      "thanks": "Terima kasih, jawaban Anda sudah tersimpan.",
+      "fill": "Isi tracer study",
+      "send": "Kirim jawaban",
+      "body": "Admin hanya melihat jumlah dan rata-rata. Jawaban tidak bisa diubah setelah dikirim.",
+      "occupation": "Kegiatan utama sekarang",
+      "occupations": {
+        "working": "Bekerja",
+        "business": "Menjalankan usaha",
+        "studying": "Melanjutkan studi",
+        "searching": "Mencari pekerjaan"
+      },
+      "waiting": "Waktu sampai mulai bekerja",
+      "waits": {
+        "before": "Sudah sebelum lulus",
+        "within_3": "Paling lama 3 bulan",
+        "within_6": "4 sampai 6 bulan",
+        "later": "Lebih dari 6 bulan"
+      },
+      "relevance": "Kesesuaian pekerjaan dengan program studi",
+      "relevanceLowest": "1, tidak sesuai",
+      "relevanceHighest": "5, sangat sesuai",
+      "preparation": "Seberapa siap Anda setelah kuliah",
+      "preparationLowest": "1, belum siap",
+      "preparationHighest": "5, sangat siap",
+      "averages": "Rata-rata dari 5",
+      "answered": "{responses} dari {graduates} lulusan sudah menjawab.",
+      "tooFew": "Hasil muncul setelah ada {minimum} jawaban, supaya tidak ada yang bisa dikenali.",
+      "people": "{count} orang"
+    },
+    "home": {
+      "register": "Semua syarat lulus sudah terpenuhi. Daftarkan diri untuk yudisium.",
+      "ceremony": "Pendaftaran wisuda sudah dibuka. Pilih ukuran toga dan jumlah tamu.",
+      "checkIn": "Check-in wisuda sedang dibuka.",
+      "tracer": "Bantu kampus dengan mengisi tracer study. Hanya empat pertanyaan.",
+      "claims": "{count, plural, other {{count} bukti kegiatan mahasiswa wali menunggu Anda.}}",
+      "registrations": "{count, plural, other {{count} pendaftaran yudisium menunggu keputusan.}}",
+      "open": "Buka kelulusan",
+      "review": "Periksa"
+    },
+    "paper": {
+      "letter": {
+        "title": "Surat Keterangan Lulus",
+        "opening": "Universitas Semesta menerangkan bahwa mahasiswa berikut:",
+        "statement": "telah dinyatakan lulus dalam yudisium pada {date}.",
+        "note": "Surat ini bukan ijazah dan tidak menggantikannya."
+      },
+      "skpi": {
+        "title": "Surat Keterangan Pendamping Ijazah (SKPI)",
+        "identity": "Identitas",
+        "study": "Hasil studi",
+        "work": "Skripsi dan praktik",
+        "thesis": "Judul skripsi",
+        "practice": "Magang atau KKN",
+        "activities": "Kegiatan di luar kuliah",
+        "event": "Acara kampus",
+        "points": "{points} poin",
+        "total": "Jumlah poin aktivitas"
+      },
+      "checkAt": "Periksa keaslian dokumen ini di {address}"
+    }
   },
   "thesis": {
     "you": "Anda",
@@ -2608,7 +2934,11 @@
         "internship_letter": "Surat pengantar magang",
         "research_letter": "Surat pengantar penelitian"
       },
-      "recipient": "Ditujukan kepada"
+      "recipient": "Ditujukan kepada",
+      "graduationFound": "Kelulusan ini terdaftar",
+      "graduation": "Surat keterangan lulus dan SKPI",
+      "graduatedOn": "Lulus pada",
+      "predicate": "Predikat"
     }
   },
   "device": {

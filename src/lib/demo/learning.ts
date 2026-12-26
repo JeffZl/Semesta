@@ -14,6 +14,7 @@ export const SEED_FILES = {
   draft: { bucket: "theses", path: `${SEED_FOLDER}draf-contoh.pdf`, title: "Contoh draf skripsi" },
   report: { bucket: "internships", path: `${SEED_FOLDER}laporan-contoh.pdf`, title: "Contoh laporan kegiatan" },
   thesis: { bucket: "theses", path: `${SEED_FOLDER}skripsi-contoh.pdf`, title: "Contoh naskah akhir skripsi" },
+  proof: { bucket: "activity-proofs", path: `${SEED_FOLDER}bukti-contoh.pdf`, title: "Contoh bukti kegiatan" },
 } as const;
 
 export type LearningClass = {
@@ -35,7 +36,7 @@ type Session = {
   status: "scheduled" | "cancelled";
   change_reason: string | null;
 };
-export type DemoAccounts = Record<"student" | "finalStudent" | "lecturer" | "parent" | "admin", string>;
+export type DemoAccounts = Record<"student" | "finalStudent" | "graduate" | "lecturer" | "parent" | "admin", string>;
 
 type Input = {
   random: Random;

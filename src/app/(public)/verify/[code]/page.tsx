@@ -5,6 +5,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { FactList } from "@/components/fact-list";
 import { verifyCertificate } from "@/features/events/queries";
 import { VerifyForm } from "@/features/events/verify-form";
+import { verifyGraduation, type VerifiedGraduation } from "@/features/graduation/queries";
 import { verifyLetter } from "@/features/services/queries";
 import { FULL_DATE } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
@@ -23,8 +24,9 @@ export default async function Page({ params }: { params: Promise<{ code: string 
   const code = readCertificateCode((await params).code);
   const certificate = code ? await verifyCertificate(code) : null;
   const letter = code && !certificate ? await verifyLetter(code) : null;
+  const graduation = code && !certificate && !letter ? await verifyGraduation(code) : null;
 
-  if (!code || !(certificate || letter)) {
+  if (!code || !(certificate || letter || graduation)) {
     return (
       <>
         <div className="flex flex-col gap-3">
@@ -52,12 +54,14 @@ export default async function Page({ params }: { params: Promise<{ code: string 
           { key: "location", label: events("facts.location"), value: certificate.location },
           shownCode,
         ]
-      : [];
+      : graduation
+        ? [...(await graduationFacts(graduation)), shownCode]
+        : [];
   return (
     <>
       <div className="flex flex-col gap-3">
         <Check aria-hidden className="size-12 text-present" />
-        <h1 className="text-xl font-bold">{t(letter ? "letterFound" : "found")}</h1>
+        <h1 className="text-xl font-bold">{t(letter ? "letterFound" : graduation ? "graduationFound" : "found")}</h1>
         <p className="text-muted-foreground">{t("foundBody")}</p>
       </div>
       <FactList facts={facts} />
@@ -83,5 +87,28 @@ async function letterFacts(letter: NonNullable<Awaited<ReturnType<typeof verifyL
     },
     ...(letter.recipient ? [{ key: "recipient", label: t("recipient"), value: letter.recipient }] : []),
     { key: "issued", label: t("issued"), value: format.dateTime(new Date(letter.issuedAt), FULL_DATE) },
+  ];
+}
+
+async function graduationFacts(graduation: VerifiedGraduation) {
+  const t = await getTranslations("events.verify");
+  const papers = await getTranslations("grades.paper");
+  const predicates = await getTranslations("graduation.predicate");
+  const format = await getFormatter();
+  const locale = await getLocale();
+  return [
+    { key: "name", label: t("name"), value: graduation.name },
+    { key: "kind", label: t("document"), value: t("graduation") },
+    {
+      key: "program",
+      label: papers("program"),
+      value: `${localized(graduation.program, locale)} (${graduation.degree})`,
+    },
+    {
+      key: "date",
+      label: t("graduatedOn"),
+      value: format.dateTime(new Date(graduation.graduatedAt), FULL_DATE),
+    },
+    { key: "predicate", label: t("predicate"), value: predicates(graduation.predicate ?? "none") },
   ];
 }

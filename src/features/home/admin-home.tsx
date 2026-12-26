@@ -4,6 +4,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { navHref, type NavKey } from "@/components/app-shell/navigation";
 import { Button } from "@/components/ui/button";
 import { ImportantDates } from "@/features/calendar/important-dates";
+import { GraduationCallout } from "@/features/graduation/callout";
 import { getAllKrs } from "@/features/krs/queries";
 import { getActiveSemester } from "@/features/schedule/queries";
 import { ServicesCallout } from "@/features/services/pages";
@@ -66,6 +67,7 @@ export async function AdminHome() {
         <p className="text-muted-foreground">{format.dateTime(now, { weekday: "long", ...FULL_DATE })}</p>
       </div>
       <ThesisCallout role="admin" />
+      <GraduationCallout role="admin" />
       <ServicesCallout role="admin" />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-8">

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 
 import { navMetadata } from "@/features/admin/page-parts";
-import { CheckInPanel } from "@/features/events/check-in-panel";
+import { EventCheckIn } from "@/features/events/check-in-panel";
 import { DeleteEvent } from "@/features/events/delete-event";
 import { EventDialog } from "@/features/events/event-dialog";
 import { EventFacts } from "@/features/events/event-facts";
@@ -58,7 +58,7 @@ export default async function Page({ params }: { params: Promise<{ eventId: stri
           </div>
         )}
       </EventFacts>
-      <CheckInPanel
+      <EventCheckIn
         event={{ id: event.id, title: event.title, startsAt: event.startsAt, endsAt: event.endsAt }}
         location={event.location}
         participants={participants}

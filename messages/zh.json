@@ -107,7 +107,8 @@
     "graduation": {
       "waiting": "尚未具备条件",
       "ready": "可以毕业",
-      "graduated": "已毕业"
+      "graduated": "已毕业",
+      "submitted": "等待审核"
     },
     "student": {
       "active": "在读",
@@ -144,6 +145,16 @@
       "free": "空闲",
       "booked": "已预约",
       "cancelled": "已取消"
+    },
+    "activity": {
+      "pending": "等待导师审核",
+      "approved": "已认可",
+      "rejected": "未认可"
+    },
+    "clearance": {
+      "unchecked": "尚未检查",
+      "cleared": "已结清",
+      "blocked": "尚有未结事项"
     }
   },
   "nav": {
@@ -317,7 +328,8 @@
       "finalStudent": "毕业年级学生",
       "parent": "家长",
       "lecturer": "教师",
-      "admin": "管理员"
+      "admin": "管理员",
+      "graduate": "应届毕业生"
     }
   },
   "account": {
@@ -497,7 +509,8 @@
       "uas_blocked": "您缺勤超过 3 次，不能参加 UAS（期末考试）。",
       "not_registered": "您没有报名该活动。",
       "check_in_closed": "该活动目前未开放签到。签到时间为开始前一小时至活动结束。",
-      "students_only": "此码用于课堂签到，仅限学生使用。"
+      "students_only": "此码用于课堂签到，仅限学生使用。",
+      "no_seat": "您未报名参加此毕业典礼。"
     },
     "grades": {
       "weights_not_100": "权重合计必须为 100%。",
@@ -698,6 +711,42 @@
     "plan": {
       "plan_invalid": "无法保存此规划。请刷新页面后重试。",
       "not_allowed": "此账户无权修改规划。",
+      "unavailable": "更改未保存，请稍后重试。"
+    },
+    "graduation": {
+      "title_required": "请填写活动名称，最多 200 个字符。",
+      "invalid_date": "请选择在读期间且不晚于今天的日期。",
+      "too_many_waiting": "已有 10 份证明等待审核，请先等导师处理。",
+      "file_required": "请选择证明文件。",
+      "file_type": "证明须为 PDF、PNG 或 JPG 文件。",
+      "file_size": "文件超过 20 MB 或为空，请选择其他文件。",
+      "upload_failed": "上传失败，请检查网络后重试。",
+      "upload_missing": "文件未到达服务器，请重新上传。",
+      "upload_limit": "此演示账户已达每日 30 次上传上限，请明天再试。",
+      "note_required": "请填写原因，最多 1,000 个字符。",
+      "already_decided": "此项已有决定，请刷新页面。",
+      "no_semester": "没有当前学期，请在学期页面选择。",
+      "invalid_dates": "请检查日期和时间：结束须晚于开始且尚未过去，报名须在开始前截止。",
+      "period_closed": "毕业审核报名目前未开放。",
+      "not_ready": "尚有条件未满足，请刷新页面查看。",
+      "already_registered": "已存在报名，请刷新页面。",
+      "location_required": "请填写典礼地点。",
+      "invalid_quota": "请输入 1 至 5000 之间的数字。",
+      "quota_too_small": "座位数不能小于已分配的座位号。",
+      "ceremony_over": "此典礼已结束，无法更改。",
+      "ceremony_full": "最后一个座位刚被他人占用。",
+      "has_visitors": "已有人签到，无法删除此典礼。",
+      "not_graduated": "仅限已通过毕业审核的学生。",
+      "toga_required": "请选择学位服尺码。",
+      "invalid_guests": "请选择 0 至 2 位来宾。",
+      "registration_closed": "毕业典礼报名已截止。",
+      "not_registered": "该座位已不存在，请刷新页面。",
+      "check_in_closed": "典礼开始前一小时起方可登记出席。",
+      "tracer_incomplete": "请先回答所有问题。",
+      "tracer_answered": "您已填写过此调查。",
+      "demo_row_protected": "共用演示账户无法更改此数据。",
+      "not_found": "此数据已不存在，请刷新页面。",
+      "not_allowed": "此账户无权执行此操作。",
       "unavailable": "更改未保存，请稍后重试。"
     }
   },
@@ -1461,7 +1510,7 @@
       "internship_report": "{student} 上传了{course}报告。",
       "internship_report_returned": "您的{course}报告需要修改。备注：{note}",
       "internship_graded": "您的{course}成绩已公布：{letter}。",
-      "graduated": "恭喜，您已正式毕业。",
+      "graduated": "恭喜您通过毕业审核（Yudisium）。毕业证明已可下载。",
       "status_changed": "您的学籍状态现为：{status}。",
       "bill_issued": "{kind, select, registration {注册费} other {SKS 学费}}账单已生成，请在 {day} 前缴费。",
       "bill_due": "{kind, select, registration {注册费} other {SKS 学费}}尚未支付，截止日期为 {day}。",
@@ -1495,7 +1544,15 @@
       "consultation_given_back": "{student} 取消了 {to} 的面谈。",
       "consultation_cancelled": "{name} 取消了 {to} 的面谈。原因：{reason}",
       "consultation_note": "{name} 为您写了面谈备注。",
-      "waitlist_seat": "您从候补中获得了 {course} {section} 班的名额，该班级已加入您的 KRS。"
+      "waitlist_seat": "您从候补中获得了 {course} {section} 班的名额，该班级已加入您的 KRS。",
+      "graduation_rejected": "您的毕业审核（Yudisium）申请被退回。请打开毕业页面查看原因。",
+      "activity_waiting": "{student} 提交了活动证明，等待您审核。",
+      "activity_approved": "活动“{title}”已认可，您获得 {points} 分。",
+      "activity_rejected": "活动“{title}”未被认可，原因请见毕业页面。",
+      "clearance_done": "{kind, select, library {图书馆} other {实验室}}已确认您无未结事项。",
+      "clearance_blocked": "您在{kind, select, library {图书馆} other {实验室}}尚有未结事项，详情请见毕业页面。",
+      "ceremony_changed": "您的毕业典礼有变更：{starts}，{location}。",
+      "ceremony_cancelled": "{starts} 的毕业典礼已取消。请等待新日期后重新报名。"
     },
     "onDevice": "设置此设备的通知"
   },
@@ -1585,7 +1642,10 @@
     "open": "扫码考勤",
     "eventTitle": "活动签到",
     "simulateEventHint": "仅限演示，便于用一台设备体验。校验方式与真实扫码相同。",
-    "backToEvent": "返回活动"
+    "backToEvent": "返回活动",
+    "ceremonyTitle": "毕业典礼签到",
+    "backToCeremony": "返回毕业典礼",
+    "seat": "毕业典礼，座位 {number} 号"
   },
   "leave": {
     "title": "请假申请",
@@ -1623,8 +1683,7 @@
       "label": "成绩视图",
       "khs": "KHS（学期成绩单）",
       "transcript": "总成绩单",
-      "history": "修读记录",
-      "graduation": "毕业"
+      "history": "修读记录"
     },
     "empty": "教师发布后，成绩会显示在这里。",
     "semester": "选择学期",
@@ -1824,14 +1883,19 @@
   },
   "graduation": {
     "title": "毕业进度",
-    "ready": "所有条件均已满足，只需管理员确认毕业。",
-    "notReady": "满足以下所有条件后，由管理员确认毕业。",
-    "graduated": "毕业已确认。",
+    "ready": "所有条件均已满足。下一步是报名毕业审核（Yudisium）。",
+    "notReady": "满足以下所有条件后，学生即可报名毕业审核（Yudisium）。",
+    "graduated": "已通过毕业审核（Yudisium），准予毕业。",
     "checks": {
       "sks": "已通过学分（SKS）",
       "courses": "必修课程",
       "gpa": "IPK（累计绩点）",
-      "thesis": "毕业论文"
+      "thesis": "毕业论文",
+      "points": "活动积分（SKKM）",
+      "bills": "缴费",
+      "file": "论文终稿",
+      "library": "图书馆",
+      "lab": "实验室"
     },
     "sksDetail": "{have} / {need} SKS",
     "coursesDetail": "{count, plural, =0 {全部已通过} other {还有 # 门未通过}}",
@@ -1839,7 +1903,6 @@
     "noThesis": "尚未开始",
     "missing": "尚未通过的必修课程",
     "sks": "{count} SKS",
-    "hint": "正在完成论文的学生。符合毕业条件者排在最前：144 SKS、全部必修课程、IPK 不低于 2.00，且论文成绩已公布。",
     "empty": "目前没有正在完成论文的学生。",
     "of": "{have} / {need}",
     "columns": {
@@ -1847,14 +1910,277 @@
       "nim": "NIM（学号）",
       "sks": "已通过 SKS",
       "gpa": "IPK",
-      "missing": "未通过必修",
-      "thesis": "论文",
       "status": "状态",
-      "action": "操作"
+      "action": "操作",
+      "points": "积分",
+      "clear": "离校手续"
     },
-    "confirm": "确认毕业",
-    "confirmOne": "确认 {name} 毕业",
-    "confirmBody": "学生状态将变为“已毕业”，并会收到通知。系统会再次检查条件。"
+    "back": "返回列表",
+    "open": "查看毕业进度",
+    "ofStudent": "{name} 的毕业情况",
+    "noStudent": "此账户尚无学生数据。",
+    "views": {
+      "label": "毕业各部分",
+      "progress": "毕业条件",
+      "points": "活动积分",
+      "yudisium": "毕业审核",
+      "ceremony": "毕业典礼",
+      "candidates": "毕业候选人",
+      "tracer": "毕业生调查"
+    },
+    "submitted": "毕业审核（Yudisium）申请已提交，等待管理员审核。",
+    "graduatedOn": "毕业日期：{date}。毕业等级：{predicate}。",
+    "groups": {
+      "study": "学业与活动",
+      "clear": "离校手续"
+    },
+    "pointsDetail": "{have} / {need} 分",
+    "billsPaid": "账单已全部缴清",
+    "billsOpen": "尚有未缴账单",
+    "fileThere": "已收到",
+    "fileMissing": "在论文最后一步上传",
+    "waiting": "{count, plural, =0 {没有等待审核的毕业申请。} other {{count} 份毕业申请等待审核。}}",
+    "check": "审核",
+    "checkOne": "审核 {name} 的申请",
+    "see": "查看",
+    "openOne": "查看 {name} 的毕业情况",
+    "clearance": {
+      "title": "图书馆与实验室",
+      "hint": "图书馆和实验室检查后在此登记。账单和论文终稿由系统自动检查。",
+      "library": "图书馆",
+      "lab": "实验室",
+      "cleared": "无未结事项",
+      "unchecked": "管理员尚未检查",
+      "clear": "确认结清",
+      "clearOne": "确认已结清：{name}",
+      "clearBody": "学生会收到通知。在毕业审核前仍可更改。",
+      "block": "登记未结事项",
+      "blockOne": "登记未结事项：{name}",
+      "note": "未结事项",
+      "noteHint": "学生会看到此说明，例如尚未归还的图书。"
+    },
+    "points": {
+      "title": "活动积分（SKKM）",
+      "total": "{points} / {need} 分",
+      "events": "已签到 {count} 场活动，每场 {points} 分。",
+      "intro": "参加校园活动签到后自动加分。其他活动请提交证明，由学业导师审核。",
+      "seeEvents": "查看活动",
+      "proofs": "活动证明",
+      "noneOwn": "尚未提交证明。请提交活动证书或证明信。",
+      "none": "该学生尚未提交活动证明。",
+      "worth": "各类活动的分值",
+      "event": "校园活动签到",
+      "kinds": {
+        "organization": "学生组织干部",
+        "competition": "竞赛",
+        "committee": "活动筹备",
+        "volunteer": "志愿服务",
+        "training": "培训或认证"
+      },
+      "kindOption": "{kind}（{points} 分）",
+      "line": "{kind}，{points} 分，{date}",
+      "add": "提交活动证明",
+      "send": "提交证明",
+      "addBody": "由您的学业导师审核，认可后计入积分。",
+      "kind": "活动类型",
+      "name": "活动名称",
+      "nameHint": "例如：校园运动周筹备组。",
+      "date": "活动日期",
+      "proof": "证明",
+      "proofTypes": "PDF、PNG 或 JPG，最大 20 MB。",
+      "withdraw": "撤回",
+      "withdrawOne": "撤回“{title}”",
+      "withdrawBody": "此证明将被删除且不再审核，之后可重新提交。",
+      "approve": "认可",
+      "approveOne": "认可“{title}”",
+      "approveBody": "学生将获得 {points} 分并收到通知。",
+      "reject": "不认可",
+      "rejectOne": "不认可“{title}”",
+      "reason": "原因",
+      "reasonHint": "学生会看到此原因。",
+      "rejectedBecause": "原因：{note}",
+      "openProof": "查看证明",
+      "openProofOne": "查看“{title}”的证明",
+      "waiting": "等待您审核的活动证明",
+      "waitingHint": "请查看证明后选择认可或不认可。积分计入毕业审核条件。"
+    },
+    "period": {
+      "title": "毕业审核期",
+      "none": "本学期的毕业审核期尚未确定。",
+      "early": "毕业审核报名：{dates}，尚未开放。",
+      "open": "毕业审核报名进行中：{dates}。",
+      "closed": "毕业审核报名已结束：{dates}。",
+      "edit": "更改期限",
+      "save": "保存期限",
+      "openAction": "开放毕业审核期",
+      "body": "适用于当前学期。满足所有条件的学生可在此期间报名。",
+      "opensOn": "首日",
+      "closesOn": "末日"
+    },
+    "yudisium": {
+      "title": "毕业审核报名",
+      "intro": "在毕业审核（Yudisium）中，学校决定您是否毕业及毕业等级。之后才是毕业典礼（Wisuda）。",
+      "register": "报名毕业审核",
+      "registerBody": "管理员会再次检查所有条件后作出决定，您会收到通知。",
+      "sent": "提交于 {date}。管理员正在审核，有结果后您会收到通知。",
+      "withdraw": "取消报名",
+      "withdrawBody": "在开放期内可重新报名。",
+      "rejected": "上次申请已被退回",
+      "missing": "尚有 {count} 项条件未满足：",
+      "seeProgress": "查看条件详情",
+      "passed": "已通过毕业审核",
+      "date": "毕业日期",
+      "length": "修业年限",
+      "semesters": "{count} 个学期",
+      "code": "验证码"
+    },
+    "predicate": {
+      "title": "毕业等级",
+      "satisfactory": "良好",
+      "very_satisfactory": "优良",
+      "honors": "优秀",
+      "none": "无等级",
+      "rules": {
+        "satisfactory": "IPK 2.76 - 3.00",
+        "very_satisfactory": "IPK 3.01 - 3.50，或更高但不满足附加条件",
+        "honors": "IPK 高于 3.50，不超过 8 个学期，且无不及格课程"
+      },
+      "now": "按您目前的成绩：{predicate}。",
+      "nowNone": "IPK 低于 2.76 时无毕业等级。"
+    },
+    "documents": {
+      "letter": "毕业证明",
+      "skpi": "SKPI（学位附录）",
+      "hint": "两份均为演示 PDF，使用同一验证码，并非毕业证书。"
+    },
+    "decide": {
+      "title": "毕业审核决定",
+      "sent": "提交于 {date}。按成绩的毕业等级：{predicate}。",
+      "notReady": "有条件不再满足，该学生暂时无法毕业。",
+      "approve": "准予毕业",
+      "approveOne": "准予 {name} 毕业",
+      "approveBody": "学生状态将变为“已毕业”，生成毕业证明并通知学生。此操作无法撤销。",
+      "reject": "退回",
+      "rejectOne": "退回 {name} 的申请",
+      "reason": "原因",
+      "reasonHint": "学生会看到此原因，之后可重新报名。"
+    },
+    "ceremony": {
+      "title": "毕业典礼",
+      "intro": "选择学位服尺码和来宾人数后，立即获得座位号。",
+      "introLater": "通过毕业审核（Yudisium）后即可报名毕业典礼。",
+      "none": "下一次毕业典礼日期尚未确定。",
+      "emptyAdmin": "尚无毕业典礼。请添加日期、地点和座位数。",
+      "back": "返回毕业典礼",
+      "date": "日期",
+      "time": "时间",
+      "location": "地点",
+      "seats": "已占座位",
+      "seatsTaken": "{taken} / {quota}",
+      "closes": "报名截止日",
+      "seat": "座位号",
+      "seatLine": "学位服 {size}，{guests}",
+      "nim": "NIM（学号）",
+      "toga": "学位服尺码",
+      "guests": "来宾",
+      "guestsHint": "最多 {max} 人。",
+      "guestCount": "{count, plural, =0 {无来宾} other {{count} 位来宾}}",
+      "register": "报名毕业典礼",
+      "registerBody": "系统将分配最靠前的空座位。",
+      "change": "更改学位服或来宾",
+      "saveChange": "保存更改",
+      "changeBody": "您的座位号不变。",
+      "cancel": "放弃座位",
+      "cancelBody": "您的座位将让给他人。如仍有空位，可重新报名。",
+      "scan": "扫码签到",
+      "hints": {
+        "registered": "典礼开始前一小时起，可在入口扫码签到。",
+        "check_in": "签到已开放，请扫描入口处的二维码。",
+        "attended": "您的出席已记录。",
+        "missed": "您未在此次典礼签到，可报名下一次。"
+      },
+      "form": {
+        "add": "添加毕业典礼",
+        "edit": "更改毕业典礼",
+        "save": "保存毕业典礼",
+        "changeHint": "时间或地点变更时会通知参加者。",
+        "location": "地点",
+        "date": "日期",
+        "startTime": "开始",
+        "endTime": "结束",
+        "closesOn": "报名截止日",
+        "closesOnHint": "在此日之前学生也可更改学位服和来宾。",
+        "quota": "座位数"
+      },
+      "delete": {
+        "button": "删除毕业典礼",
+        "title": "删除此毕业典礼？",
+        "body": "{count, plural, =0 {该典礼将从列表中移除。} other {{count} 位参加者将收到取消通知。}}此操作无法撤销。"
+      }
+    },
+    "tracer": {
+      "title": "毕业生调查（Tracer study）",
+      "intro": "关于毕业去向的四个简短问题。回答不会与您的姓名一起保存。",
+      "thanks": "谢谢，您的回答已保存。",
+      "fill": "填写调查",
+      "send": "提交回答",
+      "body": "管理员只能看到总数和平均值。提交后无法更改。",
+      "occupation": "目前的主要状态",
+      "occupations": {
+        "working": "就业",
+        "business": "创业",
+        "studying": "继续深造",
+        "searching": "求职中"
+      },
+      "waiting": "开始工作所需时间",
+      "waits": {
+        "before": "毕业前已开始",
+        "within_3": "3 个月内",
+        "within_6": "4 至 6 个月",
+        "later": "超过 6 个月"
+      },
+      "relevance": "工作与专业的契合度",
+      "relevanceLowest": "1，完全不符",
+      "relevanceHighest": "5，非常契合",
+      "preparation": "学习对您的准备程度",
+      "preparationLowest": "1，准备不足",
+      "preparationHighest": "5，准备充分",
+      "averages": "平均分（满分 5）",
+      "answered": "{graduates} 名毕业生中已有 {responses} 名回答。",
+      "tooFew": "收到 {minimum} 份回答后才显示结果，以保护匿名性。",
+      "people": "{count} 人"
+    },
+    "home": {
+      "register": "您已满足所有毕业条件，请报名毕业审核（Yudisium）。",
+      "ceremony": "毕业典礼报名已开放，请选择学位服和来宾人数。",
+      "checkIn": "毕业典礼签到已开放。",
+      "tracer": "请填写毕业生调查，只有四个问题。",
+      "claims": "有 {count} 份活动证明等待您审核。",
+      "registrations": "有 {count} 份毕业申请等待审核。",
+      "open": "打开毕业页面",
+      "review": "审核"
+    },
+    "paper": {
+      "letter": {
+        "title": "毕业证明",
+        "opening": "Universitas Semesta 证明以下学生：",
+        "statement": "已于 {date} 通过毕业审核（Yudisium），准予毕业。",
+        "note": "本证明并非毕业证书，亦不能替代毕业证书。"
+      },
+      "skpi": {
+        "title": "学位附录（SKPI）",
+        "identity": "身份信息",
+        "study": "学业成果",
+        "work": "论文与实习",
+        "thesis": "论文题目",
+        "practice": "实习或 KKN",
+        "activities": "课外活动",
+        "event": "校园活动",
+        "points": "{points} 分",
+        "total": "活动积分合计"
+      },
+      "checkAt": "可在 {address} 验证此文件"
+    }
   },
   "thesis": {
     "you": "您",
@@ -2608,7 +2934,11 @@
         "internship_letter": "实习介绍信",
         "research_letter": "研究介绍信"
       },
-      "recipient": "收件单位"
+      "recipient": "收件单位",
+      "graduationFound": "此毕业信息已登记",
+      "graduation": "毕业证明与 SKPI",
+      "graduatedOn": "毕业日期",
+      "predicate": "毕业等级"
     }
   },
   "device": {

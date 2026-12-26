@@ -34,6 +34,7 @@ import { buildEvents } from "./events";
 import { buildExams } from "./exams";
 import { buildFinance } from "./finance";
 import { buildHistory, type Cohort } from "./history";
+import { buildGraduation } from "./graduation";
 import { buildGroupProjects } from "./groups";
 import { buildInternships, STORY_COUNT } from "./internships";
 import { buildJournals } from "./journals";
@@ -45,7 +46,7 @@ import { createRandom } from "./random";
 import { buildRubrics } from "./rubrics";
 import { buildServices } from "./services";
 import { buildSyllabi } from "./syllabi";
-import { buildTheses, FINISHED_STORIES, STORIES } from "./theses";
+import { buildTheses, FINISHED_STORIES, GRADUATED_STORIES, STORIES } from "./theses";
 import { createTimetable } from "./timetable";
 
 export type DemoInput = {
@@ -61,7 +62,7 @@ const ROOMS: Record<FacultyKey, readonly string[]> = {
   FTI: ["Lab Komputer 1", "Lab Komputer 2", "A201", "A202", "A203"],
   FEB: ["B101", "B102", "B103"],
 };
-/** 80 students in total. */
+/** 86 students in total. */
 const COHORT = { main: 20, lower: 8, final: 2, thesis: STORIES.length, SI: 13, MN: 13, AK: 13 };
 const SIBLING_NAME = "Dinda Pratama";
 const FINAL_YEARS_AGO = 3;
@@ -265,7 +266,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     count: number,
     entryYear: number,
     advisors: typeof lecturers,
-    permanentProfile?: string,
+    /** A demo account in this place. */
+    permanent?: { at: number; profileId: string },
   ) =>
     Array.from({ length: count }, (_, index) => {
       const prefix = `${String(entryYear).slice(2)}${PROGRAMS.findIndex(({ code }) => code === program) + 1}`;
@@ -274,7 +276,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       const nim = `${prefix}${String(number).padStart(4, "0")}`;
       return {
         id: random.id(),
-        profile_id: index === 0 && permanentProfile ? permanentProfile : addProfile("student", nextName(), nim),
+        profile_id: index === permanent?.at ? permanent.profileId : addProfile("student", nextName(), nim),
         nim,
         study_program_id: programId(program),
         advisor_id: advisors[Math.floor((index * advisors.length) / count)]!.id,
@@ -290,10 +292,19 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
 
   // The demo lecturer comes first, so the demo student is one of their advisees.
   const cohorts = {
-    main: makeStudents("IF", COHORT.main, mainEntry, [demoLecturer, colleague], accounts.student),
+    main: makeStudents("IF", COHORT.main, mainEntry, [demoLecturer, colleague], {
+      at: 0,
+      profileId: accounts.student,
+    }),
     lower: makeStudents("IF", COHORT.lower, lowerEntry, [otherFti[0]!]),
-    final: makeStudents("IF", COHORT.final, academicYear - FINAL_YEARS_AGO, [demoLecturer], accounts.finalStudent),
-    thesis: makeStudents("IF", COHORT.thesis, academicYear - THESIS_YEARS_AGO, [demoLecturer, colleague]),
+    final: makeStudents("IF", COHORT.final, academicYear - FINAL_YEARS_AGO, [demoLecturer], {
+      at: 0,
+      profileId: accounts.finalStudent,
+    }),
+    thesis: makeStudents("IF", COHORT.thesis, academicYear - THESIS_YEARS_AGO, [demoLecturer, colleague], {
+      at: COHORT.thesis - GRADUATED_STORIES - 1,
+      profileId: accounts.graduate,
+    }),
     SI: makeStudents("SI", COHORT.SI, lowerEntry, otherFti.slice(1)),
     MN: makeStudents("MN", COHORT.MN, lowerEntry, facultyLecturers("FEB").slice(0, 3)),
     AK: makeStudents("AK", COHORT.AK, lowerEntry, facultyLecturers("FEB").slice(3)),
@@ -305,7 +316,11 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   if (period !== "krs") leaver.status = "inactive";
   cohorts.SI.at(-1)!.status = "on_leave";
   cohorts.MN.at(-1)!.status = "inactive";
-  cohorts.thesis.at(-1)!.status = "graduated";
+  const waiting = cohorts.thesis.slice(-FINISHED_STORIES, -GRADUATED_STORIES);
+  const graduates = cohorts.thesis.slice(-GRADUATED_STORIES);
+  for (const graduate of graduates) graduate.status = "graduated";
+  // An advisee of the demo lecturer, so visitors can see their progress from both sides.
+  waiting.at(-1)!.advisor_id = demoLecturer.id;
   const students = Object.values(cohorts).flat();
   // The demo parent has two children here. The younger one gets the family name.
   const sibling = cohorts.lower[0]!;
@@ -800,7 +815,6 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     studentName: (studentId) => nameOf.get(profileOf.get(studentId) ?? "") ?? "",
   });
 
-  const finalStudentName = DEMO_ACCOUNTS.find(({ key }) => key === "finalStudent")!.fullName;
   const theses = buildTheses({
     random,
     now,
@@ -816,7 +830,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     enrollments: [previousThesisClass, thesisClass].flatMap((id) =>
       enrollments.filter(({ class_id }) => class_id === id),
     ),
-    nameOf: (profileId) => nameOf.get(profileId) ?? finalStudentName,
+    nameOf: demoName,
   });
 
   const takenNow = (kind: InternshipKind, people: typeof students) =>
@@ -842,7 +856,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       internship: courseNameOf(INTERNSHIP_COURSES.internship),
       community: courseNameOf(INTERNSHIP_COURSES.community),
     },
-    nameOf: (profileId) => nameOf.get(profileId) ?? finalStudentName,
+    nameOf: demoName,
   });
 
   const exams = buildExams({
@@ -876,7 +890,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     sibling,
     debtor,
     // They have nothing left to take.
-    waiting: cohorts.thesis.at(-FINISHED_STORIES)!,
+    waiting,
     nameOf: demoName,
     addParent: (fullName, emailName) => addProfile("parent", fullName, emailName),
   });
@@ -1026,6 +1040,26 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     student_id: student.id,
     joined_at: new Date(now.getTime() - QUEUED_HOURS_AGO[index]! * HOUR).toISOString(),
   }));
+  const grades = [...history.grades, ...exams.grades, ...theses.grades, ...internships.grades];
+  const graduation = buildGraduation({
+    random,
+    now,
+    activeSemester,
+    previousSemester: semesters[pastCount - 1]!,
+    semestersOfStudy: pastCount,
+    demoStudent,
+    finalStudent: cohorts.final[0]!,
+    classmate: cohorts.main[1]!,
+    almost: cohorts.thesis.at(-FINISHED_STORIES - 1)!,
+    waiting,
+    graduates,
+    demoLecturer,
+    courses,
+    classes,
+    enrollments,
+    grades,
+    nameOf: demoName,
+  });
   const submissions = [...learning.submissions, ...projects.submissions];
   const submission_reviews = [...learning.submission_reviews, ...projects.submission_reviews];
   const rubrics = buildRubrics({
@@ -1053,7 +1087,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     ...syllabi,
     ...journals,
     enrollments,
-    grades: [...history.grades, ...exams.grades, ...theses.grades, ...internships.grades],
+    grades,
     exam_seats: exams.exam_seats,
     krs,
     krs_items,
@@ -1101,6 +1135,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     payments: finance.payments,
     parent_links: finance.parent_links,
     ...events,
+    ...graduation,
     notifications: [
       ...learning.notifications,
       ...attendance.notifications,
@@ -1110,6 +1145,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       ...projects.notifications,
       ...talks.notifications,
       ...services.notifications,
+      ...graduation.notifications,
     ],
   };
 }

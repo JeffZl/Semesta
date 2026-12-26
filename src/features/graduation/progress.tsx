@@ -2,30 +2,63 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { ProgressSteps } from "@/components/progress-steps";
 import { StatusBadge } from "@/components/status-badge";
+import { GPA } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
-import { GRADUATION_MIN_GPA, GRADUATION_SKS, graduationChecks } from "@/lib/academic/graduation";
+import {
+  CLEARANCE_CHECKS,
+  GRADUATION_MIN_GPA,
+  GRADUATION_POINTS,
+  GRADUATION_SKS,
+  graduationChecks,
+  STUDY_CHECKS,
+  type GraduationCheck,
+} from "@/lib/academic/graduation";
 
-import { getGraduation, type Progress } from "./queries";
+import type { Clearance, Progress } from "./queries";
 
-export const graduationStatus = ({ status, isReady }: Progress) =>
-  status === "graduated" ? "graduation.graduated" : isReady ? "graduation.ready" : "graduation.waiting";
+export const graduationStatus = ({ status, isReady, registration }: Progress) =>
+  status === "graduated"
+    ? "graduation.graduated"
+    : registration === "submitted"
+      ? "graduation.submitted"
+      : isReady
+        ? "graduation.ready"
+        : "graduation.waiting";
 
-/** "Progres Kelulusan": every requirement, and the required courses that are still missing. */
-export async function GraduationProgress({ studentId }: { studentId: string }) {
-  const progress = await getGraduation(studentId);
-  if (!progress) return null;
+/** Every requirement in two groups, and the required courses that are still missing. */
+export async function GraduationProgress({
+  progress,
+  clearances,
+}: {
+  progress: Progress;
+  clearances: readonly Clearance[];
+}) {
   const t = await getTranslations("graduation");
   const status = await getTranslations("status.thesis");
   const locale = await getLocale();
   const format = await getFormatter();
   const { facts, missing } = progress;
-  const gpa = (value: number) => format.number(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const detail = {
+  const gpa = (value: number) => format.number(value, GPA);
+  const checkedBy = (kind: Clearance["kind"], isCleared: boolean) =>
+    isCleared
+      ? t("clearance.cleared")
+      : (clearances.find((row) => row.kind === kind)?.note ?? t("clearance.unchecked"));
+  const detail: Record<GraduationCheck["code"], string> = {
     sks: t("sksDetail", { have: facts.passedSks, need: GRADUATION_SKS }),
     courses: t("coursesDetail", { count: facts.missing }),
     gpa: t("gpaDetail", { have: facts.gpa === null ? "-" : gpa(facts.gpa), need: gpa(GRADUATION_MIN_GPA) }),
     thesis: facts.thesis ? status(facts.thesis) : t("noThesis"),
+    points: t("pointsDetail", { have: facts.points, need: GRADUATION_POINTS }),
+    bills: t(facts.billsPaid ? "billsPaid" : "billsOpen"),
+    file: t(facts.hasThesisFile ? "fileThere" : "fileMissing"),
+    library: checkedBy("library", facts.library),
+    lab: checkedBy("lab", facts.lab),
   };
+  const checks = graduationChecks(facts);
+  const groups = [
+    { key: "study", codes: STUDY_CHECKS },
+    { key: "clear", codes: CLEARANCE_CHECKS },
+  ] as const;
 
   return (
     <div className="flex flex-col gap-6">
@@ -35,18 +68,33 @@ export async function GraduationProgress({ studentId }: { studentId: string }) {
           <StatusBadge status={graduationStatus(progress)} />
         </div>
         <p className="max-w-[70ch] text-muted-foreground">
-          {t(progress.status === "graduated" ? "graduated" : progress.isReady ? "ready" : "notReady")}
+          {t(
+            progress.status === "graduated"
+              ? "graduated"
+              : progress.registration === "submitted"
+                ? "submitted"
+                : progress.isReady
+                  ? "ready"
+                  : "notReady",
+          )}
         </p>
-        <ProgressSteps
-          label={t("title")}
-          isSequence={false}
-          steps={graduationChecks(facts).map(({ code, isMet }) => ({
-            key: code,
-            label: t(`checks.${code}`),
-            state: isMet ? "done" : "upcoming",
-            detail: detail[code],
-          }))}
-        />
+        <div className="grid gap-6 md:grid-cols-2">
+          {groups.map(({ key, codes }) => (
+            <div key={key} className="flex min-w-0 flex-col gap-3">
+              <h3 className="font-medium">{t(`groups.${key}`)}</h3>
+              <ProgressSteps
+                label={t(`groups.${key}`)}
+                isSequence={false}
+                steps={codes.map((code) => ({
+                  key: code,
+                  label: t(`checks.${code}`),
+                  state: checks.find((check) => check.code === code)!.isMet ? "done" : "upcoming",
+                  detail: detail[code],
+                }))}
+              />
+            </div>
+          ))}
+        </div>
       </section>
       {missing.length > 0 ? (
         <section className="flex flex-col gap-3">

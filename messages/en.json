@@ -107,7 +107,8 @@
     "graduation": {
       "waiting": "Not ready",
       "ready": "Ready to graduate",
-      "graduated": "Graduated"
+      "graduated": "Graduated",
+      "submitted": "Waiting for a decision"
     },
     "student": {
       "active": "Active",
@@ -144,6 +145,16 @@
       "free": "Free",
       "booked": "Booked",
       "cancelled": "Cancelled"
+    },
+    "activity": {
+      "pending": "Waiting for the advisor",
+      "approved": "Accepted",
+      "rejected": "Not accepted"
+    },
+    "clearance": {
+      "unchecked": "Not checked yet",
+      "cleared": "Cleared",
+      "blocked": "Something is open"
     }
   },
   "nav": {
@@ -317,7 +328,8 @@
       "finalStudent": "Final-year student",
       "parent": "Parent",
       "lecturer": "Lecturer",
-      "admin": "Admin"
+      "admin": "Admin",
+      "graduate": "Graduating student"
     }
   },
   "account": {
@@ -497,7 +509,8 @@
       "uas_blocked": "You cannot sit the UAS (final exam), because you were absent more than 3 times.",
       "not_registered": "You are not registered for this event.",
       "check_in_closed": "Check-in for this event is not open. It is open from one hour before the start until the end.",
-      "students_only": "This code is for a class, and only students can use it."
+      "students_only": "This code is for a class, and only students can use it.",
+      "no_seat": "You are not registered for this ceremony."
     },
     "grades": {
       "weights_not_100": "The weights must total 100%.",
@@ -698,6 +711,42 @@
     "plan": {
       "plan_invalid": "This plan cannot be saved. Reload the page, then try again.",
       "not_allowed": "This account may not change the plan.",
+      "unavailable": "The change was not saved. Try again in a moment."
+    },
+    "graduation": {
+      "title_required": "Write the name of the activity, at most 200 characters.",
+      "invalid_date": "Choose a date during your study, no later than today.",
+      "too_many_waiting": "10 proofs are already waiting. Wait until your advisor has checked them.",
+      "file_required": "Choose the file with the proof.",
+      "file_type": "The proof must be a PDF, PNG, or JPG.",
+      "file_size": "The file is larger than 20 MB or empty. Choose another one.",
+      "upload_failed": "The upload failed. Check the connection, then try again.",
+      "upload_missing": "The file did not reach the server. Upload it again.",
+      "upload_limit": "This demo account reached its limit of 30 uploads a day. Try again tomorrow.",
+      "note_required": "Write the reason, at most 1,000 characters.",
+      "already_decided": "This has already been decided. Reload the page.",
+      "no_semester": "There is no active semester. Choose one on the Semesters page.",
+      "invalid_dates": "Check the dates and times. The end must be after the start and not over yet, and registration must close before the start.",
+      "period_closed": "Yudisium registration is not open now.",
+      "not_ready": "A requirement is not met yet. Reload the page to see which one.",
+      "already_registered": "There is already a registration. Reload the page.",
+      "location_required": "Write where the ceremony takes place.",
+      "invalid_quota": "Enter a number from 1 to 5000.",
+      "quota_too_small": "The number of seats cannot be below a seat number that was already given out.",
+      "ceremony_over": "This ceremony is over and cannot be changed.",
+      "ceremony_full": "Someone else just took the last seat.",
+      "has_visitors": "People have already checked in, so this ceremony cannot be deleted.",
+      "not_graduated": "This is only for students who passed the yudisium.",
+      "toga_required": "Choose a gown size.",
+      "invalid_guests": "Choose from 0 to 2 guests.",
+      "registration_closed": "Registration for the ceremony is closed.",
+      "not_registered": "This seat no longer exists. Reload the page.",
+      "check_in_closed": "Attendance can be recorded from one hour before the ceremony.",
+      "tracer_incomplete": "Answer every question first.",
+      "tracer_answered": "You have already filled in the survey.",
+      "demo_row_protected": "The shared demo account cannot change this.",
+      "not_found": "This no longer exists. Reload the page.",
+      "not_allowed": "This account may not do this.",
       "unavailable": "The change was not saved. Try again in a moment."
     }
   },
@@ -1461,7 +1510,7 @@
       "internship_report": "{student} uploaded the report for {course}.",
       "internship_report_returned": "Your report for {course} needs changes. Note: {note}",
       "internship_graded": "Your grade for {course} is published: {letter}.",
-      "graduated": "Congratulations, you have graduated.",
+      "graduated": "Congratulations, the yudisium decided that you have graduated. Your graduation letter is ready to download.",
       "status_changed": "Your enrollment status is now: {status}.",
       "bill_issued": "The {kind, select, registration {registration fee} other {SKS fee}} bill is ready. Pay it by {day}.",
       "bill_due": "The {kind, select, registration {registration fee} other {SKS fee}} is not paid yet. It is due by {day}.",
@@ -1495,7 +1544,15 @@
       "consultation_given_back": "{student} cancelled the consultation on {to}.",
       "consultation_cancelled": "{name} cancelled the consultation on {to}. Reason: {reason}",
       "consultation_note": "{name} wrote you a note about your consultation.",
-      "waitlist_seat": "You got a seat in {course}, class {section}, from the queue. The class is now in your KRS."
+      "waitlist_seat": "You got a seat in {course}, class {section}, from the queue. The class is now in your KRS.",
+      "graduation_rejected": "Your yudisium registration was sent back. Open the Graduation page to see why.",
+      "activity_waiting": "{student} sent proof of an activity for you to check.",
+      "activity_approved": "“{title}” was accepted and gave you {points} points.",
+      "activity_rejected": "“{title}” was not accepted. The reason is on the Graduation page.",
+      "clearance_done": "{kind, select, library {The library} other {The laboratory}} has cleared you.",
+      "clearance_blocked": "Something is still open at {kind, select, library {the library} other {the laboratory}}. Open the Graduation page for details.",
+      "ceremony_changed": "Your graduation ceremony has changed: {starts}, {location}.",
+      "ceremony_cancelled": "The graduation ceremony on {starts} was called off. Wait for a new date, then register again."
     },
     "onDevice": "Notifications on this device"
   },
@@ -1585,7 +1642,10 @@
     "open": "Scan attendance",
     "eventTitle": "Event check-in",
     "simulateEventHint": "Only in the demo, to try it with one device. The checks are the same as for a real scan.",
-    "backToEvent": "Back to the event"
+    "backToEvent": "Back to the event",
+    "ceremonyTitle": "Graduation ceremony check-in",
+    "backToCeremony": "Back to the ceremony",
+    "seat": "Graduation ceremony, seat {number}"
   },
   "leave": {
     "title": "Leave requests",
@@ -1623,8 +1683,7 @@
       "label": "Grade views",
       "khs": "KHS (Semester report)",
       "transcript": "Transcript",
-      "history": "History",
-      "graduation": "Graduation"
+      "history": "History"
     },
     "empty": "Grades appear here once a lecturer publishes them.",
     "semester": "Choose a semester",
@@ -1824,14 +1883,19 @@
   },
   "graduation": {
     "title": "Graduation progress",
-    "ready": "Every requirement is met. An admin only has to confirm the graduation.",
-    "notReady": "An admin confirms the graduation once all of these are met.",
-    "graduated": "The graduation has been confirmed.",
+    "ready": "Every requirement is met. The next step is to register for the yudisium.",
+    "notReady": "Once all of these are met, the student can register for the yudisium.",
+    "graduated": "The yudisium has decided: graduated.",
     "checks": {
       "sks": "SKS passed",
       "courses": "Required courses",
       "gpa": "IPK (cumulative GPA)",
-      "thesis": "Thesis"
+      "thesis": "Thesis",
+      "points": "Activity points (SKKM)",
+      "bills": "Payments",
+      "file": "Final thesis file",
+      "library": "Library",
+      "lab": "Laboratory"
     },
     "sksDetail": "{have} of {need} SKS",
     "coursesDetail": "{count, plural, =0 {All are passed} one {# is not passed yet} other {# are not passed yet}}",
@@ -1839,7 +1903,6 @@
     "noThesis": "Not started",
     "missing": "Required courses not passed yet",
     "sks": "{count} SKS",
-    "hint": "Students working on a thesis. Whoever is ready comes first: 144 SKS, every required course, an IPK of at least 2.00, and a published thesis grade.",
     "empty": "No student is working on a thesis yet.",
     "of": "{have} of {need}",
     "columns": {
@@ -1847,14 +1910,277 @@
       "nim": "NIM (student number)",
       "sks": "SKS passed",
       "gpa": "IPK",
-      "missing": "Required left",
-      "thesis": "Thesis",
       "status": "Status",
-      "action": "Action"
+      "action": "Action",
+      "points": "Points",
+      "clear": "Clearance"
     },
-    "confirm": "Confirm graduation",
-    "confirmOne": "Confirm the graduation of {name}",
-    "confirmBody": "The student becomes a graduate and is notified. The requirements are checked once more."
+    "back": "Back to the list",
+    "open": "Open graduation",
+    "ofStudent": "Graduation of {name}",
+    "noStudent": "This account has no student data yet.",
+    "views": {
+      "label": "Parts of graduation",
+      "progress": "Requirements",
+      "points": "Activity points",
+      "yudisium": "Yudisium",
+      "ceremony": "Ceremony",
+      "candidates": "Candidates",
+      "tracer": "Graduate survey"
+    },
+    "submitted": "The yudisium registration was sent and waits for an admin.",
+    "graduatedOn": "Graduated on {date}. Honors: {predicate}.",
+    "groups": {
+      "study": "Study and activities",
+      "clear": "Clearance"
+    },
+    "pointsDetail": "{have} of {need} points",
+    "billsPaid": "Every bill is paid",
+    "billsOpen": "There is an unpaid bill",
+    "fileThere": "Received",
+    "fileMissing": "Uploaded in the last step of the thesis",
+    "waiting": "{count, plural, =0 {No yudisium registration is waiting.} one {# yudisium registration waits for a decision.} other {# yudisium registrations wait for a decision.}}",
+    "check": "Check",
+    "checkOne": "Check the registration of {name}",
+    "see": "View",
+    "openOne": "View the graduation of {name}",
+    "clearance": {
+      "title": "Library and laboratory",
+      "hint": "Record this once the library and the laboratory have checked it. Bills and the final thesis file are checked by the system.",
+      "library": "Library",
+      "lab": "Laboratory",
+      "cleared": "Nothing is open",
+      "unchecked": "Not checked by an admin yet",
+      "clear": "Clear",
+      "clearOne": "Clear the student: {name}",
+      "clearBody": "The student is notified. You can still change this until the yudisium.",
+      "block": "Record what is open",
+      "blockOne": "Record what is open: {name}",
+      "note": "What is still open",
+      "noteHint": "The student reads this note, for example a book that was not returned."
+    },
+    "points": {
+      "title": "Activity points (SKKM)",
+      "total": "{points} of {need} points",
+      "events": "Checked in to {count, plural, one {# event} other {# events}}, {points} points each.",
+      "intro": "Checking in to a campus event adds points by itself. For anything else, send proof and your academic advisor checks it.",
+      "seeEvents": "See events",
+      "proofs": "Proofs",
+      "noneOwn": "You have not sent any proof yet. Send a certificate or a letter from an activity.",
+      "none": "This student has not sent any proof yet.",
+      "worth": "What each activity is worth",
+      "event": "Check-in at a campus event",
+      "kinds": {
+        "organization": "Student organization board",
+        "competition": "Competition",
+        "committee": "Event committee",
+        "volunteer": "Volunteer work",
+        "training": "Training or certification"
+      },
+      "kindOption": "{kind} ({points} points)",
+      "line": "{kind}, {points} points, {date}",
+      "add": "Send proof of an activity",
+      "send": "Send proof",
+      "addBody": "Your academic advisor checks it. The points count once it is accepted.",
+      "kind": "Kind of activity",
+      "name": "Name of the activity",
+      "nameHint": "For example, committee of the campus sports week.",
+      "date": "Date of the activity",
+      "proof": "Proof",
+      "proofTypes": "PDF, PNG, or JPG, up to 20 MB.",
+      "withdraw": "Withdraw",
+      "withdrawOne": "Withdraw “{title}”",
+      "withdrawBody": "This proof is removed and no longer checked. You can send it again later.",
+      "approve": "Accept",
+      "approveOne": "Accept “{title}”",
+      "approveBody": "The student gets {points} points and a notification.",
+      "reject": "Decline",
+      "rejectOne": "Decline “{title}”",
+      "reason": "Reason",
+      "reasonHint": "The student reads this reason.",
+      "rejectedBecause": "Reason: {note}",
+      "openProof": "Open the proof",
+      "openProofOne": "Open the proof of “{title}”",
+      "waiting": "Proofs that wait for you",
+      "waitingHint": "Open the proof, then accept or decline it. The points count toward the yudisium."
+    },
+    "period": {
+      "title": "Yudisium period",
+      "none": "The yudisium period of this semester is not set yet.",
+      "early": "Yudisium registration: {dates}. Not open yet.",
+      "open": "Yudisium registration is open: {dates}.",
+      "closed": "Yudisium registration is closed: {dates}.",
+      "edit": "Change the period",
+      "save": "Save the period",
+      "openAction": "Open a yudisium period",
+      "body": "For the active semester. Students who meet every requirement can register between these two dates.",
+      "opensOn": "First day",
+      "closesOn": "Last day"
+    },
+    "yudisium": {
+      "title": "Yudisium registration",
+      "intro": "In the yudisium, the university decides whether you graduate and with which honors. The ceremony (wisuda) comes after it.",
+      "register": "Register for the yudisium",
+      "registerBody": "An admin checks every requirement once more and then decides. You are notified.",
+      "sent": "Sent on {date}. An admin is checking it, and you are notified once there is a decision.",
+      "withdraw": "Cancel the registration",
+      "withdrawBody": "You can register again while the period is open.",
+      "rejected": "Your last registration was sent back",
+      "missing": "{count, plural, one {# requirement is not met yet:} other {# requirements are not met yet:}}",
+      "seeProgress": "See the requirements",
+      "passed": "Yudisium passed",
+      "date": "Graduated on",
+      "length": "Length of study",
+      "semesters": "{count, plural, one {# semester} other {# semesters}}",
+      "code": "Verification code"
+    },
+    "predicate": {
+      "title": "Honors",
+      "satisfactory": "Satisfactory",
+      "very_satisfactory": "Very satisfactory",
+      "honors": "With honors",
+      "none": "No honors",
+      "rules": {
+        "satisfactory": "IPK 2.76 - 3.00",
+        "very_satisfactory": "IPK 3.01 - 3.50, or higher without the extra conditions",
+        "honors": "IPK above 3.50, at most 8 semesters, no failed course"
+      },
+      "now": "With your grades today: {predicate}.",
+      "nowNone": "Below an IPK of 2.76 there are no honors."
+    },
+    "documents": {
+      "letter": "Graduation letter",
+      "skpi": "SKPI (diploma supplement)",
+      "hint": "Both are demo PDFs with the same verification code. Neither is a diploma."
+    },
+    "decide": {
+      "title": "Yudisium decision",
+      "sent": "Registered on {date}. Honors by the grades: {predicate}.",
+      "notReady": "A requirement is no longer met, so this student cannot graduate yet.",
+      "approve": "Graduate",
+      "approveOne": "Graduate {name}",
+      "approveBody": "The student becomes a graduate, the graduation letter is issued, and the student is notified. This cannot be undone.",
+      "reject": "Send back",
+      "rejectOne": "Send back the registration of {name}",
+      "reason": "Reason",
+      "reasonHint": "The student reads this reason, and can then register again."
+    },
+    "ceremony": {
+      "title": "Graduation ceremony",
+      "intro": "Choose a gown size and the number of guests. You get a seat number at once.",
+      "introLater": "You can register for the ceremony after the yudisium.",
+      "none": "The next ceremony has no date yet.",
+      "emptyAdmin": "There is no ceremony yet. Add its date, place, and number of seats.",
+      "back": "Back to the ceremonies",
+      "date": "Date",
+      "time": "Time",
+      "location": "Place",
+      "seats": "Seats taken",
+      "seatsTaken": "{taken} of {quota}",
+      "closes": "Last day to register",
+      "seat": "Seat number",
+      "seatLine": "Gown {size}, {guests}",
+      "nim": "NIM (student number)",
+      "toga": "Gown size",
+      "guests": "Guests",
+      "guestsHint": "At most {max} people.",
+      "guestCount": "{count, plural, =0 {no guests} one {# guest} other {# guests}}",
+      "register": "Register for the ceremony",
+      "registerBody": "You get the first free seat.",
+      "change": "Change the gown or guests",
+      "saveChange": "Save changes",
+      "changeBody": "Your seat number stays the same.",
+      "cancel": "Give up the seat",
+      "cancelBody": "Your seat goes to someone else. You can register again while there are seats.",
+      "scan": "Scan to check in",
+      "hints": {
+        "registered": "Scan the QR code at the entrance, from one hour before the start.",
+        "check_in": "Check-in is open. Scan the QR code at the entrance.",
+        "attended": "Your attendance is recorded.",
+        "missed": "You did not check in to this ceremony. You can register for the next one."
+      },
+      "form": {
+        "add": "Add a ceremony",
+        "edit": "Change the ceremony",
+        "save": "Save the ceremony",
+        "changeHint": "Participants are notified when the time or place changes.",
+        "location": "Place",
+        "date": "Date",
+        "startTime": "Starts",
+        "endTime": "Ends",
+        "closesOn": "Last day to register",
+        "closesOnHint": "Until this day students can also change the gown and guests.",
+        "quota": "Number of seats"
+      },
+      "delete": {
+        "button": "Delete the ceremony",
+        "title": "Delete this ceremony?",
+        "body": "{count, plural, =0 {The ceremony disappears from the list.} one {# participant is told that it was called off.} other {# participants are told that it was called off.}} This cannot be undone."
+      }
+    },
+    "tracer": {
+      "title": "Graduate survey (tracer study)",
+      "intro": "Four short questions about what you do after graduating. Your answers are not stored with your name.",
+      "thanks": "Thank you, your answers are saved.",
+      "fill": "Fill in the survey",
+      "send": "Send answers",
+      "body": "Admins only see totals and averages. Answers cannot be changed after sending.",
+      "occupation": "Main occupation now",
+      "occupations": {
+        "working": "Working",
+        "business": "Running a business",
+        "studying": "Studying further",
+        "searching": "Looking for work"
+      },
+      "waiting": "Time until starting work",
+      "waits": {
+        "before": "Already before graduating",
+        "within_3": "Within 3 months",
+        "within_6": "4 to 6 months",
+        "later": "More than 6 months"
+      },
+      "relevance": "How well the work fits the study program",
+      "relevanceLowest": "1, not at all",
+      "relevanceHighest": "5, very well",
+      "preparation": "How well the study prepared you",
+      "preparationLowest": "1, not prepared",
+      "preparationHighest": "5, very well prepared",
+      "averages": "Averages out of 5",
+      "answered": "{responses} of {graduates} graduates have answered.",
+      "tooFew": "Results appear after {minimum} answers, so that nobody can be recognized.",
+      "people": "{count, plural, one {# person} other {# people}}"
+    },
+    "home": {
+      "register": "You meet every requirement to graduate. Register for the yudisium.",
+      "ceremony": "Registration for the graduation ceremony is open. Choose your gown and guests.",
+      "checkIn": "Check-in for the graduation ceremony is open.",
+      "tracer": "Help the campus by filling in the graduate survey. It has only four questions.",
+      "claims": "{count, plural, one {# proof of an activity waits for you.} other {# proofs of activities wait for you.}}",
+      "registrations": "{count, plural, one {# yudisium registration waits for a decision.} other {# yudisium registrations wait for a decision.}}",
+      "open": "Open graduation",
+      "review": "Check"
+    },
+    "paper": {
+      "letter": {
+        "title": "Graduation Letter",
+        "opening": "Universitas Semesta confirms that the following student:",
+        "statement": "graduated by decision of the yudisium on {date}.",
+        "note": "This letter is not a diploma and does not replace one."
+      },
+      "skpi": {
+        "title": "Diploma Supplement (SKPI)",
+        "identity": "Identity",
+        "study": "Results",
+        "work": "Thesis and practice",
+        "thesis": "Thesis title",
+        "practice": "Internship or KKN",
+        "activities": "Activities outside the courses",
+        "event": "Campus event",
+        "points": "{points} points",
+        "total": "Total activity points"
+      },
+      "checkAt": "Check this document at {address}"
+    }
   },
   "thesis": {
     "you": "You",
@@ -2608,7 +2934,11 @@
         "internship_letter": "Introduction letter for an internship",
         "research_letter": "Introduction letter for research"
       },
-      "recipient": "Addressed to"
+      "recipient": "Addressed to",
+      "graduationFound": "This graduation is registered",
+      "graduation": "Graduation letter and SKPI",
+      "graduatedOn": "Graduated on",
+      "predicate": "Honors"
     }
   },
   "device": {

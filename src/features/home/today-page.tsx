@@ -8,6 +8,7 @@ import { getAppointments } from "@/features/consultations/queries";
 import { LiveClassButton } from "@/features/demo/live-class-button";
 import { EvaluationCallout } from "@/features/evaluations/open-evaluations";
 import { HomeEvents } from "@/features/events/home-events";
+import { GraduationCallout } from "@/features/graduation/callout";
 import { KrsCallout } from "@/features/krs/krs-callout";
 import { HomeAnnouncements, HomeTasks } from "@/features/learning/home-sections";
 import { OpenBills } from "@/features/payments/bill-parts";
@@ -57,6 +58,11 @@ export async function TodayPage({ role, profileId, canStartLiveClass = false }: 
       </div>
       <ThesisCallout role={role} />
       <InternshipCallout role={role} studentId={studentId} />
+      {role === "student" ? (
+        <GraduationCallout role="student" studentId={studentId} />
+      ) : (
+        <GraduationCallout role="lecturer" />
+      )}
       <KrsCallout role={role} profileId={profileId} />
       {role === "student" ? <EvaluationCallout /> : null}
       {role === "lecturer" ? <ServicesCallout role="lecturer" /> : null}

@@ -19,7 +19,13 @@ import {
 import { canWait, courseStanding, krsProblems, sksLimit, type KrsClass } from "@/lib/academic/krs";
 import { currentPlan, projectPlan } from "@/lib/academic/planner";
 import { studentSemester, weekNumber } from "@/lib/academic/semester";
-import { isReadyToGraduate } from "@/lib/academic/graduation";
+import {
+  EVENT_POINTS,
+  isReadyToGraduate,
+  MIN_TRACER_RESPONSES,
+  periodState,
+  predicateOf,
+} from "@/lib/academic/graduation";
 import { defenseScore, possibleResults, THESIS_STATUSES } from "@/lib/academic/thesis";
 
 import { buildDemoData, type DemoData } from "./build";
@@ -33,6 +39,7 @@ const accounts = {
   lecturer: "00000000-0000-4000-a000-000000000003",
   parent: "00000000-0000-4000-a000-000000000004",
   admin: "00000000-0000-4000-a000-000000000005",
+  graduate: "00000000-0000-4000-a000-000000000006",
 };
 
 const MOMENTS = {
@@ -130,7 +137,7 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
     expect(data.faculties).toHaveLength(2);
     expect(data.study_programs).toHaveLength(4);
     expect(data.lecturers).toHaveLength(12);
-    expect(data.students).toHaveLength(80);
+    expect(data.students).toHaveLength(86);
     // 24 with the thesis, and one each for Kerja Praktik and KKN.
     expect(currentClasses(data)).toHaveLength(26);
   });
@@ -313,19 +320,89 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
     expect(graded).toHaveLength(data.theses.filter(({ status }) => status === "finished").length);
   });
 
-  it("has one student who is ready to graduate, and one who has graduated", () => {
-    const required = data.courses.filter((row) => row.code.startsWith("IF"));
-    const ready = data.students.filter((student) => {
-      const attempts = attemptsOf(data).get(student.id)!;
-      const best = bestAttempts(attempts);
-      return isReadyToGraduate({
-        passedSks: passedSks(attempts),
-        gpa: cumulativeGpa(attempts),
-        missing: required.filter(({ id }) => !isPassed(best.get(id)?.points ?? 0)).length,
-        thesis: data.theses.find((row) => row.student_id === student.id)?.status ?? null,
-      });
-    });
-    expect(ready.map(({ status }) => status).sort()).toEqual(["active", "graduated"]);
+  const now = new Date(moment);
+  const factsOf = (student: DemoData["students"][number]) => {
+    const attempts = attemptsOf(data).get(student.id) ?? [];
+    const best = bestAttempts(attempts);
+    const thesis = data.theses.find((row) => row.student_id === student.id);
+    const isClear = (kind: string) =>
+      data.graduation_clearances.some((row) => row.student_id === student.id && row.kind === kind && row.is_cleared);
+    const events = data.event_registrations.filter(
+      (row) => row.profile_id === student.profile_id && row.checked_in_at !== null,
+    ).length;
+    const claims = data.activity_claims.filter((row) => row.student_id === student.id && row.status === "approved");
+    return {
+      passedSks: passedSks(attempts),
+      gpa: cumulativeGpa(attempts),
+      missing: data.courses
+        .filter((row) => row.study_program_id === student.study_program_id)
+        .filter(({ id }) => !isPassed(best.get(id)?.points ?? 0)).length,
+      thesis: thesis?.status ?? null,
+      points: events * EVENT_POINTS + claims.reduce((sum, { points }) => sum + points, 0),
+      billsPaid: data.bills.every((row) => row.student_id !== student.id || row.paid_at !== null),
+      hasThesisFile: thesis?.final_file_path != null,
+      library: isClear("library"),
+      lab: isClear("lab"),
+    };
+  };
+
+  it("has a demo account and one more who can graduate, and six who have", () => {
+    const ready = data.students.filter((student) => isReadyToGraduate(factsOf(student)));
+    expect(ready.map(({ status }) => status).sort()).toEqual([
+      ...Array.from({ length: 2 }, () => "active"),
+      ...Array.from({ length: 6 }, () => "graduated"),
+    ]);
+    const candidate = studentOf(data, accounts.graduate);
+    expect(ready).toContain(candidate);
+    expect(data.graduation_registrations.some((row) => row.student_id === candidate.id)).toBe(false);
+    const waiting = data.graduation_registrations.filter(({ status }) => status === "submitted");
+    expect(waiting.map(({ student_id }) => student_id)).toEqual([
+      ready.find((row) => row.status === "active" && row !== candidate)!.id,
+    ]);
+    // Someone else meets everything except the thesis and one clearance.
+    const almost = data.graduation_clearances.find((row) => !row.is_cleared)!;
+    const facts = factsOf(data.students.find(({ id }) => id === almost.student_id)!);
+    expect(facts).toMatchObject({ thesis: "final", library: false, lab: true });
+  });
+
+  it("keeps the result of a yudisium as the grades gave it, and a wisuda that is still open", () => {
+    const approved = data.graduation_registrations.filter(({ status }) => status === "approved");
+    expect(approved).toHaveLength(6);
+    for (const row of approved) {
+      const student = data.students.find(({ id }) => id === row.student_id)!;
+      const { passedSks: sks, gpa } = factsOf(student);
+      expect(student.status).toBe("graduated");
+      expect([row.passed_sks, row.gpa]).toEqual([sks, gpa]);
+      expect(row.predicate).toBe(predicateOf({ gpa: gpa!, semesters: row.semesters!, hasFailed: false }));
+      expect(Date.parse(row.decided_at!)).toBeLessThan(now.getTime());
+      const period = data.graduation_periods.find(({ id }) => id === row.period_id)!;
+      expect(row.created_at > period.opens_at && row.decided_at! < period.closes_at).toBe(true);
+      const thesis = data.theses.find((item) => item.student_id === student.id)!;
+      const defense = data.thesis_defenses.find((item) => item.thesis_id === thesis.id)!;
+      expect(defense.ends_at < row.created_at).toBe(true);
+    }
+    const open = data.graduation_periods.filter(
+      (row) => periodState({ opensAt: row.opens_at, closesAt: row.closes_at }, now) === "open",
+    );
+    expect(open.map(({ semester_id }) => semester_id)).toEqual([data.semesters.find((row) => row.is_active)!.id]);
+    const [ceremony] = data.ceremonies;
+    expect(Date.parse(ceremony!.registration_closes_at)).toBeGreaterThan(now.getTime());
+    expect(new Set(data.ceremony_registrations.map(({ seat_number }) => seat_number)).size).toBe(3);
+    expect(data.tracer_responses.length).toBeGreaterThanOrEqual(MIN_TRACER_RESPONSES);
+    expect(data.tracer_responses).toHaveLength(data.tracer_receipts.length);
+  });
+
+  it("never sends or decides a proof in the future, and leaves some for the demo lecturer", () => {
+    const lecturer = lecturerOf(data).id;
+    for (const row of data.activity_claims) {
+      expect(row.held_on <= today).toBe(true);
+      expect(Date.parse(row.decided_at ?? row.created_at)).toBeLessThanOrEqual(now.getTime());
+      expect((row.status === "pending") === (row.decided_at === null)).toBe(true);
+    }
+    const pending = data.activity_claims.filter(({ status }) => status === "pending");
+    expect(pending).toHaveLength(3);
+    for (const { student_id } of pending)
+      expect(data.students.find(({ id }) => id === student_id)!.advisor_id).toBe(lecturer);
   });
 
   it("gives the final-year demo student and the demo lecturer something to do today", () => {
@@ -1214,7 +1291,7 @@ describe.each(cases)("status, bills, and parents in the $period period on $name"
     }
     const count = (status: string) => data.student_semesters.filter((row) => row.status === status).length;
     // Before the KRS period closes, someone without a KRS is not Non-Aktif yet.
-    expect([count("on_leave"), count("inactive"), count("graduated")]).toEqual([1, period === "krs" ? 1 : 2, 1]);
+    expect([count("on_leave"), count("inactive"), count("graduated")]).toEqual([1, period === "krs" ? 1 : 2, 6]);
   });
 
   it("has bills that add up, with one payment and one number for each that is paid", () => {

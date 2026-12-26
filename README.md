@@ -22,7 +22,10 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 - **Final grades and transcripts:** the lecturer sets the weights, enters scores, and publishes. Publishing locks the grades. Students get a semester report (KHS) and a transcript on screen and as a PDF, with every attempt at a repeated course.
 - **Class analytics:** which students need help and why, attendance by session, and which assignment was hard. The rules are plain and always show their reason.
 - **Thesis:** from the title to the grade, with a timeline that says what is needed next. Students log their meetings, supervisors confirm them, and admins plan a defense only when the whole panel, the student, and the room are free. An unfinished thesis continues in the next semester.
-- **Graduation:** every requirement with what is still missing, and a confirmation by an admin that checks them all again.
+- **Graduation (yudisium):** every requirement with what is still missing, from credits and activity points to unpaid bills and library books. Students register during an open period, and an admin decides after the database has checked everything again. The result has honors by fixed rules.
+- **Activity points:** checking in to an event adds points by itself. For anything else the student uploads proof, and the academic advisor decides.
+- **Graduation ceremony (wisuda):** gown size, guests, and a seat number at once. Two graduates can never get the same last seat, and check-in uses the rotating QR code. The graduation letter and the diploma supplement (SKPI) are PDFs with a code that anyone can check at `/verify`.
+- **Graduate survey:** four anonymous questions. Admins see totals only, from five answers.
 - **Exams:** date, room, and seat number, and a clear reason when a student has missed too many classes to sit the final exam. The exam card is a PDF that says the same.
 - **Enrollment status:** one row for every semester with credits and averages, a small chart, and a PDF.
 - **Payments, simulated:** bills for registration and credits, a dummy virtual account number with a 24-hour countdown, and a receipt as a PDF. No money moves. Pressing pay twice, or from two devices at once, creates one payment. Registration must be paid before a KRS can be submitted.
@@ -78,11 +81,11 @@ A fixed QR code could be photographed once and used all semester. Here each code
 SEMESTA1.<session>.<10-second window>.<signature>
 ```
 
-Events use the same code with their own prefix, so a code for an event never works for a class.
+Events and graduation ceremonies use the same code with their own prefixes, so a code for an event never works for a class.
 
 The signature is an HMAC-SHA256 of the session and the window, made with a secret that never leaves the server. When a student scans, the server checks, in this order:
 
-1. The person is signed in, as a student for a class, or as a student or lecturer for an event.
+1. The person is signed in, as a student for a class, as a student or lecturer for an event, or as a graduate with a seat for a ceremony.
 2. The signature is right. A code that was edited, or made by someone else, fails here.
 3. The window is the current one or the one before it. Older codes fail.
 4. The student is enrolled in that class.

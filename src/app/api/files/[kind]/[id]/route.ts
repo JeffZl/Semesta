@@ -4,7 +4,7 @@ import { fileLink } from "@/features/files/storage";
 import { getProfile } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
 
-const KINDS = z.enum(["material", "attachment", "submission", "leave", "guidance", "thesis", "internship"]);
+const KINDS = z.enum(["material", "attachment", "submission", "leave", "guidance", "thesis", "internship", "activity"]);
 const PRIVATE = { "cache-control": "private, no-store" };
 const refuse = (code: "not_allowed" | "not_found", status: number) =>
   Response.json({ code }, { status, headers: PRIVATE });
@@ -46,6 +46,10 @@ async function findLink(kind: z.infer<typeof KINDS>, id: string): Promise<string
   if (kind === "guidance") {
     const { data } = await supabase.from("thesis_guidance_logs").select("file_path").eq("id", id).maybeSingle();
     return data?.file_path ? fileLink("theses", data.file_path, "Draf skripsi") : null;
+  }
+  if (kind === "activity") {
+    const { data } = await supabase.from("activity_claims").select("title, file_path").eq("id", id).maybeSingle();
+    return data ? fileLink("activity-proofs", data.file_path, data.title) : null;
   }
   if (kind === "internship") {
     const { data } = await supabase.from("internships").select("place, report_path").eq("id", id).maybeSingle();

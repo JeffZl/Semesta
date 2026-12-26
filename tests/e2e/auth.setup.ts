@@ -33,12 +33,17 @@ for (const role of PASSWORD_ROLES) {
   });
 }
 
-setup("log in as the final-year student", async ({ page }) => {
-  await page.goto("/login");
-  await page.getByRole("button", { name: "Coba sebagai Mahasiswa Tingkat Akhir" }).click();
-  await expect(page).toHaveURL(/\/student$/);
-  await page.context().storageState({ path: authFile("finalStudent") });
-});
+for (const [key, label] of [
+  ["finalStudent", "Mahasiswa Tingkat Akhir"],
+  ["graduate", "Calon Wisudawan"],
+] as const) {
+  setup(`log in as ${label}`, async ({ page }) => {
+    await page.goto("/login");
+    await page.getByRole("button", { name: `Coba sebagai ${label}` }).click();
+    await expect(page).toHaveURL(/\/student$/);
+    await page.context().storageState({ path: authFile(key) });
+  });
+}
 
 setup("log in as the owner", async ({ page }) => {
   await logInWithForm(page, OWNER_EMAIL, process.env.OWNER_PASSWORD!);

@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useFormatter, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 
-import { DataTable } from "@/components/data-table";
+import { DataTable, type Column } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { LiveScreen } from "@/features/attendance/live-screen";
@@ -14,30 +14,57 @@ import { EVENT_CHECK_IN_OPENS_MINUTES, isCheckInOpen } from "@/lib/academic/even
 import { useNow } from "@/lib/use-now";
 
 import { setPresence } from "./actions";
-import type { EventError } from "./errors";
 import type { Participant } from "./queries";
 import type { Arrival } from "./types";
 import { useEventTimes } from "./when";
 
-type Props = {
-  event: { id: string; title: string; startsAt: string; endsAt: string };
+type Guest = { id: string; name: string; checkedInAt: string | null };
+type Moment = { id: string; title: string; startsAt: string; endsAt: string };
+
+type Props<Row extends Guest> = {
+  event: Moment;
   location: string;
-  participants: readonly Participant[];
+  participants: readonly Row[];
   now: string;
+  /** Where the screen gets its codes and the arrivals. */
+  api: string;
+  /** What else to show about each person. */
+  columns: readonly Column<Row>[];
+  /** Marks someone by hand. Gives the text of what went wrong. */
+  setPresence: (id: string, isPresent: boolean) => Promise<string | null>;
 };
 
-/** The QR code for the screen at the door, and everyone with a place. */
-export function CheckInPanel({ event, location, participants, now: initial }: Props) {
+type EventProps = { event: Moment; location: string; participants: readonly Participant[]; now: string };
+
+/** Check-in for an event. */
+export function EventCheckIn(props: EventProps) {
   const t = useTranslations("events.checkIn");
-  const attendance = useTranslations("attendance");
   const roles = useTranslations("role");
   const errors = useTranslations("errors.events");
+  return (
+    <CheckInPanel
+      {...props}
+      api={`/api/events/${props.event.id}`}
+      columns={[{ key: "role", label: t("role"), isExtra: true, cell: ({ role }) => roles(role) }]}
+      setPresence={async (id, isPresent) => {
+        const result = await setPresence(id, isPresent);
+        return result.ok ? null : errors(result.code);
+      }}
+    />
+  );
+}
+
+/** The QR code for the screen at the door, and everyone with a place. For an event and for a wisuda. */
+export function CheckInPanel<Row extends Guest>(props: Props<Row>) {
+  const { event, location, participants, now: initial, api, columns, setPresence: save } = props;
+  const t = useTranslations("events.checkIn");
+  const attendance = useTranslations("attendance");
   const format = useFormatter();
   const times = useEventTimes();
   const router = useRouter();
   const now = useNow(initial);
   const [isShown, setIsShown] = useState(false);
-  const [error, setError] = useState<EventError>();
+  const [error, setError] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const isOpen = isCheckInOpen(event, now);
@@ -45,7 +72,7 @@ export function CheckInPanel({ event, location, participants, now: initial }: Pr
   const canMark = now >= opensAt;
   const reload = useCallback(() => router.refresh(), [router]);
   // Only while the code is on the screen. The list below comes with the page.
-  const live = useLiveCodes<Arrival>(`/api/events/${event.id}`, isOpen && isShown, reload);
+  const live = useLiveCodes<Arrival>(api, isOpen && isShown, reload);
   // People can register until the start, so someone may arrive who was not on the list when the page loaded.
   const hasNewcomer = live.marks?.some((mark) => !participants.some(({ id }) => id === mark.id)) ?? false;
   useEffect(() => {
@@ -61,8 +88,7 @@ export function CheckInPanel({ event, location, participants, now: initial }: Pr
 
   const mark = (id: string, isPresent: boolean) =>
     startTransition(async () => {
-      const result = await setPresence(id, isPresent);
-      setError(result.ok ? undefined : result.code);
+      setError(await save(id, isPresent));
     });
 
   return (
@@ -98,7 +124,7 @@ export function CheckInPanel({ event, location, participants, now: initial }: Pr
       ) : null}
       <p className="font-medium tabular-nums">{attendance("count", { here, total: people.length })}</p>
       <p role="alert" className="text-sm text-destructive empty:hidden">
-        {error ? errors(error) : null}
+        {error}
       </p>
       {people.length === 0 ? (
         <p className="text-muted-foreground">{t("empty")}</p>
@@ -109,7 +135,7 @@ export function CheckInPanel({ event, location, participants, now: initial }: Pr
           rowKey={({ id }) => id}
           columns={[
             { key: "name", label: t("name"), isTitle: true, cell: ({ name }) => name },
-            { key: "role", label: t("role"), isExtra: true, cell: ({ role }) => roles(role) },
+            ...columns,
             {
               key: "status",
               label: t("status"),
@@ -131,7 +157,7 @@ export function CheckInPanel({ event, location, participants, now: initial }: Pr
                     key: "actions",
                     label: attendance("actions"),
                     isAction: true,
-                    cell: ({ id, name, checkedInAt }: Participant) => (
+                    cell: ({ id, name, checkedInAt }: Row) => (
                       <Button
                         variant="outline"
                         disabled={isPending}

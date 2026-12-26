@@ -1865,7 +1865,7 @@ test("final grades are entered, published, and reopened, and only the right peop
   await Promise.all([lecturer, student, admin, parent].map(({ context }) => context.close()));
 });
 
-test("a thesis goes from the title to the grade, and an admin confirms a graduation", async ({ browser }) => {
+test("a thesis goes from the title to the grade", async ({ browser }) => {
   test.slow();
   const open = async (role: "lecturer" | "finalStudent" | "student" | "admin") => {
     const context = await browser.newContext({ storageState: authFile(role) });
@@ -2008,28 +2008,205 @@ test("a thesis goes from the title to the grade, and an admin confirms a graduat
     await expect(teacher.getByText("Nilai skripsi sudah terbit dan masuk ke transkrip.")).toBeVisible();
   });
 
-  await test.step("an unfinished semester shows as in progress, and an admin confirms who is ready", async () => {
+  await test.step("an unfinished semester shows as in progress", async () => {
     await office.goto("/admin/graduation");
-    const ready = office
-      .getByRole("row")
-      .filter({ has: office.getByRole("button", { name: /^Konfirmasi kelulusan/ }) });
-    // One from the generator, and the student whose grade was just published.
-    await expect(ready).toHaveCount(2);
-    const name = (await ready.first().getByRole("link").textContent())!;
-    await ready.first().getByRole("button").click();
-    await send(office, "Konfirmasi lulus");
-    await expect(ready).toHaveCount(1);
-    const graduate = office.getByRole("row").filter({ hasText: name });
-    await expect(graduate.getByText("Lulus", { exact: true })).toBeVisible();
-
-    await office.getByRole("row").filter({ hasText: "Judul dikembalikan" }).getByRole("link").click();
-    await expect(office.getByText("138 dari 144 SKS")).toBeVisible();
+    // One from the generator. The student whose grade was just published still has a book at home.
+    await expect(office.getByRole("link", { name: /^Periksa pendaftaran/ })).toHaveCount(1);
+    // Everything except the thesis.
+    const row = office.getByRole("row").filter({ hasText: "138 dari 144" }).first();
+    await row.getByRole("link").first().click();
+    await expect(office).toHaveURL(/\/admin\/users\//);
     // Last semester's KHS has only the thesis, without a grade.
     await office.getByRole("link", { name: "KHS" }).click();
     await expect(office.getByRole("cell", { name: "Dalam Proses" })).toBeVisible();
   });
 
   await Promise.all([lecturer, writer, student, admin].map(({ context }) => context.close()));
+});
+
+test("a student registers for the yudisium, graduates, and checks in to the wisuda", async ({ browser }) => {
+  // Five people from the last requirement to the ceremony. A fresh server also builds each page on its first visit.
+  test.setTimeout(150_000);
+  const NAME = "Galih Ramadhan";
+  const open = async (role: "graduate" | "finalStudent" | "lecturer" | "admin" | "parent") => {
+    const context = await browser.newContext({ storageState: authFile(role), permissions: ["camera"] });
+    return { context, page: await context.newPage() };
+  };
+  const [graduate, other, lecturer, admin, parent, visitor] = await Promise.all([
+    open("graduate"),
+    open("finalStudent"),
+    open("lecturer"),
+    open("admin"),
+    open("parent"),
+    browser.newContext({ storageState: { cookies: [], origins: [] } }),
+  ]);
+  const page = graduate.page;
+  const office = admin.page;
+  await fakeCamera(page);
+  /** Presses a button on the page, and the same one in its dialog. */
+  const confirm = async (on: Page, name: string, inDialog = name) => {
+    await on.locator("main").getByRole("button", { name }).first().click();
+    const dialog = on.locator("[role=dialog], [role=alertdialog]");
+    await dialog.getByRole("button", { name: inDialog }).click();
+    await expect(dialog).toHaveCount(0, { timeout: 15_000 });
+  };
+
+  await test.step("a proof counts after the dosen wali accepts it", async () => {
+    const student = other.page;
+    await student.goto("/student/graduation?view=points");
+    const total = student.getByText(/^\d+ dari 100 poin$/);
+    const before = Number.parseInt((await total.textContent())!, 10);
+    await student.getByRole("button", { name: "Kirim bukti kegiatan" }).click();
+    const dialog = student.getByRole("dialog");
+    await dialog.getByLabel("Nama kegiatan").fill("Pelatihan Uji");
+    await dialog.getByLabel("Jenis kegiatan").selectOption("training");
+    await dialog.getByLabel("Tanggal kegiatan").fill(addDays(jakartaDate(new Date()), -2));
+    await dialog.getByRole("button", { name: "Kirim bukti" }).click();
+    await expect(dialog.getByText("Pilih berkas bukti kegiatan.")).toBeVisible();
+    await dialog.getByLabel("Bukti", { exact: true }).setInputFiles(file("bukti.pdf"));
+    await dialog.getByRole("button", { name: "Kirim bukti" }).click();
+    await expect(dialog).toHaveCount(0, { timeout: 15_000 });
+    const link = student.getByRole("link", { name: "Buka bukti “Pelatihan Uji”" });
+    const proof = (await link.getAttribute("href"))!;
+    for (const [{ context }, status] of [
+      [other, 200],
+      [lecturer, 200],
+      [admin, 200],
+      [graduate, 404],
+      [parent, 404],
+    ] as const)
+      expect((await context.request.get(proof)).status()).toBe(status);
+
+    const teacher = lecturer.page;
+    await teacher.goto("/lecturer/guidance");
+    await teacher.getByRole("button", { name: "Terima “Pelatihan Uji”" }).click();
+    await teacher.locator("[role=dialog], [role=alertdialog]").getByRole("button", { name: "Terima" }).click();
+    await expect(teacher.getByRole("button", { name: "Terima “Pelatihan Uji”" })).toHaveCount(0);
+    await student.reload();
+    await expect(total).toHaveText(`${before + 10} dari 100 poin`);
+    await student.goto("/student/graduation?view=yudisium");
+    await expect(student.getByText(/syarat belum terpenuhi:/)).toBeVisible();
+    await expect(student.getByRole("button", { name: "Daftar yudisium" })).toHaveCount(0);
+  });
+
+  await test.step("a student who is ready registers, and hears why it came back", async () => {
+    await page.goto("/student");
+    await expect(page.getByText(/Semua syarat lulus sudah terpenuhi/)).toBeVisible();
+    await page.goto("/student/graduation?view=yudisium");
+    await confirm(page, "Daftar yudisium");
+    await expect(page.getByRole("button", { name: "Batalkan pendaftaran" })).toBeVisible();
+
+    await office.goto("/admin/graduation");
+    await office.getByRole("link", { name: `Periksa pendaftaran ${NAME}` }).click();
+    await office.getByRole("button", { name: "Kembalikan" }).click();
+    const dialog = office.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Kembalikan" }).click();
+    await expect(dialog.getByText("Tulis alasannya, paling banyak 1.000 huruf.")).toBeVisible();
+    await dialog.getByLabel("Alasan").fill("Foto toga belum ada");
+    await dialog.getByRole("button", { name: "Kembalikan" }).click();
+    await expect(dialog).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByText("Foto toga belum ada")).toBeVisible();
+    await confirm(page, "Daftar yudisium");
+  });
+
+  await test.step("an open matter at the library stops the graduation until it is cleared", async () => {
+    await office.reload();
+    await office.getByRole("button", { name: "Catat tanggungan: Perpustakaan" }).click();
+    const dialog = office.getByRole("dialog");
+    await dialog.getByLabel("Yang belum selesai").fill("Satu buku uji");
+    await dialog.getByRole("button", { name: "Catat tanggungan" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(office.getByRole("button", { name: "Luluskan" })).toHaveCount(0);
+    await page.goto("/student/graduation");
+    await expect(page.getByText("Satu buku uji")).toBeVisible();
+    await confirm(office, "Nyatakan bebas tanggungan: Perpustakaan", "Nyatakan bebas");
+    await confirm(office, "Luluskan");
+    await expect(office.getByText(/^Lulus pada .+ Predikat: /)).toBeVisible();
+  });
+
+  await test.step("the papers are for the graduate and admins, and anyone can check their code", async () => {
+    await page.goto("/student/graduation?view=yudisium");
+    const letter = (await page.getByRole("link", { name: "Surat keterangan lulus" }).getAttribute("href"))!;
+    const skpi = (await page.getByRole("link", { name: "SKPI" }).getAttribute("href"))!;
+    let code = "";
+    for (const href of [letter, skpi]) {
+      for (const { context } of [graduate, admin]) {
+        const pdf = await context.request.get(href);
+        expect(pdf.status()).toBe(200);
+        expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+        code = pdf.headers()["content-disposition"]!.match(/-([a-z0-9]{12})\.pdf/)![1]!;
+      }
+      expect((await other.context.request.get(href)).status()).toBe(404);
+      for (const { context } of [lecturer, parent]) expect((await context.request.get(href)).status()).toBe(403);
+      expect((await visitor.request.get(href)).status()).toBe(401);
+    }
+    const open = await visitor.newPage();
+    await open.goto(`/verify/${code}`);
+    await expect(open.getByRole("heading", { name: "Kelulusan ini terdaftar" })).toBeVisible();
+    await expect(open.getByText(NAME)).toBeVisible();
+    expect(await layoutProblems(open)).toEqual([]);
+  });
+
+  await test.step("the tracer study is answered once, and admins see totals", async () => {
+    await page.getByRole("button", { name: "Isi tracer study" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Kegiatan utama sekarang").selectOption("studying");
+    await expect(dialog.getByLabel("Waktu sampai mulai bekerja")).toHaveCount(0);
+    await dialog.getByRole("radio", { name: "4" }).last().check();
+    await dialog.getByRole("button", { name: "Kirim jawaban" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByText("Terima kasih, jawaban Anda sudah tersimpan.")).toBeVisible();
+    await office.goto("/admin/graduation?view=tracer");
+    await expect(office.getByText("6 dari 7 lulusan sudah menjawab.")).toBeVisible();
+  });
+
+  await test.step("a seat at the wisuda, and a check-in with the code on the screen", async () => {
+    await page.goto("/student/graduation?view=ceremony");
+    await page.getByRole("button", { name: "Daftar wisuda" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Ukuran toga").selectOption("L");
+    await dialog.getByLabel("Tamu").selectOption("1");
+    await dialog.getByRole("button", { name: "Daftar wisuda" }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByText("Toga L, 1 tamu")).toBeVisible();
+
+    // An admin moves the wisuda to today, so the check-in is open.
+    const now = Date.now();
+    const clock = (moment: number) =>
+      new Date(moment).toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" });
+    const today = jakartaDate(new Date(now));
+    const midnight = atJakarta(addDays(today, 1), "00:00").getTime();
+    const start = Math.min(now + 30 * 60_000, midnight - 10 * 60_000);
+    await office.goto("/admin/graduation?view=ceremony");
+    await office.locator("main a[href^='/admin/graduation/ceremonies/']").first().click();
+    await office.getByRole("button", { name: "Ubah wisuda" }).click();
+    const form = office.getByRole("dialog");
+    await form.getByLabel("Tanggal", { exact: true }).fill(today);
+    await form.getByLabel("Mulai").fill(clock(start));
+    await form.getByLabel("Selesai").fill(clock(Math.min(start + 60 * 60_000, midnight - 60_000)));
+    await form.getByLabel("Hari terakhir mendaftar").fill(today);
+    await form.getByRole("button", { name: "Simpan wisuda" }).click();
+    await expect(form).toHaveCount(0);
+    const path = new URL(office.url()).pathname.replace("/admin/graduation", "/api");
+    expect((await admin.context.request.get(path)).status()).toBe(200);
+    for (const { context } of [graduate, lecturer]) expect((await context.request.get(path)).status()).toBe(403);
+
+    await office.getByRole("button", { name: "Tampilkan QR check-in" }).click();
+    const qr = office.getByRole("img", { name: /^Kode QR presensi/ });
+    await expect(qr).toBeVisible();
+    await scan(page, (await qr.getAttribute("data-code"))!);
+    const answer = page.locator("main").getByRole("alert");
+    await expect(answer.getByRole("heading", { name: "Hadir", exact: true })).toBeVisible();
+    await expect(answer).toContainText("kursi nomor 4");
+    await expect(office.getByRole("dialog").getByText("1 dari 4 sudah hadir")).toBeVisible();
+
+    await other.page.goto(`/student/scan?ceremony=${path.split("/").at(-1)}`);
+    await other.page.getByRole("button", { name: "Simulasikan Scan" }).click();
+    await expect(other.page.getByText("Anda belum terdaftar di wisuda ini.")).toBeVisible();
+  });
+  await Promise.all([graduate, other, lecturer, admin, parent].map(({ context }) => context.close()));
+  await visitor.close();
 });
 
 test("an internship goes from the place to the grade", async ({ browser }) => {

@@ -35,7 +35,7 @@ const DEFENSE_TIMES = ["10:20", "15:50", "13:10", "07:40", "18:30"] as const;
 const FRIDAY = 5;
 
 type Defense = {
-  /** Days from today. A finished thesis had its sidang before this semester instead. */
+  /** Days from today. For a finished thesis days from the last one before this semester. */
   day: number;
   result: DefenseResult | null;
   /** Of the supervisors and of the two examiners. Empty means that nobody has scored yet. */
@@ -157,10 +157,78 @@ export const STORIES = [
     defense: { day: 0, result: "passed", scores: { supervisor: 82, examiners: [78, 80] } },
     hasFinalFile: true,
   },
+  {
+    title: "Peramalan Kebutuhan Beras Kabupaten dengan Regresi",
+    status: "finished",
+    supervisors: [0],
+    examiners: [1, 4],
+    confirmed: 9,
+    isSeminarPassed: true,
+    approvals: "all",
+    defense: { day: -1, result: "passed", scores: { supervisor: 90, examiners: [88, 86] } },
+    hasFinalFile: true,
+  },
+  {
+    title: "Kamus Isyarat Bahasa Indonesia Berbasis Gambar Bergerak",
+    status: "finished",
+    supervisors: [2],
+    examiners: [0, 5],
+    confirmed: 10,
+    isSeminarPassed: true,
+    approvals: "all",
+    defense: { day: -2, result: "passed", scores: { supervisor: 84, examiners: [80, 83] } },
+    hasFinalFile: true,
+  },
+  {
+    title: "Pemetaan Jalan Rusak dari Laporan Warga",
+    status: "finished",
+    supervisors: [3],
+    examiners: [1, 2],
+    confirmed: 8,
+    isSeminarPassed: true,
+    approvals: "all",
+    defense: { day: -3, result: "passed", scores: { supervisor: 79, examiners: [75, 78] } },
+    hasFinalFile: true,
+  },
+  {
+    title: "Penghemat Daya untuk Sensor Kelembapan Tanah",
+    status: "finished",
+    supervisors: [1],
+    examiners: [4, 5],
+    confirmed: 9,
+    isSeminarPassed: true,
+    approvals: "all",
+    defense: { day: -6, result: "passed", scores: { supervisor: 92, examiners: [89, 90] } },
+    hasFinalFile: true,
+  },
+  {
+    title: "Pencarian Arsip Surat dengan Kata yang Mirip",
+    status: "finished",
+    supervisors: [5],
+    examiners: [0, 3],
+    confirmed: 8,
+    isSeminarPassed: true,
+    approvals: "all",
+    defense: { day: -7, result: "passed", scores: { supervisor: 76, examiners: [73, 71] } },
+    hasFinalFile: true,
+  },
+  {
+    title: "Permainan Belajar Berhitung untuk Anak Kelas Satu",
+    status: "finished",
+    supervisors: [4],
+    examiners: [2, 3],
+    confirmed: 11,
+    isSeminarPassed: true,
+    approvals: "all",
+    defense: { day: -8, result: "passed", scores: { supervisor: 86, examiners: [84, 82] } },
+    hasFinalFile: true,
+  },
 ] as const satisfies readonly Story[];
 
-/** The last two have their grade, and the very last one has graduated. */
-export const FINISHED_STORIES = 2;
+/** The last ones have their grade: one waits for the yudisium, then the demo account that can register for it. */
+export const FINISHED_STORIES = 8;
+/** The very last ones have graduated. */
+export const GRADUATED_STORIES = 6;
 
 const DEMO_TITLE = "Prediksi Kelulusan Tepat Waktu dengan Random Forest";
 const starterStories = (period: Period): Story[] => [
@@ -303,7 +371,7 @@ export function buildTheses(input: Input) {
     const id = random.id();
     const day =
       story.status === "finished"
-        ? daysBetween(today, input.startsOn) - FINISHED_BEFORE_START
+        ? daysBetween(today, input.startsOn) - FINISHED_BEFORE_START + (story.defense?.day ?? 0)
         : (story.defense?.day ?? 0);
     /** Everything before the sidang is counted back from it, or from today. */
     const until = time + Math.min(0, day) * DAY;

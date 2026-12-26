@@ -6,6 +6,7 @@ export const ATTENDANCE_ERRORS = [
   "not_open",
   "nothing_open",
   "not_registered",
+  "no_seat",
   "check_in_closed",
   "students_only",
   "closed",

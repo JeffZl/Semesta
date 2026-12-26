@@ -21,18 +21,20 @@ export type CheckInResult =
       number: number;
     }
   | { ok: true; kind: "event"; status: "present"; isNew: boolean; checkedInAt: string; title: string }
+  | { ok: true; kind: "ceremony"; status: "present"; isNew: boolean; checkedInAt: string; seat: number }
   | { ok: false; code: AttendanceError };
 
 type Person = { id: string; role: Role };
 
 /**
- * The only way to check in, for a class and for an event. The signature and its time are checked here, and
+ * The only way to check in, for a class, an event, and a wisuda. The signature and its time are checked here, and
  * the database checks the rest. A simulated scan goes through the same function.
  */
 export async function checkInWithCode(code: string, person: Person, now = new Date()): Promise<CheckInResult> {
   const checked = verifyCode(code, now, env.attendanceQrSecret());
   if (!checked.ok) return { ok: false, code: checked.reason };
   if (checked.kind === "event") return checkInToEvent(checked.id, person.id);
+  if (checked.kind === "ceremony") return checkInToCeremony(checked.id, person.id);
   return person.role === "student" ? checkInToClass(checked.id, person.id) : { ok: false, code: "students_only" };
 }
 
@@ -77,5 +79,25 @@ async function checkInToEvent(eventId: string, profileId: string): Promise<Check
     isNew: row.is_new,
     checkedInAt: row.checked_in_at,
     title: event.data.title,
+  };
+}
+
+/** The database checks the seat and the time of the wisuda. */
+async function checkInToCeremony(ceremonyId: string, profileId: string): Promise<CheckInResult> {
+  const { data, error } = await createServiceSupabase().rpc("record_ceremony_check_in", {
+    p_ceremony_id: ceremonyId,
+    p_profile_id: profileId,
+  });
+  const row = data?.[0];
+  if (error || !row) {
+    return { ok: false, code: toAttendanceError(error?.message === "not_registered" ? "no_seat" : error?.message) };
+  }
+  return {
+    ok: true,
+    kind: "ceremony",
+    status: "present",
+    isNew: row.is_new,
+    checkedInAt: row.checked_in_at,
+    seat: row.seat_number,
   };
 }

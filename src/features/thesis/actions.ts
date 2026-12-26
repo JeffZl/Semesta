@@ -215,6 +215,3 @@ export const saveFinalFile = async (input: unknown) =>
 
 export const publishThesisGrade = async (thesisId: string) =>
   run("lecturer", id, thesisId, (client, data) => client.rpc("publish_thesis_grade", { p_thesis_id: data }));
-
-export const confirmGraduation = async (studentId: string) =>
-  run("admin", id, studentId, (client, data) => client.rpc("confirm_graduation", { p_student_id: data }));

@@ -70,18 +70,19 @@ export async function checkIn(code: string): Promise<CheckInResult> {
 }
 
 /**
- * Lets one person try a check-in without a second device. Only the camera is skipped. With an event it is a
- * code of that event, and otherwise a code of the class that is open now.
+ * Lets one person try a check-in without a second device. Only the camera is skipped. With an event or a wisuda
+ * it is a code of that one, and otherwise a code of the class that is open now.
  */
-export async function simulateScan(eventId?: string): Promise<CheckInResult> {
+export async function simulateScan(target?: { kind: "event" | "ceremony"; id: string }): Promise<CheckInResult> {
   const profile = await signedInAs("student", "lecturer");
   if (!profile || !env.isDemoMode()) return fail("not_allowed");
 
   const now = new Date();
   const secret = env.attendanceQrSecret();
-  if (eventId !== undefined) {
-    if (!isId(eventId)) return fail("invalid_code");
-    return checkInWithCode(createCode("event", eventId, now, secret).code, profile);
+  if (target !== undefined) {
+    const parsed = z.object({ kind: z.enum(["event", "ceremony"]), id: z.uuid() }).safeParse(target);
+    if (!parsed.success) return fail("invalid_code");
+    return checkInWithCode(createCode(parsed.data.kind, parsed.data.id, now, secret).code, profile);
   }
   const supabase = await createServerSupabase();
   // Row Level Security limits this to the student's own classes.

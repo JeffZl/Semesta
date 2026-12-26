@@ -8,6 +8,60 @@ export type Database = {
   };
   public: {
     Tables: {
+      activity_claims: {
+        Row: {
+          created_at: string;
+          decided_at: string | null;
+          file_path: string;
+          held_on: string;
+          id: string;
+          is_demo: boolean;
+          kind: string;
+          note: string | null;
+          points: number;
+          status: string;
+          student_id: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          decided_at?: string | null;
+          file_path: string;
+          held_on: string;
+          id?: string;
+          is_demo?: boolean;
+          kind: string;
+          note?: string | null;
+          points: number;
+          status?: string;
+          student_id: string;
+          title: string;
+        };
+        Update: {
+          created_at?: string;
+          decided_at?: string | null;
+          file_path?: string;
+          held_on?: string;
+          id?: string;
+          is_demo?: boolean;
+          kind?: string;
+          note?: string | null;
+          points?: number;
+          status?: string;
+          student_id?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "activity_claims_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       announcements: {
         Row: {
           author_id: string;
@@ -403,6 +457,92 @@ export type Database = {
             columns: ["semester_id"];
             isOneToOne: false;
             referencedRelation: "semesters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      ceremonies: {
+        Row: {
+          created_at: string;
+          ends_at: string;
+          id: string;
+          is_demo: boolean;
+          location: string;
+          quota: number;
+          registration_closes_at: string;
+          starts_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          ends_at: string;
+          id?: string;
+          is_demo?: boolean;
+          location: string;
+          quota: number;
+          registration_closes_at: string;
+          starts_at: string;
+        };
+        Update: {
+          created_at?: string;
+          ends_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          location?: string;
+          quota?: number;
+          registration_closes_at?: string;
+          starts_at?: string;
+        };
+        Relationships: [];
+      };
+      ceremony_registrations: {
+        Row: {
+          ceremony_id: string;
+          checked_in_at: string | null;
+          created_at: string;
+          guests: number;
+          id: string;
+          is_demo: boolean;
+          seat_number: number;
+          student_id: string;
+          toga_size: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          ceremony_id: string;
+          checked_in_at?: string | null;
+          created_at?: string;
+          guests: number;
+          id?: string;
+          is_demo?: boolean;
+          seat_number: number;
+          student_id: string;
+          toga_size: string;
+        };
+        Update: {
+          ceremony_id?: string;
+          checked_in_at?: string | null;
+          created_at?: string;
+          guests?: number;
+          id?: string;
+          is_demo?: boolean;
+          seat_number?: number;
+          student_id?: string;
+          toga_size?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "ceremony_registrations_ceremony_id_fkey";
+            columns: ["ceremony_id"];
+            isOneToOne: false;
+            referencedRelation: "ceremonies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "ceremony_registrations_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
             referencedColumns: ["id"];
           },
         ];
@@ -1478,6 +1618,148 @@ export type Database = {
             columns: ["enrollment_id"];
             isOneToOne: true;
             referencedRelation: "enrollments";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      graduation_clearances: {
+        Row: {
+          created_at: string;
+          decided_at: string;
+          id: string;
+          is_cleared: boolean;
+          is_demo: boolean;
+          kind: string;
+          note: string | null;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          decided_at?: string;
+          id?: string;
+          is_cleared: boolean;
+          is_demo?: boolean;
+          kind: string;
+          note?: string | null;
+          student_id: string;
+        };
+        Update: {
+          created_at?: string;
+          decided_at?: string;
+          id?: string;
+          is_cleared?: boolean;
+          is_demo?: boolean;
+          kind?: string;
+          note?: string | null;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "graduation_clearances_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      graduation_periods: {
+        Row: {
+          closes_at: string;
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          opens_at: string;
+          semester_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          closes_at: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          opens_at: string;
+          semester_id: string;
+        };
+        Update: {
+          closes_at?: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          opens_at?: string;
+          semester_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "graduation_periods_semester_id_fkey";
+            columns: ["semester_id"];
+            isOneToOne: true;
+            referencedRelation: "semesters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      graduation_registrations: {
+        Row: {
+          code: string | null;
+          created_at: string;
+          decided_at: string | null;
+          gpa: number | null;
+          id: string;
+          is_demo: boolean;
+          note: string | null;
+          passed_sks: number | null;
+          period_id: string;
+          predicate: string | null;
+          semesters: number | null;
+          status: string;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code?: string | null;
+          created_at?: string;
+          decided_at?: string | null;
+          gpa?: number | null;
+          id?: string;
+          is_demo?: boolean;
+          note?: string | null;
+          passed_sks?: number | null;
+          period_id: string;
+          predicate?: string | null;
+          semesters?: number | null;
+          status?: string;
+          student_id: string;
+        };
+        Update: {
+          code?: string | null;
+          created_at?: string;
+          decided_at?: string | null;
+          gpa?: number | null;
+          id?: string;
+          is_demo?: boolean;
+          note?: string | null;
+          passed_sks?: number | null;
+          period_id?: string;
+          predicate?: string | null;
+          semesters?: number | null;
+          status?: string;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "graduation_registrations_period_id_fkey";
+            columns: ["period_id"];
+            isOneToOne: false;
+            referencedRelation: "graduation_periods";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "graduation_registrations_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
             referencedColumns: ["id"];
           },
         ];
@@ -3217,6 +3499,64 @@ export type Database = {
           },
         ];
       };
+      tracer_receipts: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          student_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "tracer_receipts_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: true;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      tracer_responses: {
+        Row: {
+          id: string;
+          is_demo: boolean;
+          occupation: string;
+          preparation: number;
+          relevance: number | null;
+          waiting: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          id?: string;
+          is_demo?: boolean;
+          occupation: string;
+          preparation: number;
+          relevance?: number | null;
+          waiting?: string | null;
+        };
+        Update: {
+          id?: string;
+          is_demo?: boolean;
+          occupation?: string;
+          preparation?: number;
+          relevance?: number | null;
+          waiting?: string | null;
+        };
+        Relationships: [];
+      };
       virtual_accounts: {
         Row: {
           bank_code: string;
@@ -3281,6 +3621,8 @@ export type Database = {
     };
     Functions: {
       activate_semester: { Args: { p_semester_id: string }; Returns: undefined };
+      activity_kind_points: { Args: { p_kind: string }; Returns: number };
+      activity_points: { Args: { p_student_id: string }; Returns: number };
       add_group: {
         Args: {
           p_assignment: Omit<
@@ -3374,6 +3716,7 @@ export type Database = {
       };
       can_discuss: { Args: { p_class_id: string }; Returns: boolean };
       can_follow_student: { Args: { p_student_id: string }; Returns: boolean };
+      can_graduate: { Args: { p_student_id: string }; Returns: boolean };
       can_read_grade: { Args: { p_enrollment_id: string }; Returns: boolean };
       can_read_group: { Args: { p_group_id: string }; Returns: boolean };
       can_read_internship: {
@@ -3392,6 +3735,10 @@ export type Database = {
         Returns: boolean;
       };
       can_see_bills: { Args: { p_student_id: string }; Returns: boolean };
+      cancel_ceremony_registration: {
+        Args: { p_ceremony_id: string };
+        Returns: undefined;
+      };
       cancel_consultation: {
         Args: { p_reason: string; p_slot_id: string };
         Returns: undefined;
@@ -3403,6 +3750,13 @@ export type Database = {
       cancel_session: {
         Args: { p_reason: string; p_session_id: string };
         Returns: undefined;
+      };
+      ceremony_seats: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          ceremony_id: string;
+          taken: number;
+        }[];
       };
       change_history: {
         Args: { p_kind: string; p_page: number; p_query: string };
@@ -3522,7 +3876,6 @@ export type Database = {
         Args: { p_appeal_id: string; p_is_confirmed: boolean; p_note: string };
         Returns: undefined;
       };
-      confirm_graduation: { Args: { p_student_id: string }; Returns: undefined };
       confirm_revisions: { Args: { p_thesis_id: string }; Returns: undefined };
       confirm_upload: { Args: { p_upload_id: string }; Returns: undefined };
       conversation_with: { Args: { p_person_id: string }; Returns: string };
@@ -3608,12 +3961,21 @@ export type Database = {
         };
         Returns: undefined;
       };
+      decide_graduation: {
+        Args: {
+          p_is_approved: boolean;
+          p_note: string;
+          p_registration_id: string;
+        };
+        Returns: undefined;
+      };
       defense_score: { Args: { p_defense_id: string }; Returns: number };
       delete_announcement: {
         Args: { p_announcement_id: string };
         Returns: undefined;
       };
       delete_assignment: { Args: { p_assignment_id: string }; Returns: string };
+      delete_ceremony: { Args: { p_ceremony_id: string }; Returns: undefined };
       delete_class: { Args: { p_class_id: string }; Returns: undefined };
       delete_event: { Args: { p_event_id: string }; Returns: string };
       delete_group_task: { Args: { p_task_id: string }; Returns: undefined };
@@ -3700,12 +4062,22 @@ export type Database = {
       graduation_candidates: {
         Args: Record<PropertyKey, never>;
         Returns: {
+          bills_paid: boolean;
           full_name: string;
           gpa: number;
+          graduated_at: string;
+          has_failed: boolean;
+          has_thesis_file: boolean;
+          lab: boolean;
+          library: boolean;
           missing: Json;
           nim: string;
           passed_sks: number;
+          points: number;
+          predicate: string;
           program: Json;
+          registration: string;
+          semesters: number;
           status: Database["public"]["Enums"]["student_status"];
           student_id: string;
           thesis: Database["public"]["Enums"]["thesis_status"];
@@ -3714,18 +4086,39 @@ export type Database = {
       graduation_facts: {
         Args: { p_student_id: string };
         Returns: {
+          bills_paid: boolean;
           gpa: number;
+          has_failed: boolean;
+          has_thesis_file: boolean;
+          lab: boolean;
+          library: boolean;
           missing: Json;
           passed_sks: number;
+          points: number;
+          semesters: number;
           thesis: Database["public"]["Enums"]["thesis_status"];
         }[];
+      };
+      graduation_predicate: {
+        Args: { p_gpa: number; p_has_failed: boolean; p_semesters: number };
+        Returns: string;
       };
       graduation_progress: {
         Args: { p_student_id: string };
         Returns: {
+          bills_paid: boolean;
           gpa: number;
+          graduated_at: string;
+          has_failed: boolean;
+          has_thesis_file: boolean;
+          lab: boolean;
+          library: boolean;
           missing: Json;
           passed_sks: number;
+          points: number;
+          predicate: string;
+          registration: string;
+          semesters: number;
           status: Database["public"]["Enums"]["student_status"];
           thesis: Database["public"]["Enums"]["thesis_status"];
         }[];
@@ -3739,6 +4132,10 @@ export type Database = {
           post_id: string;
           posted_at: string;
         }[];
+      };
+      has_answered_tracer: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
       };
       internship_overview: {
         Args: { p_internship_id?: string };
@@ -4184,6 +4581,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      notify_graduates: {
+        Args: { p_ceremony_id: string; p_message_key: string; p_params: Json };
+        Returns: undefined;
+      };
       notify_group_change: {
         Args: {
           p_assignment: Omit<
@@ -4311,6 +4712,14 @@ export type Database = {
         Args: { p_person_id: string; p_until: string };
         Returns: undefined;
       };
+      record_ceremony_check_in: {
+        Args: { p_ceremony_id: string; p_profile_id: string };
+        Returns: {
+          checked_in_at: string;
+          is_new: boolean;
+          seat_number: number;
+        }[];
+      };
       record_check_in: {
         Args: { p_profile_id: string; p_session_id: string };
         Returns: {
@@ -4338,8 +4747,13 @@ export type Database = {
         Args: { p_is_passed: boolean; p_note: string; p_thesis_id: string };
         Returns: undefined;
       };
+      register_ceremony: {
+        Args: { p_ceremony_id: string; p_guests: number; p_toga_size: string };
+        Returns: number;
+      };
       register_defense: { Args: { p_thesis_id: string }; Returns: undefined };
       register_event: { Args: { p_event_id: string }; Returns: undefined };
+      register_graduation: { Args: Record<PropertyKey, never>; Returns: string };
       remind_student: {
         Args: { p_class_id: string; p_note: string; p_student_id: string };
         Returns: undefined;
@@ -4452,6 +4866,26 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      require_collecting_student: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          advisor_id: string | null;
+          created_at: string;
+          entry_year: number;
+          id: string;
+          is_demo: boolean;
+          nim: string;
+          profile_id: string;
+          status: Database["public"]["Enums"]["student_status"];
+          study_program_id: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "students";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       require_group_member: {
         Args: { p_group_id: string };
         Returns: {
@@ -4485,6 +4919,10 @@ export type Database = {
       };
       return_internship_report: {
         Args: { p_internship_id: string; p_note: string };
+        Returns: undefined;
+      };
+      review_activity: {
+        Args: { p_claim_id: string; p_is_approved: boolean; p_note: string };
         Returns: undefined;
       };
       review_group: {
@@ -4582,6 +5020,17 @@ export type Database = {
           unused_path: string;
         }[];
       };
+      save_ceremony: {
+        Args: {
+          p_ceremony_id: string;
+          p_ends_at: string;
+          p_location: string;
+          p_quota: number;
+          p_registration_closes_at: string;
+          p_starts_at: string;
+        };
+        Returns: string;
+      };
       save_consultation_note: {
         Args: { p_note: string; p_slot_id: string };
         Returns: undefined;
@@ -4607,6 +5056,10 @@ export type Database = {
       save_grades: {
         Args: { p_class_id: string; p_scores: Json };
         Returns: undefined;
+      };
+      save_graduation_period: {
+        Args: { p_closes_at: string; p_opens_at: string };
+        Returns: string;
       };
       save_group_task: {
         Args: {
@@ -4733,12 +5186,25 @@ export type Database = {
         Args: { p_amount: number; p_bill_id: string; p_description: string };
         Returns: undefined;
       };
+      set_ceremony_presence: {
+        Args: { p_is_present: boolean; p_registration_id: string };
+        Returns: undefined;
+      };
       set_class_weights: {
         Args: {
           p_assignment: number;
           p_class_id: string;
           p_uas: number;
           p_uts: number;
+        };
+        Returns: undefined;
+      };
+      set_clearance: {
+        Args: {
+          p_is_cleared: boolean;
+          p_kind: string;
+          p_note: string;
+          p_student_id: string;
         };
         Returns: undefined;
       };
@@ -4844,6 +5310,15 @@ export type Database = {
         }[];
       };
       studies_in: { Args: { p_study_program_id: string }; Returns: boolean };
+      submit_activity: {
+        Args: {
+          p_held_on: string;
+          p_kind: string;
+          p_title: string;
+          p_upload_id: string;
+        };
+        Returns: string;
+      };
       submit_assignment: {
         Args: { p_assignment_id: string; p_upload_id: string };
         Returns: string;
@@ -4887,6 +5362,15 @@ export type Database = {
           p_title: string;
         };
         Returns: string;
+      };
+      submit_tracer: {
+        Args: {
+          p_occupation: string;
+          p_preparation: number;
+          p_relevance: number;
+          p_waiting: string;
+        };
+        Returns: undefined;
       };
       supervises_internship: {
         Args: { p_internship_id: string };
@@ -4955,6 +5439,17 @@ export type Database = {
           waiting_for_me: number;
         }[];
       };
+      tracer_results: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          graduates: number;
+          occupations: Json;
+          preparation: number;
+          relevance: number;
+          responses: number;
+          waits: Json;
+        }[];
+      };
       unlink_parent: { Args: { p_link_id: string }; Returns: undefined };
       update_class: {
         Args: {
@@ -4979,6 +5474,16 @@ export type Database = {
           title: string;
         }[];
       };
+      verify_graduation: {
+        Args: { p_code: string };
+        Returns: {
+          degree: string;
+          full_name: string;
+          graduated_at: string;
+          predicate: string;
+          program: Json;
+        }[];
+      };
       verify_letter: {
         Args: { p_code: string };
         Returns: {
@@ -4997,6 +5502,11 @@ export type Database = {
           class_id: string;
           waiting: number;
         }[];
+      };
+      withdraw_activity: { Args: { p_claim_id: string }; Returns: string };
+      withdraw_graduation: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
       };
       withdraw_request: { Args: { p_request_id: string }; Returns: undefined };
       write_audit: {

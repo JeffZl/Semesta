@@ -8,7 +8,6 @@ import { TabLinks } from "@/components/tab-links";
 import { Button } from "@/components/ui/button";
 import { OpenEvaluations } from "@/features/evaluations/open-evaluations";
 import { isKhsWaiting } from "@/features/evaluations/queries";
-import { GraduationProgress } from "@/features/graduation/progress";
 import { BackLink } from "@/features/learning/class-frame";
 import { localized } from "@/i18n/localized";
 import { isLowGpa, repeatedCourses } from "@/lib/academic/grades";
@@ -17,7 +16,7 @@ import { Paper } from "./paper";
 import { getFailedCourses, getPendingCourses, getRecord, type StudentRecord } from "./queries";
 import { paperText } from "./text";
 
-const VIEWS = ["khs", "transcript", "history", "graduation"] as const;
+const VIEWS = ["khs", "transcript", "history"] as const;
 export type RecordSearch = Promise<Record<string, string | string[] | undefined>>;
 
 type Props = {
@@ -69,9 +68,7 @@ export async function RecordPage({ studentId, path, backHref, picker, searchPara
             current={view}
             options={VIEWS.map((value) => ({ value, label: t(`views.${value}`), href: `${path}?view=${value}` }))}
           />
-          {view === "graduation" ? (
-            <GraduationProgress studentId={studentId} />
-          ) : view === "history" ? (
+          {view === "history" ? (
             <History record={record} />
           ) : (
             <>

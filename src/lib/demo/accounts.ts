@@ -2,7 +2,7 @@ import type { Role } from "@/lib/auth/roles";
 
 import accounts from "./accounts.json";
 
-export type DemoKey = "student" | "finalStudent" | "parent" | "lecturer" | "admin";
+export type DemoKey = "student" | "finalStudent" | "graduate" | "parent" | "lecturer" | "admin";
 export type DemoAccount = { key: DemoKey; email: string; role: Role; fullName: string };
 
 export const DEMO_ACCOUNTS = accounts as readonly DemoAccount[];
@@ -11,6 +11,7 @@ export const DEMO_ACCOUNTS = accounts as readonly DemoAccount[];
 export const DEMO_LOGINS = [
   "student",
   "finalStudent",
+  "graduate",
   "parent",
   "lecturer",
   "admin",

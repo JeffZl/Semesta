@@ -39,10 +39,20 @@ export async function removeTestRows(server: SupabaseClient<Database>, codePatte
   check(await server.from("discussion_posts").delete().in("author_id", profiles));
   check(await server.from("announcements").delete().in("author_id", profiles));
   check(await server.from("announcements").delete().in("study_program_id", programs));
+  // Seats go with the wisuda.
+  check(await server.from("ceremonies").delete().like("location", codePattern).eq("is_demo", false));
   // Registrations go with the event.
   check(await server.from("events").delete().like("title", codePattern).eq("is_demo", false));
   check(await server.from("event_registrations").delete().in("profile_id", profiles));
-  for (const bucket of ["materials", "submissions", "leave-letters", "theses", "internships", "event-posters"]) {
+  for (const bucket of [
+    "materials",
+    "submissions",
+    "leave-letters",
+    "theses",
+    "internships",
+    "event-posters",
+    "activity-proofs",
+  ]) {
     const uploads = await server.from("file_uploads").select("path").eq("bucket", bucket).in("profile_id", profiles);
     if (uploads.error) throw new Error(uploads.error.message);
     const paths = uploads.data.map((row) => row.path);

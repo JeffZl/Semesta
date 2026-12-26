@@ -94,7 +94,18 @@ export const NAVIGATION: Record<Role, RoleNavigation> = {
       ["study", ["today", "schedule", "scan", "classes", "messages", "exams"]],
       [
         "academic",
-        ["krs", "plan", "grades", "thesis", "internship", "status", "services", "consultations", "calendar"],
+        [
+          "krs",
+          "plan",
+          "grades",
+          "thesis",
+          "internship",
+          "graduation",
+          "status",
+          "services",
+          "consultations",
+          "calendar",
+        ],
       ],
       ["finance", ["payments"]],
       ["campus", ["events"]],
@@ -114,7 +125,7 @@ export const NAVIGATION: Record<Role, RoleNavigation> = {
   parent: {
     groups: [
       ["study", ["summary", "schedule", "attendance"]],
-      ["academic", ["grades", "status", "calendar"]],
+      ["academic", ["grades", "status", "graduation", "calendar"]],
       ["finance", ["payments"]],
     ],
     account: ["notifications", "profile"],
