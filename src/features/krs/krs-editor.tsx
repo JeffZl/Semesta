@@ -31,6 +31,8 @@ type Props = {
   names: CourseNames;
   attempts: readonly Attempt[];
   limit: number;
+  /** A semester antara is only for retakes. */
+  isShort: boolean;
   chosenIds: readonly string[];
   advisorName: string | null;
   /** The registration fee comes first. Choosing already works. */
@@ -46,7 +48,7 @@ const GROUPS = [
 ] as const satisfies readonly { key: string; standings: readonly CourseStanding[]; hint: string | null }[];
 
 /** Chooses classes. Every change is saved as a draft, and the database checks every rule again on submit. */
-export function KrsEditor({ offer, names, attempts, limit, chosenIds, advisorName, isBlocked }: Props) {
+export function KrsEditor({ offer, names, attempts, limit, isShort, chosenIds, advisorName, isBlocked }: Props) {
   const t = useTranslations("krs");
   const errors = useTranslations("errors.krs");
   const locale = useLocale();
@@ -60,7 +62,12 @@ export function KrsEditor({ offer, names, attempts, limit, chosenIds, advisorNam
   const nameOf = (classId: string) => localized(offer.find(({ id }) => id === classId)?.name ?? null, locale);
   // Choosing another class of the same course replaces the first one.
   const problemsOf = (item: OfferedClass) =>
-    krsProblems(item, { attempts, limit, chosen: chosen.filter(({ courseId }) => courseId !== item.courseId) });
+    krsProblems(item, {
+      attempts,
+      limit,
+      isShort,
+      chosen: chosen.filter(({ courseId }) => courseId !== item.courseId),
+    });
   const canSubmit = !isBlocked && chosen.length > 0 && chosen.every((item) => problemsOf(item).length === 0);
 
   const change = (next: string[]) => {

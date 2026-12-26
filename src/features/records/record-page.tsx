@@ -114,7 +114,7 @@ export async function RecordPage({ studentId, path, backHref, picker, searchPara
 }
 
 async function LowGpaNote({ record, isOwn }: { record: StudentRecord; isOwn: boolean }) {
-  const latest = record.semesters.find(({ gpa }) => gpa !== null);
+  const latest = record.semesters.find(({ gpa, term }) => gpa !== null && term !== "antara");
   if (!latest || !isLowGpa(latest.gpa)) return null;
   const t = await getTranslations("grades");
   const names = await getTranslations("semester");

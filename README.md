@@ -12,6 +12,7 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 - **Course registration (KRS):** checks the credit limit, prerequisites, schedule clashes, and seats, and says exactly why a class cannot be taken. Two students can never get the same last seat. An approved KRS can be downloaded as a PDF.
 - **Waitlist:** a full class has a queue. A free seat goes at once to the first student who has submitted a KRS and still meets every rule, and is added to that KRS.
 - **Degree planner:** students plan their courses until graduation, with warnings about prerequisites, terms, and credits. Expected grades show the averages they would give, and never become real grades.
+- **Short semester (semester antara):** the same 16 sessions in eight weeks, only for repeating a course and with at most 9 credits. It has no registration fee and never changes the next credit limit.
 - **Classes:** materials, assignments, scores, announcements, and online meeting links, visible only to the people in the class.
 - **Group projects:** students form groups or the lecturer arranges them, with one button for everyone who is left over. Each group has a to-do list that shows who does what. One member hands in for everyone, and the lecturer gives one score with exceptions where needed. Two students can never both take the last place in a group.
 - **Course plans (RPS):** learning outcomes, references, and a plan for every session, which students can read before they choose a class. A plan can be copied from another section and downloaded as a PDF.
@@ -37,6 +38,7 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 - **Student card:** on the profile page, with a QR code that opens a page confirming the card. The code changes every minute and stops working after about five, so a screenshot is worth nothing.
 - **Consultations:** lecturers open time slots, and their advisees book one with a topic. Two students can never get the same slot, and none of them clash with a class or a thesis defense.
 - **Internship and community service:** taken like a course, but without weekly sessions. The student proposes a place, the coordinator approves it and assigns a supervisor, and the logbook, the report, and the grade follow in that order. The field supervisor counts for 40% and the lecturer for 60%.
+- **A semester elsewhere (MBKM):** one semester of exchange, work, teaching, or research that replaces up to 20 credits of courses. The advisor and then an admin decide, a supervisor grades every course, and the results appear in the transcript like any other.
 - **Profile pictures:** drawn in the browser from each made-up name, so there are no photos and no uploads.
 - **Schedule and academic calendar:** day and week views with assignment deadlines, moved and cancelled sessions with the reason, a PDF of the calendar, and the semester's sessions as a file for any calendar app.
 - **Search:** Ctrl K (or Command K) finds classes, people, and pages. Everyone finds only what they may open.

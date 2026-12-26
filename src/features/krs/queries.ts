@@ -4,7 +4,7 @@ import { cache } from "react";
 
 import { getActiveSemester, lecturerNames } from "@/features/schedule/queries";
 import { cumulativeGpa, passedSks, previousGpa } from "@/lib/academic/grades";
-import { sksLimit } from "@/lib/academic/krs";
+import { SHORT_SEMESTER_SKS, sksLimit } from "@/lib/academic/krs";
 import type { Tables } from "@/lib/supabase/database.types";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -95,6 +95,7 @@ async function getResults(studentId: string): Promise<Result[]> {
     points: Number(row.points),
     letter: row.letter,
     semesterStartsOn: row.starts_on,
+    isShort: row.term === "antara",
     term: row.term,
     year: row.academic_year,
   }));
@@ -135,6 +136,7 @@ async function getKrsOf(student: Student) {
     lecturerNames(student.advisor_id ? [student.advisor_id] : []),
   ]);
   const ips = previousGpa(results, semester.starts_on);
+  const isShort = semester.term === "antara";
   return {
     student,
     semester,
@@ -146,7 +148,8 @@ async function getKrsOf(student: Student) {
     ips,
     ipk: cumulativeGpa(results),
     passed: passedSks(results),
-    limit: sksLimit(ips),
+    isShort,
+    limit: isShort ? SHORT_SEMESTER_SKS : sksLimit(ips),
   };
 }
 

@@ -161,6 +161,13 @@
       "approved": "Approved",
       "rejected": "Rejected",
       "ended": "Ended"
+    },
+    "mbkm": {
+      "advisor": "Waiting for the advisor",
+      "admin": "Waiting for an admin",
+      "active": "In progress",
+      "finished": "Finished",
+      "rejected": "Rejected"
     }
   },
   "nav": {
@@ -413,7 +420,9 @@
       "wrong_order": "A prerequisite must be from the same program and an earlier semester.",
       "demo_row_protected": "The shared demo account cannot change this.",
       "not_allowed": "Only admins can do this.",
-      "unavailable": "The change was not saved. Try again in a moment."
+      "unavailable": "The change was not saved. Try again in a moment.",
+      "second_day_required": "A short semester needs a second day that is different.",
+      "short_semester": "A thesis, an internship, or community service cannot be offered in a short semester."
     },
     "krs": {
       "krs_closed": "KRS is not open right now.",
@@ -437,7 +446,9 @@
       "bill_overdue": "A bill from an earlier semester is overdue. Pay it first on the Payments page.",
       "registration_unpaid": "The registration fee of this semester is not paid. Pay it first on the Payments page.",
       "queue_over": "The KRS is already approved, so the queue is over.",
-      "class_has_seats": "There are seats left. Reload the page, then choose this class."
+      "class_has_seats": "There are seats left. Reload the page, then choose this class.",
+      "retake_only": "A short semester is only for retaking a course you took before.",
+      "has_mbkm": "You have an MBKM this semester, so a KRS cannot be submitted."
     },
     "learning": {
       "title_required": "Write a title of at most 200 characters.",
@@ -609,7 +620,8 @@
       "part_paid": "A part of this bill is paid already, so it cannot change any more.",
       "invalid_parts": "Choose at once, 2 parts, or 3 parts.",
       "bill_late": "An overdue bill cannot be paid in parts. Pay it at once.",
-      "too_small": "This bill is too small for that many parts."
+      "too_small": "This bill is too small for that many parts.",
+      "short_semester": "A short semester has no registration fee."
     },
     "status": {
       "unavailable": "The change was not saved. Try again in a moment.",
@@ -618,7 +630,9 @@
       "reason_required": "Enter a reason of at most 300 characters.",
       "has_krs": "This student has an approved KRS, so the status cannot be Inactive.",
       "krs_open": "The KRS period is still open. Wait until it is over.",
-      "no_semester": "There is no active semester. Choose one on the Semesters page."
+      "no_semester": "There is no active semester. Choose one on the Semesters page.",
+      "has_mbkm": "This student has an MBKM this semester, so the status cannot be On leave or Inactive.",
+      "short_semester": "This is only for odd and even semesters, not for a short one."
     },
     "parents": {
       "unavailable": "The change was not saved. Try again in a moment.",
@@ -694,7 +708,9 @@
       "demo_row_protected": "A demo account cannot change this.",
       "not_allowed": "This account is not allowed to do this.",
       "unavailable": "The change is not saved yet. Try again in a moment.",
-      "recipient_required": "Write the name of the place and its city."
+      "recipient_required": "Write the name of the place and its city.",
+      "has_mbkm": "A leave of absence is not possible, because you have an MBKM this semester.",
+      "short_semester": "A leave of absence is only for odd and even semesters. Nobody has to take a short one."
     },
     "consultations": {
       "date_required": "Choose a date.",
@@ -786,6 +802,37 @@
       "not_found": "This no longer exists. Reload the page.",
       "not_allowed": "This account may not do this.",
       "unavailable": "The change was not saved. Try again in a moment."
+    },
+    "mbkm": {
+      "kind_required": "Choose a kind of activity.",
+      "place_required": "Enter the name of the place, at most 200 characters.",
+      "location_required": "Enter the city or village, at most 200 characters.",
+      "plan_required": "Enter a plan of at most 2,000 characters.",
+      "courses_required": "Choose at least one course.",
+      "course_not_allowed": "Only regular courses of your study program can be replaced.",
+      "already_passed": "One of the courses is already passed with B- or better.",
+      "prerequisite_missing": "A prerequisite of one of the courses is not passed yet.",
+      "over_limit": "An MBKM replaces at most 20 SKS. Remove a course.",
+      "too_early": "MBKM is possible from semester 5 on.",
+      "krs_closed": "You can apply for MBKM while the KRS of an odd or even semester is open.",
+      "has_krs": "The KRS of this semester is already submitted or approved, so an MBKM is not possible.",
+      "has_mbkm": "A student can do only one MBKM.",
+      "no_advisor": "You have no academic advisor yet. Contact an admin.",
+      "not_active": "MBKM is only for students with the status Active.",
+      "bill_overdue": "A bill from an earlier semester is overdue. Pay it first on the Payments page.",
+      "registration_unpaid": "The registration fee of this semester is not paid. Pay it first, then apply for MBKM.",
+      "supervisor_required": "Choose a supervisor.",
+      "note_required": "Write a reason of at most 1,000 characters, so the student knows why.",
+      "too_long": "This note is too long. At most 1,000 characters.",
+      "invalid_score": "Enter a score from 0 to 100 for every course, with at most two decimals.",
+      "not_started": "Grades can be entered once the semester has started.",
+      "already_decided": "This application has been decided already. Reload the page.",
+      "not_your_turn": "The academic advisor has to decide first.",
+      "request_outdated": "This application is from another semester and can no longer be approved. Reject it with a note.",
+      "wrong_step": "This MBKM is at another step already. Reload the page.",
+      "demo_row_protected": "A demo account cannot change this.",
+      "not_allowed": "This account is not allowed to do this.",
+      "unavailable": "The change was not saved. Try again in a moment."
     }
   },
   "notReady": {
@@ -821,6 +868,10 @@
       "uas": {
         "name": "UAS",
         "hint": "Week 16, final exams"
+      },
+      "antara": {
+        "name": "Short semester",
+        "hint": "Week 3 of 8, only for retakes"
       }
     },
     "replace": {
@@ -941,7 +992,8 @@
     "name": "{term} semester {year}",
     "terms": {
       "ganjil": "Odd",
-      "genap": "Even"
+      "genap": "Even",
+      "antara": "Short"
     }
   },
   "calendar": {
@@ -1141,7 +1193,8 @@
       "fullName": "Full name",
       "number": "Number (NIM or NIDN)",
       "entryYear": "Entry year",
-      "advisorId": "Advisor"
+      "advisorId": "Advisor",
+      "secondWeekday": "Second day"
     },
     "hints": {
       "translation": "May be empty. The Indonesian name is used instead.",
@@ -1149,7 +1202,8 @@
       "monday": "Must be a Monday.",
       "thesis": "For a thesis, an internship, or community service, leave the day, room, and times empty.",
       "fakePerson": "Use a made-up name. This is a demo, so never enter a real person.",
-      "earlier": "From an earlier semester."
+      "earlier": "From an earlier semester.",
+      "secondDay": "Only for a short semester."
     },
     "empty": {
       "semesters": "There are no semesters yet. Add the first one.",
@@ -1207,7 +1261,8 @@
       "same_course": "You already chose another class of this course.",
       "clash": "Clashes with {course}.",
       "class_full": "Class full.",
-      "over_limit": "Over your limit: {total} of {limit} SKS."
+      "over_limit": "Over your limit: {total} of {limit} SKS.",
+      "retake_only": "A short semester is only for retaking a course you took before."
     },
     "chosen": "Your choices",
     "chosenEmpty": "No classes chosen yet. Start with the courses you must retake.",
@@ -1292,7 +1347,8 @@
       "all": "All ({count})",
       "option": "{status} ({count})",
       "setPeriod": "Set KRS period",
-      "empty": "No students with this status."
+      "empty": "No students with this status.",
+      "progressShort": "{approved} students take this short semester. It is not required."
     },
     "home": {
       "fill": "KRS is open until {date}. Choose your classes and submit them to your advisor.",
@@ -1327,7 +1383,11 @@
       "review": "Still in a queue",
       "reviewLine": "{course}, class {section}: number {place} of {waiting}",
       "reviewHint": "If a seat becomes free before you decide, the class is added to this KRS. Approving ends the queue."
-    }
+    },
+    "limitShort": "A short semester is only for retakes, with at most {limit} SKS (credits).",
+    "mbkmWaiting": "Your MBKM application for {place} ({sks} SKS) is waiting for a decision. Withdraw it first if you want to fill in a KRS.",
+    "mbkmRunning": "This semester you do an MBKM at {place}, which replaces {sks} SKS. You do not need a KRS.",
+    "openMbkm": "Open MBKM"
   },
   "learning": {
     "mine": "My classes",
@@ -1596,7 +1656,13 @@
       "scholarship_ended": "Your {title} has ended. The reason is on the scholarship page.",
       "relief_approved": "Your relief was approved. The {kind, select, registration {registration fee} other {SKS fee}} is lower now.",
       "relief_rejected": "Your request for a lower {kind, select, registration {registration fee} other {SKS fee}} was rejected. The reason is on the page of the bill.",
-      "child_relief_approved": "The {kind, select, registration {registration fee} other {SKS fee}} for {student} is lower now."
+      "child_relief_approved": "The {kind, select, registration {registration fee} other {SKS fee}} for {student} is lower now.",
+      "mbkm_submitted": "{student} applied for an MBKM at {place}.",
+      "mbkm_passed_on": "Your advisor agreed to your MBKM at {place}. Now it waits for an admin.",
+      "mbkm_approved": "Your MBKM at {place} was approved. You do not need a KRS.",
+      "mbkm_supervisor": "You are now the supervisor of the MBKM of {student} at {place}.",
+      "mbkm_rejected": "Your MBKM at {place} was rejected. Reason: {note}",
+      "mbkm_graded": "The grades of your MBKM at {place} are published."
     },
     "onDevice": "Notifications on this device"
   },
@@ -2701,7 +2767,8 @@
       "ips": "IPS of that semester",
       "ipk": "IPK up to that semester",
       "point": "{semester}: {name} {value}",
-      "axis": "Semester number"
+      "axis": "Semester number",
+      "short": "S"
     },
     "admin": {
       "noSemester": "There is no active semester yet.",
@@ -2718,8 +2785,10 @@
       "close": "Close the KRS period",
       "closeTitle": "Close the KRS period?",
       "closeBody": "Every active student without an approved KRS becomes Inactive for this semester. Students who only wait for graduation do not change.",
-      "closed": "{count, plural, =0 {No status changed.} one {# student is now Inactive.} other {# students are now Inactive.}}"
-    }
+      "closed": "{count, plural, =0 {No status changed.} one {# student is now Inactive.} other {# students are now Inactive.}}",
+      "short": "A short semester is not a semester of study. On leave and Inactive from the semester before still apply, and nobody has to take part."
+    },
+    "short": "Not a semester of study"
   },
   "bills": {
     "simulated": "Every payment here is simulated. No money moves.",
@@ -2811,7 +2880,8 @@
       "found": "{count, plural, one {# bill} other {# bills}}",
       "empty": "There are no bills yet. Issue the registration bills to start.",
       "open": "Open the bill",
-      "openOne": "Open the bill: {bill}, {name}"
+      "openOne": "Open the bill: {bill}, {name}",
+      "noRegistration": "A short semester has no registration fee. The SKS bill is issued when a KRS is approved."
     },
     "parts": {
       "title": "Parts",
@@ -3116,7 +3186,8 @@
       "grades_published": "Grades published",
       "grades_reopened": "Grades reopened",
       "thesis_graded": "Thesis grade published",
-      "internship_graded": "Internship or community service graded"
+      "internship_graded": "Internship or community service graded",
+      "mbkm_graded": "MBKM graded"
     },
     "fromTo": "From {before} to {after}",
     "partFromTo": "{part}: from {before} to {after}",
@@ -3644,7 +3715,9 @@
       "thesis_requirements": "The thesis needs 120 SKS passed and an IPK of at least 2.00 before this semester.",
       "internship_requirements": "Needs {need} SKS passed before this semester."
     },
-    "back": "Back to the KRS"
+    "back": "Back to the KRS",
+    "shortNote": "Does not change the next SKS limit",
+    "nowShort": "Taken now. Fill in expected grades to see your IPK."
   },
   "aid": {
     "tabs": {
@@ -3757,5 +3830,101 @@
       "payHint": "Wait for the decision before you pay. If you pay now, this request is over.",
       "adminIntro": "Requests to lower one bill. They cannot be combined with a scholarship or another discount."
     }
+  },
+  "mbkm": {
+    "tab": "MBKM",
+    "tabWaiting": "MBKM ({count})",
+    "tabs": "Choose a list",
+    "kinds": {
+      "exchange": "Student exchange",
+      "internship": "Work placement",
+      "teaching": "Teaching at a school",
+      "research": "Research",
+      "humanitarian": "Humanitarian project",
+      "entrepreneurship": "Entrepreneurship",
+      "independent_study": "Independent study",
+      "village": "Village project"
+    },
+    "next": {
+      "advisor": "Your academic advisor checks this first.",
+      "admin": "Your academic advisor agreed. An admin decides and chooses a supervisor.",
+      "active": "This replaces the courses below. The supervisor enters the grades when it is done.",
+      "finished": "The grades are published and are in your KHS and transcript.",
+      "rejected": "This application was not approved."
+    },
+    "advisorNote": "Note from the advisor: {note}",
+    "note": "Note from the admin: {note}",
+    "rejectNote": "Why it was rejected: {note}",
+    "details": "Plan and courses",
+    "plan": "Plan",
+    "program": "Study program",
+    "supervisor": "Supervisor",
+    "noSupervisor": "Not chosen yet",
+    "replaces": "Courses it replaces",
+    "courseLine": "{code}, {sks} SKS",
+    "result": "{letter} ({score})",
+    "withdraw": "Withdraw application",
+    "withdrawBody": "This application is deleted. You can apply again while KRS is open.",
+    "home": "{count, plural, one {# MBKM is waiting for you.} other {# MBKM are waiting for you.}}",
+    "open": "Open MBKM",
+    "apply": {
+      "title": "Apply for MBKM",
+      "intro": "MBKM (Merdeka Belajar Kampus Merdeka) is one semester of learning outside your study program. It replaces courses of up to 20 SKS (credits), from semester 5 on.",
+      "steps": {
+        "apply": "Apply while KRS is open, and choose the courses it should replace.",
+        "advisor": "Your academic advisor checks the plan and the courses.",
+        "admin": "An admin decides and chooses a supervisor. After that you do not need a KRS.",
+        "grades": "The supervisor enters a grade for every course. The grades go to your KHS and transcript."
+      },
+      "noCourses": "There is no course that can be replaced. You passed them all, or a prerequisite is missing.",
+      "openPayments": "Open Payments"
+    },
+    "form": {
+      "kind": "Kind of activity",
+      "pickKind": "Choose a kind",
+      "place": "Place",
+      "placeHint": "A campus, company, school, or organization. Use a made-up name.",
+      "location": "City or village",
+      "locationHint": "For example Bandung.",
+      "plan": "Plan",
+      "planHint": "What you will do and learn there.",
+      "courses": "Courses it replaces",
+      "coursesHint": "Only those you have not passed or can still improve, with their prerequisites passed.",
+      "course": "{code} {course}, {sks} SKS",
+      "total": "{total} of {limit} SKS",
+      "submit": "Apply for MBKM"
+    },
+    "review": {
+      "approve": "Approve",
+      "approveOne": "Approve the MBKM of {name}",
+      "reject": "Reject",
+      "rejectOne": "Reject the MBKM of {name}",
+      "advisorBody": "After you agree, an admin decides.",
+      "adminBody": "The student becomes active this semester, the SKS bill is issued, and no KRS is needed.",
+      "rejectBody": "The student can apply again while KRS is open.",
+      "supervisor": "Supervisor",
+      "supervisorHint": "Enters a grade for every course.",
+      "pickSupervisor": "Choose a lecturer",
+      "note": "Note for the student",
+      "optional": "May be left empty."
+    },
+    "grade": {
+      "label": "Enter grades",
+      "labelOne": "Enter the MBKM grades of {name}",
+      "body": "Fill in every course. The grades are published at once and cannot be changed.",
+      "course": "{course}, {sks} SKS",
+      "letter": "Grade {letter}",
+      "scale": "From 0 to 100"
+    },
+    "list": {
+      "waiting": "Waiting for you",
+      "running": "In progress",
+      "over": "Over",
+      "nothing": "Nothing is waiting for you.",
+      "emptyLecturer": "The MBKM of your advisees and of students you supervise appear here.",
+      "emptyAdmin": "There are no MBKM applications yet."
+    },
+    "where": "{kind}, {location}",
+    "when": "{semester}, {sks} SKS"
   }
 }

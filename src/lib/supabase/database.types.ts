@@ -2296,6 +2296,136 @@ export type Database = {
           },
         ];
       };
+      mbkm: {
+        Row: {
+          advisor_note: string | null;
+          created_at: string;
+          decided_at: string | null;
+          id: string;
+          is_demo: boolean;
+          kind: string;
+          location: string;
+          note: string | null;
+          place: string;
+          plan: string;
+          semester_id: string;
+          status: string;
+          student_id: string;
+          supervisor_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          advisor_note?: string | null;
+          created_at?: string;
+          decided_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          kind: string;
+          location: string;
+          note?: string | null;
+          place: string;
+          plan: string;
+          semester_id: string;
+          status?: string;
+          student_id: string;
+          supervisor_id?: string | null;
+        };
+        Update: {
+          advisor_note?: string | null;
+          created_at?: string;
+          decided_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          kind?: string;
+          location?: string;
+          note?: string | null;
+          place?: string;
+          plan?: string;
+          semester_id?: string;
+          status?: string;
+          student_id?: string;
+          supervisor_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "mbkm_semester_id_fkey";
+            columns: ["semester_id"];
+            isOneToOne: false;
+            referencedRelation: "semesters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "mbkm_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "mbkm_supervisor_id_fkey";
+            columns: ["supervisor_id"];
+            isOneToOne: false;
+            referencedRelation: "lecturer_directory";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "mbkm_supervisor_id_fkey";
+            columns: ["supervisor_id"];
+            isOneToOne: false;
+            referencedRelation: "lecturers";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      mbkm_courses: {
+        Row: {
+          course_id: string;
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          letter: string | null;
+          mbkm_id: string;
+          points: number | null;
+          score: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          course_id: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          letter?: string | null;
+          mbkm_id: string;
+          points?: number | null;
+          score?: number | null;
+        };
+        Update: {
+          course_id?: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          letter?: string | null;
+          mbkm_id?: string;
+          points?: number | null;
+          score?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "mbkm_courses_course_id_fkey";
+            columns: ["course_id"];
+            isOneToOne: false;
+            referencedRelation: "courses";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "mbkm_courses_mbkm_id_fkey";
+            columns: ["mbkm_id"];
+            isOneToOne: false;
+            referencedRelation: "mbkm";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       messages: {
         Row: {
           body: string;
@@ -3991,6 +4121,10 @@ export type Database = {
           total: number;
         }[];
       };
+      check_mbkm_courses: {
+        Args: { p_course_ids: string[]; p_student_id: string };
+        Returns: undefined;
+      };
       child_sessions: {
         Args: { p_from?: string; p_student_id: string; p_to?: string };
         Returns: {
@@ -4110,6 +4244,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      course_problem: {
+        Args: { p_course_id: string; p_student_id: string };
+        Returns: string;
+      };
       course_results: {
         Args: { p_student_id: string };
         Returns: {
@@ -4128,6 +4266,7 @@ export type Database = {
           p_end_time?: string;
           p_lecturer_id: string;
           p_room?: string;
+          p_second_weekday?: number;
           p_section: string;
           p_semester_id: string;
           p_start_time?: string;
@@ -4281,6 +4420,10 @@ export type Database = {
         };
         Returns: undefined;
       };
+      grade_mbkm: {
+        Args: { p_mbkm_id: string; p_scores: Json };
+        Returns: undefined;
+      };
       graduation_candidates: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -4359,6 +4502,10 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };
+      has_mbkm: {
+        Args: { p_semester_id: string; p_student_id: string };
+        Returns: boolean;
+      };
       internship_overview: {
         Args: { p_internship_id?: string };
         Returns: {
@@ -4400,6 +4547,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
       };
+      is_short_semester: { Args: { p_semester_id: string }; Returns: boolean };
       is_waiting_to_graduate: {
         Args: { p_student_id: string };
         Returns: boolean;
@@ -4665,6 +4813,35 @@ export type Database = {
         Returns: undefined;
       };
       may_message: { Args: { p_person_id: string }; Returns: boolean };
+      mbkm_block: { Args: { p_student_id: string }; Returns: string };
+      mbkm_overview: {
+        Args: { p_student_id?: string };
+        Returns: {
+          academic_year: string;
+          advisor_note: string;
+          courses: Json;
+          created_at: string;
+          decided_at: string;
+          has_started: boolean;
+          id: string;
+          is_advisor: boolean;
+          is_supervisor: boolean;
+          kind: string;
+          location: string;
+          nim: string;
+          note: string;
+          place: string;
+          plan: string;
+          program: Json;
+          semester_id: string;
+          sks: number;
+          status: string;
+          student_id: string;
+          student_name: string;
+          supervisor_name: string;
+          term: Database["public"]["Enums"]["semester_term"];
+        }[];
+      };
       message_contacts: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -4750,6 +4927,7 @@ export type Database = {
           unread: number;
         }[];
       };
+      my_mbkm_block: { Args: Record<PropertyKey, never>; Returns: string };
       my_open_evaluations: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -4838,6 +5016,15 @@ export type Database = {
         };
         Returns: undefined;
       };
+      notify_mbkm: {
+        Args: {
+          p_mbkm_id: string;
+          p_message_key: string;
+          p_params: Json;
+          p_to: string;
+        };
+        Returns: undefined;
+      };
       notify_once: {
         Args: {
           p_href: string;
@@ -4900,6 +5087,10 @@ export type Database = {
       };
       owns_internship: { Args: { p_internship_id: string }; Returns: boolean };
       owns_thesis: { Args: { p_thesis_id: string }; Returns: boolean };
+      payment_problem: {
+        Args: { p_semester_id: string; p_student_id: string };
+        Returns: string;
+      };
       place_in_group: {
         Args: {
           p_assignment_id: string;
@@ -5208,6 +5399,15 @@ export type Database = {
           p_internship_id: string;
           p_is_confirmed: boolean;
           p_log_ids: string[];
+        };
+        Returns: undefined;
+      };
+      review_mbkm: {
+        Args: {
+          p_is_approved: boolean;
+          p_mbkm_id: string;
+          p_note: string;
+          p_supervisor_id?: string;
         };
         Returns: undefined;
       };
@@ -5531,6 +5731,27 @@ export type Database = {
         Args: { p_bill_id: string; p_parts: number };
         Returns: undefined;
       };
+      standing_semester: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          academic_year: string;
+          created_at: string;
+          ends_on: string;
+          id: string;
+          is_active: boolean;
+          is_demo: boolean;
+          krs_closes_at: string;
+          krs_opens_at: string;
+          starts_on: string;
+          term: Database["public"]["Enums"]["semester_term"];
+        };
+        SetofOptions: {
+          from: "*";
+          to: "semesters";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       start_live_class: {
         Args: { p_lecturer_profile_id: string; p_student_profile_id: string };
         Returns: string;
@@ -5650,6 +5871,16 @@ export type Database = {
         Returns: string;
       };
       submit_krs: { Args: { p_krs_id: string }; Returns: undefined };
+      submit_mbkm: {
+        Args: {
+          p_course_ids: string[];
+          p_kind: string;
+          p_location: string;
+          p_place: string;
+          p_plan: string;
+        };
+        Returns: string;
+      };
       submit_thesis: {
         Args: {
           p_abstract: string;
@@ -5803,6 +6034,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
       };
+      withdraw_mbkm: { Args: { p_mbkm_id: string }; Returns: undefined };
       withdraw_relief: { Args: { p_request_id: string }; Returns: undefined };
       withdraw_request: { Args: { p_request_id: string }; Returns: undefined };
       withdraw_scholarship_application: {
@@ -5837,7 +6069,7 @@ export type Database = {
       krs_status: "draft" | "submitted" | "approved" | "rejected";
       leave_status: "pending" | "approved" | "rejected";
       panel_role: "supervisor" | "examiner";
-      semester_term: "ganjil" | "genap";
+      semester_term: "ganjil" | "genap" | "antara";
       session_mode: "onsite" | "online";
       session_status: "scheduled" | "cancelled";
       session_type: "lecture" | "uts" | "uas";
@@ -5984,7 +6216,7 @@ export const Constants = {
       krs_status: ["draft", "submitted", "approved", "rejected"],
       leave_status: ["pending", "approved", "rejected"],
       panel_role: ["supervisor", "examiner"],
-      semester_term: ["ganjil", "genap"],
+      semester_term: ["ganjil", "genap", "antara"],
       session_mode: ["onsite", "online"],
       session_status: ["scheduled", "cancelled"],
       session_type: ["lecture", "uts", "uas"],

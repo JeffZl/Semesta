@@ -172,6 +172,7 @@ function Semester({ semester, entryYear, byId, canEdit, targets, onUpdate, onRem
   const locale = useLocale();
   const { semester: number, term, isCurrent, courses, sks, limit, filled } = semester;
   const year = academicYearLabel(entryYear + Math.floor((number - 1) / 2));
+  const isShort = term === "antara";
   const isOver = !isCurrent && sks > limit;
   const averages = semester.gpa !== null &&
     semester.cumulativeGpa !== null && {
@@ -199,19 +200,21 @@ function Semester({ semester, entryYear, byId, canEdit, targets, onUpdate, onRem
       <div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4">
           <h2 id={`semester-${number}`} className="text-lg font-bold">
-            {t("semester", { number })}
+            {isShort ? names("name", { term: names("terms.antara"), year }) : t("semester", { number })}
           </h2>
           <p className={isOver ? "font-bold text-destructive tabular-nums" : "font-bold tabular-nums"}>
             {isCurrent ? t("totalNow", { sks }) : t("total", { sks, limit })}
           </p>
         </div>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 text-sm text-muted-foreground">
-          <p>{names("name", { term: names(`terms.${term}`), year })}</p>
+          <p>{isShort ? t("shortNote") : names("name", { term: names(`terms.${term}`), year })}</p>
           {averages ? (
             <p className="tabular-nums">{t(filled === courses.length ? "averages" : "averagesPart", averages)}</p>
           ) : null}
         </div>
-        {isCurrent ? <p className="max-w-[70ch] text-sm">{t(canEdit ? "now" : "nowAdvisor")}</p> : null}
+        {isCurrent ? (
+          <p className="max-w-[70ch] text-sm">{t(!canEdit ? "nowAdvisor" : isShort ? "nowShort" : "now")}</p>
+        ) : null}
         {isOver ? <p className="text-sm font-medium text-destructive">{t("tooMany", { limit })}</p> : null}
       </div>
       {courses.length === 0 ? (

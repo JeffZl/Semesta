@@ -5,6 +5,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { FULL_DATE, RUPIAH } from "@/i18n/formats";
 import { billStatus, krsBlock, lastDayToPay, needsAttention, sortBills } from "@/lib/academic/bills";
+import type { Term } from "@/lib/academic/semester";
 
 import { getBills, type Bill } from "./queries";
 import { billText } from "./text";
@@ -82,10 +83,11 @@ export async function OpenBills({ studentId, path, isAlways = false }: OpenBills
 }
 
 /** On the KRS page: why it cannot be submitted yet, with the bill to pay. */
-export async function getKrsFeeNotice(studentId: string, semesterId: string) {
+export async function getKrsFeeNotice(studentId: string, semester: { id: string; term: Term }) {
+  const semesterId = semester.id;
   const now = new Date();
   const bills = await getBills(studentId);
-  const block = krsBlock(bills, semesterId, now);
+  const block = krsBlock(bills, semester, now);
   if (!block) return null;
   const bill = sortBills(bills).find((item) =>
     block === "bill_overdue"

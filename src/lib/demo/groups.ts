@@ -29,7 +29,8 @@ type Input = {
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
 const LAST_SECOND = 59_000;
-const DAYS_TO_GRADE = 5;
+const PACE = { daysToWork: 14, daysToGrade: 5 };
+const SHORT_PACE = { daysToWork: 6, daysToGrade: 2 };
 
 const TASKS = [
   "Kumpulkan referensi dan data",
@@ -206,7 +207,9 @@ export function buildGroupProjects(input: Input) {
   // Graded: everyone handed in, and one person has another score than their group.
   const mainLectures = lecturesOf(mainClass.id);
   const first = mainLectures[0]!;
-  const gradedDue = atJakarta(addDays(jakartaDate(new Date(first.starts_at)), 14), "23:59").getTime() + LAST_SECOND;
+  const { daysToWork, daysToGrade } = input.period === "antara" ? SHORT_PACE : PACE;
+  const gradedDue =
+    atJakarta(addDays(jakartaDate(new Date(first.starts_at)), daysToWork), "23:59").getTime() + LAST_SECOND;
   const others = random.shuffle(mainClass.studentIds.filter((id) => id !== demoStudentId));
   const graded = addProject(mainClass, first, gradedDue, {
     title: "Proyek 1: Presentasi konsep",
@@ -216,7 +219,7 @@ export function buildGroupProjects(input: Input) {
     group_min: 3,
     group_max: 5,
     groups_close_at: null,
-    scores_published_at: iso(gradedDue + DAYS_TO_GRADE * DAY),
+    scores_published_at: iso(gradedDue + daysToGrade * DAY),
   });
   const teams = split([demoStudentId, ...others], 4);
   // Nobody works alone.

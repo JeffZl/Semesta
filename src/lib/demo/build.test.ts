@@ -4,7 +4,7 @@ import { scholarshipBlock } from "@/lib/academic/aid";
 import { MIN_EVALUATION_RESPONSES } from "@/lib/academic/evaluation";
 import { eventState, hasCertificate } from "@/lib/academic/events";
 import { billStatus, billTotal, krsBlock, needsAttention } from "@/lib/academic/bills";
-import { jakartaDate, weekdayOf } from "@/lib/academic/dates";
+import { daysBetween, jakartaDate, weekdayOf } from "@/lib/academic/dates";
 import {
   bestAttempts,
   blockedCourses,
@@ -17,8 +17,9 @@ import {
   semesterSummaries,
   type Attempt,
 } from "@/lib/academic/grades";
-import { canWait, courseStanding, krsProblems, sksLimit, type KrsClass } from "@/lib/academic/krs";
+import { canWait, courseStanding, krsProblems, SHORT_SEMESTER_SKS, sksLimit, type KrsClass } from "@/lib/academic/krs";
 import { currentPlan, projectPlan } from "@/lib/academic/planner";
+import { MBKM_FROM_SEMESTER, MBKM_MAX_SKS, mbkmCourses } from "@/lib/academic/mbkm";
 import { studentSemester, weekNumber } from "@/lib/academic/semester";
 import {
   EVENT_POINTS,
@@ -94,6 +95,18 @@ const attemptsOf = (data: DemoData) => {
       semesterStartsOn: semesters.get(semester_id)!.starts_on,
     });
   }
+  // An MBKM gives its grades to the courses it replaced.
+  const mbkm = new Map(data.mbkm.map((row) => [row.id, row]));
+  for (const { mbkm_id, course_id, points } of data.mbkm_courses) {
+    if (points === null) continue;
+    const { student_id, semester_id } = mbkm.get(mbkm_id)!;
+    attempts.get(student_id)!.push({
+      courseId: course_id,
+      sks: courses.get(course_id)!.sks,
+      points,
+      semesterStartsOn: semesters.get(semester_id)!.starts_on,
+    });
+  }
   return attempts;
 };
 const krsClassesOf = (data: DemoData) =>
@@ -138,17 +151,25 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
     expect(data.faculties).toHaveLength(2);
     expect(data.study_programs).toHaveLength(4);
     expect(data.lecturers).toHaveLength(12);
-    expect(data.students).toHaveLength(86);
-    // 24 with the thesis, and one each for Kerja Praktik and KKN.
-    expect(currentClasses(data)).toHaveLength(26);
+    expect(data.students).toHaveLength(89);
+    // 24 with the thesis, and one each for Kerja Praktik and KKN. A semester antara only has a few retakes.
+    expect(currentClasses(data)).toHaveLength(period === "antara" ? 7 : 26);
   });
 
   it("puts today in the right week of a semester that starts on a Monday", () => {
     expect(weekdayOf(active.starts_on)).toBe(1);
     expect(weekNumber(active.starts_on, today)).toBe(PERIOD_WEEK[period]);
-    expect(active.term).toBe(Number(active.starts_on.slice(5, 7)) >= 7 ? "ganjil" : "genap");
-    expect(data.semesters.slice(-2).map((row) => row.term)).toEqual(["ganjil", "genap"]);
-    expect(new Set(data.semesters.slice(-2).map((row) => row.academic_year)).size).toBe(1);
+    if (period === "antara") {
+      const [ganjil, genap, antara] = data.semesters.slice(-3);
+      expect([ganjil, genap, antara].map((row) => row!.term)).toEqual(["ganjil", "genap", "antara"]);
+      expect(new Set([ganjil, genap, antara].map((row) => row!.academic_year)).size).toBe(1);
+      expect(antara!.is_active).toBe(true);
+      expect(daysBetween(genap!.ends_on, antara!.starts_on)).toBe(1);
+    } else {
+      expect(active.term).toBe(Number(active.starts_on.slice(5, 7)) >= 7 ? "ganjil" : "genap");
+      expect(data.semesters.slice(-2).map((row) => row.term)).toEqual(["ganjil", "genap"]);
+      expect(new Set(data.semesters.slice(-2).map((row) => row.academic_year)).size).toBe(1);
+    }
     expect(new Set(data.semesters.map((row) => `${row.academic_year} ${row.term}`)).size).toBe(data.semesters.length);
     const starts = data.semesters.map((row) => row.starts_on);
     expect(starts).toEqual([...starts].sort());
@@ -167,7 +188,7 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
       expect(data.class_sessions.every((row) => row.starts_at > new Date(moment).toISOString())).toBe(true);
       return;
     }
-    const type = { normal: "lecture", uts: "uts", uas: "uas" }[period];
+    const type = { normal: "lecture", uts: "uts", uas: "uas", antara: "lecture" }[period];
     const forStudent = sessionsOfStudent(data, student.id).filter(isToday);
     const forLecturer = sessionsOfLecturer(data, lecturerOf(data).id).filter(isToday);
     expect(forStudent.length).toBeGreaterThan(0);
@@ -202,7 +223,7 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
     const year = Number(active.academic_year.slice(0, 4));
     const semesterOf = (profile: string) => studentSemester(studentOf(data, profile).entry_year, year, active.term);
     expect(semesterOf(accounts.student)).toBe(active.term === "ganjil" ? 5 : 4);
-    expect(semesterOf(accounts.finalStudent)).toBe(active.term === "ganjil" ? 7 : 8);
+    expect(semesterOf(accounts.finalStudent)).toBe({ ganjil: 7, genap: 8, antara: 6 }[active.term]);
     expect(studentOf(data, accounts.student).advisor_id).toBe(lecturerOf(data).id);
   });
 
@@ -234,12 +255,18 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
     const year = Number(active.academic_year.slice(0, 4));
     for (const student of data.students) {
       const semesters = new Set(attempts.get(student.id)!.map((row) => row.semesterStartsOn));
-      const planned = Math.min(studentSemester(student.entry_year, year, active.term) - 1, 7);
+      // A semester antara comes after a genap that is over, except for who was away or has no MBKM grades yet.
+      const isShort = active.term === "antara";
+      const isAway = isShort && ["on_leave", "inactive"].includes(student.status);
+      const isUngraded = isShort && data.mbkm.some((row) => row.student_id === student.id && row.status === "active");
+      const over = studentSemester(student.entry_year, year, active.term) - (isShort ? 0 : 1);
+      const planned = Math.min(over, 7) - (isAway || isUngraded ? 1 : 0);
       expect(semesters.size).toBe(planned + (finished.includes(student.id) ? 1 : 0));
     }
   });
 
   it("gives the demo student a failed course, a C to improve, and room to take both", () => {
+    if (period === "antara") return;
     const student = studentOf(data, accounts.student);
     const attempts = attemptsOf(data).get(student.id)!;
     const standings = [...krsClassesOf(data).values()].map((row) => courseStanding(row, attempts));
@@ -281,7 +308,8 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
     }
 
     const steps = new Set(data.theses.map(({ status }) => status));
-    expect(THESIS_STATUSES.filter((status) => !steps.has(status))).toEqual(period === "krs" ? ["submitted"] : []);
+    const hasStarters = period !== "krs" && period !== "antara";
+    expect(THESIS_STATUSES.filter((status) => !steps.has(status))).toEqual(hasStarters ? [] : ["submitted"]);
     const waiting = data.theses.filter(({ status }) => status === "defense").map(({ id }) => id);
     const resultsOf = (id: string) =>
       data.thesis_defenses.filter((row) => row.thesis_id === id).map((row) => row.result);
@@ -411,7 +439,7 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
     const lecturer = lecturerOf(data).id;
     const thesis = data.theses.find((row) => row.student_id === student.id);
     // The semester has not started, so the thesis is still a choice in the KRS.
-    if (period === "krs") return expect(thesis).toBeUndefined();
+    if (period === "krs" || period === "antara") return expect(thesis).toBeUndefined();
     expect(data.thesis_supervisors.some((row) => row.thesis_id === thesis!.id && row.lecturer_id === lecturer)).toBe(
       true,
     );
@@ -429,6 +457,8 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
     const attempts = attemptsOf(data).get(studentOf(data, accounts.finalStudent).id)!;
     expect(passedSks(attempts)).toBeGreaterThanOrEqual(120);
     expect(cumulativeGpa(attempts)).toBeGreaterThanOrEqual(2);
+    // It waits for the next ganjil.
+    if (period === "antara") return;
     const thesis = [...krsClassesOf(data).values()].find(({ kind }) => kind === "thesis")!;
     expect(krsProblems(thesis, { attempts, chosen: [], limit: 24 })).toEqual([]);
   });
@@ -456,9 +486,12 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
     const holders = new Map<string, number>();
     for (const row of data.krs) {
       const chosen = data.krs_items.filter((item) => item.krs_id === row.id).map((item) => classes.get(item.class_id)!);
-      const limit = sksLimit(previousGpa(attempts.get(row.student_id)!, active.starts_on));
+      const isShort = active.term === "antara";
+      const limit = isShort
+        ? SHORT_SEMESTER_SKS
+        : sksLimit(previousGpa(attempts.get(row.student_id)!, active.starts_on));
       for (const item of chosen) {
-        expect(krsProblems(item, { attempts: attempts.get(row.student_id)!, chosen, limit })).toEqual([]);
+        expect(krsProblems(item, { attempts: attempts.get(row.student_id)!, chosen, limit, isShort })).toEqual([]);
         if (row.status !== "submitted" && row.status !== "approved") continue;
         holders.set(item.id, (holders.get(item.id) ?? 0) + 1);
       }
@@ -524,6 +557,7 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
       current: {
         semester: number,
         courseIds: taking.map(({ class_id }) => data.classes.find(({ id }) => id === class_id)!.course_id),
+        isShort: active.term === "antara",
       },
       from: period === "krs" ? number : number + 1,
     };
@@ -1022,7 +1056,7 @@ describe.each(cases)("attendance on $name, $period", ({ moment, period }) => {
     const student = studentOf(data, accounts.student);
     const mine = [...absences].filter(([key]) => key.endsWith(student.id)).map(([, count]) => count);
     expect(Math.max(...mine)).toBe(2);
-    expect(Math.max(...absences.values())).toBe(period === "normal" ? 3 : period === "uts" ? 3 : 4);
+    expect(Math.max(...absences.values())).toBe(period === "uas" ? 4 : 3);
   });
 });
 
@@ -1109,8 +1143,8 @@ describe.each(cases)("letters, appeals, and consultations on $name, $period", ({
       "active_letter approved",
       "internship_letter admin",
       "research_letter approved",
-      "study_leave admin",
-      "study_leave advisor",
+      // Nobody asks for cuti in a semester antara.
+      ...(period === "antara" ? [] : ["study_leave admin", "study_leave advisor"]),
       "study_leave approved",
     ]);
     for (const row of data.service_requests) {
@@ -1119,7 +1153,16 @@ describe.each(cases)("letters, appeals, and consultations on $name, $period", ({
       expect(moments).toEqual(moments.toSorted());
       expect(Date.parse(moments.at(-1)!)).toBeLessThanOrEqual(now);
       if (row.kind === "study_leave") expect(krs?.status ?? "none").not.toMatch(/submitted|approved/);
-      else if (row.semester_id === active.id) expect(krs?.status).toBe("approved");
+      else if (row.semester_id === active.id) {
+        // During a semester antara, being active in the genap before it is enough.
+        const isActive = data.student_semesters.some(
+          (item) =>
+            item.student_id === row.student_id &&
+            item.status === "active" &&
+            (item.semester_id === active.id || (period === "antara" && item.semester_id === data.semesters.at(-2)!.id)),
+        );
+        expect(isActive).toBe(true);
+      }
       expect(row.code !== null).toBe(row.kind !== "study_leave" && row.status === "approved");
       const isIntroduction = row.kind === "internship_letter" || row.kind === "research_letter";
       expect([row.recipient !== null, row.recipient_city !== null]).toEqual([isIntroduction, isIntroduction]);
@@ -1289,13 +1332,16 @@ describe.each(cases)("status, bills, and parents in the $period period on $name"
     for (const student of data.students) {
       const rows = data.student_semesters.filter((row) => row.student_id === student.id);
       const first = data.semesters.filter((row) => Number(row.academic_year.slice(0, 4)) >= student.entry_year);
+      const mbkm = data.mbkm.find((row) => row.student_id === student.id && row.semester_id === active.id);
       expect(rows.filter((row) => row.semester_id !== active.id)).toHaveLength(
         first.filter((row) => row.starts_on < active.starts_on).length,
       );
       const current = rows.find((row) => row.semester_id === active.id);
       const isApproved = data.krs.some((row) => row.student_id === student.id && row.status === "approved");
-      expect(current?.status === "active").toBe(isApproved);
-      if (["on_leave", "inactive"].includes(student.status)) expect(current?.status).toBe(student.status);
+      expect(current?.status === "active").toBe(isApproved || mbkm?.status === "active");
+      // A semester antara is not a semester of study, so it says nothing about someone who takes no class in it.
+      const last = period === "antara" ? rows.find((row) => row.semester_id === data.semesters.at(-2)!.id) : current;
+      if (["on_leave", "inactive"].includes(student.status)) expect(last?.status).toBe(student.status);
       for (const row of rows) expect(semesters.has(row.semester_id)).toBe(true);
     }
     const count = (status: string) => data.student_semesters.filter((row) => row.status === status).length;
@@ -1313,11 +1359,14 @@ describe.each(cases)("status, bills, and parents in the $period period on $name"
     for (const bill of data.bills) {
       const items = itemsOf(bill.id);
       const program = programs.get(students.get(bill.student_id)!.study_program_id)!;
-      const sks = data.enrollments
-        .filter((row) => row.student_id === bill.student_id)
-        .map((row) => classes.get(row.class_id)!)
-        .filter((row) => row.semester_id === bill.semester_id)
-        .reduce((sum, row) => sum + courses.get(row.course_id)!.sks, 0);
+      const isHere = (row: { student_id: string; semester_id: string }) =>
+        row.student_id === bill.student_id && row.semester_id === bill.semester_id;
+      const taken = data.enrollments
+        .map((row) => ({ ...classes.get(row.class_id)!, student_id: row.student_id }))
+        .filter(isHere);
+      const mbkm = data.mbkm.find((row) => isHere(row) && row.supervisor_id !== null);
+      const replaced = data.mbkm_courses.filter((row) => row.mbkm_id === mbkm?.id);
+      const sks = [...taken, ...replaced].reduce((sum, row) => sum + courses.get(row.course_id)!.sks, 0);
       const fee = bill.kind === "sks" ? sks * program.fee_per_sks : program.registration_fee;
       expect(items.find((row) => row.kind === bill.kind)?.amount).toBe(fee);
       const payments = data.payments.filter((row) => row.bill_id === bill.id);
@@ -1435,9 +1484,9 @@ describe.each(cases)("status, bills, and parents in the $period period on $name"
 
   it("has no KRS from a student who could not send it yet", () => {
     for (const krs of data.krs.filter(({ status }) => status !== "draft")) {
-      expect(krsBlock(billsOf(krs.student_id), active.id, new Date(krs.submitted_at!))).toBeNull();
+      expect(krsBlock(billsOf(krs.student_id), active, new Date(krs.submitted_at!))).toBeNull();
     }
-    const demo = krsBlock(billsOf(studentOf(data, accounts.student).id), active.id, now);
+    const demo = krsBlock(billsOf(studentOf(data, accounts.student).id), active, now);
     expect(demo).toBe(period === "krs" ? "registration_unpaid" : null);
   });
 
@@ -1531,7 +1580,8 @@ describe.each(cases)("internships on $name, period $period", ({ moment, period }
     expect(own.some(({ status }) => status === "report")).toBe(true);
     const steps = new Set(data.internships.map(({ status }) => status));
     // The semester has not started, so only those of last semester are there.
-    if (period === "krs") return expect([...steps].sort()).toEqual(["active", "finished", "report"]);
+    if (period === "krs" || period === "antara")
+      return expect([...steps].sort()).toEqual(["active", "finished", "report"]);
     expect(steps.size).toBe(5);
     expect(own.some((row) => logsOf(row.id).some(({ status }) => status === "pending"))).toBe(true);
     expect(data.internships.some((row) => row.status === "submitted" && classOf(row).lecturer_id === lecturer)).toBe(
@@ -1542,7 +1592,7 @@ describe.each(cases)("internships on $name, period $period", ({ moment, period }
   it("let the final-year demo student fill in a logbook", () => {
     const student = studentOf(data, accounts.finalStudent).id;
     const running = data.internships.filter((row) => row.student_id === student && row.status !== "finished");
-    if (period === "krs") return expect(running).toEqual([]);
+    if (period === "krs" || period === "antara") return expect(running).toEqual([]);
     expect(running).toMatchObject([{ status: "active", supervisor_id: lecturer }]);
     expect(courses.get(classOf(running[0]!).course_id)!.kind).toBe("community");
   });
@@ -1551,6 +1601,117 @@ describe.each(cases)("internships on $name, period $period", ({ moment, period }
     const attempts = attemptsOf(data).get(studentOf(data, accounts.student).id)!;
     expect(passedSks(attempts)).toBeLessThan(80);
     expect(data.internships.some((row) => row.student_id === studentOf(data, accounts.student).id)).toBe(false);
+  });
+});
+
+describe.each(cases)("MBKM on $name, period $period", ({ moment, period }) => {
+  const data = build(moment, period);
+  const active = activeOf(data);
+  const lecturer = lecturerOf(data).id;
+  const semesters = new Map(data.semesters.map((row) => [row.id, row]));
+  const coursesOf = (id: string) =>
+    data.mbkm_courses
+      .filter(({ mbkm_id }) => mbkm_id === id)
+      .map((row) => ({ ...row, course: data.courses.find(({ id }) => id === row.course_id)! }));
+  const isRunning = (status: string) => status === "active" || status === "finished";
+
+  it("has rows that the database accepts", () => {
+    const open = data.mbkm.filter(({ status }) => status !== "rejected").map(({ student_id }) => student_id);
+    expect(new Set(open).size).toBe(open.length);
+    for (const row of data.mbkm) {
+      const student = data.students.find(({ id }) => id === row.student_id)!;
+      const semester = semesters.get(row.semester_id)!;
+      const year = Number(semester.academic_year.slice(0, 4));
+      expect(studentSemester(student.entry_year, year, semester.term)).toBeGreaterThanOrEqual(MBKM_FROM_SEMESTER);
+      expect(row.supervisor_id !== null).toBe(isRunning(row.status));
+      expect(row.decided_at !== null).toBe(!["advisor", "admin"].includes(row.status));
+      if (row.status === "rejected") expect(row.note).toBeTruthy();
+      expect(row.created_at > semester.krs_opens_at && row.created_at < semester.krs_closes_at).toBe(true);
+      expect(Date.parse(row.decided_at ?? row.created_at)).toBeLessThanOrEqual(new Date(moment).getTime());
+
+      const replaced = coursesOf(row.id);
+      expect(replaced.reduce((sum, { course }) => sum + course.sks, 0)).toBeLessThanOrEqual(MBKM_MAX_SKS);
+      const before = attemptsOf(data)
+        .get(student.id)!
+        .filter((attempt) => attempt.semesterStartsOn < semester.starts_on);
+      const all = data.courses.map(({ id, kind }) => ({
+        id,
+        kind,
+        requires: data.course_prerequisites.flatMap((p) => (p.course_id === id ? [p.required_course_id] : [])),
+      }));
+      const allowed = new Set(mbkmCourses(all, before).map(({ id }) => id));
+      expect(replaced.length > 0 && replaced.every(({ course_id }) => allowed.has(course_id))).toBe(true);
+      expect(replaced.every(({ points }) => (points !== null) === (row.status === "finished"))).toBe(true);
+
+      // It takes the place of the classes of that semester.
+      if (!isRunning(row.status)) continue;
+      const taken = data.enrollments
+        .filter(({ student_id }) => student_id === student.id)
+        .map(({ class_id }) => data.classes.find(({ id }) => id === class_id)!.semester_id);
+      expect(taken).not.toContain(row.semester_id);
+    }
+  });
+
+  it("has something to do for the demo lecturer and the admin", () => {
+    const steps = data.mbkm.map(({ status }) => status).sort();
+    if (period === "antara") {
+      // The ones of the genap before it, which still need their grades.
+      expect(steps).toEqual(["active", "active", "active", "finished", "rejected"]);
+      expect(data.mbkm.every(({ semester_id }) => semester_id !== active.id)).toBe(true);
+    } else {
+      expect(steps).toEqual(["active", "admin", "advisor", "finished", "rejected"]);
+      const waiting = data.mbkm.find(({ status }) => status === "advisor")!;
+      expect(data.students.find(({ id }) => id === waiting.student_id)!.advisor_id).toBe(lecturer);
+    }
+    expect(data.mbkm.some((row) => row.status === "active" && row.supervisor_id === lecturer)).toBe(true);
+  });
+});
+
+describe.each(Object.entries(MOMENTS))("a semester antara on %s", (_, moment) => {
+  const data = build(moment, "antara");
+  const active = activeOf(data);
+  const demo = studentOf(data, accounts.student);
+
+  it("has two meetings a week, and all 16 sessions within its eight weeks", () => {
+    for (const row of currentClasses(data)) {
+      const days = data.class_meetings.filter(({ class_id }) => class_id === row.id).map(({ weekday }) => weekday);
+      expect(new Set(days).size).toBe(2);
+      const sessions = data.class_sessions.filter(({ class_id }) => class_id === row.id);
+      const starts = sessions.map((session) => session.original_starts_at ?? session.starts_at);
+      expect(starts).toEqual(starts.toSorted());
+      const dates = starts.map((at) => jakartaDate(new Date(at)));
+      expect(dates[0]! >= active.starts_on && dates.at(-1)! <= active.ends_on).toBe(true);
+      expect(dates.every((date) => days.includes(weekdayOf(date)))).toBe(true);
+    }
+  });
+
+  it("only has retakes, and never more than 9 SKS", () => {
+    const attempts = attemptsOf(data);
+    const classes = krsClassesOf(data);
+    for (const student of data.students) {
+      const own = attempts.get(student.id)!;
+      const taking = currentEnrollments(data)
+        .filter(({ student_id }) => student_id === student.id)
+        .map(({ class_id }) => classes.get(class_id)!);
+      expect(taking.reduce((sum, { sks }) => sum + sks, 0)).toBeLessThanOrEqual(SHORT_SEMESTER_SKS);
+      for (const item of taking) expect(["must_retake", "can_improve"]).toContain(courseStanding(item, own));
+    }
+    const standings = currentEnrollments(data)
+      .filter(({ student_id }) => student_id === demo.id)
+      .map(({ class_id }) => courseStanding(classes.get(class_id)!, attempts.get(demo.id)!));
+    expect(standings.sort()).toEqual(["can_improve", "must_retake"]);
+  });
+
+  it("has no registration fee, and leaves the demo student an SKS bill", () => {
+    const bills = data.bills.filter(({ semester_id }) => semester_id === active.id);
+    expect(new Set(bills.map(({ kind }) => kind))).toEqual(new Set(["sks"]));
+    expect(bills.filter((row) => row.student_id === demo.id && row.paid_at === null)).toHaveLength(1);
+  });
+
+  it("has a wisuda in its own calendar, and only there", () => {
+    const days = data.calendar_items.filter((row) => row.kind === "graduation" && row.starts_on > active.starts_on);
+    expect(days.map((row) => row.semester_id)).toEqual([active.id]);
+    expect(jakartaDate(new Date(data.ceremonies[0]!.starts_at))).toBe(days[0]!.starts_on);
   });
 });
 

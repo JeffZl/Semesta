@@ -11,7 +11,7 @@ import {
 } from "./grades";
 import { INTERNSHIP_MIN_SKS, isInternship } from "./internship";
 import { courseStanding, sksLimit, THESIS_MIN_GPA, THESIS_MIN_SKS, type CourseKind } from "./krs";
-import type { Term } from "./semester";
+import type { RegularTerm, Term } from "./semester";
 
 /** A program takes eight semesters. A plan can go on until the last one a student may take. */
 export const NORMAL_SEMESTERS = 8;
@@ -34,7 +34,12 @@ export type PlanFacts = {
   /** Published results only. */
   attempts: readonly Attempt[];
   /** What the student takes now. Empty while their KRS is not approved. */
-  current: { semester: number; courseIds: readonly string[] };
+  current: {
+    semester: number;
+    courseIds: readonly string[];
+    /** In a semester antara. It has the number of the genap before it, and does not change the next limit. */
+    isShort?: boolean;
+  };
   /** The first semester that can still be planned. */
   from: number;
 };
@@ -49,7 +54,7 @@ export type PlanProblem =
 const AFTER_EVERY_DATE = "~";
 
 /** Semesters of study count from 1, and everybody starts in ganjil. */
-export const termOfSemester = (semester: number): Term => (semester % 2 === 1 ? "ganjil" : "genap");
+export const termOfSemester = (semester: number): RegularTerm => (semester % 2 === 1 ? "ganjil" : "genap");
 
 /** Regular courses come back once a year. The thesis and internships have a class in every semester. */
 export const isOfferedIn = (course: Pick<PlanCourse, "kind" | "recommendedSemester">, semester: number): boolean =>
@@ -162,10 +167,10 @@ export function projectPlan(plan: readonly PlanEntry[], { courses, attempts, cur
     const filled = own.filter(({ expected }) => expected !== null).length;
     const gpa = semesterGpa(results, startsOn);
     // Half a semester of expected grades says too little about the next limit.
-    if (gpa !== null && filled === own.length) nextLimit = sksLimit(gpa);
+    if (gpa !== null && filled === own.length && !(isCurrent && current.isShort)) nextLimit = sksLimit(gpa);
     return {
       semester,
-      term: termOfSemester(semester),
+      term: isCurrent && current.isShort ? "antara" : termOfSemester(semester),
       isCurrent,
       courses: rows,
       sks: own.reduce((sum, { course }) => sum + course.sks, 0),

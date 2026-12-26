@@ -8,6 +8,8 @@ export const KRS_ERRORS = [
   "class_not_offered",
   "no_advisor",
   "already_passed",
+  "retake_only",
+  "has_mbkm",
   "prerequisite_missing",
   "thesis_requirements",
   "internship_requirements",

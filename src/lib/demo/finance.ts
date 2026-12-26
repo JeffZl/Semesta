@@ -36,6 +36,8 @@ type FinanceInput = {
   debtor: Student;
   /** Finished the thesis last semester, and only wait for the yudisium. The last one is the demo account. */
   waiting: readonly Student[];
+  /** Applications for this semester. An active one takes the place of a KRS. */
+  mbkms: readonly { student_id: string; status: string; created_at: string; decided_at: string | null; sks: number }[];
   nameOf: (profileId: string) => string;
   addParent: (fullName: string, emailName: string) => string;
 };
@@ -44,6 +46,9 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 const DUE_IN_DAYS = 5;
+/** How many have paid their SKS already. There are fewer bills in a semester antara, so more of them are open. */
+const PAID = 0.8;
+const PAID_SHORT = 0.45;
 const SKS_DUE_AFTER_DAYS = 28;
 const REGISTRATION_OPENS_DAYS_BEFORE = 21;
 export const SCHOLARSHIP = { description: "Beasiswa Prestasi Akademik", percent: 20 };
@@ -126,6 +131,7 @@ export function buildFinance(input: FinanceInput) {
     read_at: string | null;
   }[] = [];
 
+  const isShort = period === "antara";
   const activeIndex = input.semesters.indexOf(activeSemester);
   const past = input.semesters.slice(0, activeIndex);
   const krsOf = new Map(input.krs.map((row) => [row.student_id, row]));
@@ -138,6 +144,10 @@ export function buildFinance(input: FinanceInput) {
     const key = `${student_id} ${semester_id}`;
     sksOf.set(key, (sksOf.get(key) ?? 0) + courseOf.get(course_id)!.sks);
   }
+  const mbkmOf = new Map(input.mbkms.map((row) => [row.student_id, row]));
+  for (const { student_id, status, sks } of input.mbkms) {
+    if (status === "active") sksOf.set(`${student_id} ${activeSemester.id}`, sks);
+  }
   const semestersOf = (student: Student) =>
     past.filter(({ academic_year }) => Number(academic_year.slice(0, 4)) >= student.entry_year);
 
@@ -147,15 +157,21 @@ export function buildFinance(input: FinanceInput) {
     const add = (semester: Semester, status: StudentStatus, reason: string | null = null) =>
       student_semesters.push({ id: random.id(), student_id: student.id, semester_id: semester.id, status, reason });
     const earlier = semestersOf(student);
+    // Cuti and Non-Aktif belong to a semester of study, so in a semester antara to the one before it.
+    const isAway = student.status === "on_leave" || student.status === "inactive";
+    const awaySemester = isShort ? past.at(-1)! : activeSemester;
     earlier.forEach((semester, index) => {
+      if (isAway && semester === awaySemester) return;
       // The graduate finished in the latest one.
       add(semester, student.status === "graduated" && index === earlier.length - 1 ? "graduated" : "active");
     });
-    if (krsOf.get(student.id)?.status === "approved") add(activeSemester, "active");
-    if (student.status === "on_leave") add(activeSemester, "on_leave", LEAVE_REASON);
+    if (krsOf.get(student.id)?.status === "approved" || mbkmOf.get(student.id)?.status === "active") {
+      add(activeSemester, "active");
+    }
+    if (student.status === "on_leave") add(awaySemester, "on_leave", LEAVE_REASON);
     // During KRS nobody is Non-Aktif by itself, so an admin did it.
     if (student.status === "inactive") {
-      add(activeSemester, "inactive", period === "krs" ? "Tidak melapor sampai batas registrasi" : null);
+      add(awaySemester, "inactive", period === "krs" ? "Tidak melapor sampai batas registrasi" : null);
     }
   }
 
@@ -293,7 +309,7 @@ export function buildFinance(input: FinanceInput) {
     });
   }
   const previous = past.at(-1)!;
-  if (period === "krs") {
+  if (period === "krs" || isShort) {
     addBill({
       student: debtor,
       semester: previous,
@@ -308,10 +324,12 @@ export function buildFinance(input: FinanceInput) {
   for (const student of input.students) {
     if (student.status !== "active" || waiting.includes(student)) continue;
     const krs = krsOf.get(student.id);
+    const mbkm = mbkmOf.get(student.id);
     const opens = registrationOpens(activeSemester);
     const closes = Date.parse(activeSemester.krs_closes_at);
-    // A KRS can only be sent after paying, and the final-year student has paid too.
-    const sentAt = krs?.submitted_at ? Date.parse(krs.submitted_at) : null;
+    // A KRS or an MBKM can only be sent after paying, and the final-year student has paid too.
+    const sent = krs?.submitted_at ?? mbkm?.created_at;
+    const sentAt = sent ? Date.parse(sent) : null;
     const hasPaid =
       sentAt !== null ||
       student === finalStudent ||
@@ -328,11 +346,14 @@ export function buildFinance(input: FinanceInput) {
       // The parent of the demo has one bill in parts. The first part is enough for a KRS.
       isSplit: period === "krs" && student === sibling,
     };
-    const registrationId = addBill(registration);
-    if (student === demoStudent && !hasPaid) demoBill = { id: registrationId!, ...registration };
+    // A semester antara has no registration fee.
+    const registrationId = isShort ? null : addBill(registration);
+    if (student === demoStudent && registrationId && !hasPaid) demoBill = { id: registrationId, ...registration };
 
-    if (krs?.status !== "approved") continue;
-    const issuedAt = Date.parse(krs.reviewed_at!);
+    const approvedAt =
+      krs?.status === "approved" ? krs.reviewed_at : mbkm?.status === "active" ? mbkm.decided_at : null;
+    if (!approvedAt) continue;
+    const issuedAt = Date.parse(approvedAt);
     const dueAt =
       period === "krs" || student === debtor
         ? sksDue(activeSemester)
@@ -341,7 +362,7 @@ export function buildFinance(input: FinanceInput) {
       period !== "krs" &&
       student !== demoStudent &&
       student !== debtor &&
-      (student === finalStudent || student === sibling || random.next() < 0.8);
+      (student === finalStudent || student === sibling || random.next() < (isShort ? PAID_SHORT : PAID));
     const sks = {
       student,
       semester: activeSemester,

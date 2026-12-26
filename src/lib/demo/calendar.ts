@@ -1,5 +1,5 @@
 import { addDays, type IsoDate } from "@/lib/academic/dates";
-import { SEMESTER_WEEKS } from "@/lib/academic/semester";
+import { SEMESTER_WEEKS, SHORT_WEEKS } from "@/lib/academic/semester";
 
 import type { Localized } from "./curriculum";
 
@@ -9,6 +9,7 @@ export type CalendarKind =
 type Entry = { kind: CalendarKind; title: Localized; startsOn: IsoDate; endsOn: IsoDate };
 
 export const KRS_OPENS_DAYS_BEFORE = 14;
+export const SHORT_KRS_OPENS_DAYS_BEFORE = 7;
 const REGISTRATION_OPENS_DAYS_BEFORE = 21;
 
 /** The Monday of a teaching week. */
@@ -70,6 +71,53 @@ export function semesterCalendar(startsOn: IsoDate): Entry[] {
       title: { id: "Wisuda", en: "Graduation ceremony", zh: "毕业典礼" },
       startsOn: graduation,
       endsOn: graduation,
+    },
+  ];
+}
+
+/**
+ * A semester antara has two sessions a week, no registration fee, and its exams at the end of week 4 and 8. The wisuda
+ * of the genap before it is at its end.
+ */
+export function shortCalendar(startsOn: IsoDate): Entry[] {
+  const last = week(startsOn, SHORT_WEEKS);
+  const middle = week(startsOn, SHORT_WEEKS / 2);
+  return [
+    {
+      kind: "krs",
+      title: { id: "Pengisian KRS semester antara", en: "KRS for the short semester", zh: "短学期 KRS（选课）" },
+      startsOn: addDays(startsOn, -SHORT_KRS_OPENS_DAYS_BEFORE),
+      endsOn: addDays(startsOn, -1),
+    },
+    {
+      kind: "lectures",
+      title: { id: "Kuliah semester antara sebelum UTS", en: "Short semester before UTS", zh: "短学期 UTS 前授课" },
+      startsOn,
+      endsOn: addDays(middle, 1),
+    },
+    {
+      kind: "uts",
+      title: { id: "UTS semester antara", en: "UTS of the short semester", zh: "短学期 UTS（期中考试）" },
+      startsOn: addDays(middle, 2),
+      endsOn: addDays(middle, 4),
+    },
+    {
+      kind: "lectures",
+      title: { id: "Kuliah semester antara setelah UTS", en: "Short semester after UTS", zh: "短学期 UTS 后授课" },
+      startsOn: addDays(middle, 7),
+      endsOn: addDays(last, 1),
+    },
+    {
+      kind: "uas",
+      title: { id: "UAS semester antara", en: "UAS of the short semester", zh: "短学期 UAS（期末考试）" },
+      startsOn: addDays(last, 2),
+      endsOn: addDays(last, 4),
+    },
+    {
+      kind: "graduation",
+      title: { id: "Wisuda", en: "Graduation ceremony", zh: "毕业典礼" },
+      startsOn: addDays(last, 5),
+      endsOn: addDays(last, 5),
     },
   ];
 }

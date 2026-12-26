@@ -161,6 +161,13 @@
       "approved": "已批准",
       "rejected": "已拒绝",
       "ended": "已结束"
+    },
+    "mbkm": {
+      "advisor": "等待学业导师",
+      "admin": "等待管理员",
+      "active": "进行中",
+      "finished": "已完成",
+      "rejected": "已拒绝"
     }
   },
   "nav": {
@@ -413,7 +420,9 @@
       "wrong_order": "先修课程必须来自同一专业且学期更早。",
       "demo_row_protected": "共享演示账户无法更改此数据。",
       "not_allowed": "只有管理员可以执行此操作。",
-      "unavailable": "更改未保存，请稍后再试。"
+      "unavailable": "更改未保存，请稍后再试。",
+      "second_day_required": "短学期需要另选一个不同的上课日。",
+      "short_semester": "短学期不能开设论文、专业实习或社会实践。"
     },
     "krs": {
       "krs_closed": "KRS 目前未开放。",
@@ -437,7 +446,9 @@
       "bill_overdue": "往期学期有账单已逾期。请先在缴费页面付清。",
       "registration_unpaid": "本学期注册费尚未支付。请先在缴费页面缴费。",
       "queue_over": "KRS 已获批准，候补已结束。",
-      "class_has_seats": "仍有名额。请刷新页面后选择此班级。"
+      "class_has_seats": "仍有名额。请刷新页面后选择此班级。",
+      "retake_only": "短学期只能重修曾经修过的课程。",
+      "has_mbkm": "您本学期已有 MBKM，因此无法提交 KRS。"
     },
     "learning": {
       "title_required": "请填写标题，最多 200 字。",
@@ -609,7 +620,8 @@
       "part_paid": "此账单已支付一部分，无法再更改。",
       "invalid_parts": "请选择一次付清、分 2 期或分 3 期。",
       "bill_late": "逾期账单不能分期，请一次付清。",
-      "too_small": "此账单金额太小，无法分这么多期。"
+      "too_small": "此账单金额太小，无法分这么多期。",
+      "short_semester": "短学期没有注册费。"
     },
     "status": {
       "unavailable": "更改未保存，请稍后再试。",
@@ -618,7 +630,9 @@
       "reason_required": "请填写原因，最多 300 个字符。",
       "has_krs": "该学生的 KRS 已批准，因此不能设为“未注册”。",
       "krs_open": "KRS 选课期尚未结束，请等待结束后再操作。",
-      "no_semester": "还没有当前学期。请在学期页面选择。"
+      "no_semester": "还没有当前学期。请在学期页面选择。",
+      "has_mbkm": "该学生本学期有 MBKM，因此不能设为休学或未注册。",
+      "short_semester": "此状态仅适用于单数和双数学期，不适用于短学期。"
     },
     "parents": {
       "unavailable": "更改未保存，请稍后再试。",
@@ -694,7 +708,9 @@
       "demo_row_protected": "演示账户不能更改此内容。",
       "not_allowed": "此账户无权执行此操作。",
       "unavailable": "更改尚未保存。请稍后再试。",
-      "recipient_required": "请填写单位名称和所在城市。"
+      "recipient_required": "请填写单位名称和所在城市。",
+      "has_mbkm": "您本学期有 MBKM，因此无法申请休学。",
+      "short_semester": "休学仅适用于单数和双数学期。短学期非必修。"
     },
     "consultations": {
       "date_required": "请选择日期。",
@@ -786,6 +802,37 @@
       "not_found": "此数据已不存在，请刷新页面。",
       "not_allowed": "此账户无权执行此操作。",
       "unavailable": "更改未保存，请稍后重试。"
+    },
+    "mbkm": {
+      "kind_required": "请选择活动类型。",
+      "place_required": "请填写单位名称，最多 200 个字符。",
+      "location_required": "请填写城市或村庄，最多 200 个字符。",
+      "plan_required": "请填写活动计划，最多 2,000 个字符。",
+      "courses_required": "请至少选择一门课程。",
+      "course_not_allowed": "只能抵换本专业的普通课程。",
+      "already_passed": "其中一门课程已以 B- 或更高成绩通过。",
+      "prerequisite_missing": "其中一门课程的先修课程尚未通过。",
+      "over_limit": "MBKM 最多抵换 20 SKS，请减少一门课程。",
+      "too_early": "从第 5 学期起可以参加 MBKM。",
+      "krs_closed": "MBKM 需在单数或双数学期的 KRS 开放期间申请。",
+      "has_krs": "本学期的 KRS 已提交或批准，因此无法申请 MBKM。",
+      "has_mbkm": "每名学生只能参加一次 MBKM。",
+      "no_advisor": "您还没有学业导师，请联系管理员。",
+      "not_active": "MBKM 仅面向在读学生。",
+      "bill_overdue": "往期学期有账单已逾期。请先在缴费页面付清。",
+      "registration_unpaid": "本学期注册费尚未支付。请先缴费，再申请 MBKM。",
+      "supervisor_required": "请选择指导教师。",
+      "note_required": "请填写原因以便学生了解，最多 1,000 个字符。",
+      "too_long": "备注太长，最多 1,000 个字符。",
+      "invalid_score": "请为每门课程填写 0 至 100 的分数，最多两位小数。",
+      "not_started": "学期开始后才能录入成绩。",
+      "already_decided": "此申请已有决定。请刷新页面。",
+      "not_your_turn": "需要学业导师先作决定。",
+      "request_outdated": "此申请属于其他学期，无法再批准。请写备注并拒绝。",
+      "wrong_step": "此 MBKM 已进入其他步骤。请刷新页面。",
+      "demo_row_protected": "演示账户不能更改此内容。",
+      "not_allowed": "此账户无权执行此操作。",
+      "unavailable": "更改尚未保存。请稍后再试。"
     }
   },
   "notReady": {
@@ -821,6 +868,10 @@
       "uas": {
         "name": "UAS（期末考试）",
         "hint": "第 16 周，期末考试"
+      },
+      "antara": {
+        "name": "短学期",
+        "hint": "共 8 周的第 3 周，仅供重修"
       }
     },
     "replace": {
@@ -941,7 +992,8 @@
     "name": "{year} 学年{term}",
     "terms": {
       "ganjil": "单数学期",
-      "genap": "双数学期"
+      "genap": "双数学期",
+      "antara": "短学期"
     }
   },
   "calendar": {
@@ -1141,7 +1193,8 @@
       "fullName": "姓名",
       "number": "编号（NIM 或 NIDN）",
       "entryYear": "入学年份",
-      "advisorId": "导师"
+      "advisorId": "导师",
+      "secondWeekday": "第二个上课日"
     },
     "hints": {
       "translation": "可留空，将使用印尼语名称。",
@@ -1149,7 +1202,8 @@
       "monday": "必须是星期一。",
       "thesis": "论文、专业实习和社会实践请将星期、教室和时间留空。",
       "fakePerson": "请使用虚构姓名。这是演示，请勿输入真实人员信息。",
-      "earlier": "须来自更早的学期。"
+      "earlier": "须来自更早的学期。",
+      "secondDay": "仅适用于短学期。"
     },
     "empty": {
       "semesters": "还没有学期，请添加第一个。",
@@ -1207,7 +1261,8 @@
       "same_course": "已选择该课程的其他班级。",
       "clash": "与 {course} 时间冲突。",
       "class_full": "班级已满。",
-      "over_limit": "超出上限：共 {total} / {limit} SKS。"
+      "over_limit": "超出上限：共 {total} / {limit} SKS。",
+      "retake_only": "短学期只能重修曾经修过的课程。"
     },
     "chosen": "您的选择",
     "chosenEmpty": "尚未选择班级，请先选择必须重修的课程。",
@@ -1292,7 +1347,8 @@
       "all": "全部（{count}）",
       "option": "{status}（{count}）",
       "setPeriod": "设置 KRS 时间",
-      "empty": "没有此状态的学生。"
+      "empty": "没有此状态的学生。",
+      "progressShort": "{approved} 名学生参加本短学期，非必修。"
     },
     "home": {
       "fill": "KRS 开放至 {date}。请选择班级并提交给导师。",
@@ -1327,7 +1383,11 @@
       "review": "仍在候补",
       "reviewLine": "{course} {section} 班：第 {place} 位，共 {waiting} 人",
       "reviewHint": "如果在您决定之前有名额空出，该班级会加入此 KRS。批准后候补即结束。"
-    }
+    },
+    "limitShort": "短学期仅供重修，最多 {limit} SKS（学分）。",
+    "mbkmWaiting": "您在{place}的 MBKM 申请（{sks} SKS）正在等待决定。若要填写 KRS，请先撤回该申请。",
+    "mbkmRunning": "本学期您在{place}参加 MBKM，抵换 {sks} SKS，无需填写 KRS。",
+    "openMbkm": "打开 MBKM"
   },
   "learning": {
     "mine": "我的班级",
@@ -1596,7 +1656,13 @@
       "scholarship_ended": "您的{title}已结束，原因见奖学金页面。",
       "relief_approved": "费用减免已获批准，{kind, select, registration {注册费} other {SKS 学费}}金额已减少。",
       "relief_rejected": "您的{kind, select, registration {注册费} other {SKS 学费}}减免申请被拒绝，原因见账单页面。",
-      "child_relief_approved": "{student} 的{kind, select, registration {注册费} other {SKS 学费}}金额已减少。"
+      "child_relief_approved": "{student} 的{kind, select, registration {注册费} other {SKS 学费}}金额已减少。",
+      "mbkm_submitted": "{student} 申请在{place}参加 MBKM。",
+      "mbkm_passed_on": "学业导师已同意您在{place}的 MBKM，现等待管理员决定。",
+      "mbkm_approved": "您在{place}的 MBKM 已获批准，无需填写 KRS。",
+      "mbkm_supervisor": "您成为 {student} 在{place}的 MBKM 指导教师。",
+      "mbkm_rejected": "您在{place}的 MBKM 申请被拒绝。原因：{note}",
+      "mbkm_graded": "您在{place}的 MBKM 成绩已公布。"
     },
     "onDevice": "设置此设备的通知"
   },
@@ -2701,7 +2767,8 @@
       "ips": "该学期 IPS",
       "ipk": "截至该学期的 IPK",
       "point": "{semester}：{name} {value}",
-      "axis": "学期"
+      "axis": "学期",
+      "short": "短"
     },
     "admin": {
       "noSemester": "还没有当前学期。",
@@ -2718,8 +2785,10 @@
       "close": "结束 KRS 选课期",
       "closeTitle": "结束 KRS 选课期？",
       "closeBody": "没有已批准 KRS 的在读学生，本学期状态会变为“未注册”。只等待毕业的学生不受影响。",
-      "closed": "{count, plural, =0 {没有状态变化。} other {{count} 名学生已变为“未注册”。}}"
-    }
+      "closed": "{count, plural, =0 {没有状态变化。} other {{count} 名学生已变为“未注册”。}}",
+      "short": "短学期不是正式修读学期。上学期的休学和未注册状态仍然有效，学生可自愿参加。"
+    },
+    "short": "不计入修读学期"
   },
   "bills": {
     "simulated": "这里的缴费均为模拟，不会有真实资金往来。",
@@ -2811,7 +2880,8 @@
       "found": "{count, plural, other {# 份账单}}",
       "empty": "还没有账单。请先生成注册费账单。",
       "open": "打开账单",
-      "openOne": "打开 {name} 的账单：{bill}"
+      "openOne": "打开 {name} 的账单：{bill}",
+      "noRegistration": "短学期没有注册费。KRS 获批后会生成 SKS 学费账单。"
     },
     "parts": {
       "title": "分期",
@@ -3116,7 +3186,8 @@
       "grades_published": "发布成绩",
       "grades_reopened": "重新开放成绩",
       "thesis_graded": "发布论文成绩",
-      "internship_graded": "已公布实习或社会实践成绩"
+      "internship_graded": "已公布实习或社会实践成绩",
+      "mbkm_graded": "已公布 MBKM 成绩"
     },
     "fromTo": "由“{before}”改为“{after}”",
     "partFromTo": "{part}：由 {before} 改为 {after}",
@@ -3644,7 +3715,9 @@
       "thesis_requirements": "毕业论文需在本学期前通过 120 SKS 且 IPK 不低于 2.00。",
       "internship_requirements": "需在本学期前通过 {need} SKS。"
     },
-    "back": "返回 KRS"
+    "back": "返回 KRS",
+    "shortNote": "不影响下学期的 SKS 上限",
+    "nowShort": "正在修读。填写预计成绩即可查看 IPK。"
   },
   "aid": {
     "tabs": {
@@ -3757,5 +3830,101 @@
       "payHint": "请等待审核结果后再缴费。如果现在缴费，此申请将失效。",
       "adminIntro": "申请减少某一份账单，不能与奖学金或其他减免叠加。"
     }
+  },
+  "mbkm": {
+    "tab": "MBKM",
+    "tabWaiting": "MBKM（{count}）",
+    "tabs": "选择列表",
+    "kinds": {
+      "exchange": "学生交换",
+      "internship": "企业实习",
+      "teaching": "学校教学",
+      "research": "科研",
+      "humanitarian": "人道主义项目",
+      "entrepreneurship": "创业",
+      "independent_study": "自主学习",
+      "village": "乡村建设"
+    },
+    "next": {
+      "advisor": "先由学业导师审核。",
+      "admin": "学业导师已同意，由管理员决定并指定指导教师。",
+      "active": "此活动抵换以下课程。结束后由指导教师录入成绩。",
+      "finished": "成绩已公布，并已计入 KHS 和成绩单。",
+      "rejected": "此申请未获批准。"
+    },
+    "advisorNote": "学业导师备注：{note}",
+    "note": "管理员备注：{note}",
+    "rejectNote": "拒绝原因：{note}",
+    "details": "计划与课程",
+    "plan": "活动计划",
+    "program": "专业",
+    "supervisor": "指导教师",
+    "noSupervisor": "尚未指定",
+    "replaces": "抵换课程",
+    "courseLine": "{code}，{sks} SKS",
+    "result": "{letter}（{score}）",
+    "withdraw": "撤回申请",
+    "withdrawBody": "此申请将被删除。KRS 开放期间您可以重新申请。",
+    "home": "{count, plural, other {有 {count} 项 MBKM 等待您处理。}}",
+    "open": "打开 MBKM",
+    "apply": {
+      "title": "申请 MBKM",
+      "intro": "MBKM（印尼“自由学习、自由校园”计划）是在本专业之外学习一个学期。从第 5 学期起，可抵换最多 20 SKS（学分）的课程。",
+      "steps": {
+        "apply": "在 KRS 开放期间申请，并选择要抵换的课程。",
+        "advisor": "学业导师审核计划和课程。",
+        "admin": "管理员决定并指定指导教师。之后无需填写 KRS。",
+        "grades": "指导教师录入每门课程的成绩，并计入 KHS 和成绩单。"
+      },
+      "noCourses": "没有可以抵换的课程：课程已全部通过，或先修课程尚未通过。",
+      "openPayments": "打开缴费页面"
+    },
+    "form": {
+      "kind": "活动类型",
+      "pickKind": "选择类型",
+      "place": "单位",
+      "placeHint": "学校、企业或机构。请使用虚构名称。",
+      "location": "城市或村庄",
+      "locationHint": "例如 Bandung。",
+      "plan": "活动计划",
+      "planHint": "您将在那里做什么、学什么。",
+      "courses": "抵换课程",
+      "coursesHint": "仅限尚未通过或仍可提高成绩，且先修课程已通过的课程。",
+      "course": "{code} {course}，{sks} SKS",
+      "total": "共 {total} / {limit} SKS",
+      "submit": "申请 MBKM"
+    },
+    "review": {
+      "approve": "批准",
+      "approveOne": "批准 {name} 的 MBKM",
+      "reject": "拒绝",
+      "rejectOne": "拒绝 {name} 的 MBKM",
+      "advisorBody": "您同意后，由管理员作出决定。",
+      "adminBody": "学生本学期即为在读，系统生成 SKS 学费账单，且无需填写 KRS。",
+      "rejectBody": "KRS 开放期间学生可以重新申请。",
+      "supervisor": "指导教师",
+      "supervisorHint": "负责录入每门课程的成绩。",
+      "pickSupervisor": "选择教师",
+      "note": "给学生的备注",
+      "optional": "可以留空。"
+    },
+    "grade": {
+      "label": "录入成绩",
+      "labelOne": "录入 {name} 的 MBKM 成绩",
+      "body": "请填写所有课程。成绩会立即公布，且无法更改。",
+      "course": "{course}，{sks} SKS",
+      "letter": "成绩 {letter}",
+      "scale": "0 至 100 分"
+    },
+    "list": {
+      "waiting": "等待您处理",
+      "running": "进行中",
+      "over": "已结束",
+      "nothing": "没有等待您处理的事项。",
+      "emptyLecturer": "您所带学生以及您所指导学生的 MBKM 会显示在这里。",
+      "emptyAdmin": "还没有 MBKM 申请。"
+    },
+    "where": "{kind}，{location}",
+    "when": "{semester}，{sks} SKS"
   }
 }

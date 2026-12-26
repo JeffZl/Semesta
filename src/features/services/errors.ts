@@ -19,6 +19,8 @@ export const SERVICE_ERRORS = [
   "not_active",
   "not_studying",
   "has_krs",
+  "has_mbkm",
+  "short_semester",
   "demo_row_protected",
   "not_allowed",
   "unavailable",

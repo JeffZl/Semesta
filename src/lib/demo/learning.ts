@@ -56,11 +56,12 @@ type Input = {
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
-const DAYS_TO_GRADE = 5;
+const PACE = { daysToWork: 7, daysToGrade: 5 };
+const SHORT_PACE = { daysToWork: 4, daysToGrade: 2 };
 /** A deadline of 23:59 lasts until the day is over. */
 const LAST_SECOND = 59_000;
 
-/** Given out in the session with this number, and due a week later. */
+/** Given out in the session with this number, and due a week later. In a semester antara it goes faster. */
 const ASSIGNMENTS = [
   { session: 2, title: "Tugas 1: Ringkasan konsep dasar", isHard: false, allowLate: true },
   { session: 4, title: "Tugas 2: Analisis studi kasus", isHard: true, allowLate: false },
@@ -68,6 +69,8 @@ const ASSIGNMENTS = [
   { session: 10, title: "Tugas 4: Penerapan di industri", isHard: false, allowLate: false },
   { session: 13, title: "Tugas 5: Laporan akhir", isHard: false, allowLate: true },
 ] as const;
+/** In a semester antara everything goes twice as fast. */
+const SHORT_SESSIONS = [1, 2, 4, 10, 13] as const;
 const INSTRUCTIONS =
   "Kerjakan sesuai soal pada lampiran. Tulis sumber yang dipakai, lalu kumpulkan satu berkas PDF, paling banyak 20 MB.";
 
@@ -90,6 +93,9 @@ export function buildLearning(input: Input) {
   const iso = (value: number) => new Date(value).toISOString();
   const today = jakartaDate(now);
   const hasClasses = period !== "krs";
+  const isShort = period === "antara";
+  const { daysToWork, daysToGrade } = isShort ? SHORT_PACE : PACE;
+  const plans = ASSIGNMENTS.map((plan, index) => (isShort ? { ...plan, session: SHORT_SESSIONS[index]! } : plan));
 
   const materials: {
     id: string;
@@ -173,7 +179,7 @@ export function buildLearning(input: Input) {
     const upcoming = lectures.find(({ starts_at }) => Date.parse(starts_at) >= time);
     if (teachesHere && upcoming) addMaterial(upcoming, `Slide: ${upcoming.topic}`, null, false);
 
-    const given = ASSIGNMENTS.flatMap((plan) => {
+    const given = plans.flatMap((plan) => {
       const session = held.find(({ number }) => number === plan.session);
       return session ? [{ ...plan, sessionRow: session }] : [];
     });
@@ -182,11 +188,11 @@ export function buildLearning(input: Input) {
       const isLast = index === given.length - 1;
       const givenOn = jakartaDate(new Date(createdAt));
       // The main class always has one assignment due today, and one that waits to be graded.
-      const dueOn: IsoDate = isMain && isLast ? today : addDays(givenOn, 7);
+      const dueOn: IsoDate = isMain && isLast ? today : addDays(givenOn, daysToWork);
       const isToGrade = isMain && index === given.length - 2;
       const dueAt = atJakarta(dueOn, "23:59").getTime() + LAST_SECOND;
       const isOver = dueAt < time;
-      const isGraded = isOver && !isToGrade && time - dueAt > DAYS_TO_GRADE * DAY;
+      const isGraded = isOver && !isToGrade && time - dueAt > daysToGrade * DAY;
       const id = random.id();
       assignments.push({
         id,
@@ -198,7 +204,7 @@ export function buildLearning(input: Input) {
         due_at: iso(dueAt),
         allow_late: plan.allowLate,
         attachment_path: SEED_FILES.task.path,
-        scores_published_at: item.hasSubmissions && isGraded ? iso(dueAt + DAYS_TO_GRADE * DAY) : null,
+        scores_published_at: item.hasSubmissions && isGraded ? iso(dueAt + daysToGrade * DAY) : null,
       });
       if (!item.hasSubmissions) return;
 

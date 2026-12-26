@@ -10,7 +10,6 @@ import {
   type WaitingTime,
 } from "@/lib/academic/graduation";
 
-import { semesterCalendar } from "./calendar";
 import { certificateCode } from "./events";
 import { SEED_FILES } from "./learning";
 import type { Random } from "./random";
@@ -22,6 +21,8 @@ type Input = {
   now: Date;
   activeSemester: Semester;
   previousSemester: Semester;
+  /** The day of the next wisuda, from the academic calendar. */
+  ceremonyDay: IsoDate;
   /** Of the students who finished last semester. */
   semestersOfStudy: number;
   demoStudent: Student;
@@ -280,7 +281,7 @@ export function buildGraduation(input: Input) {
 
   // Wisuda -----------------------------------------------------------------------------------------
 
-  const day = semesterCalendar(activeSemester.starts_on).find(({ kind }) => kind === "graduation")!.startsOn;
+  const day = input.ceremonyDay;
   const ceremonies = [
     {
       id: random.id(),

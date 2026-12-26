@@ -157,6 +157,18 @@ describe("projectPlan", () => {
     expect(empty.cumulativeGpa).toBe(2.5);
   });
 
+  it("shows a semester antara without letting it change the next limit", () => {
+    const courses = [course("weak", 3), course("a", 5)];
+    const attempts = [past("weak", 2)];
+    const current = { semester: 4, courseIds: ["weak"], isShort: true };
+    const plan = [entry("weak", 4, "A"), entry("a", 5)];
+    const [now, next] = project(plan, { courses, attempts, current, from: 5 }).semesters;
+    expect(now).toMatchObject({ term: "antara", isCurrent: true, gpa: 4, cumulativeGpa: 4 });
+    expect(next).toMatchObject({ semester: 5, term: "ganjil", limit: 18 });
+    const regular = project(plan, { courses, attempts, current: { ...current, isShort: false }, from: 5 });
+    expect(regular.semesters[1]).toMatchObject({ limit: 24 });
+  });
+
   it("adds up the SKS once and names the required courses that are left", () => {
     const courses = [course("a", 6), course("b", 6), course("weak", 4), course("free", 6, { isRequired: false })];
     const attempts = [past("weak", 2)];

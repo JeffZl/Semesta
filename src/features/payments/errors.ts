@@ -11,6 +11,7 @@ export const PAYMENT_ERRORS = [
   "description_required",
   "demo_off",
   "demo_row_protected",
+  "short_semester",
   "not_found",
   "not_allowed",
   "unavailable",

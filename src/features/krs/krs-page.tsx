@@ -4,9 +4,11 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
+import { getMbkms } from "@/features/mbkm/queries";
 import { getKrsFeeNotice } from "@/features/payments/bill-parts";
 import { FULL_DATE } from "@/i18n/formats";
 import { canWait, krsProblems } from "@/lib/academic/krs";
+import { isMbkmOpen } from "@/lib/academic/mbkm";
 
 import { ChosenClasses } from "./chosen-classes";
 import { KrsEditor } from "./krs-editor";
@@ -30,16 +32,17 @@ export async function KrsPage({ profileId }: { profileId: string }) {
     );
   }
 
-  const { student, semester, offer, names, results, krs, advisorName, ips, limit } = data;
+  const { student, semester, offer, names, results, krs, advisorName, ips, isShort, limit } = data;
   const now = new Date();
   const isOpen = isKrsOpen(semester, now);
   const advisor = advisorName ?? t("advisorFallback");
   const date = (moment: string) => format.dateTime(new Date(moment), FULL_DATE);
   // The period closes at midnight, so the last day is the day before.
   const lastDay = format.dateTime(new Date(Date.parse(semester.krs_closes_at) - 1), FULL_DATE);
+  const mbkm = (await getMbkms(student.id)).find((row) => row.semesterId === semester.id && row.status !== "rejected");
   const canEdit =
-    isOpen && student.status === "active" && (!krs || krs.status === "draft" || krs.status === "rejected");
-  const feeNotice = canEdit ? await getKrsFeeNotice(student.id, semester.id) : null;
+    !mbkm && isOpen && student.status === "active" && (!krs || krs.status === "draft" || krs.status === "rejected");
+  const feeNotice = canEdit ? await getKrsFeeNotice(student.id, semester) : null;
   const chosen = offer.filter(({ id }) => krs?.classIds.includes(id));
 
   // A submitted KRS cannot be changed, but it can still get a seat from a queue.
@@ -48,7 +51,7 @@ export async function KrsPage({ profileId }: { profileId: string }) {
       ? offer.filter(
           (item) =>
             !chosen.includes(item) &&
-            (item.place !== null || canWait(krsProblems(item, { attempts: results, chosen, limit }))),
+            (item.place !== null || canWait(krsProblems(item, { attempts: results, chosen, limit, isShort }))),
         )
       : [];
 
@@ -71,12 +74,14 @@ export async function KrsPage({ profileId }: { profileId: string }) {
         </p>
         {canEdit ? (
           <p className="text-muted-foreground">
-            {ips === null
-              ? t("limitFirst", { limit })
-              : t("limitInfo", {
-                  limit,
-                  ips: format.number(ips, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
-                })}
+            {isShort
+              ? t("limitShort", { limit })
+              : ips === null
+                ? t("limitFirst", { limit })
+                : t("limitInfo", {
+                    limit,
+                    ips: format.number(ips, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+                  })}
           </p>
         ) : null}
       </div>
@@ -86,6 +91,17 @@ export async function KrsPage({ profileId }: { profileId: string }) {
           <p>{t(`state.${krs.status}`, { advisor })}</p>
           <ReviewNote krs={krs} />
         </div>
+      ) : null}
+
+      {mbkm ? (
+        <section className="flex flex-col gap-3 rounded-md border bg-surface p-4 md:flex-row md:items-center md:justify-between">
+          <p className="max-w-[70ch]">
+            {t(isMbkmOpen(mbkm.status) ? "mbkmWaiting" : "mbkmRunning", { place: mbkm.place, sks: mbkm.sks })}
+          </p>
+          <Button asChild className="self-start md:self-auto">
+            <Link href="/student/internship?course=mbkm">{t("openMbkm")}</Link>
+          </Button>
+        </section>
       ) : null}
 
       {feeNotice}
@@ -105,6 +121,7 @@ export async function KrsPage({ profileId }: { profileId: string }) {
             names={names}
             attempts={results}
             limit={limit}
+            isShort={isShort}
             chosenIds={krs?.classIds ?? []}
             advisorName={advisorName}
             isBlocked={feeNotice !== null}
@@ -130,7 +147,7 @@ export async function KrsPage({ profileId }: { profileId: string }) {
             </div>
           ) : null}
         </>
-      ) : (
+      ) : mbkm ? null : (
         <p className="text-muted-foreground">{t("emptyClosed")}</p>
       )}
     </div>

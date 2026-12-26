@@ -159,6 +159,7 @@ async function write(supabase: Client, entity: Entity, id: string | null, input:
         p_start_time: given(value.startTime),
         p_end_time: given(value.endTime),
         p_room: value.room,
+        p_second_weekday: given(value.secondWeekday),
       });
     }
     case "class": {

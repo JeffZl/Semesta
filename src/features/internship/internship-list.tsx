@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { Person } from "@/components/avatar";
 import { DataTable } from "@/components/data-table";
 import { StatusBadge } from "@/components/status-badge";
+import { InternshipTabs, MbkmList } from "@/features/mbkm/pages";
 import { localized } from "@/i18n/localized";
 import { internshipTasks, type InternshipTask } from "@/lib/academic/internship";
 
@@ -14,9 +15,19 @@ type Row = { internship: Internship; tasks: InternshipTask[] };
 type Role = "lecturer" | "admin";
 
 /** What waits for this lecturer first, then what is going on, then what is finished. Admins only read. */
-export async function InternshipListPage({ role }: { role: Role }) {
-  const t = await getTranslations("internship.list");
+export async function InternshipListPage({ role, isMbkm }: { role: Role; isMbkm: boolean }) {
   const nav = await getTranslations("nav.items");
+  return (
+    <div className="flex flex-col gap-8">
+      <h1 className="text-xl font-bold">{nav("internship.label")}</h1>
+      <InternshipTabs role={role} current={isMbkm ? "mbkm" : "internship"} />
+      {isMbkm ? <MbkmList role={role} /> : <InternshipList role={role} />}
+    </div>
+  );
+}
+
+async function InternshipList({ role }: { role: Role }) {
+  const t = await getTranslations("internship.list");
   const rows = (await getInternships()).map((internship): Row => ({
     internship,
     tasks: role === "lecturer" ? internshipTasks(internship.facts, internship.duty) : [],
@@ -30,7 +41,6 @@ export async function InternshipListPage({ role }: { role: Role }) {
 
   return (
     <div className="flex flex-col gap-8">
-      <h1 className="text-xl font-bold">{nav("internship.label")}</h1>
       {rows.length === 0 ? (
         <p className="max-w-[70ch] text-muted-foreground">{t(role === "lecturer" ? "emptyLecturer" : "emptyAdmin")}</p>
       ) : (

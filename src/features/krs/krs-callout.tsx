@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
+import { getMbkms } from "@/features/mbkm/queries";
 import { getActiveSemester } from "@/features/schedule/queries";
 import { FULL_DATE } from "@/i18n/formats";
 
@@ -26,6 +27,8 @@ export async function KrsCallout({ role, profileId }: { role: "student" | "lectu
   if (!isKrsOpen(semester, new Date())) return null;
   const status = await getOwnKrsStatus(profileId, semester.id);
   if (status === "approved") return null;
+  // An MBKM takes the place of the KRS.
+  if ((await getMbkms()).some((row) => row.semesterId === semester.id && row.status !== "rejected")) return null;
   const format = await getFormatter();
   const date = format.dateTime(new Date(Date.parse(semester.krs_closes_at) - 1), FULL_DATE);
   return (

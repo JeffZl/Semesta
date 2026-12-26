@@ -7,6 +7,7 @@ import { rows, semesterName } from "@/features/admin/queries";
 import { ActivateButton, DeleteButton, RecordDialog } from "@/features/admin/record-dialog";
 import { FULL_DATE } from "@/i18n/formats";
 import { addDays, atJakarta, jakartaDate } from "@/lib/academic/dates";
+import { TERMS } from "@/lib/academic/semester";
 import { requireRole } from "@/lib/auth/session";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -39,7 +40,7 @@ export default async function Page() {
       name: "term",
       type: "select",
       isHalf: true,
-      options: (["ganjil", "genap"] as const).map((value) => ({ value, label: terms(value) })),
+      options: TERMS.map((value) => ({ value, label: terms(value) })),
     },
     { name: "startsOn", type: "date", hint: "monday" },
     { name: "endsOn", type: "date" },

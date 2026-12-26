@@ -10,6 +10,9 @@ const SKS_LIMITS = [
   { from: 0, limit: 12 },
 ] as const;
 
+/** In a semester antara, whatever the results were. */
+export const SHORT_SEMESTER_SKS = 9;
+
 export const THESIS_MIN_SKS = 120;
 export const THESIS_MIN_GPA = 2.0;
 
@@ -50,6 +53,7 @@ export function courseStanding(
 
 export type KrsProblem =
   | { code: "already_passed" }
+  | { code: "retake_only" }
   | { code: "prerequisite_missing"; courseIds: string[] }
   | { code: "thesis_requirements" }
   | { code: "internship_requirements"; need: number }
@@ -63,18 +67,21 @@ export const meetingsClash = (a: readonly Meeting[], b: readonly Meeting[]): boo
     b.some((two) => one.weekday === two.weekday && one.startTime < two.endTime && two.startTime < one.endTime),
   );
 
-type Context = { attempts: readonly Attempt[]; chosen: readonly KrsClass[]; limit: number };
+type Context = { attempts: readonly Attempt[]; chosen: readonly KrsClass[]; limit: number; isShort?: boolean };
 
 /**
  * Every reason a class cannot be taken next to the classes already chosen. Empty means it can.
  * submit_krs checks the same rules in the database, because only there can nobody change them.
  */
-export function krsProblems(candidate: KrsClass, { attempts, chosen, limit }: Context): KrsProblem[] {
+export function krsProblems(candidate: KrsClass, { attempts, chosen, limit, isShort }: Context): KrsProblem[] {
   const others = chosen.filter(({ id }) => id !== candidate.id);
   const best = bestAttempts(attempts);
   const problems: KrsProblem[] = [];
 
   if (courseStanding(candidate, attempts) === "passed") problems.push({ code: "already_passed" });
+  // A semester antara has no time for something new.
+  if (isShort && (candidate.kind !== "regular" || !best.has(candidate.courseId)))
+    problems.push({ code: "retake_only" });
 
   const missing = candidate.requires.filter((courseId) => !isPassed(best.get(courseId)?.points ?? 0));
   if (missing.length > 0) problems.push({ code: "prerequisite_missing", courseIds: missing });

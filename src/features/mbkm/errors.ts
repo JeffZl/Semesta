@@ -1,0 +1,35 @@
+/** Codes from the forms and the database functions for MBKM. */
+export const MBKM_ERRORS = [
+  "kind_required",
+  "place_required",
+  "location_required",
+  "plan_required",
+  "courses_required",
+  "course_not_allowed",
+  "already_passed",
+  "prerequisite_missing",
+  "over_limit",
+  "too_early",
+  "krs_closed",
+  "has_krs",
+  "has_mbkm",
+  "no_advisor",
+  "not_active",
+  "bill_overdue",
+  "registration_unpaid",
+  "supervisor_required",
+  "note_required",
+  "too_long",
+  "invalid_score",
+  "not_started",
+  "already_decided",
+  "not_your_turn",
+  "request_outdated",
+  "wrong_step",
+  "demo_row_protected",
+  "not_allowed",
+  "unavailable",
+] as const;
+export type MbkmError = (typeof MBKM_ERRORS)[number];
+export const toMbkmError = (value: unknown): MbkmError => MBKM_ERRORS.find((code) => code === value) ?? "unavailable";
+export type MbkmResult = { ok: true } | { ok: false; code: MbkmError };

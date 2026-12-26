@@ -36,7 +36,8 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
   const found = (filter ? matching(filter) : all).filter((row) => matches(query, row.name, row.nim));
   const { page, pages, shown } = pageOf(found, params);
   const list = { path: "/admin/status", view: filter ?? "", query };
-  const isKrsOver = semester !== null && new Date(semester.krs_closes_at) <= new Date();
+  // Nobody has to take a semester antara, so there is nobody to set to Non-Aktif.
+  const isKrsOver = semester !== null && semester.term !== "antara" && new Date(semester.krs_closes_at) <= new Date();
 
   return (
     <div className="flex flex-col gap-4">
@@ -46,6 +47,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
           ? names("name", { term: names(`terms.${semester.term}`), year: semester.academic_year })
           : t("admin.noSemester")}
       </p>
+      {semester?.term === "antara" ? <p className="max-w-[70ch]">{t("admin.short")}</p> : null}
       {isKrsOver ? <CloseKrsButton semesterId={semester.id} /> : null}
       <div className="flex flex-col gap-3 md:flex-row">
         <div className="md:w-64">

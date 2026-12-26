@@ -48,7 +48,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
         <p>{t("admin.debtors", { count: debtors })}</p>
       </div>
       <AdminPaymentTabs current="bills" />
-      {semester ? <BillActions semesterId={semester.id} /> : null}
+      {semester ? <BillActions semesterId={semester.id} hasRegistration={semester.term !== "antara"} /> : null}
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-3 md:flex-row">
           <div className="md:w-64">

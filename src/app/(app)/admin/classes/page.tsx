@@ -82,6 +82,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
     { name: "section", type: "text", isHalf: true },
     { name: "capacity", type: "number" },
   ];
+  const weekdays = [1, 2, 3, 4, 5, 6, 7].map((day) => ({ value: String(day), label: weekday(day) }));
   const newFields: Field[] = [
     { name: "semesterId", type: "select", options: semesterOptions },
     {
@@ -90,14 +91,16 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
       options: courses.map((row) => ({ value: row.id, label: `${row.code} ${localized(row.name, locale)}` })),
     },
     ...editFields,
+    { name: "weekday", type: "select", isOptional: true, isHalf: true, options: weekdays },
     {
-      name: "weekday",
+      name: "secondWeekday",
       type: "select",
       isOptional: true,
       isHalf: true,
-      options: [1, 2, 3, 4, 5, 6, 7].map((day) => ({ value: String(day), label: weekday(day) })),
+      options: weekdays,
+      hint: "secondDay",
     },
-    { name: "room", type: "text", isHalf: true },
+    { name: "room", type: "text" },
     { name: "startTime", type: "time" },
     { name: "endTime", type: "time", hint: "thesis" },
   ];

@@ -12,6 +12,7 @@ import {
   type InternshipFacts,
   type InternshipKind,
 } from "@/lib/academic/internship";
+import type { Term } from "@/lib/academic/semester";
 import type { Json, Tables } from "@/lib/supabase/database.types";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -30,7 +31,7 @@ export type Internship = {
   courseId: string;
   course: Json;
   kind: InternshipKind;
-  semester: { term: "ganjil" | "genap"; year: string };
+  semester: { term: Term; year: string };
   place: string;
   location: string;
   plan: string;

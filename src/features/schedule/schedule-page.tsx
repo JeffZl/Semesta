@@ -7,7 +7,7 @@ import { ViewLinks } from "@/components/view-links";
 import { getAppointments } from "@/features/consultations/queries";
 import { FULL_DATE, LONG_DAY } from "@/i18n/formats";
 import { addDays, atJakarta, isIsoDate, jakartaDate, mondayOf } from "@/lib/academic/dates";
-import { TEACHING_WEEKS, weekNumber } from "@/lib/academic/semester";
+import { teachingWeeks, weekNumber } from "@/lib/academic/semester";
 import { cn } from "@/lib/utils";
 
 import { DateRow } from "./date-row";
@@ -94,7 +94,9 @@ export async function SchedulePage({ role, searchParams, child }: Props) {
           <h1 className="text-xl font-bold">{t("title")}</h1>
           <p className="text-muted-foreground">
             {format.dateTimeRange(atJakarta(monday, "12:00"), atJakarta(addDays(monday, 6), "12:00"), FULL_DATE)}
-            {week >= 1 && week <= TEACHING_WEEKS ? <span className="block">{t("week", { week })}</span> : null}
+            {semester && week >= 1 && week <= teachingWeeks(semester.term) ? (
+              <span className="block">{t("week", { week })}</span>
+            ) : null}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

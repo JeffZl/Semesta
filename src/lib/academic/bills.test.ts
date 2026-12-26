@@ -19,6 +19,8 @@ const now = new Date("2026-08-20T10:00:00+07:00");
 const DUE = "2026-08-24T00:00:00+07:00";
 const PAST = "2026-08-20T10:00:00+07:00";
 
+const semester = { id: "now", term: "ganjil" } as const;
+
 describe("the state of a bill", () => {
   it("is overdue from the due moment on, and paid wins", () => {
     expect(billStatus({ dueAt: DUE, paidAt: null }, now)).toBe("unpaid");
@@ -59,19 +61,21 @@ describe("KRS and bills", () => {
   const earlier = { semesterId: "before", kind: "sks" as const, dueAt: PAST };
 
   it("needs the registration fee of this semester", () => {
-    expect(krsBlock([], "now", now)).toBe("registration_unpaid");
-    expect(krsBlock([{ ...registration, paidAt: null }], "now", now)).toBe("registration_unpaid");
-    expect(krsBlock([{ ...registration, paidAt: PAST }], "now", now)).toBeNull();
-    expect(krsBlock([{ ...registration, kind: "sks", paidAt: PAST }], "now", now)).toBe("registration_unpaid");
+    expect(krsBlock([], semester, now)).toBe("registration_unpaid");
+    expect(krsBlock([], { ...semester, term: "antara" }, now)).toBeNull();
+    expect(krsBlock([{ ...registration, paidAt: null }], semester, now)).toBe("registration_unpaid");
+    expect(krsBlock([{ ...registration, paidAt: PAST }], semester, now)).toBeNull();
+    expect(krsBlock([{ ...registration, kind: "sks", paidAt: PAST }], semester, now)).toBe("registration_unpaid");
   });
 
   it("is blocked by an overdue bill from before, and only by that", () => {
     const paid = { ...registration, paidAt: PAST };
-    expect(krsBlock([paid, { ...earlier, paidAt: null }], "now", now)).toBe("bill_overdue");
-    expect(krsBlock([paid, { ...earlier, paidAt: PAST }], "now", now)).toBeNull();
-    expect(krsBlock([paid, { ...earlier, dueAt: DUE, paidAt: null }], "now", now)).toBeNull();
+    expect(krsBlock([paid, { ...earlier, paidAt: null }], semester, now)).toBe("bill_overdue");
+    expect(krsBlock([{ ...earlier, paidAt: null }], { ...semester, term: "antara" }, now)).toBe("bill_overdue");
+    expect(krsBlock([paid, { ...earlier, paidAt: PAST }], semester, now)).toBeNull();
+    expect(krsBlock([paid, { ...earlier, dueAt: DUE, paidAt: null }], semester, now)).toBeNull();
     // The SKS fee of this semester comes after the KRS, so it cannot block it.
-    expect(krsBlock([paid, { ...earlier, semesterId: "now", paidAt: null }], "now", now)).toBeNull();
+    expect(krsBlock([paid, { ...earlier, semesterId: "now", paidAt: null }], semester, now)).toBeNull();
   });
 });
 
@@ -109,10 +113,10 @@ describe("paying in parts", () => {
   it("opens the KRS after the first part of the registration fee", () => {
     const [first, second] = splitBill(2_000_000, 2, DUE)!;
     const bill = { semesterId: "now", kind: "registration" as const, dueAt: DUE, paidAt: null };
-    expect(krsBlock([{ ...bill, parts: [first!, second!] }], "now", now)).toBe("registration_unpaid");
-    expect(krsBlock([{ ...bill, parts: [{ ...first!, paidAt: PAST }, second!] }], "now", now)).toBeNull();
+    expect(krsBlock([{ ...bill, parts: [first!, second!] }], semester, now)).toBe("registration_unpaid");
+    expect(krsBlock([{ ...bill, parts: [{ ...first!, paidAt: PAST }, second!] }], semester, now)).toBeNull();
     // A part that is late blocks the KRS of the next semester.
-    expect(krsBlock([{ ...bill, semesterId: "before", dueAt: PAST }], "now", now)).toBe("bill_overdue");
+    expect(krsBlock([{ ...bill, semesterId: "before", dueAt: PAST }], semester, now)).toBe("bill_overdue");
   });
 });
 

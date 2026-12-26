@@ -1,5 +1,6 @@
 import type { KrsClass } from "@/lib/academic/krs";
 import type { Attempt } from "@/lib/academic/grades";
+import type { Term } from "@/lib/academic/semester";
 import type { Json } from "@/lib/supabase/database.types";
 
 export type KrsStatus = "draft" | "submitted" | "approved" | "rejected";
@@ -28,6 +29,6 @@ export type SavedKrs = {
   note: string | null;
 };
 
-export type Result = Attempt & { code: string; name: Json; letter: string; term: "ganjil" | "genap"; year: string };
+export type Result = Attempt & { code: string; name: Json; letter: string; term: Term; year: string };
 
 export type CourseNames = Record<string, Json>;

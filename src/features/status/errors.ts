@@ -3,6 +3,8 @@ export const STATUS_ERRORS = [
   "reason_required",
   "has_krs",
   "krs_open",
+  "has_mbkm",
+  "short_semester",
   "no_semester",
   "demo_row_protected",
   "not_allowed",

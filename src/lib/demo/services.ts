@@ -39,6 +39,8 @@ type ServicesInput = {
   /** Other advisees of the demo lecturer. */
   advisees: readonly Student[];
   activeSemesterId: string;
+  /** The semester of the cuti that was approved, and when it was asked for. */
+  leave: { semesterId: string; decidedAt: Date };
   previousSemester: { id: string; starts_on: string };
   /** The one with grades from a few days ago. */
   recentClass: { id: string; course: Localized; section: string; grades_published_at: string };
@@ -125,6 +127,27 @@ export function buildServices(input: ServicesInput) {
   // Before the KRS nobody is active yet, so that letter is from last semester.
   const letterSentAt =
     period === "krs" ? atJakarta(addDays(input.previousSemester.starts_on, 30), "09:00").getTime() : now - 9 * DAY;
+  const isShort = period === "antara";
+  const leaveDecidedAt = input.leave.decidedAt.getTime();
+  // Nobody has to take a semester antara, so nobody asks for cuti in it.
+  const waitingLeaves = isShort
+    ? []
+    : [
+        request(input.leaver, {
+          created_at: ago(1.5),
+          kind: "study_leave",
+          reason: "Saya perlu membantu usaha keluarga selama satu semester. Saya berencana kembali semester depan.",
+          status: "advisor",
+        }),
+        request(input.waitingLeaver, {
+          created_at: ago(4),
+          kind: "study_leave",
+          reason: "Saya sedang memulihkan diri setelah operasi, dan dokter menyarankan istirahat beberapa bulan.",
+          status: "admin",
+          advisor_note: "Sudah berbicara dengan mahasiswa. Rencana kembali semester depan jelas.",
+          advisor_decided_at: ago(2),
+        }),
+      ];
   const service_requests = [
     request(demoStudent, {
       created_at: iso(letterSentAt),
@@ -141,29 +164,17 @@ export function buildServices(input: ServicesInput) {
       reason: "Perpanjangan kartu BPJS Kesehatan",
       status: "admin",
     }),
-    request(input.leaver, {
-      created_at: ago(1.5),
-      kind: "study_leave",
-      reason: "Saya perlu membantu usaha keluarga selama satu semester. Saya berencana kembali semester depan.",
-      status: "advisor",
-    }),
-    request(input.waitingLeaver, {
-      created_at: ago(4),
-      kind: "study_leave",
-      reason: "Saya sedang memulihkan diri setelah operasi, dan dokter menyarankan istirahat beberapa bulan.",
-      status: "admin",
-      advisor_note: "Sudah berbicara dengan mahasiswa. Rencana kembali semester depan jelas.",
-      advisor_decided_at: ago(2),
-    }),
+    ...waitingLeaves,
     request(input.onLeave, {
-      created_at: ago(12),
+      created_at: iso(leaveDecidedAt - 2 * DAY),
+      semester_id: input.leave.semesterId,
       kind: "study_leave",
       reason: "Saya diterima magang penuh waktu di Surabaya selama enam bulan, jadi tidak bisa mengikuti kelas.",
       status: "approved",
       advisor_note: "Saya mendukung, magangnya sesuai dengan bidang studi.",
-      advisor_decided_at: ago(11),
+      advisor_decided_at: iso(leaveDecidedAt - DAY),
       note: LEAVE_REASON,
-      decided_at: ago(10),
+      decided_at: iso(leaveDecidedAt),
     }),
     request(input.intern, {
       created_at: ago(0.5),
@@ -379,7 +390,9 @@ export function buildServices(input: ServicesInput) {
   place(onlineDay, 1, 2, [demoStudent], () => online);
   place(addDays(today, -12), -1, 1, [demoStudent], (index, startsAt) => ({
     ...booking(demoStudent, "Mengulang mata kuliah yang belum lulus", 3)(index, startsAt),
-    note: "Ambil kelas ulangan semester ini dan jaga beban paling banyak 24 SKS. Kita lihat hasilnya setelah UTS.",
+    note: isShort
+      ? "Ulangi dua mata kuliah di semester antara, paling banyak 9 SKS. Kita lihat hasilnya setelah UTS."
+      : "Ambil kelas ulangan semester ini dan jaga beban paling banyak 24 SKS. Kita lihat hasilnya setelah UTS.",
   }));
   place(addDays(today, -5), -1, 1, [third], (index, startsAt) => ({
     ...booking(third, "Rencana mengikuti program pertukaran pelajar", 3)(index, startsAt),
@@ -406,13 +419,17 @@ export function buildServices(input: ServicesInput) {
   });
   const booked = consultation_slots[0]!;
   const notifications = [
-    tell(
-      accounts.lecturer,
-      "leave_of_absence_requested",
-      { student: input.nameOf(input.leaver.profile_id) },
-      "/lecturer/services",
-      service_requests[2]!.created_at,
-    ),
+    ...waitingLeaves
+      .slice(0, 1)
+      .map((row) =>
+        tell(
+          accounts.lecturer,
+          "leave_of_absence_requested",
+          { student: input.nameOf(input.leaver.profile_id) },
+          "/lecturer/services",
+          row.created_at,
+        ),
+      ),
     tell(
       accounts.lecturer,
       "consultation_booked",

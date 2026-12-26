@@ -8,7 +8,7 @@ type Input = {
   studentId: string;
   /** The semester of study the demo student is in. */
   semester: number;
-  /** What they take now, or chose in the KRS period. */
+  /** What they take now, or chose in the KRS period. In a semester antara only what they repeat. */
   current: readonly string[];
   /** Codes of the courses they took before. */
   taken: readonly string[];
@@ -19,6 +19,8 @@ type Input = {
 const EXPECTED: readonly Letter[] = ["B+", "A-", "B", "A-", "B+", "A", "B"];
 /** Not in the plan yet, so visitors can add them. */
 const LEFT_OUT = ["IF607", "IF705"];
+/** A course of a ganjil that is planned for a genap. */
+const WRONG_TERM = { code: "IF507", semester: 6 };
 /** Planned after the two courses that need it, so the warning about prerequisites can be seen. */
 const TOO_LATE = { code: "IF601", semester: 8 };
 
@@ -41,8 +43,13 @@ export function buildPlans({ random, studentId, semester, current, taken, course
   return {
     course_plans: [
       ...current.map((code, index) => row(code, semester, EXPECTED[index % EXPECTED.length]!)),
-      // A course of this semester that they do not take now is planned for the next one, which is the wrong term.
-      ...later.map((course) => row(course.code, Math.max(course.semester, semester + 1), null)),
+      ...later.map((course) =>
+        row(
+          course.code,
+          course.code === WRONG_TERM.code ? WRONG_TERM.semester : Math.max(course.semester, semester + 1),
+          null,
+        ),
+      ),
       row(TOO_LATE.code, TOO_LATE.semester, null),
     ],
   };

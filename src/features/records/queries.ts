@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 import { z } from "zod";
 
+import { getMbkms } from "@/features/mbkm/queries";
 import { getActiveSemester } from "@/features/schedule/queries";
 import {
   bestAttempts,
@@ -54,6 +55,7 @@ export const getRecord = cache(async (studentId: string) => {
     points: Number(row.points),
     letter: row.letter,
     semesterStartsOn: row.starts_on,
+    isShort: row.term === "antara",
     term: row.term,
     year: row.academic_year,
   }));
@@ -122,19 +124,22 @@ export async function getPendingCourses(studentId: string): Promise<Json[]> {
   const semester = await getActiveSemester();
   if (!semester) return [];
   const supabase = await createServerSupabase();
-  return (
-    read(
-      await supabase
-        .from("enrollments")
-        .select("grades(points), classes!inner(semester_id, grades_published_at, courses(name))")
-        .eq("student_id", studentId)
-        .eq("classes.semester_id", semester.id)
-        .is("classes.grades_published_at", null),
-    )
-      // A thesis or an internship has its own grade, while its class is never published.
-      .filter((row) => !row.grades?.points)
-      .map((row) => row.classes.courses.name)
-  );
+  const mbkms = await getMbkms(studentId);
+  const replaced = mbkms
+    .filter((row) => row.semesterId === semester.id && row.status === "active")
+    .flatMap((row) => row.courses.map(({ name }) => name));
+  const taken = read(
+    await supabase
+      .from("enrollments")
+      .select("grades(points), classes!inner(semester_id, grades_published_at, courses(name))")
+      .eq("student_id", studentId)
+      .eq("classes.semester_id", semester.id)
+      .is("classes.grades_published_at", null),
+  )
+    // A thesis or an internship has its own grade, while its class is never published.
+    .filter((row) => !row.grades?.points)
+    .map((row) => row.classes.courses.name);
+  return [...taken, ...replaced];
 }
 
 /** Failed courses that are not passed yet, with the names of the courses they block. */
@@ -154,15 +159,21 @@ export async function getFailedCourses(record: StudentRecord) {
 }
 
 const advised = z.array(
-  z.object({ courseId: z.string(), sks: z.number(), points: z.number(), semesterStartsOn: z.string() }),
+  z.object({
+    courseId: z.string(),
+    sks: z.number(),
+    points: z.number(),
+    semesterStartsOn: z.string(),
+    isShort: z.boolean(),
+  }),
 );
 
-/** The IPS of the latest semester with grades, for every student this lecturer advises. */
+/** The IPS of the latest regular semester with grades, for every student this lecturer advises. */
 export async function getAdviseeGpas(): Promise<Map<string, { gpa: number; startsOn: string }>> {
   const supabase = await createServerSupabase();
   return new Map(
     read(await supabase.rpc("advisee_results")).flatMap((row) => {
-      const attempts = advised.parse(row.results);
+      const attempts = advised.parse(row.results).filter(({ isShort }) => !isShort);
       const startsOn = attempts
         .map(({ semesterStartsOn }) => semesterStartsOn)
         .toSorted()

@@ -30,9 +30,8 @@ export async function StatusPage({ studentId, backHref, picker, children }: Prop
   const grades = await getTranslations("grades");
   const format = await getFormatter();
   const gpa = (value: number | null) => (value === null ? "-" : format.number(value, GPA));
-  const rows = history.rows.map((row, index) => ({
+  const rows = history.rows.map((row) => ({
     ...row,
-    number: index + 1,
     label: names("name", { term: names(`terms.${row.term}`), year: row.year }),
   }));
 
@@ -71,7 +70,7 @@ export async function StatusPage({ studentId, backHref, picker, children }: Prop
                   <>
                     {row.label}
                     <span className="block text-sm font-normal text-muted-foreground">
-                      {t("number", { number: row.number })}
+                      {row.number === null ? t("short") : t("number", { number: row.number })}
                     </span>
                   </>
                 ),

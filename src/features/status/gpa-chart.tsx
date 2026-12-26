@@ -3,7 +3,13 @@ import { useFormatter, useTranslations } from "next-intl";
 import { GPA } from "@/i18n/formats";
 import { cn } from "@/lib/utils";
 
-type Point = { id: string; label: string; ips: number | null; ipk: number | null };
+type Point = {
+  id: string;
+  /** Empty for a semester antara. */ number: number | null;
+  label: string;
+  ips: number | null;
+  ipk: number | null;
+};
 
 const MAX = 4;
 const LINES = [0, 1, 2, 3, 4] as const;
@@ -114,9 +120,9 @@ export function GpaChart({ points }: { points: readonly Point[] }) {
         </div>
         <span />
         <div className="grid" style={{ gridTemplateColumns: `repeat(${points.length}, minmax(0, 1fr))` }}>
-          {points.map((point, index) => (
+          {points.map((point) => (
             <span key={point.id} className="text-center">
-              {format.number(index + 1)}
+              {point.number === null ? t("short") : format.number(point.number)}
             </span>
           ))}
         </div>

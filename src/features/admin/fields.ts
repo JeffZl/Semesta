@@ -27,6 +27,7 @@ export type FieldName =
   | "section"
   | "capacity"
   | "weekday"
+  | "secondWeekday"
   | "startTime"
   | "endTime"
   | "room"
@@ -39,7 +40,7 @@ export type Field = {
   name: FieldName;
   type: "text" | "number" | "date" | "time" | "select";
   options?: readonly Option[];
-  hint?: "translation" | "firstYear" | "monday" | "thesis" | "fakePerson" | "earlier";
+  hint?: "translation" | "firstYear" | "monday" | "secondDay" | "thesis" | "fakePerson" | "earlier";
   isOptional?: boolean;
   isHalf?: boolean;
   lang?: string;

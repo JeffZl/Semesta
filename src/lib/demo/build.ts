@@ -1,4 +1,12 @@
-import { addDays, atJakarta, isWeekend, jakartaDate, weekdayOf, type IsoDate } from "@/lib/academic/dates";
+import {
+  addDays,
+  atJakarta,
+  isWeekend,
+  jakartaDate,
+  weekdayOf,
+  type IsoDate,
+  type Weekday,
+} from "@/lib/academic/dates";
 import { cumulativeGpa, DEFAULT_WEIGHTS, finalScore, gradeFor } from "@/lib/academic/grades";
 import {
   academicYearLabel,
@@ -6,17 +14,26 @@ import {
   SEMESTER_WEEKS,
   semesterStartFor,
   sessionDate,
+  SHORT_WEEKS,
+  shortSessionDate,
   studentSemester,
   termOfStart,
   WEEKS_BETWEEN_STARTS,
   type Term,
 } from "@/lib/academic/semester";
+import { MBKM_MAX_SKS } from "@/lib/academic/mbkm";
 import { INTERNSHIP_KINDS, type InternshipKind } from "@/lib/academic/internship";
 import { SESSION_COUNT, sessionType } from "@/lib/academic/session-strip";
 
 import { DEMO_ACCOUNTS } from "./accounts";
 import { buildAttendance } from "./attendance";
-import { holidaysBetween, KRS_OPENS_DAYS_BEFORE, semesterCalendar } from "./calendar";
+import {
+  holidaysBetween,
+  KRS_OPENS_DAYS_BEFORE,
+  semesterCalendar,
+  SHORT_KRS_OPENS_DAYS_BEFORE,
+  shortCalendar,
+} from "./calendar";
 import { buildChanges } from "./changes";
 import {
   COURSES,
@@ -40,6 +57,7 @@ import { buildGroupProjects } from "./groups";
 import { buildInternships, STORY_COUNT } from "./internships";
 import { buildJournals } from "./journals";
 import { buildLearning, type DemoAccounts, type LearningClass } from "./learning";
+import { buildMbkm } from "./mbkm";
 import { pickNames } from "./names";
 import { PERIOD_WEEK, type Period } from "./periods";
 import { buildPlans } from "./plans";
@@ -63,16 +81,25 @@ const ROOMS: Record<FacultyKey, readonly string[]> = {
   FTI: ["Lab Komputer 1", "Lab Komputer 2", "A201", "A202", "A203"],
   FEB: ["B101", "B102", "B103"],
 };
-/** 86 students in total. */
-const COHORT = { main: 20, lower: 8, final: 2, thesis: STORIES.length, SI: 13, MN: 13, AK: 13 };
+/** 89 students in total. */
+const COHORT = { main: 20, lower: 8, mobile: 3, final: 2, thesis: STORIES.length, SI: 13, MN: 13, AK: 13 };
 const SIBLING_NAME = "Dinda Pratama";
 const FINAL_YEARS_AGO = 3;
 /** They finished every other course. Only the thesis is left, and for six of them their Kerja Praktik. */
 const THESIS_YEARS_AGO = 4;
+/** They spend a semester outside the program, semester 5 or 6. */
+const MOBILE_YEARS_AGO = 2;
+/** The semester in which an older student did theirs, and the one in which another was refused. */
+const MBKM_BEFORE = { finished: 6, rejected: 5 };
+const REFUSED_COURSES = 3;
+/** What a semester antara offers besides the two courses of the demo student. */
+const SHORT_COURSES = { IF: "IF205", SI: "SI204", MN: "MN204", AK: "AK203" } as const;
+const SHORT_CLASS_SIZE = 8;
 const SATURDAY_OFFSET = 5;
 const MAKE_UP_TIME = "09:00";
 const GRADES_PUBLISHED_DAYS_AGO = 3;
 const LOW_UAS = 64;
+const LEAVE_DECIDED_DAYS_AGO = 10;
 const TODAY_TIME = "13:00";
 /** In the KRS period, for the demo lecturer's other advisees from the demo student's year. */
 const KRS_OF_ADVISEES = [
@@ -131,23 +158,31 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   const today = jakartaDate(now);
   const currentWeek = PERIOD_WEEK[period];
   const startsOn = semesterStartFor(today, currentWeek);
-  const term = termOfStart(startsOn);
-  const academicYear = academicYearOfStart(startsOn);
+  const isShort = period === "antara";
+  // A semester antara comes after a genap that is over, so everyone is about to start the ganjil after it. The cohorts
+  // are those of that ganjil.
+  const term = isShort ? "ganjil" : termOfStart(startsOn);
+  const academicYear = isShort ? Number(addDays(startsOn, SHORT_WEEKS * 7).slice(0, 4)) : academicYearOfStart(startsOn);
 
   // Semesters and calendar -------------------------------------------------------------------------
 
   /** The semester this many semesters after the current one. Negative numbers are in the past. */
   const semesterRow = (offset: number) => {
-    const start = addDays(startsOn, offset * WEEKS_BETWEEN_STARTS * 7);
-    const position = academicYear * 2 + (term === "genap" ? 1 : 0) + offset;
-    const semesterTerm: Term = position % 2 === 0 ? "ganjil" : "genap";
+    const isShortOne = isShort && offset === 0;
+    // The genap before a semester antara ends when that one starts.
+    const weeks =
+      isShort && offset < 0 ? (offset + 1) * WEEKS_BETWEEN_STARTS - SEMESTER_WEEKS : offset * WEEKS_BETWEEN_STARTS;
+    const start = addDays(startsOn, weeks * 7);
+    const position = academicYear * 2 + (term === "genap" ? 1 : 0) + offset - (isShortOne ? 1 : 0);
+    const semesterTerm: Term = isShortOne ? "antara" : position % 2 === 0 ? "ganjil" : "genap";
+    const krsDays = isShortOne ? SHORT_KRS_OPENS_DAYS_BEFORE : KRS_OPENS_DAYS_BEFORE;
     return {
       id: random.id(),
       academic_year: academicYearLabel(Math.floor(position / 2)),
       term: semesterTerm,
       starts_on: start,
-      ends_on: addDays(start, SEMESTER_WEEKS * 7 - 1),
-      krs_opens_at: atJakarta(addDays(start, -KRS_OPENS_DAYS_BEFORE), "00:00").toISOString(),
+      ends_on: addDays(start, (isShortOne ? SHORT_WEEKS : SEMESTER_WEEKS) * 7 - 1),
+      krs_opens_at: atJakarta(addDays(start, -krsDays), "00:00").toISOString(),
       krs_closes_at: atJakarta(start, "00:00").toISOString(),
       is_active: offset === 0,
     };
@@ -155,7 +190,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   // From the first semester of the oldest students to the end of this academic year.
   const finalSemester = studentSemester(academicYear - FINAL_YEARS_AGO, academicYear, term);
   const pastCount = studentSemester(academicYear - THESIS_YEARS_AGO, academicYear, term) - 1;
-  const semesters = Array.from({ length: pastCount + (term === "ganjil" ? 2 : 1) }, (_, index) =>
+  const semesters = Array.from({ length: pastCount + (term === "ganjil" && !isShort ? 2 : 1) }, (_, index) =>
     semesterRow(index - pastCount),
   );
   const activeSemester = semesters[pastCount]!;
@@ -164,7 +199,13 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     const next = semesters[index + 1];
     const from = index === 0 ? addDays(semester.starts_on, -21) : addDays(semester.starts_on, -20);
     const to = addDays(next ? next.starts_on : addDays(semester.starts_on, WEEKS_BETWEEN_STARTS * 7), -21);
-    return [...semesterCalendar(semester.starts_on), ...holidaysBetween(from, to)].map((item) => ({
+    const isBeforeShort = next?.term === "antara";
+    const plan =
+      semester.term === "antara"
+        ? shortCalendar(semester.starts_on)
+        : // The wisuda after this genap is in the calendar of the semester antara.
+          semesterCalendar(semester.starts_on).filter(({ kind }) => !(isBeforeShort && kind === "graduation"));
+    return [...plan, ...holidaysBetween(from, to)].map((item) => ({
       id: random.id(),
       semester_id: semester.id,
       title: item.title,
@@ -173,6 +214,10 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       ends_on: item.endsOn,
     }));
   });
+
+  const ceremonyDay = calendar_items.find(
+    (row) => row.semester_id === activeSemester.id && row.kind === "graduation",
+  )!.starts_on;
 
   // Faculties, programs, courses -------------------------------------------------------------------
 
@@ -298,6 +343,12 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       profileId: accounts.student,
     }),
     lower: makeStudents("IF", COHORT.lower, lowerEntry, [otherFti[0]!]),
+    // The first one is an advisee of the demo lecturer, who has to decide.
+    mobile: makeStudents("IF", COHORT.mobile, academicYear - MOBILE_YEARS_AGO - (isShort ? 1 : 0), [
+      demoLecturer,
+      colleague,
+      colleague,
+    ]),
     final: makeStudents("IF", COHORT.final, academicYear - FINAL_YEARS_AGO, [demoLecturer], {
       at: 0,
       profileId: accounts.finalStudent,
@@ -376,14 +427,12 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     isOnline?: boolean;
   };
 
-  const addClass = (plan: ClassPlan) => {
-    const course = COURSES.find(({ code }) => code === plan.code)!;
-    const enrolled = plan.students.filter(({ status }) => status === "active");
+  const addClassRow = (plan: Pick<ClassPlan, "code" | "section" | "lecturer" | "capacity">, semesterId: string) => {
     const id = random.id();
     classes.push({
       id,
       course_id: courseId(plan.code),
-      semester_id: activeSemester.id,
+      semester_id: semesterId,
       lecturer_id: plan.lecturer.id,
       section: plan.section ?? "A",
       capacity: plan.capacity ?? 30,
@@ -392,6 +441,12 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       weight_uas: 40,
       grades_published_at: null,
     });
+    return id;
+  };
+  const addClass = (plan: ClassPlan) => {
+    const course = COURSES.find(({ code }) => code === plan.code)!;
+    const enrolled = plan.students.filter(({ status }) => status === "active");
+    const id = addClassRow(plan, activeSemester.id);
     for (const student of enrolled) choices.set(student.id, [...(choices.get(student.id) ?? []), id]);
     if (course.kind !== "regular") return id;
     learningClasses.push({
@@ -404,20 +459,24 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     });
 
     const faculty = PROGRAMS.find(({ code }) => code === plan.code.slice(0, 2))!.faculty;
-    const { weekday, startTime, endTime, room } = place(
+    const { weekdays, startTime, endTime, room } = place(
       {
         audiences: plan.audiences,
         lecturer: plan.lecturer.id,
         rooms: ROOMS[faculty],
         sks: course.sks,
         fixed: plan.fixed,
+        isTwice: isShort,
       },
       dayOrder,
     );
-    class_meetings.push({ id: random.id(), class_id: id, weekday, start_time: startTime, end_time: endTime, room });
+    for (const weekday of weekdays) {
+      class_meetings.push({ id: random.id(), class_id: id, weekday, start_time: startTime, end_time: endTime, room });
+    }
 
     for (let number = 1; number <= SESSION_COUNT; number += 1) {
-      const date = sessionDate(startsOn, weekday, number);
+      const [first, second = first] = weekdays as [Weekday, Weekday?];
+      const date = isShort ? shortSessionDate(startsOn, [first, second], number) : sessionDate(startsOn, first, number);
       const type = sessionType(number);
       // Exams are always on campus.
       const isOnline = type === "lecture" && (plan.isOnline ?? (number === 4 || number === 11));
@@ -442,84 +501,152 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     return id;
   };
 
-  const [twiceTaught, second, third, ...rest] = offering.main;
-  const half = COHORT.main / 2;
-  const mainClass = addClass({
-    code: twiceTaught,
-    lecturer: demoLecturer,
-    students: cohorts.main.slice(0, half),
-    audiences: ["main"],
-    fixed: { weekday: mainDay, slot: 2 },
-  });
-  const otherSection = addClass({
-    code: twiceTaught,
-    section: "B",
-    lecturer: demoLecturer,
-    students: cohorts.main.slice(half),
-    audiences: ["main"],
-    fixed: { weekday: mainDay, slot: 0 },
-    // Full, so the demo student has to take section A.
-    capacity: half,
-  });
-  // At the same time as the main class, so the demo student meets a clash when improving their C.
-  addClass({
-    code: offering.improvable,
-    lecturer: colleague,
-    students: cohorts.lower,
-    audiences: ["lower"],
-    fixed: { weekday: mainDay, slot: 2 },
-  });
-  const secondClass = addClass({
-    code: second,
-    lecturer: demoLecturer,
-    students: cohorts.main,
-    audiences: ["main"],
-  });
-  // Online, and on the same day as the main class, so the Join button can be seen.
-  const onlineClass = addClass({
-    code: third,
-    lecturer: colleague,
-    students: cohorts.main,
-    audiences: ["main"],
-    fixed: { weekday: mainDay, slot: 3 },
-    capacity: COHORT.main + 1,
-    isOnline: true,
-  });
-  const restClasses = rest.map((code, index) =>
-    addClass({
-      code,
-      lecturer: otherFti[index % 2]!,
-      students: index === 0 ? cohorts.main.filter((student) => student !== struggling) : cohorts.main,
-      audiences: ["main"],
-    }),
-  );
-  offering.lower.forEach((code, index) => {
-    if (code === offering.improvable) return;
-    const isRetake = code === offering.retake;
-    addClass({
-      code,
-      lecturer: [colleague, ...otherFti.slice(0, 2)][index % 3]!,
-      students: isRetake ? [demoStudent, ...cohorts.lower] : cohorts.lower,
-      audiences: isRetake ? ["lower", "main"] : ["lower"],
-    });
-  });
   const teaching: Record<"SI" | "MN" | "AK", typeof lecturers> = {
     SI: otherFti.slice(2),
     MN: facultyLecturers("FEB").slice(0, 3),
     AK: facultyLecturers("FEB").slice(3),
   };
-  offering.others.forEach((code, index) => {
-    const program = code.slice(0, 2) as "SI" | "MN" | "AK";
-    const team = teaching[program];
-    addClass({ code, lecturer: team[index % team.length]!, students: cohorts[program], audiences: [program] });
-  });
+  const half = COHORT.main / 2;
+
+  /** The regular classes of a ganjil or genap. */
+  const addRegularClasses = () => {
+    const [twiceTaught, second, third, ...rest] = offering.main;
+    const mainClass = addClass({
+      code: twiceTaught,
+      lecturer: demoLecturer,
+      students: cohorts.main.slice(0, half),
+      audiences: ["main"],
+      fixed: { weekday: mainDay, slot: 2 },
+    });
+    const otherSection = addClass({
+      code: twiceTaught,
+      section: "B",
+      lecturer: demoLecturer,
+      students: cohorts.main.slice(half),
+      audiences: ["main"],
+      fixed: { weekday: mainDay, slot: 0 },
+      // Full, so the demo student has to take section A.
+      capacity: half,
+    });
+    // At the same time as the main class, so the demo student meets a clash when improving their C.
+    addClass({
+      code: offering.improvable,
+      lecturer: colleague,
+      students: cohorts.lower,
+      audiences: ["lower"],
+      fixed: { weekday: mainDay, slot: 2 },
+    });
+    const secondClass = addClass({
+      code: second,
+      lecturer: demoLecturer,
+      students: cohorts.main,
+      audiences: ["main"],
+    });
+    // Online, and on the same day as the main class, so the Join button can be seen.
+    const onlineClass = addClass({
+      code: third,
+      lecturer: colleague,
+      students: cohorts.main,
+      audiences: ["main"],
+      fixed: { weekday: mainDay, slot: 3 },
+      capacity: COHORT.main + 1,
+      isOnline: true,
+    });
+    const restClasses = rest.map((code, index) =>
+      addClass({
+        code,
+        lecturer: otherFti[index % 2]!,
+        students: index === 0 ? cohorts.main.filter((student) => student !== struggling) : cohorts.main,
+        audiences: ["main"],
+      }),
+    );
+    offering.lower.forEach((code, index) => {
+      if (code === offering.improvable) return;
+      const isRetake = code === offering.retake;
+      addClass({
+        code,
+        lecturer: [colleague, ...otherFti.slice(0, 2)][index % 3]!,
+        students: isRetake ? [demoStudent, ...cohorts.lower] : cohorts.lower,
+        audiences: isRetake ? ["lower", "main"] : ["lower"],
+      });
+    });
+    offering.others.forEach((code, index) => {
+      const program = code.slice(0, 2) as "SI" | "MN" | "AK";
+      const team = teaching[program];
+      addClass({ code, lecturer: team[index % team.length]!, students: cohorts[program], audiences: [program] });
+    });
+    return { mainClass, otherSection, secondClass, onlineClass, restClasses };
+  };
+
+  // Everyone in a semester antara failed the course or barely passed it.
+  const shortGroups = {
+    main: cohorts.main.slice(0, half),
+    otherSection: cohorts.main.slice(half, half + 5),
+    second: [demoStudent, ...cohorts.main.slice(4, 17)],
+    IF: cohorts.lower,
+    SI: cohorts.SI.slice(1, 1 + SHORT_CLASS_SIZE),
+    MN: cohorts.MN.slice(0, SHORT_CLASS_SIZE),
+    AK: cohorts.AK.slice(0, SHORT_CLASS_SIZE),
+  };
+  /** The classes of a semester antara, twice a week. The demo student takes the first and the third one. */
+  const addShortClasses = () => {
+    const mainClass = addClass({
+      code: offering.retake,
+      lecturer: demoLecturer,
+      students: shortGroups.main,
+      audiences: ["main"],
+      fixed: { weekday: mainDay, slot: 2 },
+    });
+    const otherSection = addClass({
+      code: offering.retake,
+      section: "B",
+      lecturer: demoLecturer,
+      students: shortGroups.otherSection,
+      audiences: ["main"],
+      fixed: { weekday: mainDay, slot: 0 },
+    });
+    const secondClass = addClass({
+      code: offering.improvable,
+      lecturer: demoLecturer,
+      students: shortGroups.second,
+      audiences: ["main"],
+      fixed: { weekday: mainDay, slot: 3 },
+      isOnline: true,
+    });
+    const restClasses = (["IF", "SI", "MN", "AK"] as const).map((program) =>
+      addClass({
+        code: SHORT_COURSES[program],
+        lecturer: program === "IF" ? otherFti[0]! : teaching[program][0]!,
+        students: shortGroups[program],
+        audiences: [program === "IF" ? "lower" : program],
+      }),
+    );
+    return { mainClass, otherSection, secondClass, onlineClass: secondClass, restClasses };
+  };
+  const improvers = new Map(
+    isShort
+      ? [
+          [offering.retake, [...shortGroups.main, ...shortGroups.otherSection]] as const,
+          [offering.improvable, shortGroups.second] as const,
+          ...(["IF", "SI", "MN", "AK"] as const).map(
+            (program) => [SHORT_COURSES[program], shortGroups[program]] as const,
+          ),
+        ].map(([code, people]): [string, Set<string>] => [code, new Set(people.map(({ id }) => id))])
+      : [],
+  );
+  const { mainClass, otherSection, secondClass, onlineClass, restClasses } = isShort
+    ? addShortClasses()
+    : addRegularClasses();
   // The demo lecturer is the coordinator, so visitors can try that duty too.
-  const thesisClass = addClass({
-    code: THESIS_COURSE,
-    lecturer: demoLecturer,
-    students: [...cohorts.final, ...cohorts.thesis.slice(0, -FINISHED_STORIES)],
-    audiences: ["final"],
-  });
+  const thesisPlan = { code: THESIS_COURSE, lecturer: demoLecturer };
+  // A semester antara has no thesis and no internships.
+  const thesisClass = isShort
+    ? null
+    : addClass({
+        ...thesisPlan,
+        students: [...cohorts.final, ...cohorts.thesis.slice(0, -FINISHED_STORIES)],
+        audiences: ["final"],
+      });
 
   // The final-year demo student takes KKN now, and four older students a late Kerja Praktik. Two more took it last
   // semester and are not done. The demo lecturer coordinates Kerja Praktik, and a colleague KKN.
@@ -527,19 +654,18 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   const interns = cohorts.thesis.slice(1, lateFrom);
   const lateInterns = cohorts.thesis.slice(lateFrom, lateFrom + STORY_COUNT.late);
   const coordinators = { internship: demoLecturer, community: colleague };
+  const addInternshipClass = (kind: InternshipKind, people: typeof students) =>
+    isShort
+      ? null
+      : addClass({
+          code: INTERNSHIP_COURSES[kind],
+          lecturer: coordinators[kind],
+          students: people,
+          audiences: ["final"],
+        });
   const internshipClasses = {
-    internship: addClass({
-      code: INTERNSHIP_COURSES.internship,
-      lecturer: coordinators.internship,
-      students: interns,
-      audiences: ["final"],
-    }),
-    community: addClass({
-      code: INTERNSHIP_COURSES.community,
-      lecturer: coordinators.community,
-      students: cohorts.final,
-      audiences: ["final"],
-    }),
+    internship: addInternshipClass("internship", interns),
+    community: addInternshipClass("community", cohorts.final),
   };
 
   // Earlier semesters ------------------------------------------------------------------------------
@@ -556,12 +682,14 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     current,
     failures,
   });
-  const othersOf = (program: ProgramKey) => offering.others.filter((code) => code.startsWith(program));
+  const othersOf = (program: ProgramKey) => (isShort ? [] : offering.others.filter((code) => code.startsWith(program)));
+  const mobileSemester = studentSemester(cohorts.mobile[0]!.entry_year, academicYear, term);
   const history = buildHistory({
     random,
     cohorts: [
-      cohort("main", offering.mainSemester, offering.main, 2),
-      cohort("lower", offering.lowerSemester, offering.lower, 1),
+      cohort("main", offering.mainSemester, isShort ? [] : offering.main, 2),
+      cohort("lower", offering.lowerSemester, isShort ? [] : offering.lower, 1),
+      cohort("mobile", mobileSemester, [], 0),
       cohort("final", finalSemester, [THESIS_COURSE], 0),
       cohort("thesis", pastCount + 1, [THESIS_COURSE], 0),
       cohort("SI", offering.lowerSemester, othersOf("SI"), 2),
@@ -573,7 +701,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       return {
         id: semester.id,
         startsOn: semester.starts_on,
-        gradesPublishedAt: atJakarta(addDays(semester.starts_on, (SEMESTER_WEEKS + 1) * 7), "10:00").toISOString(),
+        gradesPublishedAt: atJakarta(addDays(semester.starts_on, (SEMESTER_WEEKS - 1) * 7), "10:00").toISOString(),
       };
     },
     courseId,
@@ -589,8 +717,73 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       code: "IF304",
       semestersLater: finalSemester - offering.mainSemester,
     },
+    improvers,
     strugglingId: struggling.id,
   });
+  const semesterOfClass = new Map(history.classes.map((row) => [row.id, row.semester_id]));
+  /** Takes the classes of a student in one semester out of the history, and returns what they were. */
+  const takeOut = (student: (typeof students)[number], semesterId: string) => {
+    const isTheirs = (row: (typeof history.enrollments)[number]) =>
+      row.student_id === student.id && semesterOfClass.get(row.class_id) === semesterId;
+    const taken = history.enrollments.filter(isTheirs).map(({ id, class_id }) => ({
+      courseId: history.classes.find((row) => row.id === class_id)!.course_id,
+      grade: history.grades.find(({ enrollment_id }) => enrollment_id === id)!,
+    }));
+    const ids = new Set(history.enrollments.filter(isTheirs).map(({ id }) => id));
+    history.enrollments = history.enrollments.filter(({ id }) => !ids.has(id));
+    history.grades = history.grades.filter(({ enrollment_id }) => !ids.has(enrollment_id));
+    return taken;
+  };
+  const previousSemester = semesters[pastCount - 1]!;
+  // Before a semester antara, they were on Cuti or Non-Aktif in the genap.
+  if (isShort) {
+    for (const student of students.filter(({ status }) => status === "on_leave" || status === "inactive")) {
+      takeOut(student, previousSemester.id);
+    }
+  }
+
+  // MBKM -------------------------------------------------------------------------------------------
+
+  const olderSemester = (semester: number) => semesters[semester - 1]!;
+  const regularOf = (semester: number, limit: number) => {
+    let sks = 0;
+    return COURSES.filter((row) => row.code.startsWith("IF") && row.kind === "regular" && row.semester === semester)
+      .filter((row) => (sks + row.sks > limit ? false : ((sks += row.sks), true)))
+      .map((row) => ({ courseId: courseId(row.code), score: null, letter: null, points: null }));
+  };
+  const [finisher, refused] = interns as [(typeof students)[number], (typeof students)[number]];
+  const mbkm = buildMbkm({
+    random,
+    now,
+    current: cohorts.mobile.map((student) => {
+      if (isShort) takeOut(student, previousSemester.id);
+      return {
+        student,
+        semester: isShort ? previousSemester : activeSemester,
+        courses: regularOf(isShort ? mobileSemester - 1 : mobileSemester, MBKM_MAX_SKS),
+      };
+    }),
+    areApproved: isShort,
+    finished: {
+      student: finisher,
+      semester: olderSemester(MBKM_BEFORE.finished),
+      courses: takeOut(finisher, olderSemester(MBKM_BEFORE.finished).id).map(({ courseId, grade }) => ({
+        courseId,
+        score: grade.final_score,
+        letter: grade.letter,
+        points: grade.points,
+      })),
+    },
+    rejected: {
+      student: refused,
+      semester: olderSemester(MBKM_BEFORE.rejected),
+      courses: regularOf(MBKM_BEFORE.rejected, MBKM_MAX_SKS).slice(0, REFUSED_COURSES),
+    },
+    demoLecturer,
+    colleague,
+    nameOf: (profileId) => profiles.find(({ id }) => id === profileId)!.full_name,
+  });
+
   // Published again a few days ago, after a correction. Its grades can still be appealed.
   const recentClass = history.classes.find(
     (row) =>
@@ -615,12 +808,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   enrollments.push(...history.enrollments);
 
   // Last semester's thesis class. Whoever did not finish takes it again now.
-  const previousThesisClass = random.id();
-  classes.push({
-    ...classes.find(({ id }) => id === thesisClass)!,
-    id: previousThesisClass,
-    semester_id: semesters[pastCount - 1]!.id,
-  });
+  const previousThesisClass = addClassRow(thesisPlan, previousSemester.id);
   for (const student of cohorts.thesis) {
     enrollments.push({ id: random.id(), student_id: student.id, class_id: previousThesisClass });
   }
@@ -632,15 +820,10 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     const key = `${kind} ${semester.id}`;
     let classId = pastInternshipClass.get(key);
     if (!classId) {
-      classId = random.id();
+      const isLast = semester === previousSemester;
+      const lecturer = isLast ? coordinators[kind] : otherFti[0]!;
+      classId = addClassRow({ code: INTERNSHIP_COURSES[kind], lecturer }, semester.id);
       pastInternshipClass.set(key, classId);
-      const isLast = semester === semesters[pastCount - 1];
-      classes.push({
-        ...classes.find(({ id }) => id === internshipClasses[kind])!,
-        id: classId,
-        semester_id: semester.id,
-        lecturer_id: (isLast ? coordinators[kind] : otherFti[0]!).id,
-      });
     }
     const enrollmentId = random.id();
     enrollments.push({ id: enrollmentId, student_id: student.id, class_id: classId });
@@ -754,23 +937,25 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     session.ends_at = new Date(start.getTime() + length).toISOString();
     session.change_reason = reason;
   };
+  const weekOf = (number: number) => (isShort ? Math.ceil(number / 2) : number);
   const saturdayOf = (weekNumber: number) => addDays(startsOn, (weekNumber - 1) * 7 + SATURDAY_OFFSET);
 
   if (period !== "krs") {
     if (isWeekend(today)) {
-      move(findSession(mainClass, currentWeek)!, today, TODAY_TIME, "Kelas pengganti");
+      // On a weekend the class of Thursday is today, which is the second one of the week in a semester antara.
+      move(findSession(mainClass, isShort ? currentWeek * 2 : currentWeek)!, today, TODAY_TIME, "Kelas pengganti");
     }
-    move(findSession(restClasses[0]!, 3)!, saturdayOf(3), MAKE_UP_TIME, "Dosen mengikuti seminar nasional");
+    move(findSession(restClasses[0]!, 3)!, saturdayOf(weekOf(3)), MAKE_UP_TIME, "Dosen mengikuti seminar nasional");
 
-    const nextWeek = findSession(onlineClass, currentWeek + 1);
+    const nextWeek = findSession(onlineClass, isShort ? currentWeek * 2 + 1 : currentWeek + 1);
     if (nextWeek?.type === "lecture") {
       nextWeek.status = "cancelled";
       nextWeek.change_reason = "Dosen berhalangan hadir";
     }
-    const later = [currentWeek + 2, currentWeek + 3]
-      .map((number) => findSession(restClasses[1]!, number))
+    const later = (isShort ? [currentWeek * 2 + 3] : [currentWeek + 2, currentWeek + 3])
+      .map((number) => findSession(isShort ? mainClass : restClasses[1]!, number))
       .find((session) => session?.type === "lecture");
-    if (later) move(later, saturdayOf(later.number), MAKE_UP_TIME, "Ruangan dipakai untuk acara fakultas");
+    if (later) move(later, saturdayOf(weekOf(later.number)), MAKE_UP_TIME, "Ruangan dipakai untuk acara fakultas");
   }
 
   const nameOf = new Map(profiles.map((row) => [row.id, row.full_name]));
@@ -822,7 +1007,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     period,
     startsOn,
     previousStartsOn: semesters[pastCount - 1]!.starts_on,
-    starters: period === "krs" ? [] : cohorts.final,
+    starters: period === "krs" || isShort ? [] : cohorts.final,
     others: cohorts.thesis,
     demoLecturer,
     lecturers: facultyLecturers("FTI"),
@@ -892,6 +1077,14 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     debtor,
     // They have nothing left to take.
     waiting,
+    mbkms: mbkm.mbkm
+      .filter(({ semester_id }) => semester_id === activeSemester.id)
+      .map((row) => ({
+        ...row,
+        sks: mbkm.mbkm_courses
+          .filter(({ mbkm_id }) => mbkm_id === row.id)
+          .reduce((sum, { course_id }) => sum + courses.find(({ id }) => id === course_id)!.sks, 0),
+      })),
     nameOf: demoName,
     addParent: (fullName, emailName) => addProfile("parent", fullName, emailName),
   });
@@ -918,7 +1111,9 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     others: students.filter(
       (student) =>
         student.status === "active" &&
-        ![demoStudent, cohorts.final[0], sibling, debtor, ...waiting].some((row) => row?.id === student.id),
+        ![demoStudent, cohorts.final[0], sibling, debtor, finisher, ...cohorts.mobile, ...waiting].some(
+          (row) => row?.id === student.id,
+        ),
     ),
     gpaOf,
     bills: finance.bills,
@@ -1011,13 +1206,19 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       place: "PT Contoh Data Nusantara",
       location: "Jakarta",
     },
-    researcher: period === "krs" ? interns[1]! : cohorts.final[0]!,
+    researcher: period === "krs" || isShort ? interns[1]! : cohorts.final[0]!,
     leaver,
     waitingLeaver: cohorts.MN.at(-1)!,
     onLeave: cohorts.SI.at(-1)!,
     advisees: [cohorts.main[1]!, struggling, cohorts.main[2]!],
     activeSemesterId: activeSemester.id,
-    previousSemester: semesters[pastCount - 1]!,
+    leave: {
+      semesterId: (isShort ? previousSemester : activeSemester).id,
+      decidedAt: isShort
+        ? atJakarta(addDays(previousSemester.starts_on, -4), "10:00")
+        : new Date(now.getTime() - LEAVE_DECIDED_DAYS_AGO * 24 * HOUR),
+    },
+    previousSemester,
     recentClass: {
       ...recentClass,
       course: courses.find(({ id }) => id === recentClass.course_id)!.name,
@@ -1057,8 +1258,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   const plans = buildPlans({
     random,
     studentId: demoStudent.id,
-    semester: offering.mainSemester,
-    current: [...offering.main, offering.retake],
+    semester: isShort ? offering.mainSemester - 1 : offering.mainSemester,
+    current: isShort ? [offering.retake, offering.improvable] : [...offering.main, offering.retake],
     taken: history.enrollments
       .filter(({ student_id }) => student_id === demoStudent.id)
       .map(({ class_id }) => history.classes.find(({ id }) => id === class_id)!.course_id)
@@ -1077,6 +1278,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     now,
     activeSemester,
     previousSemester: semesters[pastCount - 1]!,
+    ceremonyDay,
     semestersOfStudy: pastCount,
     demoStudent,
     finalStudent: cohorts.final[0]!,
@@ -1159,6 +1361,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     thesis_scores: theses.thesis_scores,
     internships: internships.internships,
     internship_logs: internships.internship_logs,
+    mbkm: mbkm.mbkm,
+    mbkm_courses: mbkm.mbkm_courses,
     student_semesters: finance.student_semesters,
     bills: finance.bills,
     bill_items: [...finance.bill_items, ...aid.bill_items],
@@ -1176,6 +1380,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       ...attendance.notifications,
       ...theses.notifications,
       ...internships.notifications,
+      ...mbkm.notifications,
       ...finance.notifications,
       ...projects.notifications,
       ...talks.notifications,

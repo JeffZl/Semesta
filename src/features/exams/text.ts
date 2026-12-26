@@ -8,11 +8,12 @@ import { FULL_DATE, TIME } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
 
 import type { ExamType, OwnExam } from "./queries";
+import type { Term } from "@/lib/academic/semester";
 
 type Input = {
   type: ExamType;
   student: StudentRecord["student"];
-  semester: { term: "ganjil" | "genap"; academic_year: string };
+  semester: { term: Term; academic_year: string };
   exams: readonly OwnExam[];
 };
 

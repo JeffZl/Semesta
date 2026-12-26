@@ -7,13 +7,14 @@ import type { StudentRecord } from "@/features/records/queries";
 import { FULL_DATE, TIME } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
 import { atJakarta } from "@/lib/academic/dates";
+import type { Term } from "@/lib/academic/semester";
 
 import { weekdayDate } from "./meeting-time";
 import type { OfferedClass, SavedKrs } from "./types";
 
 type Input = {
   student: StudentRecord["student"];
-  semester: { term: "ganjil" | "genap"; academic_year: string };
+  semester: { term: Term; academic_year: string };
   krs: SavedKrs | null;
   offer: readonly OfferedClass[];
 };

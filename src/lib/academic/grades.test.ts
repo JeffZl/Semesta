@@ -91,6 +91,10 @@ describe("IPS and IPK", () => {
     const attempts = [failed, other, attempt("ai", 2, "2024-08-05")];
     expect(previousGpa(attempts, "2026-08-03")).toBe(2.71);
     expect(previousGpa([...attempts, retaken], "2026-08-03")).toBe(2.71);
+    // A good retake in a semester antara changes the IPK, not the limit.
+    const short = { courseId: "a", sks: 3, points: 4, semesterStartsOn: "2026-06-22", isShort: true };
+    expect(previousGpa([...attempts, short], "2026-08-03")).toBe(2.71);
+    expect(previousGpa([short], "2026-08-03")).toBeNull();
   });
 
   it("does not lose a limit to rounding", () => {

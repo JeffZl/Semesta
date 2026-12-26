@@ -1,3 +1,5 @@
+import type { Term } from "./semester";
+
 export type BillStatus = "unpaid" | "overdue" | "paid";
 export type BillKind = "registration" | "sks";
 export type BillItem = {
@@ -80,12 +82,15 @@ export type KrsBlock = "bill_overdue" | "registration_unpaid" | null;
 /** Why this student cannot submit a KRS yet. The database checks the same. */
 export function krsBlock(
   bills: readonly (BillDates & { semesterId: string; kind: BillKind; parts?: readonly BillPart[] })[],
-  semesterId: string,
+  semester: { id: string; term: Term },
   now: Date,
 ): KrsBlock {
+  const semesterId = semester.id;
   if (bills.some((bill) => bill.semesterId !== semesterId && billStatus(bill, now) === "overdue")) {
     return "bill_overdue";
   }
+  // A semester antara has no registration fee.
+  if (semester.term === "antara") return null;
   const isRegistered = bills.some(
     (bill) =>
       bill.semesterId === semesterId &&

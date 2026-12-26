@@ -54,6 +54,7 @@ export const CHANGE_ACTIONS = [
   "grades_reopened",
   "thesis_graded",
   "internship_graded",
+  "mbkm_graded",
 ] as const;
 
 /** One page of the history. A page past the end goes back to the first. */

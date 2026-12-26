@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 
 import { TabLinks } from "@/components/tab-links";
 import { Button } from "@/components/ui/button";
+import { StudentMbkm } from "@/features/mbkm/pages";
 import { localized } from "@/i18n/localized";
 
 import { PlaceForm } from "./dialogs";
@@ -16,27 +17,36 @@ const isRunning = ({ enrollmentId, internship }: OwnInternship) =>
 
 type Props = { studentId: string | null; wanted: string | string[] | undefined };
 
-/** Kerja Praktik and Kuliah Kerja Nyata, one tab each. Opens with the one that is going on. */
+/** Kerja Praktik, Kuliah Kerja Nyata, and MBKM, one tab each. Opens with the one that is going on. */
 export async function StudentInternshipPage({ studentId, wanted }: Props) {
   const t = await getTranslations("internship");
   const nav = await getTranslations("nav.items");
   const locale = await getLocale();
   const courses = studentId ? await getOwnInternships(studentId) : [];
+  const isMbkm = studentId !== null && wanted === "mbkm";
+  const mbkm = await getTranslations("mbkm");
   const current = courses.find(({ kind }) => kind === wanted) ?? courses.find(isRunning) ?? courses[0];
   return (
     <div className="flex flex-col gap-6">
       <h1 className="text-xl font-bold">{nav("internship.label")}</h1>
-      {current ? (
-        <>
-          <TabLinks
-            label={t("courses")}
-            current={current.kind}
-            options={courses.map(({ kind, name }) => ({
+      {studentId ? (
+        <TabLinks
+          label={t("courses")}
+          current={isMbkm ? "mbkm" : (current?.kind ?? "")}
+          options={[
+            ...courses.map(({ kind, name }) => ({
               value: kind,
               label: localized(name, locale),
               href: `/student/internship?course=${kind}`,
-            }))}
-          />
+            })),
+            { value: "mbkm", label: mbkm("tab"), href: "/student/internship?course=mbkm" },
+          ]}
+        />
+      ) : null}
+      {isMbkm ? (
+        <StudentMbkm studentId={studentId} />
+      ) : current ? (
+        <>
           {current.enrollmentId ? (
             <section className="flex flex-col gap-4">
               <h2 className="text-lg font-bold">{t("start.title")}</h2>

@@ -57,12 +57,12 @@ describe("replace_demo_data", { timeout: REPLACE_MS }, () => {
   it("replaces everything, keeps the logins, and remembers the period", async () => {
     for (const [seed, period] of [
       [1, "krs"],
-      [2, "uts"],
+      [2, "antara"],
     ] as const) {
       const data = build(period, seed);
       const { error } = await replace(data, period);
       expect(error).toBeNull();
-      expect(data.students).toHaveLength(86);
+      expect(data.students).toHaveLength(89);
       // Together, because one after another the trips to the cloud take longer than the replacing itself.
       const tables = [
         "students",
@@ -72,6 +72,8 @@ describe("replace_demo_data", { timeout: REPLACE_MS }, () => {
         "krs",
         "krs_items",
         "class_waitlist",
+        "mbkm",
+        "mbkm_courses",
         "bill_installments",
         "scholarships",
         "scholarship_applications",
@@ -118,7 +120,7 @@ describe("replace_demo_data", { timeout: REPLACE_MS }, () => {
       expect(saved).toEqual(tables.map((table) => [table, data[table].length]));
     }
     const state = must(await server.from("demo_state").select("*").single());
-    expect(state.period).toBe("uts");
+    expect(state.period).toBe("antara");
     expect(Date.now() - Date.parse(state.generated_at!)).toBeLessThan(60_000);
     const emails = accounts.map((account) => account.email);
     expect(must(await server.from("profiles").select("id").in("email", emails))).toHaveLength(6);
@@ -133,7 +135,7 @@ describe("replace_demo_data", { timeout: REPLACE_MS }, () => {
     expect((await replace(broken, "normal")).error?.message).toBe("real_rows_in_the_way");
 
     expect(must(await server.from("students").select("id").eq("is_demo", true).order("id"))).toEqual(before);
-    expect(must(await server.from("demo_state").select("period").single()).period).toBe("uts");
+    expect(must(await server.from("demo_state").select("period").single()).period).toBe("antara");
   });
 
   it("stops when a real row depends on demo data", async () => {
@@ -148,7 +150,7 @@ describe("replace_demo_data", { timeout: REPLACE_MS }, () => {
     const { id } = must(await server.from("courses").insert(course).select("id").single());
     try {
       expect((await replace(build("normal", 4), "normal")).error?.message).toBe("real_rows_in_the_way");
-      expect(await count("students")).toBe(86);
+      expect(await count("students")).toBe(89);
     } finally {
       must(await server.from("courses").delete().eq("id", id).select("id"));
     }

@@ -50,7 +50,14 @@ export const isPassed = (points: number): boolean => points >= PASSING_POINTS;
 export const canImprove = (points: number): boolean => isPassed(points) && points <= BEST_IMPROVABLE_POINTS;
 
 /** One published result. A retake is another attempt at the same course. */
-export type Attempt = { courseId: string; sks: number; points: number; semesterStartsOn: string };
+export type Attempt = {
+  courseId: string;
+  sks: number;
+  points: number;
+  semesterStartsOn: string;
+  /** From a semester antara. It counts in the IPK, but never for the next SKS limit. */
+  isShort?: boolean;
+};
 
 function weightedAverage(attempts: readonly Attempt[]): number | null {
   const sks = attempts.reduce((sum, attempt) => sum + attempt.sks, 0);
@@ -81,9 +88,13 @@ export const cumulativeGpa = (attempts: readonly Attempt[]): number | null =>
 export const passedSks = (attempts: readonly Attempt[]): number =>
   [...bestAttempts(attempts).values()].reduce((sum, { sks, points }) => sum + (isPassed(points) ? sks : 0), 0);
 
-/** The IPS of the latest semester with grades before this one. Semesters on leave have none, so they are skipped. */
+/**
+ * The IPS of the latest semester with grades before this one. Semesters on leave have none, so they are skipped, and
+ * so is a semester antara.
+ */
 export function previousGpa(attempts: readonly Attempt[], before: string): number | null {
   const latest = attempts
+    .filter(({ isShort }) => !isShort)
     .map(({ semesterStartsOn }) => semesterStartsOn)
     .filter((startsOn) => startsOn < before)
     .sort()

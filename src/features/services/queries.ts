@@ -5,6 +5,7 @@ import { z } from "zod";
 
 import { rows } from "@/features/admin/queries";
 import type { ScoreParts } from "@/lib/academic/grades";
+import type { Term } from "@/lib/academic/semester";
 import type { Role } from "@/lib/auth/roles";
 import type { Json } from "@/lib/supabase/database.types";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -132,7 +133,7 @@ export type Letter = {
   name: string;
   program: Json;
   year: string;
-  term: "ganjil" | "genap";
+  term: Term;
   issuedAt: string;
   recipient: string | null;
 };

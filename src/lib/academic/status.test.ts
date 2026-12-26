@@ -19,10 +19,10 @@ const attempts = [attempt("a", FIRST, 4), attempt("b", FIRST, 1), attempt("b", T
 describe("status per semester", () => {
   const rows = statusRows(
     [
-      { startsOn: THIRD, status: "active", sksTaken: 6 },
-      { startsOn: FIRST, status: "active", sksTaken: 6 },
-      { startsOn: SECOND, status: "on_leave", sksTaken: 0 },
-      { startsOn: FOURTH, status: null, sksTaken: 0 },
+      { startsOn: THIRD, term: "ganjil", status: "active", sksTaken: 6 },
+      { startsOn: FIRST, term: "ganjil", status: "active", sksTaken: 6 },
+      { startsOn: SECOND, term: "genap", status: "on_leave", sksTaken: 0 },
+      { startsOn: FOURTH, term: "genap", status: null, sksTaken: 0 },
     ],
     attempts,
   );
@@ -45,10 +45,23 @@ describe("status per semester", () => {
   });
 
   it("has no IPK before the first result", () => {
-    expect(statusRows([{ startsOn: FIRST, status: "active", sksTaken: 20 }], [])[0]).toMatchObject({
+    expect(statusRows([{ startsOn: FIRST, term: "ganjil", status: "active", sksTaken: 20 }], [])[0]).toMatchObject({
       ips: null,
       ipk: null,
     });
+  });
+
+  it("gives a semester antara no number", () => {
+    const withShort = statusRows(
+      [
+        { startsOn: FIRST, term: "ganjil", status: "active", sksTaken: 6 },
+        { startsOn: SECOND, term: "genap", status: "active", sksTaken: 6 },
+        { startsOn: "2025-06-30", term: "antara", status: "active", sksTaken: 3 },
+        { startsOn: THIRD, term: "ganjil", status: "active", sksTaken: 6 },
+      ],
+      attempts,
+    );
+    expect(withShort.map(({ number }) => number)).toEqual([1, 2, null, 3]);
   });
 
   it("takes the next SKS limit from the last semester with results", () => {

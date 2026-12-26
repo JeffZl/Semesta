@@ -56,7 +56,12 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
               ? t("opensOn", { date: format.dateTime(new Date(semester.krs_opens_at), FULL_DATE) })
               : t("closedOn", { date: lastDay })}
         </p>
-        <p>{t("admin.progress", { approved: matching("approved").length, total: all.length })}</p>
+        <p>
+          {t(semester.term === "antara" ? "admin.progressShort" : "admin.progress", {
+            approved: matching("approved").length,
+            total: all.length,
+          })}
+        </p>
       </div>
       <div className="md:max-w-xs">
         <LinkSelect

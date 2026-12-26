@@ -4,6 +4,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { cache } from "react";
 
 import { localized } from "@/i18n/localized";
+import type { Term } from "@/lib/academic/semester";
 import type { Json } from "@/lib/supabase/database.types";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -52,7 +53,7 @@ export async function programOptions(): Promise<Option[]> {
 export const lecturerOptions = async (): Promise<Option[]> =>
   (await getLecturers()).map(({ id, name }) => ({ value: id, label: name }));
 
-export async function semesterName(term: "ganjil" | "genap", year: string): Promise<string> {
+export async function semesterName(term: Term, year: string): Promise<string> {
   const t = await getTranslations("semester");
   return t("name", { term: t(`terms.${term}`), year });
 }

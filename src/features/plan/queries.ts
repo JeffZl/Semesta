@@ -1,7 +1,9 @@
 import "server-only";
 
+import { getMbkms, type Mbkm } from "@/features/mbkm/queries";
 import { getActiveSemester } from "@/features/schedule/queries";
 import { cumulativeGpa, type Attempt } from "@/lib/academic/grades";
+import { isMbkmRunning } from "@/lib/academic/mbkm";
 import { currentPlan, type PlanCourse, type PlanEntry, type PlanFacts } from "@/lib/academic/planner";
 import { studentSemester } from "@/lib/academic/semester";
 import type { Json } from "@/lib/supabase/database.types";
@@ -39,7 +41,7 @@ export async function getPlan(studentId: string, now: Date): Promise<Plan | null
   if (!found.data) return null;
   const { study_program_id: programId, entry_year: entryYear } = found.data;
 
-  const [courses, rules, record, krs, saved] = await Promise.all([
+  const [courses, rules, record, krs, saved, mbkms] = await Promise.all([
     supabase
       .from("courses")
       .select("id, code, name, sks, is_required, kind, recommended_semester")
@@ -55,6 +57,7 @@ export async function getPlan(studentId: string, now: Date): Promise<Plan | null
       .eq("status", "approved")
       .maybeSingle(),
     supabase.from("course_plans").select("course_id, semester, expected_letter").eq("student_id", studentId),
+    getMbkms(studentId),
   ]);
   // Row Level Security shows a lecturer the names of their students, but only the dosen wali may read on.
   if (record.error?.message === "not_allowed") return null;
@@ -66,10 +69,15 @@ export async function getPlan(studentId: string, now: Date): Promise<Plan | null
     sks: row.sks,
     points: Number(row.points),
     semesterStartsOn: row.starts_on,
+    isShort: row.term === "antara",
   }));
   const number = studentSemester(entryYear, Number(semester.academic_year.slice(0, 4)), semester.term);
-  // This semester can be planned until its KRS is approved or closed.
-  const isSettled = krs.data !== null || now >= new Date(semester.krs_closes_at);
+  const isShort = semester.term === "antara";
+  const isMbkm = (row: Mbkm) => row.semesterId === semester.id && isMbkmRunning(row.status);
+  const replaced = mbkms.filter(isMbkm).flatMap((row) => row.courses.map(({ id }) => id));
+  // This semester can be planned until its KRS or MBKM is approved, or the KRS is closed. A semester antara belongs to
+  // the genap before it, which is over.
+  const isSettled = isShort || krs.data !== null || replaced.length > 0 || now >= new Date(semester.krs_closes_at);
   // A result of this semester is a real grade already, so there is nothing left to expect.
   const graded = new Set(
     attempts.filter((row) => row.semesterStartsOn === semester.starts_on).map(({ courseId }) => courseId),
@@ -88,7 +96,10 @@ export async function getPlan(studentId: string, now: Date): Promise<Plan | null
     attempts,
     current: {
       semester: number,
-      courseIds: (krs.data?.krs_items ?? []).map((item) => item.classes.course_id).filter((id) => !graded.has(id)),
+      courseIds: [...(krs.data?.krs_items ?? []).map((item) => item.classes.course_id), ...replaced].filter(
+        (id) => !graded.has(id),
+      ),
+      isShort,
     },
     from: isSettled ? number + 1 : number,
   };

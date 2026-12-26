@@ -7,12 +7,13 @@ import { AidCallout } from "@/features/aid/tabs";
 import { ImportantDates } from "@/features/calendar/important-dates";
 import { GraduationCallout } from "@/features/graduation/callout";
 import { getAllKrs } from "@/features/krs/queries";
+import { MbkmCallout } from "@/features/mbkm/pages";
 import { getActiveSemester } from "@/features/schedule/queries";
 import { ServicesCallout } from "@/features/services/pages";
 import { ThesisCallout } from "@/features/thesis/callout";
 import { FULL_DATE } from "@/i18n/formats";
 import { addDays, atJakarta, jakartaDate } from "@/lib/academic/dates";
-import { TEACHING_WEEKS, weekNumber } from "@/lib/academic/semester";
+import { teachingWeeks, weekNumber } from "@/lib/academic/semester";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 async function getTotals(today: string) {
@@ -71,6 +72,7 @@ export async function AdminHome() {
       <GraduationCallout role="admin" />
       <ServicesCallout role="admin" />
       <AidCallout />
+      <MbkmCallout role="admin" />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-8">
           <section className="flex flex-col gap-3">
@@ -83,8 +85,8 @@ export async function AdminHome() {
                 <p className="text-muted-foreground">
                   {format.dateTimeRange(day(semester.starts_on), day(semester.ends_on), FULL_DATE)}
                 </p>
-                {week >= 1 && week <= TEACHING_WEEKS ? (
-                  <p className="text-muted-foreground">{t("week", { week, total: TEACHING_WEEKS })}</p>
+                {week >= 1 && week <= teachingWeeks(semester.term) ? (
+                  <p className="text-muted-foreground">{t("week", { week, total: teachingWeeks(semester.term) })}</p>
                 ) : null}
                 <p className="text-muted-foreground">
                   {t(
@@ -101,7 +103,7 @@ export async function AdminHome() {
             )}
             {semester ? (
               <p>
-                {krsText("admin.progress", {
+                {krsText(semester.term === "antara" ? "admin.progressShort" : "admin.progress", {
                   approved: krs.filter(({ status }) => status === "approved").length,
                   total: krs.length,
                 })}

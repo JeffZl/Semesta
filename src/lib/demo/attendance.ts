@@ -50,11 +50,18 @@ const PLANNED_REASONS = [
 
 /** Sessions that some students of the demo lecturer miss, by their place among the classmates. */
 const MISSED: Record<number, readonly number[]> = { 2: [2, 3, 5, 9], 4: [4, 5], 6: [3, 5] };
+/** The same in a semester antara, which only has had four sessions for sure. */
+const SHORT_MISSED: typeof MISSED = { 2: [1, 2, 4, 9], 4: [2, 4], 6: [1, 3] };
+/** What the demo student misses in the second class of the demo lecturer, so the warning can be seen. */
+const OWN_ABSENCES = { regular: [3, 5], short: [2, 4] };
 
 /** Attendance of every session that is over. The one running now is left for the visitor to open. */
 export function buildAttendance(input: Input) {
   const { random, now, accounts } = input;
   const time = now.getTime();
+  const isShort = input.period === "antara";
+  const missedBy = isShort ? SHORT_MISSED : MISSED;
+  const ownAbsences = OWN_ABSENCES[isShort ? "short" : "regular"];
   const iso = (value: number) => new Date(value).toISOString();
 
   const attendance_windows: {
@@ -130,10 +137,9 @@ export function buildAttendance(input: Input) {
       if (waiting?.session === session && waiting.studentId === studentId) return "absent";
       if (studentId === input.demoStudentId) {
         if (isMain) return session.number === 3 ? "late" : session.number === 4 ? "excused" : "present";
-        // Two absences in the other class of the demo lecturer, so the warning can be seen.
-        return teachesHere && (session.number === 3 || session.number === 5) ? "absent" : "present";
+        return teachesHere && ownAbsences.includes(session.number) ? "absent" : "present";
       }
-      const missed = teachesHere ? MISSED[others.indexOf(studentId)] : undefined;
+      const missed = teachesHere ? missedBy[others.indexOf(studentId)] : undefined;
       if (missed) return missed.includes(session.number) ? "absent" : "present";
       const chance = random.next();
       if (chance < EXCUSED && session.type === "lecture") return "excused";

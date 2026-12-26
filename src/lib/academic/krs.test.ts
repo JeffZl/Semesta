@@ -1,7 +1,15 @@
 import { describe, expect, it } from "vitest";
 
 import type { Attempt } from "./grades";
-import { compareStanding, courseStanding, krsProblems, meetingsClash, sksLimit, type KrsClass } from "./krs";
+import {
+  compareStanding,
+  courseStanding,
+  krsProblems,
+  meetingsClash,
+  SHORT_SEMESTER_SKS,
+  sksLimit,
+  type KrsClass,
+} from "./krs";
 
 const klass = (id: string, change: Partial<KrsClass> = {}): KrsClass => ({
   id,
@@ -105,6 +113,23 @@ describe("krsProblems", () => {
     expect(krsProblems(klass("a", { sks: 4 }), { chosen, attempts: [], limit: 10 })).toEqual([
       { code: "over_limit", total: 11, limit: 10 },
     ]);
+  });
+
+  it("only allows retakes of regular courses in a semester antara", () => {
+    const attempts = [attempt("course-failed", 1), attempt("course-weak", 2), attempt("course-good", 3)];
+    const inShort = (id: string, change: Partial<KrsClass> = {}) =>
+      krsProblems(klass(id, change), { chosen: [], attempts, limit: SHORT_SEMESTER_SKS, isShort: true }).map(
+        ({ code }) => code,
+      );
+    expect(["failed", "weak", "good", "new"].map((id) => inShort(id))).toEqual([
+      [],
+      [],
+      ["already_passed"],
+      ["retake_only"],
+    ]);
+    expect(inShort("failed", { kind: "thesis" })).toContain("retake_only");
+    expect(inShort("failed", { sks: 9 })).toEqual([]);
+    expect(inShort("failed", { sks: 10 })).toEqual(["over_limit"]);
   });
 
   it("does not compare a chosen class with itself", () => {

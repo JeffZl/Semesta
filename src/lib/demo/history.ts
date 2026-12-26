@@ -31,6 +31,8 @@ type HistoryInput = {
   demoStudent: { id: string; failed: string; improvable: string };
   /** Failed a course and passed it when a younger year took it, this many semesters later. */
   retaker: { id: string; code: string; semestersLater: number };
+  /** Who barely passed which course, so they can improve it. */
+  improvers: ReadonlyMap<string, ReadonlySet<string>>;
   /** Had one bad semester: an IPS below 2.00 in the latest one. */
   strugglingId: string;
 };
@@ -51,7 +53,8 @@ const sksOf = (courses: readonly CourseSpec[]) => courses.reduce((sum, { sks }) 
 
 /** Classes, enrollments, and published grades of every earlier semester. */
 export function buildHistory(input: HistoryInput) {
-  const { random, cohorts, semesterBefore, courseId, lecturerIds, demoStudent, retaker, strugglingId } = input;
+  const { random, cohorts, semesterBefore, courseId, lecturerIds, demoStudent, retaker, improvers, strugglingId } =
+    input;
   const classes: {
     id: string;
     course_id: string;
@@ -107,6 +110,8 @@ export function buildHistory(input: HistoryInput) {
     finished.forEach((courses, index) => {
       const semester = semesterBefore(cohort.semester - 1 - index);
       courses.forEach((course, position) => {
+        // Two cohorts of the same year share their classes.
+        if (classOf.has(classKey(course.code, semester.id))) return;
         const team = lecturerIds[cohort.program];
         const id = random.id();
         classOf.set(classKey(course.code, semester.id), id);
@@ -142,7 +147,8 @@ export function buildHistory(input: HistoryInput) {
           if (!classId) throw new Error(`No class of ${course.code} in this semester`);
           const isFailed = course === badCourse || (course.code === failedCode && !retaken.includes(course));
           if (isFailed) return { course, scores: FAILED, isFixed: true, classId };
-          if (isBad || (isDemo && course.code === demoStudent.improvable)) {
+          const isImprover = improvers.get(course.code)?.has(studentId) ?? false;
+          if (isBad || isImprover || (isDemo && course.code === demoStudent.improvable)) {
             return { course, scores: BARELY_PASSED, isFixed: true, classId };
           }
           const near = (offset: number, spread: number) => clamp(ability + offset + (random.next() - 0.5) * 2 * spread);

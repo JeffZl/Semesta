@@ -19,6 +19,7 @@ import { getSchedule, withOwnStatus } from "@/features/schedule/queries";
 import type { ScheduleRole } from "@/features/schedule/types";
 import { ServicesCallout } from "@/features/services/pages";
 import { InternshipCallout } from "@/features/internship/callout";
+import { MbkmCallout } from "@/features/mbkm/pages";
 import { ThesisCallout } from "@/features/thesis/callout";
 import { FULL_DATE, LONG_DAY, TIME } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
@@ -58,6 +59,7 @@ export async function TodayPage({ role, profileId, canStartLiveClass = false }: 
       </div>
       <ThesisCallout role={role} />
       <InternshipCallout role={role} studentId={studentId} />
+      {role === "lecturer" ? <MbkmCallout role="lecturer" /> : null}
       {role === "student" ? (
         <GraduationCallout role="student" studentId={studentId} />
       ) : (

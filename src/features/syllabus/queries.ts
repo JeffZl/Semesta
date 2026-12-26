@@ -4,6 +4,7 @@ import { cache } from "react";
 import { z } from "zod";
 
 import { lecturerNames } from "@/features/schedule/queries";
+import type { Term } from "@/lib/academic/semester";
 import type { Json } from "@/lib/supabase/database.types";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -31,7 +32,7 @@ export type Syllabus = {
   program: Json;
   section: string;
   lecturerName: string;
-  term: "ganjil" | "genap";
+  term: Term;
   year: string;
   weights: { assignment: number; uts: number; uas: number };
   /** The final grades are published, so the plan cannot change anymore. */
@@ -99,7 +100,7 @@ export type SyllabusSource = {
   classId: string;
   section: string;
   lecturerName: string;
-  term: "ganjil" | "genap";
+  term: Term;
   year: string;
 };
 

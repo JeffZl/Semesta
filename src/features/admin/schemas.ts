@@ -21,6 +21,8 @@ export const ADMIN_ERRORS = [
   "room_busy",
   "capacity_too_small",
   "wrong_order",
+  "second_day_required",
+  "short_semester",
   "demo_row_protected",
   "not_allowed",
   "unavailable",
@@ -96,6 +98,8 @@ export const SCHEMAS = {
     capacity: whole(1, 500),
     // The class of a thesis or an internship has no weekly time. The database asks for these when the course needs them.
     weekday: emptyToNull(whole(1, 7)),
+    // Only in a semester antara, which has two meetings a week.
+    secondWeekday: emptyToNull(whole(1, 7)),
     startTime: emptyToNull(z.string().regex(/^\d{2}:\d{2}$/, { error: "invalid_time" })),
     endTime: emptyToNull(z.string().regex(/^\d{2}:\d{2}$/, { error: "invalid_time" })),
     room: optionalText(100),
