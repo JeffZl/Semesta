@@ -193,6 +193,12 @@ export function buildDiscussions(input: Input) {
         isBest: true,
       },
       { author: second, at: daysAgo(11, "08:32"), body: "Jelas sekali, terima kasih." },
+      // The assistant of this class.
+      {
+        author: finalStudent,
+        at: daysAgo(10, "16:20"),
+        body: "Contoh penulisannya ada di slide pertemuan 3. Tanyakan di sini kalau masih ragu.",
+      },
     ],
   );
   addQuestion(

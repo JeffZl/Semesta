@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 
 import { Avatar } from "@/components/avatar";
 import { RunButton } from "@/features/groups/run-button";
-import { BackLink } from "@/features/learning/class-frame";
+import { BackLink, classPath, type ClassRole } from "@/features/learning/class-frame";
 import { ConfirmButton } from "@/features/learning/confirm-button";
 import { useDayTime } from "@/features/learning/moment";
 import { getClass } from "@/features/learning/queries";
@@ -17,7 +17,7 @@ import { PostForm } from "./post-form";
 import { getLiveVersion, getThread, isPostingStopped, type Post } from "./queries";
 import { StoppedNote } from "./stopped-note";
 
-type Props = { role: "student" | "lecturer"; profileId: string; classId: string; questionId: string };
+type Props = { role: Exclude<ClassRole, "admin">; profileId: string; classId: string; questionId: string };
 
 /** One question and its answers. The person who asked, or the lecturer, marks the best one. */
 export async function QuestionPage({ role, profileId, classId, questionId }: Props) {
@@ -30,17 +30,13 @@ export async function QuestionPage({ role, profileId, classId, questionId }: Pro
   const learning = await getTranslations("learning");
   const locale = await getLocale();
   const { question, answers } = thread;
-  const listPath = `/${role}/classes/${found.id}?tab=discussion`;
+  const path = classPath(role, found.id);
+  const listPath = `${path}?tab=discussion`;
   const canChoose = role === "lecturer" || question.isMine;
 
   return (
     <div className="flex max-w-200 flex-col gap-6">
-      <LiveUpdates
-        kind="question"
-        id={question.id}
-        version={version}
-        seenHref={`/${role}/classes/${found.id}/discussion/${question.id}`}
-      />
+      <LiveUpdates kind="question" id={question.id} version={version} seenHref={`${path}/discussion/${question.id}`} />
       <BackLink href={listPath}>{t("back")}</BackLink>
       <article className="flex flex-col gap-3 [overflow-wrap:anywhere]">
         <div>
@@ -123,7 +119,7 @@ function Author({ post }: { post: Post }) {
     <div className="flex items-center gap-3 text-sm text-muted-foreground tabular-nums">
       <Avatar name={post.author} />
       <p>
-        {t(post.isByLecturer ? "byLecturer" : "by", { name: post.author })}
+        {t(post.isByLecturer ? "byLecturer" : post.isByAssistant ? "byAssistant" : "by", { name: post.author })}
         <span className="block">{dayTime(post.at)}</span>
       </p>
     </div>

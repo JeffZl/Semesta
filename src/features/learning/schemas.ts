@@ -25,6 +25,7 @@ export const LEARNING_ERRORS = [
   "already_final",
   "deadline_not_passed",
   "nothing_to_publish",
+  "scored_by_lecturer",
   "has_submissions",
   "invalid_score",
   "reason_required",

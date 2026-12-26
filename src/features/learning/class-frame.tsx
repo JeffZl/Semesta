@@ -3,11 +3,16 @@ import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
 
-export type ClassRole = "student" | "lecturer" | "admin";
+/** An assistant is a student who helps a class they do not take. */
+export type ClassRole = "student" | "assistant" | "lecturer" | "admin";
 
 /** Where the pages of a class live. Admins reach them from the class they manage. */
 export const classPath = (role: ClassRole, classId: string) =>
-  role === "admin" ? `/admin/classes/${classId}/learning` : `/${role}/classes/${classId}`;
+  role === "admin"
+    ? `/admin/classes/${classId}/learning`
+    : role === "assistant"
+      ? `/student/assistants/${classId}`
+      : `/${role}/classes/${classId}`;
 
 export function BackLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (

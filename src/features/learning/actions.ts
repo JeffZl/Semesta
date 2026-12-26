@@ -31,8 +31,9 @@ export async function requestUpload(
   return started.ok ? started : fail(started.message);
 }
 
+/** An assistant of the class can prepare drafts. The database checks who it is. */
 export async function saveMaterial(input: unknown): Promise<LearningResult> {
-  const profile = await signedInAs("lecturer");
+  const profile = await signedInAs("lecturer", "student");
   if (!profile) return fail("not_allowed");
   const parsed = materialSchema.and(withUpload).safeParse(input);
   if (!parsed.success) return firstIssue(parsed.error);
@@ -57,7 +58,7 @@ export async function saveMaterial(input: unknown): Promise<LearningResult> {
 }
 
 export async function deleteMaterial(materialId: string): Promise<LearningResult> {
-  if (!(await signedInAs("lecturer"))) return fail("not_allowed");
+  if (!(await signedInAs("lecturer", "student"))) return fail("not_allowed");
   if (!z.uuid().safeParse(materialId).success) return fail("not_found");
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.rpc("delete_material", { p_material_id: materialId });
@@ -128,8 +129,9 @@ export async function submitAssignment(input: unknown): Promise<LearningResult> 
   return done();
 }
 
+/** An assistant of the class can prepare scores until the lecturer gives or publishes them. */
 export async function reviewSubmission(input: unknown): Promise<LearningResult> {
-  if (!(await signedInAs("lecturer"))) return fail("not_allowed");
+  if (!(await signedInAs("lecturer", "student"))) return fail("not_allowed");
   const parsed = reviewSchema.safeParse(input);
   if (!parsed.success) return firstIssue(parsed.error);
   const supabase = await createServerSupabase();

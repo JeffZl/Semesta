@@ -27,6 +27,7 @@ async function textsFor(locale: Locale) {
     notification: createNotificationText({
       t: createTranslator({ locale, messages, namespace: "notifications.messages" }),
       statuses: createTranslator({ locale, messages, namespace: "status.student" }),
+      posts: createTranslator({ locale, messages, namespace: "assistants" }),
       format: createFormatter({ locale, timeZone: TIME_ZONE }),
       locale,
     }),

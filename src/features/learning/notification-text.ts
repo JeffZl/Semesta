@@ -80,6 +80,17 @@ export const MESSAGE_KEYS = [
   "orientation_group",
   "orientation_mentor",
   "orientation_certificate",
+  "assistant_applied",
+  "assistant_chosen",
+  "assistant_approved",
+  "assistant_rejected",
+  "assistant_ended",
+  "assistant_confirmed",
+  "assistant_material",
+  "assistant_scores",
+  "assistant_hours",
+  "assistant_hours_confirmed",
+  "assistant_hours_returned",
   "status_changed",
   "scholarship_approved",
   "scholarship_rejected",
@@ -117,20 +128,26 @@ export const MESSAGE_KEYS = [
 type Tools = {
   t: ReturnType<typeof useTranslations<"notifications.messages">>;
   statuses: ReturnType<typeof useTranslations<"status.student">>;
+  posts: ReturnType<typeof useTranslations<"assistants">>;
   format: ReturnType<typeof useFormatter>;
   locale: Locale;
 };
 
 /** Turns a saved message into a sentence. Names people wrote stay as they are. */
 export const createNotificationText =
-  ({ t, statuses, format, locale }: Tools) =>
+  ({ t, statuses, posts, format, locale }: Tools) =>
   (key: string, params: Json): string => {
     const known = MESSAGE_KEYS.find((candidate) => candidate === key);
     if (!known || !params || typeof params !== "object" || Array.isArray(params)) return t("unknown");
     const text = (name: string) => (typeof params[name] === "string" ? params[name] : "");
     const moment = (name: string) =>
       Number.isNaN(Date.parse(text(name))) ? "" : format.dateTime(new Date(text(name)), { ...LONG_DAY, ...TIME });
+    // An assistant helps a class or works for a unit.
+    const post =
+      text("unit") ||
+      posts("className", { course: localized(params.course ?? null, locale), section: text("section") });
     return t(known, {
+      post,
       course: localized(params.course ?? null, locale),
       section: text("section"),
       title: text("title"),
@@ -162,6 +179,7 @@ export function useNotificationText() {
   return createNotificationText({
     t: useTranslations("notifications.messages"),
     statuses: useTranslations("status.student"),
+    posts: useTranslations("assistants"),
     format: useFormatter(),
     locale: useLocale(),
   });

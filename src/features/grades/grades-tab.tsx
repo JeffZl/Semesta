@@ -12,7 +12,7 @@ import { getBook, getGrading, getOwnGrade } from "./queries";
 const PARTS = ["assignment", "uts", "uas"] as const;
 
 /** Final grades of one class: the lecturer enters them, admins reopen them, students see their own. */
-export async function GradesTab({ role, found }: { role: ClassRole; found: ClassSummary }) {
+export async function GradesTab({ role, found }: { role: Exclude<ClassRole, "assistant">; found: ClassSummary }) {
   const t = await getTranslations("grades.book");
   if (found.kind !== "regular") {
     return <p className="text-muted-foreground">{t(found.kind === "thesis" ? "thesis" : "internship")}</p>;

@@ -20,10 +20,12 @@ type Props = {
   points: Readonly<Record<string, number>> | null;
   /** Everyone in the group, with their own score when it differs. */
   members: readonly { id: string; name: string; exception: number | null }[];
+  /** For an assistant, whose score waits for the lecturer. */
+  isDraft?: boolean;
 };
 
 /** One score and feedback for a group, and other scores for some of its members. */
-export function GroupGradeDialog({ group, score, feedback, rubric, points, members }: Props) {
+export function GroupGradeDialog({ group, score, feedback, rubric, points, members, isDraft }: Props) {
   const t = useTranslations("groups.board");
   const grading = useTranslations("learning.grading");
   const errors = useTranslations("errors.learning");
@@ -36,6 +38,7 @@ export function GroupGradeDialog({ group, score, feedback, rubric, points, membe
       label={grading(isNew ? "grade" : "change")}
       name={title}
       title={title}
+      body={isDraft ? grading("draftHint") : undefined}
       submit={grading("save")}
       variant={isNew ? "default" : "outline"}
       errorText={(code) => errors(code)}

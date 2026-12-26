@@ -35,6 +35,7 @@ export type Question = {
   body: string;
   author: string;
   isByLecturer: boolean;
+  isByAssistant: boolean;
   answers: number;
   hasBestAnswer: boolean;
   lastAt: string;
@@ -50,6 +51,7 @@ export async function getQuestions(classId: string): Promise<Question[]> {
     body: row.body,
     author: row.author_name,
     isByLecturer: row.author_role === "lecturer",
+    isByAssistant: row.is_assistant,
     answers: row.answers,
     hasBestAnswer: row.has_best_answer,
     lastAt: row.last_at,
@@ -61,6 +63,7 @@ export type Post = {
   body: string;
   author: string;
   isByLecturer: boolean;
+  isByAssistant: boolean;
   isMine: boolean;
   isBest: boolean;
   at: string;
@@ -78,6 +81,7 @@ export async function getThread(classId: string, questionId: string): Promise<Th
     body: row.body,
     author: row.author_name,
     isByLecturer: row.author_role === "lecturer",
+    isByAssistant: row.is_assistant,
     isMine: row.is_mine,
     isBest: row.is_best,
     at: row.posted_at,

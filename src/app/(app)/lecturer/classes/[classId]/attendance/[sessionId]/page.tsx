@@ -10,6 +10,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Page({ params }: { params: Promise<{ classId: string; sessionId: string }> }) {
-  await requireRole("lecturer");
-  return <AttendancePage role="lecturer" {...await params} />;
+  const profile = await requireRole("lecturer");
+  return <AttendancePage role="lecturer" profileId={profile.id} {...await params} />;
 }

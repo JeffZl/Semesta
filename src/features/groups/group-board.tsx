@@ -5,6 +5,7 @@ import { Person } from "@/components/avatar";
 import { DataTable } from "@/components/data-table";
 import { Button } from "@/components/ui/button";
 import { classPath, type ClassRole } from "@/features/learning/class-frame";
+import { canGrade, DraftNote } from "@/features/learning/draft-note";
 import { PublishScores } from "@/features/learning/publish-scores";
 import { countWaiting, getClassPeople, type Assignment } from "@/features/learning/queries";
 import { TIME } from "@/i18n/formats";
@@ -50,6 +51,7 @@ export async function GroupBoard({ role, assignment, rules }: Props) {
       score,
       points,
       exceptions,
+      isDraft: work.some((row) => row.isDraft),
       feedback: work.find((row) => row.score !== null)?.feedback ?? "",
     };
   });
@@ -109,13 +111,17 @@ export async function GroupBoard({ role, assignment, rules }: Props) {
               // The names are here as well, because a column of their own is too narrow on a tablet.
               cell: ({ group, exceptions }) => (
                 <div className="[overflow-wrap:break-word]">
-                  <Link
-                    href={`${classPath(role, assignment.classId)}/assignments/${assignment.id}/groups/${group.id}`}
-                    aria-label={t("openOne", { number: group.number })}
-                    className="inline-flex min-h-11 min-w-11 items-center whitespace-nowrap underline-offset-4 hover:underline"
-                  >
-                    {t("name", { number: group.number })}
-                  </Link>
+                  {role === "assistant" ? (
+                    t("name", { number: group.number })
+                  ) : (
+                    <Link
+                      href={`${classPath(role, assignment.classId)}/assignments/${assignment.id}/groups/${group.id}`}
+                      aria-label={t("openOne", { number: group.number })}
+                      className="inline-flex min-h-11 min-w-11 items-center whitespace-nowrap underline-offset-4 hover:underline"
+                    >
+                      {t("name", { number: group.number })}
+                    </Link>
+                  )}
                   <p className="pb-1 text-sm font-normal tabular-nums">
                     {group.members
                       .map(({ id, name }) => {
@@ -149,14 +155,21 @@ export async function GroupBoard({ role, assignment, rules }: Props) {
               key: "score",
               label: grading("score"),
               isNumber: true,
-              cell: ({ group, score }) =>
-                score !== null ? format.number(score) : group.hasSubmitted ? grading("ungraded") : null,
+              cell: ({ group, score, isDraft }) =>
+                score !== null ? (
+                  <>
+                    {format.number(score)}
+                    <DraftNote isShown={isDraft && !isFinal} />
+                  </>
+                ) : group.hasSubmitted ? (
+                  grading("ungraded")
+                ) : null,
             },
             {
               key: "actions",
               label: grading("actions"),
               isAction: true,
-              cell: ({ group, file, score, points, exceptions, feedback }) =>
+              cell: ({ group, file, score, points, exceptions, feedback, isDraft }) =>
                 file ? (
                   <>
                     <Button asChild variant="outline">
@@ -169,8 +182,9 @@ export async function GroupBoard({ role, assignment, rules }: Props) {
                         {grading("open")}
                       </a>
                     </Button>
-                    {role === "lecturer" ? (
+                    {canGrade(role, assignment, { score, isDraft }) ? (
                       <GroupGradeDialog
+                        isDraft={role === "assistant"}
                         group={{ id: group.id, number: group.number }}
                         score={score}
                         feedback={feedback}

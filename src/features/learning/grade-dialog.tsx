@@ -23,10 +23,12 @@ type Props = {
   feedback: string;
   rubric: readonly Criterion[];
   points: Readonly<Record<string, number>> | null;
+  /** For an assistant, whose score waits for the lecturer. */
+  isDraft?: boolean;
 };
 
 /** A score from 0 to 100, or points for each criterion, and feedback for one student. */
-export function GradeDialog({ submissionId, name, score, feedback, rubric, points }: Props) {
+export function GradeDialog({ submissionId, name, score, feedback, rubric, points, isDraft }: Props) {
   const t = useTranslations("learning");
   const errors = useTranslations("errors.learning");
   const [isOpen, setIsOpen] = useState(false);
@@ -67,6 +69,7 @@ export function GradeDialog({ submissionId, name, score, feedback, rubric, point
       </DialogTrigger>
       <DialogContent closeLabel={t("form.close")}>
         <DialogTitle>{t(isNew ? "grading.gradeOne" : "grading.changeOne", { name })}</DialogTitle>
+        {isDraft ? <p className="text-muted-foreground">{t("grading.draftHint")}</p> : null}
         <form
           noValidate
           className="flex flex-col gap-4"

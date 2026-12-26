@@ -46,12 +46,16 @@ export async function ClassPage({ role, profileId, classId, tab: wanted }: Props
   const t = await getTranslations("learning");
   const locale = await getLocale();
   const hasSessions = found.kind === "regular";
+  const isAssistant = role === "assistant";
   // Students never see analytics, and a thesis or internship has no sessions to look at or to plan.
   // The discussion is only for the people in the class, not for admins.
   const isHidden: Partial<Record<(typeof TABS)[number], boolean>> = {
     syllabus: !hasSessions,
-    analytics: !hasSessions || role === "student",
+    analytics: !hasSessions || role === "student" || isAssistant,
     discussion: role === "admin",
+    // Never the final grades, and the rest is not part of the duty.
+    grades: isAssistant,
+    announcements: isAssistant,
   };
   const tabs = TABS.filter((value) => !isHidden[value]);
   const tab = tabs.find((value) => value === wanted) ?? "materials";
@@ -60,8 +64,10 @@ export async function ClassPage({ role, profileId, classId, tab: wanted }: Props
 
   return (
     <div className="flex flex-col gap-6">
-      <BackLink href={role === "admin" ? `/admin/classes/${classId}` : `/${role}/classes`}>
-        {t(role === "admin" ? "backToClass" : "back")}
+      <BackLink
+        href={isAssistant ? "/student/assistants" : role === "admin" ? `/admin/classes/${classId}` : `/${role}/classes`}
+      >
+        {t(isAssistant ? "backToAssistants" : role === "admin" ? "backToClass" : "back")}
       </BackLink>
       <div>
         <h1 className="text-xl font-bold">{localized(found.name, locale)}</h1>
@@ -69,6 +75,7 @@ export async function ClassPage({ role, profileId, classId, tab: wanted }: Props
           {t("classLine", { code: found.code, section: found.section })}
           {role === "lecturer" ? null : <span className="block">{found.lecturerName}</span>}
         </p>
+        {isAssistant ? <p className="max-w-[70ch] pt-2">{t("assistantNote")}</p> : null}
       </div>
       {hasSessions ? (
         <SessionStrip size="large" cells={toCells(found.sessions, states, new Date())} />
@@ -81,14 +88,14 @@ export async function ClassPage({ role, profileId, classId, tab: wanted }: Props
         options={tabs.map((value) => ({ value, label: t(`tabs.${value}`), href: `${path}?tab=${value}` }))}
       />
       {tab === "materials" ? <MaterialsTab role={role} found={found} /> : null}
-      {tab === "syllabus" ? <SyllabusTab role={role} classId={found.id} /> : null}
+      {tab === "syllabus" ? <SyllabusTab role={isAssistant ? "student" : role} classId={found.id} /> : null}
       {tab === "assignments" ? <AssignmentsTab role={role} found={found} /> : null}
       {tab === "discussion" && role !== "admin" ? <DiscussionTab role={role} classId={found.id} /> : null}
       {tab === "attendance" ? <AttendanceTab role={role} found={found} /> : null}
-      {tab === "grades" ? <GradesTab role={role} found={found} /> : null}
-      {tab === "analytics" && role !== "student" ? <AnalyticsTab role={role} found={found} /> : null}
+      {tab === "grades" && !isAssistant ? <GradesTab role={role} found={found} /> : null}
+      {tab === "analytics" && role !== "student" && !isAssistant ? <AnalyticsTab role={role} found={found} /> : null}
       {tab === "announcements" ? <AnnouncementsTab role={role} classId={classId} /> : null}
-      {tab === "people" ? <PeopleTab classId={classId} showNim={role !== "student"} /> : null}
+      {tab === "people" ? <PeopleTab classId={classId} showNim={role === "lecturer" || role === "admin"} /> : null}
     </div>
   );
 }

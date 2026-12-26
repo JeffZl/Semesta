@@ -127,17 +127,36 @@ async function OwnAttendance({ found }: { found: ClassSummary }) {
   );
 }
 
-/** The result of every session, with a link to its list and its journal. */
-async function ClassAttendance({ role, found }: { role: "lecturer" | "admin"; found: ClassSummary }) {
+/** The result of every session, with a link to its list. The journal is not for an assistant. */
+async function ClassAttendance({ role, found }: { role: Exclude<ClassRole, "student">; found: ClassSummary }) {
   const t = await getTranslations("attendance");
   const format = await getFormatter();
   const journal = await getTranslations("journal");
   const [counts, names, journaled] = await Promise.all([
     getCounts(found.id),
     sessionOptions(found.sessions),
-    getJournaledSessions(found.id),
+    role === "assistant" ? new Set<string>() : getJournaledSessions(found.id),
   ]);
   const now = new Date();
+  type Row = { session: ClassSummary["sessions"][number]; name: string };
+  const journalColumn = {
+    key: "journal",
+    label: journal("title"),
+    cell: ({ session }: Row) =>
+      journaled.has(session.id) ? (
+        journal("state.done")
+      ) : needsJournal(
+          {
+            type: session.type,
+            startsAt: session.starts_at,
+            endsAt: session.ends_at,
+            isCancelled: session.status === "cancelled",
+          },
+          now,
+        ) ? (
+        <span className="font-medium">{journal("state.missing")}</span>
+      ) : null,
+  };
   return (
     <DataTable
       label={t("sessions.title")}
@@ -180,24 +199,7 @@ async function ClassAttendance({ role, found }: { role: "lecturer" | "admin"; fo
             );
           },
         },
-        {
-          key: "journal",
-          label: journal("title"),
-          cell: ({ session }) =>
-            journaled.has(session.id) ? (
-              journal("state.done")
-            ) : needsJournal(
-                {
-                  type: session.type,
-                  startsAt: session.starts_at,
-                  endsAt: session.ends_at,
-                  isCancelled: session.status === "cancelled",
-                },
-                now,
-              ) ? (
-              <span className="font-medium">{journal("state.missing")}</span>
-            ) : null,
-        },
+        ...(role === "assistant" ? [] : [journalColumn]),
       ]}
     />
   );

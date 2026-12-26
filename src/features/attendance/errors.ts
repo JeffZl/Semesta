@@ -11,6 +11,7 @@ export const ATTENDANCE_ERRORS = [
   "check_in_closed",
   "students_only",
   "closed",
+  "closed_by_lecturer",
   "uas_blocked",
   "too_early",
   "session_over",

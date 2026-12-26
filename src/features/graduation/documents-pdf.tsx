@@ -123,7 +123,7 @@ export async function renderSkpi(input: Input & { portfolio: Portfolio }): Promi
             <View key={activity.id} style={styles.row} wrap={false}>
               <Text style={styles.name}>{activity.title}</Text>
               <Text style={styles.kind}>
-                {activity.kind === "event" || activity.kind === "orientation"
+                {activity.kind === "event" || activity.kind === "orientation" || activity.kind === "assistant"
                   ? t(`paper.skpi.${activity.kind}`)
                   : t(`points.kinds.${activity.kind}`)}
                 {"\n"}

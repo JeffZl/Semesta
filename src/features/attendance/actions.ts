@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { pushSoon } from "@/features/push/deliver";
+import { notAssisted } from "@/features/schedule/queries";
 import { createCode } from "@/lib/attendance/qr-code";
 import type { Role } from "@/lib/auth/roles";
 import { getProfile } from "@/lib/auth/session";
@@ -26,9 +27,9 @@ const done = (): AttendanceResult => {
   return { ok: true };
 };
 
-/** The database checks that the class belongs to the lecturer, and the time. */
+/** Also for an assistant of the class. The database checks who it is, and the time. */
 export async function openAttendance(sessionId: string): Promise<AttendanceResult> {
-  if (!(await signedInAs("lecturer")) || !isId(sessionId)) return fail("not_allowed");
+  if (!(await signedInAs("lecturer", "student")) || !isId(sessionId)) return fail("not_allowed");
   const supabase = await createServerSupabase();
   const { error } = await supabase.rpc("open_attendance", { p_session_id: sessionId });
   return error ? fail(error.message) : done();
@@ -86,12 +87,13 @@ export async function simulateScan(target?: ScanTarget): Promise<CheckInResult> 
     return checkInWithCode(createCode(parsed.data.kind, parsed.data.id, now, secret).code, profile);
   }
   const supabase = await createServerSupabase();
-  // Row Level Security limits this to the student's own classes.
+  // Row Level Security limits this to the student's own classes, and those they help as an assistant.
   const { data, error } = await supabase
     .from("attendance_windows")
-    .select("session_id, class_sessions!inner(ends_at)")
+    .select("session_id, class_sessions!inner(ends_at, class_id)")
     .is("closed_at", null)
     .gt("class_sessions.ends_at", now.toISOString())
+    .not("class_sessions.class_id", "in", await notAssisted())
     .order("opened_at", { ascending: false })
     .limit(1);
   if (error) return fail("unavailable");

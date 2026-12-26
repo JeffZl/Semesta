@@ -169,6 +169,15 @@
       "active": "进行中",
       "finished": "已完成",
       "rejected": "已拒绝"
+    },
+    "assistant": {
+      "submitted": "等待决定",
+      "chosen": "等待管理员确认",
+      "running": "在岗",
+      "finished": "已完成",
+      "over": "学期已结束",
+      "rejected": "未通过",
+      "ended": "已提前结束"
     }
   },
   "nav": {
@@ -328,6 +337,10 @@
       "firstYear": {
         "label": "新生",
         "short": "新生"
+      },
+      "assistants": {
+        "label": "助教与助理",
+        "short": "助教"
       }
     }
   },
@@ -513,7 +526,8 @@
       "rubric_total": "分值须为整数，且合计必须为 100。",
       "invalid_points": "请填写每项标准的得分，且不得超过上限。",
       "journal_final": "最终成绩已发布，教学日志无法再修改。",
-      "journal_too_early": "课程开始后才能填写教学日志。"
+      "journal_too_early": "课程开始后才能填写教学日志。",
+      "scored_by_lecturer": "教师已评定或公布该成绩，助教不能再修改。"
     },
     "attendance": {
       "invalid_code": "这不是有效的考勤二维码。请扫描教师或主办方屏幕上的二维码。",
@@ -534,7 +548,8 @@
       "check_in_closed": "该活动目前未开放签到。签到时间为开始前一小时至活动结束。",
       "students_only": "此码用于课堂签到，仅限学生使用。",
       "no_seat": "您未报名参加此毕业典礼。",
-      "first_years_only": "此二维码用于迎新活动，仅限一年级新生使用。"
+      "first_years_only": "此二维码用于迎新活动，仅限一年级新生使用。",
+      "closed_by_lecturer": "教师已关闭本次考勤，只有教师可以重新开启。"
     },
     "grades": {
       "weights_not_100": "权重合计必须为 100%。",
@@ -863,6 +878,45 @@
       "not_found": "该数据已不存在，请刷新页面。",
       "not_allowed": "此账户无权执行此操作。",
       "unavailable": "更改未保存，请稍后重试。"
+    },
+    "assistants": {
+      "class_required": "请选择班级。",
+      "unit_required": "请填写部门名称。",
+      "location_required": "请填写地点。",
+      "shifts_required": "请填写值班日期和时间。",
+      "description_required": "请填写工作内容，最多 2,000 字。",
+      "invalid_places": "请填写 1 到 10 的数字。",
+      "places_taken": "已选人数超过该数字，请填写更大的数字。",
+      "invalid_deadline": "请选择今天起至学期结束前的日期。",
+      "vacancy_exists": "该班级已有招聘，请修改现有的。",
+      "vacancy_closed": "申请截止时间已过。",
+      "vacancy_full": "名额已满。",
+      "has_applications": "该招聘已有申请，不能删除。",
+      "class_over": "只能为本学期尚未公布成绩的班级招聘。",
+      "semester_over": "该招聘所属学期已结束。",
+      "reason_required": "请填写理由，最多 1,000 字。",
+      "note_required": "请填写原因，最多 1,000 字。",
+      "already_applied": "您已申请过该职位。",
+      "already_decided": "该申请已有结果，请刷新页面。",
+      "lecturer_first": "须先由任课教师选择，再由管理员确认。",
+      "not_active": "需要本学期学籍状态为“Aktif”（在读）。KRS 批准后状态即为在读。",
+      "has_position": "每名学生每学期只能担任一个助教或助理职位。",
+      "gpa_too_low_unit": "需要 IPK 不低于 2.75。",
+      "gpa_too_low_class": "需要 IPK 不低于 3.00。",
+      "krs_open": "须先完成 KRS，以确定课表。",
+      "takes_class": "本班学生不能担任本班助教。",
+      "grade_too_low": "需要该课程成绩为 B+ 或以上。",
+      "schedule_clash": "该班级与所选其他课程时间冲突。",
+      "not_running": "该职位当前不在岗。",
+      "invalid_date": "请选择录用之日至今天的日期。",
+      "invalid_hours": "请填写 0.5 至 12 小时，以半小时为单位。",
+      "activity_required": "请填写工作内容，最多 1,000 字。",
+      "entry_exists": "该日期已有记录，请修改现有记录。",
+      "already_reviewed": "该记录已审核。",
+      "demo_row_protected": "演示账号不能修改此数据。",
+      "not_found": "该数据已不存在，请刷新页面。",
+      "not_allowed": "此账号无权执行该操作。",
+      "unavailable": "尚未保存。请检查网络后重试。"
     }
   },
   "notReady": {
@@ -1482,7 +1536,9 @@
       "url": "链接地址",
       "urlHint": "以 https:// 开头",
       "publish": "向学生发布",
-      "publishHint": "不勾选则保存为隐藏草稿。"
+      "publishHint": "不勾选则保存为隐藏草稿。",
+      "draftOnly": "资料将保存为草稿，由教师发布。",
+      "byAssistant": "由助教准备"
     },
     "assignments": {
       "empty": "此班级还没有作业。",
@@ -1550,7 +1606,9 @@
       "publishBody": "{count, plural, =0 {所有作业均已评分。} other {有 {count} 份作业尚未评分，将不显示分数。}}学生会收到通知，提交也将关闭。",
       "publishLater": "截止后可发布成绩。",
       "published": "成绩发布于 {time}",
-      "empty": "此班级还没有学生。"
+      "empty": "此班级还没有学生。",
+      "draft": "助教草稿",
+      "draftHint": "该分数为草稿，由教师检查并公布。"
     },
     "announcements": {
       "empty": "还没有公告。",
@@ -1582,7 +1640,9 @@
     },
     "admin": {
       "open": "查看资料和作业"
-    }
+    },
+    "backToAssistants": "返回助教与助理",
+    "assistantNote": "您是本班助教。您准备的资料和分数由教师检查并发布。"
   },
   "notifications": {
     "title": "通知",
@@ -1696,7 +1756,18 @@
       "orientation_changed": "{title} 有变动：{starts}，地点：{location}。",
       "orientation_group": "您被分到迎新活动第 {number} 组。",
       "orientation_mentor": "您是 {year} 级新生第 {number} 组的学长导师。",
-      "orientation_certificate": "您已全程参加迎新活动，证书可以下载了。"
+      "orientation_certificate": "您已全程参加迎新活动，证书可以下载了。",
+      "assistant_applied": "{student} 申请担任{post}的助教。",
+      "assistant_chosen": "教师选择您担任{post}的助教，等待管理员确认。",
+      "assistant_approved": "您已被录用为{post}的助教或助理。请在“助教与助理”页面记录工时。",
+      "assistant_rejected": "您对{post}的申请未通过，原因见“我的申请”。",
+      "assistant_ended": "您在{post}的助教或助理工作已提前结束，原因见“我的申请”。",
+      "assistant_confirmed": "{student} 现已担任{post}的助教。",
+      "assistant_material": "助教 {student} 准备了资料草稿“{title}”。",
+      "assistant_scores": "助教 {student} 为“{title}”准备了分数。",
+      "assistant_hours": "{student} 记录了{post}的工时。",
+      "assistant_hours_confirmed": "您在{post}的 {number} 天工时已确认。",
+      "assistant_hours_returned": "您在{post}的工时记录被退回，请在“助教与助理”页面修改。"
     },
     "onDevice": "设置此设备的通知"
   },
@@ -2151,7 +2222,9 @@
       "waiting": "等待您审核的活动证明",
       "waitingHint": "请查看证明后选择认可或不认可。积分计入毕业审核条件。",
       "orientation": "全程参加迎新活动",
-      "orientationDone": "全程参加迎新活动：{points} 分。"
+      "orientationDone": "全程参加迎新活动：{points} 分。",
+      "assistant": "担任一学期助教或助理",
+      "assistantDone": "助教或助理（{name}）：{points} 分。"
     },
     "period": {
       "title": "毕业审核期",
@@ -2327,7 +2400,8 @@
         "event": "校园活动",
         "points": "{points} 分",
         "total": "活动积分合计",
-        "orientation": "迎新活动"
+        "orientation": "迎新活动",
+        "assistant": "助教或助理"
       },
       "checkAt": "可在 {address} 验证此文件"
     }
@@ -3330,7 +3404,7 @@
   },
   "discussion": {
     "title": "讨论",
-    "hint": "本班学生和教师可以提问和回答。",
+    "hint": "本班学生和教师可以提问和回答，助教也可以回答。",
     "ask": "提问",
     "askHint": "本班所有人都能看到您的问题。",
     "askSubmit": "发布问题",
@@ -3371,7 +3445,8 @@
       "empty": "还没有内容。先从分工开始吧。",
       "emptyReader": "该小组尚未开始讨论。",
       "write": "写给小组"
-    }
+    },
+    "byAssistant": "{name}，助教"
   },
   "messages": {
     "title": "私信",
@@ -4152,6 +4227,170 @@
         "card": "学生证",
         "orientation": "迎新活动"
       }
+    }
+  },
+  "assistants": {
+    "className": "{course} {section} 班",
+    "intro": "您可以担任课程助教（Asisten Dosen）协助一个班级，或担任学生助理（Asisten Mahasiswa）在校内部门工作，任期一学期。",
+    "intros": {
+      "lecturer": "您为自己的班级发布招聘并选择助教，由管理员确认。",
+      "admin": "确认教师选择的课程助教，并管理校内部门的学生助理。"
+    },
+    "views": {
+      "label": "助教与助理页面分区",
+      "vacancies": "招聘",
+      "applications": "申请人与助教",
+      "own": "我的申请",
+      "hours": "工时",
+      "waiting": "{name}（{count}）"
+    },
+    "kinds": {
+      "class": "课程助教（Asisten Dosen）",
+      "unit": "学生助理（Asisten Mahasiswa）"
+    },
+    "facts": {
+      "lecturer": "教师",
+      "meetings": "上课时间",
+      "location": "地点",
+      "shifts": "值班时间",
+      "places": "剩余名额",
+      "placesLeft": "{left} / {places}",
+      "closes": "申请截止"
+    },
+    "noVacancies": "本学期暂无招聘，新的招聘会显示在这里。",
+    "noVacanciesFor": {
+      "lecturer": "暂无招聘。您可以为需要协助的班级发布一个。",
+      "admin": "暂无招聘。您可以为图书馆、实验室或院系办公室发布一个。"
+    },
+    "noApplications": "您尚未申请过，请查看“招聘”标签。",
+    "applicants": "{count, plural, =0 {暂无申请人} other {# 名申请人}}",
+    "sentOn": "提交于 {date}",
+    "decidedOn": "决定于 {date}",
+    "noteLine": "备注：{note}",
+    "yourReason": "您的理由：{reason}",
+    "assisting": "您是{name}的助教",
+    "assistingHint": "您可以在该班级开启考勤、准备资料和作业分数、回答讨论。",
+    "openClass": "打开班级",
+    "states": {
+      "submitted": "任课教师正在审核您的申请。",
+      "submittedUnit": "管理员正在审核您的申请。",
+      "chosen": "教师已选择您，仅待管理员确认。",
+      "running": "您的任期至学期结束，已确认 {hours, number} 小时。",
+      "finished": "您的工作已完成，确认工时 {hours, number} 小时，可下载证书。",
+      "over": "该学期已结束。",
+      "rejected": "您的申请未被接受。",
+      "ended": "该工作在学期结束前终止。"
+    },
+    "apply": {
+      "rules": "课程助教需要该课程成绩 B+ 且 IPK 3.00，学生助理需要 IPK 2.75。",
+      "button": "申请",
+      "send": "提交申请",
+      "one": "申请{name}的助教或助理",
+      "body": "您可以申请多个职位，但每学期只能担任一个。其中一个被录用后，其余申请会自动撤回。",
+      "reason": "您为什么适合？",
+      "reasonHint": "例如您的经验和可用时间。",
+      "withdraw": "撤回申请",
+      "withdrawOne": "撤回对{name}的申请",
+      "withdrawBody": "该申请将被删除。招聘开放期间您可以再次申请。"
+    },
+    "vacancy": {
+      "open": "发布招聘",
+      "openTitle": "发布助教或助理招聘",
+      "classBody": "该课程成绩 B+ 且 IPK 3.00 的学生可以申请。每个班级只能有一个招聘。",
+      "unitBody": "在读且 IPK 2.75 的学生可以申请。",
+      "edit": "修改",
+      "editOne": "修改{name}的招聘",
+      "save": "保存招聘",
+      "delete": "删除",
+      "deleteOne": "删除{name}的招聘",
+      "deleteBody": "尚无人申请。此操作无法撤销。",
+      "class": "班级",
+      "pickClass": "选择班级",
+      "unit": "部门",
+      "unitHint": "例如中央图书馆。",
+      "location": "地点",
+      "shifts": "值班时间",
+      "shiftsHint": "例如周一和周三 13:00 至 16:00。",
+      "description": "工作内容",
+      "descriptionHint": "系统仅记录工时，不处理报酬。",
+      "places": "名额",
+      "placesHint": "1 到 10",
+      "closesOn": "申请截止日期"
+    },
+    "decide": {
+      "gpa": "IPK {gpa}",
+      "results": "IPK {gpa}，该课程成绩 {letter}",
+      "choose": "选择",
+      "chooseOne": "选择 {student} 为助教",
+      "chooseBody": "该学生将占用一个名额。管理员确认后，可在本班开启考勤、准备资料和作业分数。",
+      "approve": "批准",
+      "approveOne": "批准 {student} 担任助教或助理",
+      "approveBody": "任期从今天开始至学期结束。该学生的其他申请将自动撤回。",
+      "reject": "拒绝",
+      "rejectOne": "拒绝 {student} 的申请",
+      "note": "备注",
+      "optional": "选填，学生可以看到。",
+      "reason": "原因",
+      "reasonHint": "学生可以看到该原因。",
+      "end": "提前结束",
+      "endOne": "提前结束 {student} 的工作",
+      "endBody": "对班级的访问权限立即终止，名额重新开放，且不颁发证书。此操作无法撤销。"
+    },
+    "groups": {
+      "waiting": "等待您的决定",
+      "nothing": "没有等待您处理的事项。",
+      "running": "在岗",
+      "withAdmin": "等待管理员",
+      "withLecturer": "等待教师",
+      "over": "已结束"
+    },
+    "hours": {
+      "total": "已确认 {hours, number} 小时",
+      "line": "{date}，{hours, number} 小时",
+      "add": "记录工时",
+      "addBody": "每天一条记录，仅计入已确认的工时。",
+      "edit": "修改",
+      "editOne": "修改 {date} 的记录",
+      "save": "保存记录",
+      "delete": "删除",
+      "deleteOne": "删除 {date} 的记录",
+      "deleteBody": "该记录将被删除，无法撤销。",
+      "date": "日期",
+      "hours": "小时数",
+      "hoursHint": "例如 1.5",
+      "activity": "工作内容",
+      "activityHint": "例如负责考勤并批改 12 份作业。",
+      "feedback": "退回原因：{note}",
+      "confirm": "确认",
+      "confirmOne": "确认 {date} 的记录",
+      "confirmAll": "确认 {count} 天",
+      "confirmAllOf": "确认 {student} 的 {count} 天记录",
+      "confirmBody": "这些工时将计入总数，之后不能修改。",
+      "return": "退回",
+      "returnOne": "退回 {date} 的记录",
+      "returnNote": "需要修改什么？",
+      "returnHint": "学生会看到此说明并修改记录。",
+      "emptyOwn": "暂无记录，请记录您的第一天。",
+      "empty": "尚无工时记录。",
+      "nobody": "暂无在岗助教或助理，其工时会显示在这里。",
+      "noPosition": "被录用后，您可以在这里记录工时。"
+    },
+    "certificate": {
+      "class": "课程助教证书",
+      "unit": "学生助理证书",
+      "reason": "表彰其担任以下助教或助理工作",
+      "work": "{semester}，已确认 {hours, number} 小时",
+      "finished": "完成日期：{date}",
+      "download": "下载证书（PDF）",
+      "post": "职位",
+      "hours": "任期"
+    },
+    "home": {
+      "applications": "{count} 份助教或助理申请等待您的决定。",
+      "hours": "{count} 名助教或助理的工时等待您确认。",
+      "open": "打开助教与助理",
+      "today": "今天您协助{name}，{start} 至 {end}。",
+      "openAttendance": "打开考勤"
     }
   }
 }

@@ -169,6 +169,15 @@
       "active": "Berjalan",
       "finished": "Selesai",
       "rejected": "Ditolak"
+    },
+    "assistant": {
+      "submitted": "Menunggu keputusan",
+      "chosen": "Menunggu admin",
+      "running": "Bertugas",
+      "finished": "Selesai",
+      "over": "Semester berakhir",
+      "rejected": "Ditolak",
+      "ended": "Dihentikan"
     }
   },
   "nav": {
@@ -328,6 +337,10 @@
       "firstYear": {
         "label": "Mahasiswa Baru",
         "short": "Maba"
+      },
+      "assistants": {
+        "label": "Asisten",
+        "short": "Asisten"
       }
     }
   },
@@ -513,7 +526,8 @@
       "rubric_total": "Isi poin dengan angka bulat, dan jumlahnya harus 100.",
       "invalid_points": "Isi poin setiap kriteria, dan jangan melebihi batasnya.",
       "journal_final": "Nilai akhir sudah terbit, jadi berita acara tidak bisa diubah.",
-      "journal_too_early": "Berita acara bisa ditulis setelah pertemuan dimulai."
+      "journal_too_early": "Berita acara bisa ditulis setelah pertemuan dimulai.",
+      "scored_by_lecturer": "Dosen sudah memberi atau menerbitkan nilai ini, jadi asisten tidak bisa mengubahnya."
     },
     "attendance": {
       "invalid_code": "Kode ini bukan kode presensi yang sah. Scan kode di layar dosen atau panitia.",
@@ -534,7 +548,8 @@
       "check_in_closed": "Check-in acara ini sedang tidak dibuka. Check-in dibuka satu jam sebelum mulai sampai acara selesai.",
       "students_only": "Kode ini untuk presensi kelas, dan hanya mahasiswa yang bisa memakainya.",
       "no_seat": "Anda belum terdaftar di wisuda ini.",
-      "first_years_only": "Kode ini untuk PKKMB, dan hanya mahasiswa tahun pertama yang bisa memakainya."
+      "first_years_only": "Kode ini untuk PKKMB, dan hanya mahasiswa tahun pertama yang bisa memakainya.",
+      "closed_by_lecturer": "Dosen sudah menutup presensi ini. Hanya dosen yang bisa membukanya lagi."
     },
     "grades": {
       "weights_not_100": "Jumlah bobot harus 100%.",
@@ -863,6 +878,45 @@
       "not_found": "Data ini sudah tidak ada. Muat ulang halaman.",
       "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
       "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
+    },
+    "assistants": {
+      "class_required": "Pilih satu kelas.",
+      "unit_required": "Tulis nama unit.",
+      "location_required": "Tulis tempatnya.",
+      "shifts_required": "Tulis hari dan jam jaga.",
+      "description_required": "Tulis tugas asisten, paling banyak 2.000 huruf.",
+      "invalid_places": "Isi angka 1 sampai 10.",
+      "places_taken": "Sudah lebih banyak orang yang dipilih. Isi angka yang lebih besar.",
+      "invalid_deadline": "Pilih tanggal mulai hari ini, sebelum semester berakhir.",
+      "vacancy_exists": "Kelas ini sudah punya lowongan. Ubah yang sudah ada.",
+      "vacancy_closed": "Batas waktu melamar sudah lewat.",
+      "vacancy_full": "Semua tempat sudah terisi.",
+      "has_applications": "Lowongan ini sudah punya pelamar, jadi tidak bisa dihapus.",
+      "class_over": "Lowongan hanya untuk kelas semester ini yang nilainya belum terbit.",
+      "semester_over": "Semester lowongan ini sudah berakhir.",
+      "reason_required": "Tulis alasan, paling banyak 1.000 huruf.",
+      "note_required": "Tulis alasan, paling banyak 1.000 huruf.",
+      "already_applied": "Anda sudah melamar di sini.",
+      "already_decided": "Lamaran ini sudah diputuskan. Muat ulang halaman.",
+      "lecturer_first": "Dosen kelas ini memilih lebih dulu, lalu admin mengonfirmasi.",
+      "not_active": "Perlu status kuliah Aktif di semester ini. Status menjadi Aktif setelah KRS disetujui.",
+      "has_position": "Setiap mahasiswa hanya bisa punya satu posisi asisten dalam satu semester.",
+      "gpa_too_low_unit": "Perlu IPK minimal 2,75.",
+      "gpa_too_low_class": "Perlu IPK minimal 3,00.",
+      "krs_open": "KRS harus selesai dulu, agar jadwalnya pasti.",
+      "takes_class": "Peserta kelas ini tidak bisa menjadi asistennya.",
+      "grade_too_low": "Perlu nilai B+ atau lebih di mata kuliah ini.",
+      "schedule_clash": "Jadwal kelas ini bentrok dengan kelas lain yang diambil.",
+      "not_running": "Posisi ini tidak sedang berjalan.",
+      "invalid_date": "Pilih tanggal sejak Anda diterima sampai hari ini.",
+      "invalid_hours": "Isi 0,5 sampai 12 jam, dalam kelipatan setengah jam.",
+      "activity_required": "Tulis apa yang dikerjakan, paling banyak 1.000 huruf.",
+      "entry_exists": "Tanggal ini sudah ada. Ubah catatan yang sudah ada.",
+      "already_reviewed": "Catatan ini sudah diperiksa.",
+      "demo_row_protected": "Akun demo tidak bisa mengubah data ini.",
+      "not_found": "Data ini sudah tidak ada. Muat ulang halaman.",
+      "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
+      "unavailable": "Belum tersimpan. Periksa koneksi, lalu coba lagi."
     }
   },
   "notReady": {
@@ -1482,7 +1536,9 @@
       "url": "Alamat tautan",
       "urlHint": "Diawali https://",
       "publish": "Terbitkan untuk mahasiswa",
-      "publishHint": "Tanpa ini, materi disimpan sebagai draf yang tersembunyi."
+      "publishHint": "Tanpa ini, materi disimpan sebagai draf yang tersembunyi.",
+      "draftOnly": "Materi disimpan sebagai draf. Dosen yang menerbitkannya.",
+      "byAssistant": "Disiapkan asisten"
     },
     "assignments": {
       "empty": "Belum ada tugas di kelas ini.",
@@ -1550,7 +1606,9 @@
       "publishBody": "{count, plural, =0 {Semua yang terkumpul sudah dinilai.} other {{count} pengumpulan belum dinilai dan tampil tanpa nilai.}} Mahasiswa akan diberi tahu, dan pengumpulan ditutup.",
       "publishLater": "Nilai bisa diterbitkan setelah tenggat.",
       "published": "Nilai terbit {time}",
-      "empty": "Belum ada mahasiswa di kelas ini."
+      "empty": "Belum ada mahasiswa di kelas ini.",
+      "draft": "Draf asisten",
+      "draftHint": "Nilai ini menjadi draf. Dosen memeriksa dan menerbitkannya."
     },
     "announcements": {
       "empty": "Belum ada pengumuman.",
@@ -1582,7 +1640,9 @@
     },
     "admin": {
       "open": "Lihat materi dan tugas"
-    }
+    },
+    "backToAssistants": "Kembali ke Asisten",
+    "assistantNote": "Anda membantu kelas ini sebagai asisten. Materi dan nilai yang Anda siapkan menunggu dosen, yang memeriksa dan menerbitkannya."
   },
   "notifications": {
     "title": "Notifikasi",
@@ -1696,7 +1756,18 @@
       "orientation_changed": "{title} berubah: {starts}, di {location}.",
       "orientation_group": "Anda masuk gugus {number} di PKKMB.",
       "orientation_mentor": "Anda menjadi kakak pendamping gugus {number} untuk mahasiswa baru angkatan {year}.",
-      "orientation_certificate": "Anda hadir di setiap hari PKKMB. Sertifikat Anda siap diunduh."
+      "orientation_certificate": "Anda hadir di setiap hari PKKMB. Sertifikat Anda siap diunduh.",
+      "assistant_applied": "{student} melamar menjadi asisten {post}.",
+      "assistant_chosen": "Dosen memilih Anda sebagai asisten {post}. Admin akan mengonfirmasinya.",
+      "assistant_approved": "Anda diterima sebagai asisten {post}. Catat jam kerja Anda di halaman Asisten.",
+      "assistant_rejected": "Lamaran asisten {post} ditolak. Alasannya ada di Lamaran Saya.",
+      "assistant_ended": "Tugas Anda sebagai asisten {post} dihentikan. Alasannya ada di Lamaran Saya.",
+      "assistant_confirmed": "{student} sekarang menjadi asisten {post}.",
+      "assistant_material": "Asisten {student} menyiapkan draf materi {title}.",
+      "assistant_scores": "Asisten {student} menyiapkan nilai untuk {title}.",
+      "assistant_hours": "{student} mencatat jam kerja untuk {post}.",
+      "assistant_hours_confirmed": "{number, plural, other {{number} hari}} kerja Anda untuk {post} sudah dikonfirmasi.",
+      "assistant_hours_returned": "Catatan jam kerja Anda untuk {post} dikembalikan. Perbaiki di halaman Asisten."
     },
     "onDevice": "Atur notifikasi di perangkat ini"
   },
@@ -2151,7 +2222,9 @@
       "waiting": "Bukti kegiatan yang menunggu",
       "waitingHint": "Buka buktinya, lalu terima atau tolak. Poin dihitung untuk syarat yudisium.",
       "orientation": "Hadir di setiap hari PKKMB",
-      "orientationDone": "Hadir di setiap hari PKKMB: {points} poin."
+      "orientationDone": "Hadir di setiap hari PKKMB: {points} poin.",
+      "assistant": "Asisten selama satu semester",
+      "assistantDone": "Asisten {name}: {points} poin."
     },
     "period": {
       "title": "Periode yudisium",
@@ -2327,7 +2400,8 @@
         "event": "Acara kampus",
         "points": "{points} poin",
         "total": "Jumlah poin aktivitas",
-        "orientation": "Pengenalan kampus"
+        "orientation": "Pengenalan kampus",
+        "assistant": "Asisten"
       },
       "checkAt": "Periksa keaslian dokumen ini di {address}"
     }
@@ -3330,7 +3404,7 @@
   },
   "discussion": {
     "title": "Diskusi",
-    "hint": "Mahasiswa dan dosen kelas ini bisa bertanya dan menjawab.",
+    "hint": "Mahasiswa dan dosen kelas ini bisa bertanya dan menjawab. Asisten ikut menjawab.",
     "ask": "Ajukan pertanyaan",
     "askHint": "Semua orang di kelas ini bisa membaca pertanyaan Anda.",
     "askSubmit": "Kirim pertanyaan",
@@ -3371,7 +3445,8 @@
       "empty": "Belum ada kiriman. Mulai dengan membagi pekerjaan.",
       "emptyReader": "Kelompok ini belum berdiskusi.",
       "write": "Tulis ke kelompok"
-    }
+    },
+    "byAssistant": "{name}, Asisten"
   },
   "messages": {
     "title": "Pesan",
@@ -4152,6 +4227,170 @@
         "card": "KTM",
         "orientation": "PKKMB"
       }
+    }
+  },
+  "assistants": {
+    "className": "{course} kelas {section}",
+    "intro": "Bantu satu kelas sebagai Asisten Dosen, atau bekerja di unit kampus sebagai Asisten Mahasiswa. Tugasnya selama satu semester.",
+    "intros": {
+      "lecturer": "Anda membuka lowongan untuk kelas Anda dan memilih asisten. Admin mengonfirmasinya.",
+      "admin": "Konfirmasi Asisten Dosen yang dipilih dosen, dan kelola Asisten Mahasiswa di unit kampus."
+    },
+    "views": {
+      "label": "Bagian halaman Asisten",
+      "vacancies": "Lowongan",
+      "applications": "Pelamar dan asisten",
+      "own": "Lamaran Saya",
+      "hours": "Jam kerja",
+      "waiting": "{name} ({count})"
+    },
+    "kinds": {
+      "class": "Asisten Dosen",
+      "unit": "Asisten Mahasiswa"
+    },
+    "facts": {
+      "lecturer": "Dosen",
+      "meetings": "Jadwal kelas",
+      "location": "Tempat",
+      "shifts": "Waktu jaga",
+      "places": "Tempat tersisa",
+      "placesLeft": "{left} dari {places}",
+      "closes": "Melamar sampai"
+    },
+    "noVacancies": "Belum ada lowongan semester ini. Lowongan baru muncul di sini.",
+    "noVacanciesFor": {
+      "lecturer": "Belum ada lowongan. Buka satu untuk kelas yang perlu bantuan.",
+      "admin": "Belum ada lowongan. Buka satu untuk perpustakaan, lab, atau kantor fakultas."
+    },
+    "noApplications": "Anda belum pernah melamar. Lihat tab Lowongan.",
+    "applicants": "{count, plural, =0 {Belum ada pelamar} other {{count} pelamar}}",
+    "sentOn": "Dikirim {date}",
+    "decidedOn": "Diputuskan {date}",
+    "noteLine": "Catatan: {note}",
+    "yourReason": "Alasan Anda: {reason}",
+    "assisting": "Anda asisten {name}",
+    "assistingHint": "Buka presensi, siapkan materi dan nilai tugas, dan jawab diskusi di kelas ini.",
+    "openClass": "Buka kelas",
+    "states": {
+      "submitted": "Dosen kelas ini memeriksa lamaran Anda.",
+      "submittedUnit": "Admin memeriksa lamaran Anda.",
+      "chosen": "Dosen memilih Anda. Admin tinggal mengonfirmasi.",
+      "running": "Tugas Anda berjalan sampai akhir semester. {hours, number} jam sudah dikonfirmasi.",
+      "finished": "Tugas Anda selesai dengan {hours, number} jam yang dikonfirmasi. Sertifikat bisa diunduh.",
+      "over": "Semester ini sudah berakhir.",
+      "rejected": "Lamaran Anda tidak diterima.",
+      "ended": "Tugas ini dihentikan sebelum semester berakhir."
+    },
+    "apply": {
+      "rules": "Asisten Dosen perlu nilai B+ di mata kuliahnya dan IPK 3,00. Asisten Mahasiswa perlu IPK 2,75.",
+      "button": "Lamar",
+      "send": "Kirim lamaran",
+      "one": "Lamar sebagai asisten {name}",
+      "body": "Anda boleh melamar di beberapa tempat, tetapi hanya bisa menerima satu posisi dalam satu semester. Saat satu diterima, lamaran lain ditarik otomatis.",
+      "reason": "Mengapa Anda cocok?",
+      "reasonHint": "Misalnya pengalaman, dan waktu yang Anda punya.",
+      "withdraw": "Tarik lamaran",
+      "withdrawOne": "Tarik lamaran {name}",
+      "withdrawBody": "Lamaran ini dihapus. Anda bisa melamar lagi selama lowongan masih dibuka."
+    },
+    "vacancy": {
+      "open": "Buka lowongan",
+      "openTitle": "Buka lowongan asisten",
+      "classBody": "Mahasiswa dengan nilai B+ di mata kuliah ini dan IPK 3,00 bisa melamar. Setiap kelas punya satu lowongan.",
+      "unitBody": "Mahasiswa dengan status Aktif dan IPK 2,75 bisa melamar.",
+      "edit": "Ubah",
+      "editOne": "Ubah lowongan {name}",
+      "save": "Simpan lowongan",
+      "delete": "Hapus",
+      "deleteOne": "Hapus lowongan {name}",
+      "deleteBody": "Belum ada yang melamar. Ini tidak bisa dibatalkan.",
+      "class": "Kelas",
+      "pickClass": "Pilih kelas",
+      "unit": "Unit",
+      "unitHint": "Misalnya Perpustakaan Pusat.",
+      "location": "Tempat",
+      "shifts": "Waktu jaga",
+      "shiftsHint": "Misalnya Senin dan Rabu, 13.00 sampai 16.00.",
+      "description": "Tugas asisten",
+      "descriptionHint": "Jam kerja hanya dicatat. Aplikasi ini tidak mengurus honor.",
+      "places": "Jumlah tempat",
+      "placesHint": "1 sampai 10",
+      "closesOn": "Melamar sampai"
+    },
+    "decide": {
+      "gpa": "IPK {gpa}",
+      "results": "IPK {gpa}, nilai mata kuliah ini {letter}",
+      "choose": "Pilih",
+      "chooseOne": "Pilih {student} sebagai asisten",
+      "chooseBody": "Mahasiswa ini memakai satu tempat. Setelah admin mengonfirmasi, ia bisa membuka presensi dan menyiapkan materi dan nilai tugas di kelas ini.",
+      "approve": "Setujui",
+      "approveOne": "Setujui {student} sebagai asisten",
+      "approveBody": "Tugas mulai hari ini sampai akhir semester. Lamaran lain dari mahasiswa ini ditarik otomatis.",
+      "reject": "Tolak",
+      "rejectOne": "Tolak lamaran {student}",
+      "note": "Catatan",
+      "optional": "Opsional. Mahasiswa membacanya.",
+      "reason": "Alasan",
+      "reasonHint": "Mahasiswa membaca alasan ini.",
+      "end": "Hentikan tugas",
+      "endOne": "Hentikan tugas {student}",
+      "endBody": "Akses ke kelas langsung berakhir, tempatnya kosong lagi, dan tidak ada sertifikat. Ini tidak bisa dibatalkan."
+    },
+    "groups": {
+      "waiting": "Perlu keputusan Anda",
+      "nothing": "Tidak ada yang menunggu Anda.",
+      "running": "Sedang bertugas",
+      "withAdmin": "Menunggu admin",
+      "withLecturer": "Menunggu dosen",
+      "over": "Sudah selesai"
+    },
+    "hours": {
+      "total": "{hours, number} jam dikonfirmasi",
+      "line": "{date}, {hours, number} jam",
+      "add": "Catat jam kerja",
+      "addBody": "Satu catatan untuk setiap hari. Hanya jam yang dikonfirmasi yang dihitung.",
+      "edit": "Ubah",
+      "editOne": "Ubah catatan {date}",
+      "save": "Simpan catatan",
+      "delete": "Hapus",
+      "deleteOne": "Hapus catatan {date}",
+      "deleteBody": "Catatan ini hilang. Ini tidak bisa dibatalkan.",
+      "date": "Tanggal",
+      "hours": "Jumlah jam",
+      "hoursHint": "Misalnya 1,5",
+      "activity": "Yang dikerjakan",
+      "activityHint": "Misalnya menjaga presensi dan memeriksa 12 tugas.",
+      "feedback": "Alasan dikembalikan: {note}",
+      "confirm": "Konfirmasi",
+      "confirmOne": "Konfirmasi catatan {date}",
+      "confirmAll": "Konfirmasi {count} hari",
+      "confirmAllOf": "Konfirmasi {count} hari dari {student}",
+      "confirmBody": "Jam ini dihitung dan tidak bisa diubah lagi.",
+      "return": "Kembalikan",
+      "returnOne": "Kembalikan catatan {date}",
+      "returnNote": "Apa yang perlu diperbaiki?",
+      "returnHint": "Mahasiswa membaca ini, lalu mengubah catatannya.",
+      "emptyOwn": "Belum ada catatan. Catat hari pertama Anda.",
+      "empty": "Belum ada jam kerja yang dicatat.",
+      "nobody": "Belum ada asisten yang bertugas. Jam kerja mereka muncul di sini.",
+      "noPosition": "Jam kerja dicatat di sini setelah Anda diterima sebagai asisten."
+    },
+    "certificate": {
+      "class": "Sertifikat Asisten Dosen",
+      "unit": "Sertifikat Asisten Mahasiswa",
+      "reason": "atas tugasnya sebagai asisten untuk",
+      "work": "{semester}, {hours, number} jam dikonfirmasi",
+      "finished": "Selesai pada {date}",
+      "download": "Unduh sertifikat (PDF)",
+      "post": "Tugas",
+      "hours": "Masa tugas"
+    },
+    "home": {
+      "applications": "{count, plural, other {{count} lamaran asisten}} menunggu keputusan Anda.",
+      "hours": "Jam kerja {count, plural, other {{count} asisten}} menunggu konfirmasi Anda.",
+      "open": "Buka Asisten",
+      "today": "Hari ini Anda membantu {name}, pukul {start} sampai {end}.",
+      "openAttendance": "Buka presensi"
     }
   }
 }

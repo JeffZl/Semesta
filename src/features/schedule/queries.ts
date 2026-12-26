@@ -11,6 +11,19 @@ const COLUMNS = `
   classes!inner(section, lecturer_id, courses!inner(code, name)), attendance_windows(closed_at)
 ` as const;
 
+/**
+ * The classes a student helps as an assistant. Row Level Security shows them those sessions too, but they do not
+ * belong in the own timetable. Empty for everyone else.
+ */
+export const getAssistedClasses = cache(async (): Promise<string[]> => {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase.rpc("assisted_classes");
+  if (error) throw new Error(`Could not read the assisted classes: ${error.code}`);
+  return data;
+});
+/** The same as a PostgREST list, to leave them out of a query. */
+export const notAssisted = async () => `(${(await getAssistedClasses()).join(",")})`;
+
 type Filter = { from: Date; to: Date; classId?: undefined } | { classId: string } | { sessionId: string };
 
 /** Row Level Security limits this to the classes someone takes or teaches. Admins see every class. */
@@ -22,9 +35,11 @@ async function readSessions(filter: Filter): Promise<ScheduleEntry[]> {
   else {
     // A moved session also belongs to the day it was moved away from.
     const [from, to] = [filter.from.toISOString(), filter.to.toISOString()];
-    query = query.or(
-      `and(starts_at.gte.${from},starts_at.lt.${to}),and(original_starts_at.gte.${from},original_starts_at.lt.${to})`,
-    );
+    query = query
+      .not("class_id", "in", await notAssisted())
+      .or(
+        `and(starts_at.gte.${from},starts_at.lt.${to}),and(original_starts_at.gte.${from},original_starts_at.lt.${to})`,
+      );
   }
 
   const { data, error } = await query;
@@ -73,6 +88,7 @@ export async function hasOwnSessions(): Promise<boolean> {
     .from("class_sessions")
     .select("id, classes!inner(semester_id)")
     .eq("classes.semester_id", semester.id)
+    .not("class_id", "in", await notAssisted())
     .limit(1);
   if (error) throw new Error(`Could not read sessions: ${error.code}`);
   return data.length > 0;

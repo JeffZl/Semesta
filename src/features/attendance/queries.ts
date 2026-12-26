@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import type { SessionState } from "@/lib/academic/session-strip";
+import type { ClassRole } from "@/features/learning/class-frame";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 import type { Mark } from "./types";
@@ -34,33 +35,31 @@ export async function getWindow(sessionId: string): Promise<{ closedAt: string |
 }
 
 /**
- * What the session strips show, by session. Students see their own status. Lecturers and admins see
- * which sessions have a finished list.
+ * What the session strips show, by session. Students see their own status. Everyone else sees which
+ * sessions have a finished list.
  */
-export const getSessionStates = cache(
-  async (role: "student" | "lecturer" | "admin", classIds: string): Promise<Map<string, SessionState>> => {
-    if (!classIds) return new Map();
-    const supabase = await createServerSupabase();
-    const ids = classIds.split(",");
-    if (role === "student") {
-      const rows = read(
-        await supabase
-          .from("attendance")
-          .select("session_id, status, class_sessions!inner(class_id)")
-          .in("class_sessions.class_id", ids),
-      );
-      return new Map(rows.map((row) => [row.session_id, row.status]));
-    }
+export const getSessionStates = cache(async (role: ClassRole, classIds: string): Promise<Map<string, SessionState>> => {
+  if (!classIds) return new Map();
+  const supabase = await createServerSupabase();
+  const ids = classIds.split(",");
+  if (role === "student") {
     const rows = read(
       await supabase
-        .from("attendance_windows")
-        .select("session_id, class_sessions!inner(class_id)")
-        .in("class_sessions.class_id", ids)
-        .not("closed_at", "is", null),
+        .from("attendance")
+        .select("session_id, status, class_sessions!inner(class_id)")
+        .in("class_sessions.class_id", ids),
     );
-    return new Map(rows.map((row) => [row.session_id, "recorded"]));
-  },
-);
+    return new Map(rows.map((row) => [row.session_id, row.status]));
+  }
+  const rows = read(
+    await supabase
+      .from("attendance_windows")
+      .select("session_id, class_sessions!inner(class_id)")
+      .in("class_sessions.class_id", ids)
+      .not("closed_at", "is", null),
+  );
+  return new Map(rows.map((row) => [row.session_id, "recorded"]));
+});
 
 export type Counts = Record<Mark["status"], number>;
 

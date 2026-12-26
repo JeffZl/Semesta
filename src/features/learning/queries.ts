@@ -3,16 +3,17 @@ import "server-only";
 import { cache } from "react";
 import { z } from "zod";
 
-import { getActiveSemester, lecturerNames } from "@/features/schedule/queries";
+import { getActiveSemester, getAssistedClasses, lecturerNames } from "@/features/schedule/queries";
 import { jakartaDate } from "@/lib/academic/dates";
 import type { CourseKind } from "@/lib/academic/krs";
 import type { AssignmentTiming } from "@/lib/academic/assignments";
 import type { GroupMode, GroupRules } from "@/lib/academic/groups";
 import type { Criterion } from "@/lib/academic/rubric";
 import type { SessionCell, SessionState } from "@/lib/academic/session-strip";
-import type { Role } from "@/lib/auth/roles";
 import type { Json, Tables } from "@/lib/supabase/database.types";
 import { createServerSupabase } from "@/lib/supabase/server";
+
+import type { ClassRole } from "./class-frame";
 
 type Answer<T> = { data: T | null; error: { code: string } | null };
 
@@ -100,39 +101,48 @@ export const getMyClasses = cache(async (role: "student" | "lecturer", profileId
 });
 
 /** One class, only for the people in it. Everyone signed in may read the list of classes, so this checks again. */
-export const getClass = cache(async (classId: string, role: Role, profileId: string): Promise<ClassSummary | null> => {
-  if (!z.uuid().safeParse(classId).success) return null;
-  const supabase = await createServerSupabase();
-  const { data, error } = await supabase
-    .from("classes")
-    .select(`${CLASS_COLUMNS}, lecturers!inner(profile_id)`)
-    .eq("id", classId)
-    .maybeSingle();
-  if (error) throw new Error(`Could not read the class: ${error.code}`);
-  if (!data) return null;
+export const getClass = cache(
+  async (classId: string, role: ClassRole, profileId: string): Promise<ClassSummary | null> => {
+    if (!z.uuid().safeParse(classId).success) return null;
+    const supabase = await createServerSupabase();
+    const { data, error } = await supabase
+      .from("classes")
+      .select(`${CLASS_COLUMNS}, lecturers!inner(profile_id)`)
+      .eq("id", classId)
+      .maybeSingle();
+    if (error) throw new Error(`Could not read the class: ${error.code}`);
+    if (!data) return null;
 
-  if (role === "lecturer" && data.lecturers.profile_id !== profileId) return null;
-  if (role === "student") {
-    const own = read(
-      await supabase
-        .from("enrollments")
-        .select("id, students!inner(profile_id)")
-        .eq("class_id", classId)
-        .eq("students.profile_id", profileId),
-    );
-    if (own.length === 0) return null;
-  } else if (role === "parent") return null;
-  return toSummary(data, await lecturerNames([data.lecturer_id]));
-});
+    if (role === "lecturer" && data.lecturers.profile_id !== profileId) return null;
+    if (role === "student") {
+      const own = read(
+        await supabase
+          .from("enrollments")
+          .select("id, students!inner(profile_id)")
+          .eq("class_id", classId)
+          .eq("students.profile_id", profileId),
+      );
+      if (own.length === 0) return null;
+    } else if (role === "assistant" && !(await getAssistedClasses()).includes(classId)) return null;
+    return toSummary(data, await lecturerNames([data.lecturer_id]));
+  },
+);
 
-export type Material = { id: string; sessionId: string; title: string; url: string | null; isPublished: boolean };
+export type Material = {
+  id: string;
+  sessionId: string;
+  title: string;
+  url: string | null;
+  isPublished: boolean;
+  isByAssistant: boolean;
+};
 
 export async function getMaterials(classId: string): Promise<Material[]> {
   const supabase = await createServerSupabase();
   const rows = read(
     await supabase
       .from("materials")
-      .select("id, session_id, title, url, is_published, class_sessions!inner(class_id)")
+      .select("id, session_id, title, url, is_published, prepared_by, class_sessions!inner(class_id)")
       .eq("class_sessions.class_id", classId)
       .order("created_at"),
   );
@@ -142,6 +152,7 @@ export async function getMaterials(classId: string): Promise<Material[]> {
     title: row.title,
     url: row.url,
     isPublished: row.is_published,
+    isByAssistant: row.prepared_by !== null,
   }));
 }
 
@@ -150,6 +161,8 @@ export type Submission = {
   studentId: string;
   submittedAt: string;
   score: number | null;
+  /** Prepared by an assistant, and not changed by the lecturer since. */
+  isDraft: boolean;
   /** By criterion, when the assignment has a rubric and there is a score. */
   points: Record<string, number> | null;
   feedback: string;
@@ -178,7 +191,7 @@ const ASSIGNMENT_COLUMNS = `
   id, class_id, session_id, title, instructions, due_at, allow_late, attachment_path, scores_published_at,
   group_mode, group_min, group_max, groups_close_at, project_group_members(student_id, group_id),
   rubric_criteria(id, number, title, description, points),
-  submissions(id, student_id, submitted_at, submission_reviews(score, feedback, rubric_scores(criterion_id, points)))
+  submissions(id, student_id, submitted_at, submission_reviews(score, feedback, drafted_by, rubric_scores(criterion_id, points)))
 ` as const;
 // PostgREST also lists the database function add_group as a column of this table. Nobody may call it.
 type AssignmentRow = Omit<Tables<"assignments">, "created_at" | "is_demo" | "add_group"> & {
@@ -186,7 +199,7 @@ type AssignmentRow = Omit<Tables<"assignments">, "created_at" | "is_demo" | "add
   rubric_criteria: Pick<Tables<"rubric_criteria">, "id" | "number" | "title" | "description" | "points">[];
   submissions: (Pick<Tables<"submissions">, "id" | "student_id" | "submitted_at"> & {
     submission_reviews:
-      | (Pick<Tables<"submission_reviews">, "score" | "feedback"> & {
+      | (Pick<Tables<"submission_reviews">, "score" | "feedback" | "drafted_by"> & {
           rubric_scores: Pick<Tables<"rubric_scores">, "criterion_id" | "points">[];
         })
       | null;
@@ -217,6 +230,7 @@ const toAssignment = (row: AssignmentRow): Assignment => ({
     studentId: item.student_id,
     submittedAt: item.submitted_at,
     score: item.submission_reviews ? Number(item.submission_reviews.score) : null,
+    isDraft: Boolean(item.submission_reviews?.drafted_by),
     points: toPoints(item.submission_reviews?.rubric_scores ?? []),
     feedback: item.submission_reviews?.feedback ?? "",
   })),

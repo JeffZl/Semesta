@@ -1,5 +1,8 @@
 import "server-only";
 
+import { createPostName } from "@/features/assistants/parts";
+import { getFinishedPositions } from "@/features/assistants/queries";
+import { ASSISTANT_POINTS } from "@/lib/academic/assistants";
 import { jakartaDate } from "@/lib/academic/dates";
 import { ORIENTATION_POINTS } from "@/lib/academic/first-year";
 import { EVENT_POINTS, type ActivityKind } from "@/lib/academic/graduation";
@@ -7,7 +10,13 @@ import { createServerSupabase } from "@/lib/supabase/server";
 
 import { getClaims } from "./queries";
 
-type Activity = { id: string; title: string; on: string; kind: ActivityKind | "event" | "orientation"; points: number };
+type Activity = {
+  id: string;
+  title: string;
+  on: string;
+  kind: ActivityKind | "event" | "orientation" | "assistant";
+  points: number;
+};
 export type Portfolio = {
   thesis: string | null;
   practices: string[];
@@ -19,7 +28,7 @@ export type Portfolio = {
 /** What the SKPI lists. Row Level Security gives it only to the student and admins. */
 export async function getPortfolio(studentId: string): Promise<Portfolio> {
   const supabase = await createServerSupabase();
-  const [student, theses, practices, orientation, claims] = await Promise.all([
+  const [student, theses, practices, orientation, claims, positions, postName] = await Promise.all([
     supabase.from("students").select("profile_id").eq("id", studentId).maybeSingle(),
     supabase.from("theses").select("title").eq("student_id", studentId).eq("status", "finished").limit(1),
     supabase.from("internships").select("place, location").eq("student_id", studentId).eq("status", "finished"),
@@ -28,6 +37,8 @@ export async function getPortfolio(studentId: string): Promise<Portfolio> {
       .select("id, created_at, students(entry_year)")
       .eq("student_id", studentId),
     getClaims(studentId),
+    getFinishedPositions(studentId),
+    createPostName(),
   ]);
   const error = student.error ?? theses.error ?? practices.error ?? orientation.error;
   if (error || !student.data) throw new Error(`Could not read the portfolio: ${error?.code ?? "empty"}`);
@@ -52,6 +63,13 @@ export async function getPortfolio(studentId: string): Promise<Portfolio> {
       on: jakartaDate(new Date(created_at)),
       kind: "orientation" as const,
       points: ORIENTATION_POINTS,
+    })),
+    ...positions.map(({ id, post, endedOn }) => ({
+      id,
+      title: postName(post),
+      on: endedOn,
+      kind: "assistant" as const,
+      points: ASSISTANT_POINTS,
     })),
     ...claims
       .filter(({ status }) => status === "approved")

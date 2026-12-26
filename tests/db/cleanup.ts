@@ -83,6 +83,8 @@ export async function removeTestRows(server: SupabaseClient<Database>, codePatte
   check(await server.from("class_sessions").delete().in("class_id", classIds));
   check(await server.from("class_meetings").delete().in("class_id", classIds));
   check(await server.from("classes").delete().in("id", classIds));
+  // Vacancies of a class go with the class.
+  check(await server.from("assistant_vacancies").delete().like("unit", codePattern));
   // Applications go with the student, and then nothing holds the scholarship.
   check(await server.from("students").delete().in("study_program_id", programs));
   check(await server.from("scholarships").delete().like("title", codePattern).eq("is_demo", false));

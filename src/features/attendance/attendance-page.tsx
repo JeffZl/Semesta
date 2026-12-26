@@ -3,8 +3,8 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { getSeats } from "@/features/exams/queries";
 import { JournalSection } from "@/features/journal/journal-section";
-import { BackLink, classPath } from "@/features/learning/class-frame";
-import { getClassPeople } from "@/features/learning/queries";
+import { BackLink, classPath, type ClassRole } from "@/features/learning/class-frame";
+import { getClass, getClassPeople } from "@/features/learning/queries";
 import { getSession } from "@/features/schedule/queries";
 import { FULL_DATE, TIME } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
@@ -12,12 +12,12 @@ import { localized } from "@/i18n/localized";
 import { AttendancePanel } from "./attendance-panel";
 import { getMarks, getWindow } from "./queries";
 
-type Props = { role: "lecturer" | "admin"; classId: string; sessionId: string };
+type Props = { role: Exclude<ClassRole, "student">; profileId: string; classId: string; sessionId: string };
 
-/** Attendance of one session. Row Level Security shows lecturers only their own classes. */
-export async function AttendancePage({ role, classId, sessionId }: Props) {
-  const entry = await getSession(sessionId);
-  if (!entry || entry.classId !== classId) notFound();
+/** Attendance of one session. An assistant opens it and shows the code, and the lecturer does everything else. */
+export async function AttendancePage({ role, profileId, classId, sessionId }: Props) {
+  const [found, entry] = await Promise.all([getClass(classId, role, profileId), getSession(sessionId)]);
+  if (!found || !entry || entry.classId !== classId) notFound();
   const t = await getTranslations("attendance");
   const learning = await getTranslations("learning");
   const schedule = await getTranslations("schedule");
@@ -27,7 +27,7 @@ export async function AttendancePage({ role, classId, sessionId }: Props) {
     getClassPeople(classId),
     getMarks(sessionId),
     getWindow(sessionId),
-    entry.type === "lecture" ? null : getSeats(sessionId),
+    entry.type === "lecture" || role === "assistant" ? null : getSeats(sessionId),
   ]);
   const title = localized(entry.course, locale);
   const subtitle = schedule("classLine", {
@@ -60,7 +60,7 @@ export async function AttendancePage({ role, classId, sessionId }: Props) {
         seats={seats}
         now={new Date().toISOString()}
       >
-        <JournalSection role={role} session={entry} marks={marks} />
+        {role === "assistant" ? null : <JournalSection role={role} session={entry} marks={marks} />}
       </AttendancePanel>
     </div>
   );

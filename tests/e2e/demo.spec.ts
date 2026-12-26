@@ -668,7 +668,11 @@ test("a group forms, divides its work, and hands in once for everyone", async ({
 
   await test.step("one file counts for the group, and the score can differ for one person", async () => {
     await student.goto(path);
-    await student.getByLabel("Berkas").setInputFiles(file("proyek.pdf"));
+    // The page may have to load its scripts first, and forgets a file that comes before them.
+    await expect(async () => {
+      await student.getByLabel("Berkas").setInputFiles(file("proyek.pdf"));
+      await expect(student.getByText("proyek.pdf")).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15_000 });
     await student.getByRole("button", { name: "Kumpulkan Tugas" }).click();
     await expect(student.getByText(/^Dikumpulkan oleh Raka Pratama, /)).toBeVisible();
     await expect(student.getByRole("button", { name: "Keluar dari kelompok" })).toHaveCount(0);
@@ -3114,4 +3118,155 @@ test.describe("KRS period", () => {
     await expect(student.getByRole("link", { name: /^Bayar tagihan: Biaya SKS/ })).toBeVisible();
     await Promise.all([studentContext.close(), lecturerContext.close(), adminContext.close()]);
   });
+});
+
+test("a student becomes an assistant, prepares drafts for the lecturer, and logs hours", async ({ browser }) => {
+  test.setTimeout(180_000);
+  const open = async (role: "finalStudent" | "student" | "lecturer" | "admin" | "parent") => {
+    const context = await browser.newContext({ storageState: authFile(role), locale: "id-ID" });
+    return { context, page: await context.newPage() };
+  };
+  const [helper, student, lecturer, admin, parent] = await Promise.all([
+    open("finalStudent"),
+    open("student"),
+    open("lecturer"),
+    open("admin"),
+    open("parent"),
+  ]);
+  const UNIT = "Perpustakaan Pusat";
+  const NAME = "Raka Pratama";
+  const item = (page: Page, text: string) => page.locator("main li").filter({ hasText: text });
+
+  await test.step("a student applies, and an admin says yes", async () => {
+    const { page } = student;
+    await page.goto("/student/assistants");
+    await expect(page.getByRole("heading", { name: "Asisten", level: 1 })).toBeVisible();
+    await item(page, UNIT)
+      .getByRole("button", { name: `Lamar sebagai asisten ${UNIT}` })
+      .click();
+    const form = page.getByRole("dialog");
+    await form.getByRole("button", { name: "Kirim lamaran" }).click();
+    await expect(form.getByText("Tulis alasan, paling banyak 1.000 huruf.")).toBeVisible();
+    await form.getByLabel("Mengapa Anda cocok?").fill("Saya sudah pernah bekerja di sini.");
+    await form.getByRole("button", { name: "Kirim lamaran" }).click();
+    await expect(form).toHaveCount(0);
+    await expect(item(page, UNIT).getByText("Menunggu keputusan")).toBeVisible();
+
+    const office = admin.page;
+    await office.goto("/admin/assistants");
+    await office.getByRole("button", { name: `Setujui ${NAME} sebagai asisten` }).click();
+    await office.getByRole("dialog").getByRole("button", { name: "Setujui" }).click();
+    await expect(office.getByRole("dialog")).toHaveCount(0);
+    await page.goto("/student/assistants");
+    await expect(
+      page.getByText("Setiap mahasiswa hanya bisa punya satu posisi asisten dalam satu semester."),
+    ).toBeVisible();
+    await expect(page.getByRole("button", { name: /^Lamar sebagai/ })).toHaveCount(0);
+  });
+
+  await test.step("last semester gave a certificate that anyone can check", async () => {
+    const { page, context } = student;
+    await page.goto("/student/assistants?view=applications");
+    const href = (await page.getByRole("link", { name: "Unduh sertifikat (PDF)" }).getAttribute("href"))!;
+    const pdf = await context.request.get(href);
+    expect(pdf.status()).toBe(200);
+    expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+    for (const other of [parent, helper]) expect((await other.context.request.get(href)).status()).toBe(404);
+    const code = pdf.headers()["content-disposition"]!.match(/-([a-z0-9]{12})\.pdf/)![1]!;
+    const visitor = await browser.newContext({ locale: "id-ID" });
+    const check = await visitor.newPage();
+    await check.goto(`/verify/${code}`);
+    await expect(check.getByText("Sertifikat Asisten Mahasiswa")).toBeVisible();
+    await expect(check.getByText(NAME)).toBeVisible();
+    await visitor.close();
+    await page.goto("/student/graduation?view=points");
+    await expect(page.getByText(`Asisten ${UNIT}: 15 poin.`)).toBeVisible();
+  });
+
+  let classPath = "";
+  await test.step("an Asisten Dosen reaches the class, without grades or analytics", async () => {
+    const { page } = helper;
+    await page.goto("/student/assistants");
+    await page.getByRole("link", { name: "Buka kelas" }).click();
+    await expect(page).toHaveURL(/\/student\/assistants\/[0-9a-f-]{36}$/);
+    classPath = new URL(page.url()).pathname;
+    const tabs = page.getByRole("navigation", { name: "Bagian kelas" });
+    await expect(tabs.getByRole("link", { name: "Diskusi" })).toBeVisible();
+    for (const hidden of ["Nilai", "Analitik", "Pengumuman"]) {
+      await expect(tabs.getByRole("link", { name: hidden, exact: true })).toHaveCount(0);
+    }
+    // Nobody else has this page, and it opens no other class.
+    for (const other of [student, parent, lecturer]) {
+      await other.page.goto(classPath);
+      await expect(other.page.getByRole("link", { name: "Kembali ke Asisten" })).toHaveCount(0);
+    }
+    const id = classPath.split("/").at(-1)!;
+    await page.goto(`/lecturer/classes/${id}`);
+    await expect(page).toHaveURL(/\/student$/);
+    expect(await layoutProblems(page)).toEqual([]);
+  });
+
+  await test.step("materials and scores stay drafts until the lecturer publishes them", async () => {
+    const { page } = helper;
+    await page.goto(`${classPath}?tab=materials`);
+    await page.getByRole("button", { name: "Tambah materi" }).first().click();
+    const form = page.getByRole("dialog");
+    await expect(form.getByText("Materi disimpan sebagai draf. Dosen yang menerbitkannya.")).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    const lecturerPath = classPath.replace("/student/assistants", "/lecturer/classes");
+    await lecturer.page.goto(`${lecturerPath}?tab=materials`);
+    await expect(lecturer.page.getByText("Disiapkan asisten").first()).toBeVisible();
+    await page.goto(`${classPath}?tab=discussion`);
+    await expect(page.locator("main").getByRole("link").first()).toBeVisible();
+  });
+
+  await test.step("the lecturer confirms the hours that the assistant wrote down", async () => {
+    const { page } = helper;
+    await page.goto("/student/assistants?view=hours");
+    await page.getByRole("button", { name: "Catat jam kerja" }).click();
+    const form = page.getByRole("dialog");
+    await form.getByLabel("Jumlah jam").fill("1,2");
+    await form.getByLabel("Yang dikerjakan").fill("Uji catatan jam");
+    await form.getByRole("button", { name: "Catat jam kerja" }).click();
+    await expect(form.getByText("Isi 0,5 sampai 12 jam, dalam kelipatan setengah jam.")).toBeVisible();
+    await form.getByLabel("Jumlah jam").fill("1,5");
+    await form.getByRole("button", { name: "Catat jam kerja" }).click();
+    await expect(form).toHaveCount(0);
+    await expect(item(page, "Uji catatan jam").getByText("1,5 jam")).toBeVisible();
+
+    const teacher = lecturer.page;
+    await teacher.goto("/lecturer/assistants?view=hours");
+    await item(teacher, "Uji catatan jam")
+      .getByRole("button", { name: /^Konfirmasi catatan/ })
+      .click();
+    await teacher.getByRole("dialog").getByRole("button", { name: "Konfirmasi" }).click();
+    await expect(teacher.getByRole("dialog")).toHaveCount(0);
+    await page.reload();
+    await expect(item(page, "Uji catatan jam").getByText("Dikonfirmasi")).toBeVisible();
+    await expect(item(page, "Uji catatan jam").getByRole("button")).toHaveCount(0);
+  });
+
+  await test.step("the lecturer chooses, and the class closes when a position is ended", async () => {
+    const teacher = lecturer.page;
+    await teacher.goto("/lecturer/assistants");
+    await teacher
+      .getByRole("button", { name: /^Pilih .* sebagai asisten$/ })
+      .first()
+      .click();
+    await teacher.getByRole("dialog").getByRole("button", { name: "Pilih" }).click();
+    await expect(teacher.getByRole("dialog")).toHaveCount(0);
+    await expect(teacher.getByRole("button", { name: /^Pilih .* sebagai asisten$/ })).toHaveCount(0);
+
+    await teacher.getByRole("button", { name: /^Hentikan tugas/ }).click();
+    await teacher.getByRole("dialog").getByLabel("Alasan").fill("Selesai lebih awal");
+    await teacher.getByRole("dialog").getByRole("button", { name: "Hentikan tugas" }).click();
+    await expect(teacher.getByRole("dialog")).toHaveCount(0);
+    await helper.page.goto(classPath);
+    await expect(helper.page.getByRole("heading", { name: "Halaman tidak ditemukan" })).toBeVisible();
+    await parent.page.goto("/student/assistants");
+    await expect(parent.page).toHaveURL(/\/parent$/);
+  });
+
+  await Promise.all([helper, student, lecturer, admin, parent].map(({ context }) => context.close()));
 });

@@ -34,6 +34,8 @@ const styles = StyleSheet.create({
 });
 
 type Paper = {
+  /** Without one it is a certificate of attendance. */
+  heading?: string;
   name: string;
   /** What it is for, such as "for attending the workshop", and its title. */
   reason: string;
@@ -59,7 +61,7 @@ export async function renderCertificate(certificate: Certificate, origin: string
 }
 
 /** One landscape page. The QR code opens the public page that says whether the paper is real. */
-export async function renderPaper({ name, reason, title, details, code, origin }: Paper): Promise<Buffer> {
+export async function renderPaper({ heading, name, reason, title, details, code, origin }: Paper): Promise<Buffer> {
   registerPdfFonts();
   const t = await getTranslations("events.certificate");
   const papers = await getTranslations("grades.paper");
@@ -68,7 +70,7 @@ export async function renderPaper({ name, reason, title, details, code, origin }
   const qr = qrPath(`${origin}/verify/${code}`);
 
   return renderToBuffer(
-    <Document title={t("title")} language={language}>
+    <Document title={heading ?? t("title")} language={language}>
       <Page size="A4" orientation="landscape" style={styles.page}>
         <Text style={styles.watermark} fixed>
           {papers("watermark")}
@@ -80,7 +82,7 @@ export async function renderPaper({ name, reason, title, details, code, origin }
             ))}
           </View>
           <Text style={styles.university}>{papers("university")}</Text>
-          <Text style={styles.title}>{t("title")}</Text>
+          <Text style={styles.title}>{heading ?? t("title")}</Text>
         </View>
         <View>
           <Text style={styles.label}>{t("givenTo")}</Text>

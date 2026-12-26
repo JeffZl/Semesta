@@ -169,6 +169,15 @@
       "active": "In progress",
       "finished": "Finished",
       "rejected": "Rejected"
+    },
+    "assistant": {
+      "submitted": "Waiting for a decision",
+      "chosen": "Waiting for the admin",
+      "running": "Active",
+      "finished": "Finished",
+      "over": "Semester over",
+      "rejected": "Rejected",
+      "ended": "Ended early"
     }
   },
   "nav": {
@@ -328,6 +337,10 @@
       "firstYear": {
         "label": "New students",
         "short": "New"
+      },
+      "assistants": {
+        "label": "Assistants",
+        "short": "Assistants"
       }
     }
   },
@@ -513,7 +526,8 @@
       "rubric_total": "Use whole numbers for the points. They must add up to 100.",
       "invalid_points": "Fill in the points for every criterion, within its limit.",
       "journal_final": "The final grades are published, so the class journal can no longer change.",
-      "journal_too_early": "The class journal can be written once the session has started."
+      "journal_too_early": "The class journal can be written once the session has started.",
+      "scored_by_lecturer": "The lecturer has already given or published this score, so an assistant cannot change it."
     },
     "attendance": {
       "invalid_code": "This is not a valid attendance code. Scan the one on the lecturer's or organizer's screen.",
@@ -534,7 +548,8 @@
       "check_in_closed": "Check-in for this event is not open. It is open from one hour before the start until the end.",
       "students_only": "This code is for a class, and only students can use it.",
       "no_seat": "You are not registered for this ceremony.",
-      "first_years_only": "This code is for the orientation, and only first-year students can use it."
+      "first_years_only": "This code is for the orientation, and only first-year students can use it.",
+      "closed_by_lecturer": "The lecturer has closed this attendance. Only the lecturer can open it again."
     },
     "grades": {
       "weights_not_100": "The weights must total 100%.",
@@ -863,6 +878,45 @@
       "not_found": "This is no longer there. Reload the page.",
       "not_allowed": "This account may not do this.",
       "unavailable": "The change was not saved. Try again in a moment."
+    },
+    "assistants": {
+      "class_required": "Choose a class.",
+      "unit_required": "Enter the name of the unit.",
+      "location_required": "Enter the place.",
+      "shifts_required": "Enter the days and hours of the shifts.",
+      "description_required": "Describe the work in at most 2,000 characters.",
+      "invalid_places": "Enter a number from 1 to 10.",
+      "places_taken": "More people have been chosen already. Enter a higher number.",
+      "invalid_deadline": "Choose a date from today on, before the semester ends.",
+      "vacancy_exists": "This class already has a vacancy. Change that one.",
+      "vacancy_closed": "The deadline to apply has passed.",
+      "vacancy_full": "All places are taken.",
+      "has_applications": "This vacancy has applications, so it cannot be deleted.",
+      "class_over": "A vacancy is only for a class of this semester whose grades are not published yet.",
+      "semester_over": "The semester of this vacancy is over.",
+      "reason_required": "Write a reason of at most 1,000 characters.",
+      "note_required": "Write a reason of at most 1,000 characters.",
+      "already_applied": "You have already applied here.",
+      "already_decided": "This application has been decided already. Reload the page.",
+      "lecturer_first": "The lecturer of the class chooses first, and then the admin confirms.",
+      "not_active": "This needs the status Aktif (active) in this semester. The status becomes active once the KRS is approved.",
+      "has_position": "Each student can have only one position as an assistant in a semester.",
+      "gpa_too_low_unit": "This needs an IPK of at least 2.75.",
+      "gpa_too_low_class": "This needs an IPK of at least 3.00.",
+      "krs_open": "The KRS has to be finished first, so the schedule is certain.",
+      "takes_class": "Students of this class cannot be its assistant.",
+      "grade_too_low": "This needs B+ or better in this course.",
+      "schedule_clash": "This class is at the same time as another class the student takes.",
+      "not_running": "This position is not active.",
+      "invalid_date": "Choose a date from the day you were accepted until today.",
+      "invalid_hours": "Enter 0.5 to 12 hours, in steps of half an hour.",
+      "activity_required": "Write what was done in at most 1,000 characters.",
+      "entry_exists": "This date exists already. Change that entry.",
+      "already_reviewed": "This entry has been checked already.",
+      "demo_row_protected": "A demo account cannot change this.",
+      "not_found": "This no longer exists. Reload the page.",
+      "not_allowed": "This account is not allowed to do this.",
+      "unavailable": "Not saved yet. Check your connection, then try again."
     }
   },
   "notReady": {
@@ -1482,7 +1536,9 @@
       "url": "Link address",
       "urlHint": "Starts with https://",
       "publish": "Publish to students",
-      "publishHint": "Without this, it is saved as a hidden draft."
+      "publishHint": "Without this, it is saved as a hidden draft.",
+      "draftOnly": "The material is saved as a draft. The lecturer publishes it.",
+      "byAssistant": "Prepared by an assistant"
     },
     "assignments": {
       "empty": "No assignments in this class yet.",
@@ -1550,7 +1606,9 @@
       "publishBody": "{count, plural, =0 {All work is graded.} one {# submission is not graded and will show no score.} other {# submissions are not graded and will show no score.}} Students are notified, and handing in closes.",
       "publishLater": "Scores can be published after the deadline.",
       "published": "Scores published {time}",
-      "empty": "No students in this class yet."
+      "empty": "No students in this class yet.",
+      "draft": "Draft by an assistant",
+      "draftHint": "This score is a draft. The lecturer checks and publishes it."
     },
     "announcements": {
       "empty": "No announcements yet.",
@@ -1582,7 +1640,9 @@
     },
     "admin": {
       "open": "See materials and assignments"
-    }
+    },
+    "backToAssistants": "Back to Assistants",
+    "assistantNote": "You help this class as an assistant. The materials and scores you prepare wait for the lecturer, who checks and publishes them."
   },
   "notifications": {
     "title": "Notifications",
@@ -1696,7 +1756,18 @@
       "orientation_changed": "{title} has changed: {starts}, at {location}.",
       "orientation_group": "You are in orientation group {number}.",
       "orientation_mentor": "You are the mentor of orientation group {number} for the new students of {year}.",
-      "orientation_certificate": "You came to every day of the orientation. Your certificate is ready to download."
+      "orientation_certificate": "You came to every day of the orientation. Your certificate is ready to download.",
+      "assistant_applied": "{student} applied to be an assistant for {post}.",
+      "assistant_chosen": "The lecturer chose you as an assistant for {post}. An admin will confirm it.",
+      "assistant_approved": "You are now an assistant for {post}. Write down your hours on the Assistants page.",
+      "assistant_rejected": "Your application for {post} was rejected. The reason is in My applications.",
+      "assistant_ended": "Your work as an assistant for {post} was ended. The reason is in My applications.",
+      "assistant_confirmed": "{student} is now an assistant for {post}.",
+      "assistant_material": "Assistant {student} prepared a draft of the material {title}.",
+      "assistant_scores": "Assistant {student} prepared scores for {title}.",
+      "assistant_hours": "{student} wrote down hours for {post}.",
+      "assistant_hours_confirmed": "Your hours for {post} are confirmed: {number, plural, one {# day} other {# days}}.",
+      "assistant_hours_returned": "Your hours for {post} were sent back. Change them on the Assistants page."
     },
     "onDevice": "Notifications on this device"
   },
@@ -2151,7 +2222,9 @@
       "waiting": "Proofs that wait for you",
       "waitingHint": "Open the proof, then accept or decline it. The points count toward the yudisium.",
       "orientation": "Attending every day of the orientation",
-      "orientationDone": "Attended every day of the orientation: {points} points."
+      "orientationDone": "Attended every day of the orientation: {points} points.",
+      "assistant": "Assistant for one semester",
+      "assistantDone": "Assistant, {name}: {points} points."
     },
     "period": {
       "title": "Yudisium period",
@@ -2327,7 +2400,8 @@
         "event": "Campus event",
         "points": "{points} points",
         "total": "Total activity points",
-        "orientation": "Orientation"
+        "orientation": "Orientation",
+        "assistant": "Assistant"
       },
       "checkAt": "Check this document at {address}"
     }
@@ -3330,7 +3404,7 @@
   },
   "discussion": {
     "title": "Discussion",
-    "hint": "The students and the lecturer of this class can ask and answer.",
+    "hint": "The students and the lecturer of this class can ask and answer. Its assistants can answer too.",
     "ask": "Ask a question",
     "askHint": "Everyone in this class can read your question.",
     "askSubmit": "Post question",
@@ -3371,7 +3445,8 @@
       "empty": "No posts yet. Start by dividing the work.",
       "emptyReader": "This group has not discussed anything yet.",
       "write": "Write to the group"
-    }
+    },
+    "byAssistant": "{name}, assistant"
   },
   "messages": {
     "title": "Messages",
@@ -4152,6 +4227,170 @@
         "card": "Student card",
         "orientation": "Orientation"
       }
+    }
+  },
+  "assistants": {
+    "className": "{course}, class {section}",
+    "intro": "Help one class as a teaching assistant (Asisten Dosen), or work for a unit of the campus as a student assistant (Asisten Mahasiswa). It lasts one semester.",
+    "intros": {
+      "lecturer": "You open a vacancy for your class and choose the assistant. An admin confirms it.",
+      "admin": "Confirm the teaching assistants that lecturers chose, and manage the student assistants of the campus units."
+    },
+    "views": {
+      "label": "Sections of the Assistants page",
+      "vacancies": "Vacancies",
+      "applications": "Applicants and assistants",
+      "own": "My applications",
+      "hours": "Hours",
+      "waiting": "{name} ({count})"
+    },
+    "kinds": {
+      "class": "Teaching assistant (Asisten Dosen)",
+      "unit": "Student assistant (Asisten Mahasiswa)"
+    },
+    "facts": {
+      "lecturer": "Lecturer",
+      "meetings": "Class time",
+      "location": "Place",
+      "shifts": "Shifts",
+      "places": "Places left",
+      "placesLeft": "{left} of {places}",
+      "closes": "Apply until"
+    },
+    "noVacancies": "There are no vacancies this semester yet. New ones appear here.",
+    "noVacanciesFor": {
+      "lecturer": "There are no vacancies yet. Open one for a class that needs help.",
+      "admin": "There are no vacancies yet. Open one for the library, a lab, or a faculty office."
+    },
+    "noApplications": "You have not applied yet. See the Vacancies tab.",
+    "applicants": "{count, plural, =0 {No applicants yet} one {# applicant} other {# applicants}}",
+    "sentOn": "Sent on {date}",
+    "decidedOn": "Decided on {date}",
+    "noteLine": "Note: {note}",
+    "yourReason": "Your reason: {reason}",
+    "assisting": "You are an assistant for {name}",
+    "assistingHint": "Open attendance, prepare materials and assignment scores, and answer the discussion of this class.",
+    "openClass": "Open the class",
+    "states": {
+      "submitted": "The lecturer of the class looks at your application.",
+      "submittedUnit": "An admin looks at your application.",
+      "chosen": "The lecturer chose you. Only the admin has to confirm it.",
+      "running": "Your work lasts until the end of the semester. {hours, number} hours are confirmed.",
+      "finished": "Your work is finished with {hours, number} confirmed hours. The certificate is ready.",
+      "over": "This semester is over.",
+      "rejected": "Your application was not accepted.",
+      "ended": "This work was ended before the end of the semester."
+    },
+    "apply": {
+      "rules": "A teaching assistant needs B+ in the course and an IPK of 3.00. A student assistant needs an IPK of 2.75.",
+      "button": "Apply",
+      "send": "Send application",
+      "one": "Apply to be an assistant for {name}",
+      "body": "You can apply in several places, but have only one position in a semester. When one is accepted, the others are withdrawn automatically.",
+      "reason": "Why are you a good fit?",
+      "reasonHint": "For example your experience, and the time you have.",
+      "withdraw": "Withdraw application",
+      "withdrawOne": "Withdraw the application for {name}",
+      "withdrawBody": "This application is deleted. You can apply again while the vacancy is open."
+    },
+    "vacancy": {
+      "open": "Open a vacancy",
+      "openTitle": "Open a vacancy for an assistant",
+      "classBody": "Students with B+ in this course and an IPK of 3.00 can apply. Each class has one vacancy.",
+      "unitBody": "Active students with an IPK of 2.75 can apply.",
+      "edit": "Change",
+      "editOne": "Change the vacancy for {name}",
+      "save": "Save vacancy",
+      "delete": "Delete",
+      "deleteOne": "Delete the vacancy for {name}",
+      "deleteBody": "Nobody has applied yet. This cannot be undone.",
+      "class": "Class",
+      "pickClass": "Choose a class",
+      "unit": "Unit",
+      "unitHint": "For example Central Library.",
+      "location": "Place",
+      "shifts": "Shifts",
+      "shiftsHint": "For example Monday and Wednesday, 13:00 to 16:00.",
+      "description": "What the assistant does",
+      "descriptionHint": "Hours are only recorded. This app does not handle pay.",
+      "places": "Number of places",
+      "placesHint": "1 to 10",
+      "closesOn": "Apply until"
+    },
+    "decide": {
+      "gpa": "IPK {gpa}",
+      "results": "IPK {gpa}, grade in this course {letter}",
+      "choose": "Choose",
+      "chooseOne": "Choose {student} as an assistant",
+      "chooseBody": "This student takes one of the places. Once an admin confirms, they can open attendance and prepare materials and assignment scores in this class.",
+      "approve": "Approve",
+      "approveOne": "Approve {student} as an assistant",
+      "approveBody": "The work starts today and lasts until the end of the semester. Other applications of this student are withdrawn automatically.",
+      "reject": "Reject",
+      "rejectOne": "Reject the application of {student}",
+      "note": "Note",
+      "optional": "Optional. The student reads it.",
+      "reason": "Reason",
+      "reasonHint": "The student reads this reason.",
+      "end": "End the position",
+      "endOne": "End the position of {student}",
+      "endBody": "Access to the class ends at once, the place is free again, and there is no certificate. This cannot be undone."
+    },
+    "groups": {
+      "waiting": "Waiting for you",
+      "nothing": "Nothing is waiting for you.",
+      "running": "Active now",
+      "withAdmin": "Waiting for the admin",
+      "withLecturer": "Waiting for the lecturer",
+      "over": "Over"
+    },
+    "hours": {
+      "total": "{hours, number} hours confirmed",
+      "line": "{date}, {hours, number} hours",
+      "add": "Write down hours",
+      "addBody": "One entry for each day. Only confirmed hours count.",
+      "edit": "Change",
+      "editOne": "Change the entry of {date}",
+      "save": "Save entry",
+      "delete": "Delete",
+      "deleteOne": "Delete the entry of {date}",
+      "deleteBody": "This entry is gone for good. This cannot be undone.",
+      "date": "Date",
+      "hours": "Hours",
+      "hoursHint": "For example 1.5",
+      "activity": "What you did",
+      "activityHint": "For example ran attendance and checked 12 assignments.",
+      "feedback": "Sent back because: {note}",
+      "confirm": "Confirm",
+      "confirmOne": "Confirm the entry of {date}",
+      "confirmAll": "Confirm {count} days",
+      "confirmAllOf": "Confirm {count} days of {student}",
+      "confirmBody": "These hours count, and cannot be changed any more.",
+      "return": "Send back",
+      "returnOne": "Send back the entry of {date}",
+      "returnNote": "What needs to change?",
+      "returnHint": "The student reads this and then changes the entry.",
+      "emptyOwn": "There are no entries yet. Write down your first day.",
+      "empty": "No hours were written down yet.",
+      "nobody": "There are no active assistants yet. Their hours appear here.",
+      "noPosition": "You write down hours here once you are accepted as an assistant."
+    },
+    "certificate": {
+      "class": "Certificate for a Teaching Assistant",
+      "unit": "Certificate for a Student Assistant",
+      "reason": "for the work as an assistant for",
+      "work": "{semester}, {hours, number} confirmed hours",
+      "finished": "Finished on {date}",
+      "download": "Download certificate (PDF)",
+      "post": "Position",
+      "hours": "Period"
+    },
+    "home": {
+      "applications": "{count, plural, one {# application of an assistant waits} other {# applications of assistants wait}} for your decision.",
+      "hours": "The hours of {count, plural, one {# assistant wait} other {# assistants wait}} for you to confirm.",
+      "open": "Open Assistants",
+      "today": "Today you help {name}, from {start} to {end}.",
+      "openAttendance": "Open attendance"
     }
   }
 }

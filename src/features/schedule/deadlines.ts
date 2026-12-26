@@ -5,6 +5,7 @@ import { jakartaDate } from "@/lib/academic/dates";
 import type { Json } from "@/lib/supabase/database.types";
 import { createServerSupabase } from "@/lib/supabase/server";
 
+import { notAssisted } from "./queries";
 import type { ScheduleRole } from "./types";
 
 export type Deadline = {
@@ -28,6 +29,7 @@ export async function getDeadlines(role: ScheduleRole, from: Date, to: Date, now
     )
     .gte("due_at", from.toISOString())
     .lt("due_at", to.toISOString())
+    .not("class_id", "in", await notAssisted())
     .order("due_at");
   if (error) throw new Error(`Could not read deadlines: ${error.code}`);
   const isToday = (moment: string) => jakartaDate(new Date(moment)) === jakartaDate(now);

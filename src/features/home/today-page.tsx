@@ -2,6 +2,8 @@ import Link from "next/link";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { Button } from "@/components/ui/button";
+import { AssistantCallout } from "@/features/assistants/callout";
+import { AssistantTasksCallout } from "@/features/assistants/pages";
 import { AttendanceWarnings, LeaveCallout } from "@/features/attendance/home-warnings";
 import { ImportantDates } from "@/features/calendar/important-dates";
 import { getAppointments } from "@/features/consultations/queries";
@@ -62,6 +64,7 @@ export async function TodayPage({ role, profileId, canStartLiveClass = false }: 
       <ThesisCallout role={role} />
       <InternshipCallout role={role} studentId={studentId} />
       {role === "lecturer" ? <MbkmCallout role="lecturer" /> : null}
+      {role === "lecturer" ? <AssistantTasksCallout role="lecturer" /> : <AssistantCallout profileId={profileId} />}
       {role === "student" ? (
         <GraduationCallout role="student" studentId={studentId} />
       ) : (

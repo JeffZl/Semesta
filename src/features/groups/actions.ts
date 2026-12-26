@@ -15,11 +15,11 @@ import { createServerSupabase } from "@/lib/supabase/server";
 type Client = Awaited<ReturnType<typeof createServerSupabase>>;
 /** Checks the role and the IDs, then runs one database function, which checks everything else. */
 async function run(
-  role: Role,
+  role: Role | readonly Role[],
   ids: readonly string[],
   call: (supabase: Client) => PromiseLike<{ error: { message: string } | null }>,
 ): Promise<LearningResult> {
-  if (!(await signedInAs(role))) return fail("not_allowed");
+  if (!(await signedInAs(...[role].flat()))) return fail("not_allowed");
   if (!ids.every((id) => z.uuid().safeParse(id).success)) return fail("not_found");
   const { error } = await call(await createServerSupabase());
   return error ? fail(error.message) : done();
@@ -62,11 +62,12 @@ export async function fillGroups(
   return result.ok ? { ok: true, count } : result;
 }
 
+/** An assistant of the class can prepare scores too. The database checks who it is. */
 export async function reviewGroup(input: unknown): Promise<LearningResult> {
   const parsed = groupReviewSchema.safeParse(input);
   if (!parsed.success) return firstIssue(parsed.error);
   const { groupId, feedback, scores } = parsed.data;
-  return run("lecturer", [groupId], (db) =>
+  return run(["lecturer", "student"], [groupId], (db) =>
     db.rpc("review_group", {
       p_group_id: groupId,
       p_feedback: feedback,

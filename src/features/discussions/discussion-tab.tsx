@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 
+import { classPath, type ClassRole } from "@/features/learning/class-frame";
 import { SHORT_DAY, TIME } from "@/i18n/formats";
 
 import { AskDialog } from "./ask-dialog";
@@ -9,8 +10,8 @@ import { LiveUpdates } from "./live-updates";
 import { getLiveVersion, getQuestions, isPostingStopped } from "./queries";
 import { StoppedNote } from "./stopped-note";
 
-/** The questions of a class. Only for its students and its lecturer. */
-export async function DiscussionTab({ role, classId }: { role: "student" | "lecturer"; classId: string }) {
+/** The questions of a class. Only for its students, its lecturer, and an assistant, who only answers. */
+export async function DiscussionTab({ role, classId }: { role: Exclude<ClassRole, "admin">; classId: string }) {
   const version = await getLiveVersion("class", classId);
   const [t, format, questions, isStopped] = await Promise.all([
     getTranslations("discussion"),
@@ -23,7 +24,7 @@ export async function DiscussionTab({ role, classId }: { role: "student" | "lect
     <div className="flex flex-col gap-4">
       <LiveUpdates kind="class" id={classId} version={version} />
       <p className="max-w-[70ch] text-muted-foreground">{t("hint")}</p>
-      {isStopped ? <StoppedNote /> : <AskDialog classId={classId} />}
+      {isStopped ? <StoppedNote /> : role === "assistant" ? null : <AskDialog classId={classId} />}
       {questions.length === 0 ? (
         <p className="text-muted-foreground">{t("empty")}</p>
       ) : (
@@ -36,7 +37,7 @@ export async function DiscussionTab({ role, classId }: { role: "student" | "lect
               <div className="min-w-0 [overflow-wrap:anywhere]">
                 <h2 className="font-medium">
                   <Link
-                    href={`/${role}/classes/${classId}/discussion/${item.id}`}
+                    href={`${classPath(role, classId)}/discussion/${item.id}`}
                     className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline"
                   >
                     {item.title}
@@ -44,7 +45,9 @@ export async function DiscussionTab({ role, classId }: { role: "student" | "lect
                 </h2>
                 <p className="line-clamp-2 max-w-[70ch] text-muted-foreground">{item.body}</p>
                 <p className="text-sm text-muted-foreground tabular-nums">
-                  {t(item.isByLecturer ? "byLecturer" : "by", { name: item.author })}
+                  {t(item.isByLecturer ? "byLecturer" : item.isByAssistant ? "byAssistant" : "by", {
+                    name: item.author,
+                  })}
                   <span className="block">
                     {t("lastAt", { time: format.dateTime(new Date(item.lastAt), { ...SHORT_DAY, ...TIME }) })}
                   </span>

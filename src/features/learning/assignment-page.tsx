@@ -19,6 +19,7 @@ import { deleteAssignment } from "./actions";
 import { AssignmentDialog } from "./assignment-dialog";
 import { BackLink, classPath, type ClassRole } from "./class-frame";
 import { ConfirmButton } from "./confirm-button";
+import { canGrade, DraftNote } from "./draft-note";
 import { DueLine } from "./due-line";
 import { GradeDialog } from "./grade-dialog";
 import { PublishScores } from "./publish-scores";
@@ -96,7 +97,7 @@ export async function AssignmentPage({ role, profileId, classId, assignmentId }:
       ) : groupRules ? (
         <GroupBoard role={role} assignment={assignment} rules={groupRules} />
       ) : (
-        <Submissions assignment={assignment} canGrade={role === "lecturer"} />
+        <Submissions assignment={assignment} role={role} />
       )}
     </div>
   );
@@ -173,7 +174,7 @@ async function OwnSubmission({ assignment }: { assignment: Assignment }) {
   );
 }
 
-async function Submissions({ assignment, canGrade }: { assignment: Assignment; canGrade: boolean }) {
+async function Submissions({ assignment, role }: { assignment: Assignment; role: Exclude<ClassRole, "student"> }) {
   const t = await getTranslations("learning.grading");
   const list = await getTranslations("learning.assignments");
   const format = await getFormatter();
@@ -196,7 +197,7 @@ async function Submissions({ assignment, canGrade }: { assignment: Assignment; c
             {list("handedIn", { count: assignment.submissions.length, total: people.length })}
           </p>
         </div>
-        <PublishScores assignment={assignment} canGrade={canGrade} waiting={countWaiting(assignment)} />
+        <PublishScores assignment={assignment} canGrade={role === "lecturer"} waiting={countWaiting(assignment)} />
       </div>
       {rows.length === 0 ? (
         <p className="text-muted-foreground">{t("empty")}</p>
@@ -231,7 +232,15 @@ async function Submissions({ assignment, canGrade }: { assignment: Assignment; c
               key: "score",
               label: t("score"),
               isNumber: true,
-              cell: ({ own }) => (own && own.score !== null ? format.number(own.score) : own ? t("ungraded") : null),
+              cell: ({ own }) =>
+                own && own.score !== null ? (
+                  <>
+                    {format.number(own.score)}
+                    <DraftNote isShown={own.isDraft && !assignment.scoresPublishedAt} />
+                  </>
+                ) : own ? (
+                  t("ungraded")
+                ) : null,
             },
             {
               key: "actions",
@@ -250,8 +259,9 @@ async function Submissions({ assignment, canGrade }: { assignment: Assignment; c
                         {t("open")}
                       </a>
                     </Button>
-                    {canGrade ? (
+                    {canGrade(role, assignment, own) ? (
                       <GradeDialog
+                        isDraft={role === "assistant"}
                         submissionId={own.id}
                         name={person.name}
                         score={own.score}

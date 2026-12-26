@@ -20,7 +20,7 @@ import type { Mark } from "./types";
 import { useLiveCodes } from "./use-live-codes";
 
 type Props = {
-  role: "lecturer" | "admin";
+  role: "assistant" | "lecturer" | "admin";
   session: { id: string; startsAt: string; endsAt: string; isCancelled: boolean };
   title: string;
   subtitle: string;
@@ -45,9 +45,11 @@ export function AttendancePanel(props: Props) {
   const [isHidden, setIsHidden] = useState(false);
 
   const isLecturer = role === "lecturer";
+  // An assistant can start it and show the code. Closing and correcting stays with the lecturer.
+  const canRun = role !== "admin";
   const isStarted = now.getTime() >= Date.parse(session.startsAt);
   const isEnded = now.getTime() >= Date.parse(session.endsAt);
-  const isOpen = isLecturer && window !== null && !window.closedAt && !session.isCancelled && !isEnded;
+  const isOpen = canRun && window !== null && !window.closedAt && !session.isCancelled && !isEnded;
   const reload = useCallback(() => router.refresh(), [router]);
   const live = useLiveCodes<Mark>(`/api/attendance/${session.id}`, isOpen, reload);
   const marks = live.marks ?? saved;
@@ -58,8 +60,8 @@ export function AttendancePanel(props: Props) {
   }, [people, marks]);
   const remaining = rows.filter(({ mark }) => !mark).length;
   const opensAt = new Date(Date.parse(session.startsAt) - CHECK_IN_OPENS_MINUTES * 60_000);
-  const canOpen = isLecturer && canOpenAttendance(session, now);
-  const canCorrect = !session.isCancelled && now >= opensAt;
+  const canOpen = canRun && canOpenAttendance(session, now);
+  const canCorrect = role !== "assistant" && !session.isCancelled && now >= opensAt;
 
   const state = session.isCancelled
     ? t("cancelled")
@@ -69,22 +71,22 @@ export function AttendancePanel(props: Props) {
         ? t(isEnded ? "notClosed" : "isOpen")
         : isEnded
           ? t("notTaken")
-          : canOpen || !isLecturer
-            ? t(isLecturer ? "startHint" : "future")
+          : canOpen || !canRun
+            ? t(canRun ? "startHint" : "future")
             : t("opensAt", { time: format.dateTime(opensAt, TIME) });
 
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-4">
         <p className="max-w-[70ch]">{state}</p>
-        {isLecturer ? (
+        {canRun ? (
           <div className="flex flex-wrap gap-3 empty:hidden">
             {canOpen && !window ? <OpenButton sessionId={session.id} /> : null}
-            {canOpen && window?.closedAt ? (
+            {isLecturer && canOpen && window?.closedAt ? (
               <OpenButton sessionId={session.id} label={t("reopen")} isMain={false} />
             ) : null}
             {isOpen ? <Button onClick={() => setIsHidden(false)}>{t("showQr")}</Button> : null}
-            {!session.isCancelled && isStarted && !window?.closedAt && (isEnded || isOpen) ? (
+            {isLecturer && !session.isCancelled && isStarted && !window?.closedAt && (isEnded || isOpen) ? (
               <CloseButton sessionId={session.id} remaining={remaining} label={window ? undefined : t("closeRest")} />
             ) : null}
           </div>
@@ -110,7 +112,7 @@ export function AttendancePanel(props: Props) {
           )}
           code={live.code}
           empty={live.isOver ? t("sessionOver") : live.marks ? t("lost") : null}
-          action={<CloseButton sessionId={session.id} remaining={remaining} />}
+          action={isLecturer ? <CloseButton sessionId={session.id} remaining={remaining} /> : null}
           onHide={() => setIsHidden(true)}
         />
       ) : null}

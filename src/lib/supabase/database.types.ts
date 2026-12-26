@@ -192,6 +192,174 @@ export type Database = {
           },
         ];
       };
+      assistant_applications: {
+        Row: {
+          code: string | null;
+          created_at: string;
+          decided_at: string | null;
+          id: string;
+          is_demo: boolean;
+          note: string | null;
+          reason: string;
+          semester_id: string;
+          status: string;
+          student_id: string;
+          vacancy_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code?: string | null;
+          created_at?: string;
+          decided_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          note?: string | null;
+          reason: string;
+          semester_id: string;
+          status?: string;
+          student_id: string;
+          vacancy_id: string;
+        };
+        Update: {
+          code?: string | null;
+          created_at?: string;
+          decided_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          note?: string | null;
+          reason?: string;
+          semester_id?: string;
+          status?: string;
+          student_id?: string;
+          vacancy_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assistant_applications_semester_id_fkey";
+            columns: ["semester_id"];
+            isOneToOne: false;
+            referencedRelation: "semesters";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assistant_applications_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assistant_applications_vacancy_id_fkey";
+            columns: ["vacancy_id"];
+            isOneToOne: false;
+            referencedRelation: "assistant_vacancies";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      assistant_hours: {
+        Row: {
+          activity: string;
+          application_id: string;
+          created_at: string;
+          feedback: string | null;
+          hours: number;
+          id: string;
+          is_demo: boolean;
+          status: Database["public"]["Enums"]["guidance_status"];
+          worked_on: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          activity: string;
+          application_id: string;
+          created_at?: string;
+          feedback?: string | null;
+          hours: number;
+          id?: string;
+          is_demo?: boolean;
+          status?: Database["public"]["Enums"]["guidance_status"];
+          worked_on: string;
+        };
+        Update: {
+          activity?: string;
+          application_id?: string;
+          created_at?: string;
+          feedback?: string | null;
+          hours?: number;
+          id?: string;
+          is_demo?: boolean;
+          status?: Database["public"]["Enums"]["guidance_status"];
+          worked_on?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assistant_hours_application_id_fkey";
+            columns: ["application_id"];
+            isOneToOne: false;
+            referencedRelation: "assistant_applications";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      assistant_vacancies: {
+        Row: {
+          class_id: string | null;
+          closes_at: string;
+          created_at: string;
+          description: string;
+          id: string;
+          is_demo: boolean;
+          location: string | null;
+          places: number;
+          semester_id: string;
+          shifts: string | null;
+          unit: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          class_id?: string | null;
+          closes_at: string;
+          created_at?: string;
+          description: string;
+          id?: string;
+          is_demo?: boolean;
+          location?: string | null;
+          places: number;
+          semester_id: string;
+          shifts?: string | null;
+          unit?: string | null;
+        };
+        Update: {
+          class_id?: string | null;
+          closes_at?: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          is_demo?: boolean;
+          location?: string | null;
+          places?: number;
+          semester_id?: string;
+          shifts?: string | null;
+          unit?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "assistant_vacancies_class_id_fkey";
+            columns: ["class_id"];
+            isOneToOne: true;
+            referencedRelation: "classes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "assistant_vacancies_semester_id_fkey";
+            columns: ["semester_id"];
+            isOneToOne: false;
+            referencedRelation: "semesters";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       attendance: {
         Row: {
           checked_in_at: string | null;
@@ -2322,6 +2490,7 @@ export type Database = {
           id: string;
           is_demo: boolean;
           is_published: boolean;
+          prepared_by: string | null;
           session_id: string;
           title: string;
           url: string | null;
@@ -2333,6 +2502,7 @@ export type Database = {
           id?: string;
           is_demo?: boolean;
           is_published?: boolean;
+          prepared_by?: string | null;
           session_id: string;
           title: string;
           url?: string | null;
@@ -2343,11 +2513,19 @@ export type Database = {
           id?: string;
           is_demo?: boolean;
           is_published?: boolean;
+          prepared_by?: string | null;
           session_id?: string;
           title?: string;
           url?: string | null;
         };
         Relationships: [
+          {
+            foreignKeyName: "materials_prepared_by_fkey";
+            columns: ["prepared_by"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "materials_session_id_fkey";
             columns: ["session_id"];
@@ -3664,6 +3842,7 @@ export type Database = {
       submission_reviews: {
         Row: {
           created_at: string;
+          drafted_by: string | null;
           feedback: string;
           id: string;
           is_demo: boolean;
@@ -3674,6 +3853,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          drafted_by?: string | null;
           feedback?: string;
           id?: string;
           is_demo?: boolean;
@@ -3683,6 +3863,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          drafted_by?: string | null;
           feedback?: string;
           id?: string;
           is_demo?: boolean;
@@ -3691,6 +3872,13 @@ export type Database = {
           submission_id?: string;
         };
         Relationships: [
+          {
+            foreignKeyName: "submission_reviews_drafted_by_fkey";
+            columns: ["drafted_by"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
           {
             foreignKeyName: "submission_reviews_reviewed_by_fkey";
             columns: ["reviewed_by"];
@@ -4288,6 +4476,10 @@ export type Database = {
           section: string;
         }[];
       };
+      apply_as_assistant: {
+        Args: { p_reason: string; p_vacancy_id: string };
+        Returns: string;
+      };
       apply_for_scholarship: {
         Args: { p_reason: string; p_scholarship_id: string };
         Returns: string;
@@ -4303,6 +4495,106 @@ export type Database = {
           p_type: Database["public"]["Enums"]["session_type"];
         };
         Returns: number;
+      };
+      assistant_certificates: {
+        Args: { p_student_id: string };
+        Returns: {
+          application_id: string;
+          code: string;
+          course: Json;
+          ended_on: string;
+          hours: number;
+          section: string;
+          unit: string;
+        }[];
+      };
+      assistant_finished: {
+        Args: { p_application_id: string };
+        Returns: boolean;
+      };
+      assistant_list: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          academic_year: string;
+          application_id: string;
+          can_manage: boolean;
+          class_id: string;
+          confirmed_hours: number;
+          course: Json;
+          decided_at: string;
+          ends_on: string;
+          gpa: number;
+          is_current: boolean;
+          is_finished: boolean;
+          letter: string;
+          nim: string;
+          note: string;
+          pending_entries: number;
+          program: Json;
+          reason: string;
+          section: string;
+          sent_at: string;
+          status: string;
+          student_name: string;
+          term: Database["public"]["Enums"]["semester_term"];
+          unit: string;
+          vacancy_id: string;
+        }[];
+      };
+      assistant_log: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          activity: string;
+          application_id: string;
+          entry_id: string;
+          feedback: string;
+          hours: number;
+          status: Database["public"]["Enums"]["guidance_status"];
+          worked_on: string;
+        }[];
+      };
+      assistant_openings: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          applicants: number;
+          class_id: string;
+          closes_at: string;
+          course: Json;
+          description: string;
+          lecturer_name: string;
+          location: string;
+          meetings: Json;
+          places: number;
+          problem: string;
+          section: string;
+          shifts: string;
+          taken: number;
+          unit: string;
+          vacancy_id: string;
+        }[];
+      };
+      assistant_places_taken: {
+        Args: { p_vacancy_id: string };
+        Returns: number;
+      };
+      assistant_problem: {
+        Args: { p_student_id: string; p_vacancy_id: string };
+        Returns: string;
+      };
+      assisted_assignments: {
+        Args: Record<PropertyKey, never>;
+        Returns: string[];
+      };
+      assisted_classes: { Args: Record<PropertyKey, never>; Returns: string[] };
+      assisted_sessions: { Args: Record<PropertyKey, never>; Returns: string[] };
+      assisted_submissions: {
+        Args: Record<PropertyKey, never>;
+        Returns: string[];
+      };
+      assists: { Args: { p_class_id: string }; Returns: boolean };
+      assists_assignment: {
+        Args: { p_assignment_id: string };
+        Returns: boolean;
       };
       attends_session: { Args: { p_session_id: string }; Returns: boolean };
       bill_total: { Args: { p_bill_id: string }; Returns: number };
@@ -4438,6 +4730,7 @@ export type Database = {
           author_role: Database["public"]["Enums"]["user_role"];
           body: string;
           has_best_answer: boolean;
+          is_assistant: boolean;
           last_at: string;
           question_id: string;
           title: string;
@@ -4585,6 +4878,14 @@ export type Database = {
         Returns: undefined;
       };
       delete_assignment: { Args: { p_assignment_id: string }; Returns: string };
+      delete_assistant_hours: {
+        Args: { p_entry_id: string };
+        Returns: undefined;
+      };
+      delete_assistant_vacancy: {
+        Args: { p_vacancy_id: string };
+        Returns: undefined;
+      };
       delete_campus_note: { Args: { p_note_id: string }; Returns: undefined };
       delete_ceremony: { Args: { p_ceremony_id: string }; Returns: undefined };
       delete_class: { Args: { p_class_id: string }; Returns: undefined };
@@ -4608,12 +4909,17 @@ export type Database = {
           author_name: string;
           author_role: Database["public"]["Enums"]["user_role"];
           body: string;
+          is_assistant: boolean;
           is_best: boolean;
           is_mine: boolean;
           post_id: string;
           posted_at: string;
           title: string;
         }[];
+      };
+      end_assistant: {
+        Args: { p_application_id: string; p_note: string };
+        Returns: undefined;
       };
       end_scholarship: {
         Args: { p_application_id: string; p_note: string };
@@ -4876,6 +5182,7 @@ export type Database = {
         Returns: string;
       };
       live_version: { Args: { p_id: string; p_kind: string }; Returns: string };
+      lock_assistants: { Args: Record<PropertyKey, never>; Returns: undefined };
       lock_for_choosing: {
         Args: { p_assignment_id: string };
         Returns: {
@@ -5097,6 +5404,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      manages_vacancy: { Args: { p_vacancy_id: string }; Returns: boolean };
       may_message: { Args: { p_person_id: string }; Returns: boolean };
       mbkm_block: { Args: { p_student_id: string }; Returns: string };
       mbkm_overview: {
@@ -5267,6 +5575,15 @@ export type Database = {
       };
       notify_class: {
         Args: { p_class_id: string; p_message_key: string; p_params: Json };
+        Returns: undefined;
+      };
+      notify_class_lecturer: {
+        Args: {
+          p_class_id: string;
+          p_href: string;
+          p_message_key: string;
+          p_params: Json;
+        };
         Returns: undefined;
       };
       notify_event: {
@@ -5673,6 +5990,23 @@ export type Database = {
         Args: { p_claim_id: string; p_is_approved: boolean; p_note: string };
         Returns: undefined;
       };
+      review_assistant: {
+        Args: {
+          p_application_id: string;
+          p_is_accepted: boolean;
+          p_note: string;
+        };
+        Returns: undefined;
+      };
+      review_assistant_hours: {
+        Args: {
+          p_application_id: string;
+          p_entry_ids: string[];
+          p_feedback: string;
+          p_is_confirmed: boolean;
+        };
+        Returns: undefined;
+      };
       review_group: {
         Args: {
           p_feedback: string;
@@ -5793,6 +6127,29 @@ export type Database = {
           assignment_id: string;
           unused_path: string;
         }[];
+      };
+      save_assistant_hours: {
+        Args: {
+          p_activity: string;
+          p_application_id: string;
+          p_entry_id: string;
+          p_hours: number;
+          p_worked_on: string;
+        };
+        Returns: undefined;
+      };
+      save_assistant_vacancy: {
+        Args: {
+          p_class_id: string;
+          p_closes_at: string;
+          p_description: string;
+          p_location: string;
+          p_places: number;
+          p_shifts: string;
+          p_unit: string;
+          p_vacancy_id: string;
+        };
+        Returns: string;
       };
       save_campus_note: {
         Args: {
@@ -6338,6 +6695,22 @@ export type Database = {
         Args: { p_bucket: string; p_target_id: string; p_upload_id: string };
         Returns: string;
       };
+      vacancy_name: { Args: { p_vacancy_id: string }; Returns: Json };
+      verify_assistant: {
+        Args: { p_code: string };
+        Returns: {
+          academic_year: string;
+          course: Json;
+          degree: string;
+          ended_on: string;
+          full_name: string;
+          hours: number;
+          program: Json;
+          section: string;
+          term: Database["public"]["Enums"]["semester_term"];
+          unit: string;
+        }[];
+      };
       verify_certificate: {
         Args: { p_code: string };
         Returns: {
@@ -6387,7 +6760,15 @@ export type Database = {
           waiting: number;
         }[];
       };
+      was_assistant: {
+        Args: { p_class_id: string; p_profile_id: string };
+        Returns: boolean;
+      };
       withdraw_activity: { Args: { p_claim_id: string }; Returns: string };
+      withdraw_assistant_application: {
+        Args: { p_application_id: string };
+        Returns: undefined;
+      };
       withdraw_graduation: {
         Args: Record<PropertyKey, never>;
         Returns: undefined;

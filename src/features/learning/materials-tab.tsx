@@ -8,7 +8,7 @@ import { deleteMaterial } from "./actions";
 import type { ClassRole } from "./class-frame";
 import { ConfirmButton } from "./confirm-button";
 import { MaterialDialog } from "./material-dialog";
-import { getMaterials, type ClassSummary } from "./queries";
+import { getMaterials, type ClassSummary, type Material } from "./queries";
 import { sessionOptions } from "./session-options";
 
 /** Files and links, grouped by session. The newest session comes first. */
@@ -17,7 +17,10 @@ export async function MaterialsTab({ role, found }: { role: ClassRole; found: Cl
   const format = await getFormatter();
   const materials = await getMaterials(found.id);
   const options = await sessionOptions(found.sessions);
-  const canManage = role === "lecturer" && options.length > 0;
+  const isAssistant = role === "assistant";
+  const canAdd = (role === "lecturer" || isAssistant) && options.length > 0;
+  // An assistant only sees the drafts they made, and what is published belongs to the lecturer.
+  const canChange = (item: Material) => role === "lecturer" || (isAssistant && !item.isPublished);
   const now = new Date();
   const latest = found.sessions.filter(({ starts_at }) => new Date(starts_at) <= now).at(-1) ?? found.sessions[0];
   const groups = found.sessions
@@ -27,17 +30,22 @@ export async function MaterialsTab({ role, found }: { role: ClassRole; found: Cl
 
   return (
     <div className="flex flex-col gap-6">
-      {canManage ? (
-        <MaterialDialog classId={found.id} sessions={options} defaultSessionId={latest?.id ?? options[0]!.id} />
+      {canAdd ? (
+        <MaterialDialog
+          classId={found.id}
+          sessions={options}
+          defaultSessionId={latest?.id ?? options[0]!.id}
+          isDraftOnly={isAssistant}
+        />
       ) : null}
       {groups.length === 0 ? (
-        <p className="text-muted-foreground">{t(canManage ? "materials.emptyLecturer" : "materials.empty")}</p>
+        <p className="text-muted-foreground">{t(canAdd ? "materials.emptyLecturer" : "materials.empty")}</p>
       ) : null}
       {groups.map(({ session, items }) => (
         <section key={session.id} className="flex flex-col gap-2">
           <div>
             <h2 className="font-bold">
-              {role === "admin" ? (
+              {role === "admin" || isAssistant ? (
                 options.find(({ id }) => id === session.id)?.label
               ) : (
                 <Link
@@ -73,16 +81,18 @@ export async function MaterialsTab({ role, found }: { role: ClassRole; found: Cl
                           {t("materials.draft")}
                         </span>
                       )}
+                      {role === "lecturer" && item.isByAssistant ? t("materials.byAssistant") : null}
                     </span>
                   </span>
                 </a>
-                {canManage ? (
+                {canChange(item) ? (
                   <>
                     <MaterialDialog
                       classId={found.id}
                       sessions={options}
                       defaultSessionId={session.id}
                       material={item}
+                      isDraftOnly={isAssistant}
                     />
                     <ConfirmButton
                       isIcon

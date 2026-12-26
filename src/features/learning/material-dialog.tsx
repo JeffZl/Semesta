@@ -23,7 +23,14 @@ import { materialSchema, toLearningError, type LearningError, type MaterialInput
 import { uploadFile } from "./use-upload";
 
 export type SessionOption = { id: string; label: string };
-type Props = { classId: string; sessions: readonly SessionOption[]; defaultSessionId: string; material?: Material };
+type Props = {
+  classId: string;
+  sessions: readonly SessionOption[];
+  defaultSessionId: string;
+  material?: Material;
+  /** An assistant prepares, and the lecturer publishes. */
+  isDraftOnly?: boolean;
+};
 
 export function MaterialDialog(props: Props) {
   const t = useTranslations("learning");
@@ -53,7 +60,14 @@ export function MaterialDialog(props: Props) {
   );
 }
 
-function MaterialForm({ classId, sessions, defaultSessionId, material, onSaved }: Props & { onSaved: () => void }) {
+function MaterialForm({
+  classId,
+  sessions,
+  defaultSessionId,
+  material,
+  isDraftOnly,
+  onSaved,
+}: Props & { onSaved: () => void }) {
   const t = useTranslations("learning");
   const errors = useTranslations("errors.learning");
   const { isSaving, onSubmit } = useSaving();
@@ -74,7 +88,7 @@ function MaterialForm({ classId, sessions, defaultSessionId, material, onSaved }
       title: material?.title ?? "",
       source: material?.url ? "link" : "file",
       url: material?.url ?? "",
-      isPublished: material?.isPublished ?? true,
+      isPublished: isDraftOnly ? false : (material?.isPublished ?? true),
     },
   });
   const source = useWatch({ control, name: "source" });
@@ -133,7 +147,11 @@ function MaterialForm({ classId, sessions, defaultSessionId, material, onSaved }
           {(field) => <Input type="url" inputMode="url" {...field} {...register("url")} />}
         </FormField>
       )}
-      <CheckboxField label={t("materials.publish")} hint={t("materials.publishHint")} {...register("isPublished")} />
+      {isDraftOnly ? (
+        <p className="text-sm text-muted-foreground">{t("materials.draftOnly")}</p>
+      ) : (
+        <CheckboxField label={t("materials.publish")} hint={t("materials.publishHint")} {...register("isPublished")} />
+      )}
       <FormFooter error={text("root")} submit={material ? t("form.save") : t("materials.add")} isBusy={isSaving} />
     </form>
   );

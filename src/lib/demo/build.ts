@@ -21,11 +21,13 @@ import {
   WEEKS_BETWEEN_STARTS,
   type Term,
 } from "@/lib/academic/semester";
+import { ASSISTANT_MIN_GPA } from "@/lib/academic/assistants";
 import { MBKM_MAX_SKS } from "@/lib/academic/mbkm";
 import { INTERNSHIP_KINDS, type InternshipKind } from "@/lib/academic/internship";
 import { SESSION_COUNT, sessionType } from "@/lib/academic/session-strip";
 
 import { DEMO_ACCOUNTS } from "./accounts";
+import { buildAssistants } from "./assistants";
 import { buildAttendance } from "./attendance";
 import {
   holidaysBetween,
@@ -101,6 +103,11 @@ const SATURDAY_OFFSET = 5;
 const MAKE_UP_TIME = "09:00";
 const GRADES_PUBLISHED_DAYS_AGO = 3;
 const LOW_UAS = 64;
+/** B+, which an Asisten Dosen needs in the course. */
+const ASSISTANT_SCORE = 78;
+const BETTER_BY = 5;
+const CLASS_ASSISTANTS = 3;
+const UNIT_ASSISTANTS = 4;
 const LEAVE_DECIDED_DAYS_AGO = 10;
 const TODAY_TIME = "13:00";
 /** In the KRS period, for the demo lecturer's other advisees from the demo student's year. */
@@ -827,6 +834,81 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   )!;
   const { letter, points } = gradeFor(lowered);
   Object.assign(ownGrade, { final_score: lowered, letter, points });
+
+  // Assistants -------------------------------------------------------------------------------------
+
+  const courseOfPast = new Map(history.classes.map((row) => [row.id, courses.find(({ id }) => id === row.course_id)!]));
+  const resultsOf = (studentId: string) =>
+    history.enrollments
+      .filter(({ student_id }) => student_id === studentId)
+      .map((row) => ({
+        course: courseOfPast.get(row.class_id)!,
+        classId: row.class_id,
+        grade: history.grades.find(({ enrollment_id }) => enrollment_id === row.id)!,
+      }));
+  /** Of the finished semesters. */
+  const gpaOf = (studentId: string) =>
+    cumulativeGpa(
+      resultsOf(studentId).map(({ course, grade }) => ({
+        courseId: course.id,
+        sks: course.sks,
+        points: grade.points,
+        semesterStartsOn: "",
+      })),
+    );
+  const improve = (grade: (typeof history.grades)[number], by: number) => {
+    const better = (score: number) => Math.min(100, score + by);
+    const scores = {
+      assignment: better(grade.assignment_score),
+      uts: better(grade.uts_score),
+      uas: better(grade.uas_score),
+    };
+    const final_score = finalScore(scores, DEFAULT_WEIGHTS)!;
+    Object.assign(grade, {
+      assignment_score: scores.assignment,
+      uts_score: scores.uts,
+      uas_score: scores.uas,
+      final_score,
+      ...gradeFor(final_score),
+    });
+  };
+  /** Someone who helps with a course was good at it, and has the IPK for it. */
+  const qualify = (student: (typeof students)[number], wanted: string) => {
+    const { grade } = resultsOf(student.id).findLast(({ course }) => course.id === wanted)!;
+    if (grade.final_score < ASSISTANT_SCORE) improve(grade, Math.ceil(ASSISTANT_SCORE - grade.final_score));
+    while ((gpaOf(student.id) ?? 0) < ASSISTANT_MIN_GPA.class) {
+      const passed = resultsOf(student.id).filter((row) => row.grade.points >= 2);
+      improve(
+        passed.reduce((low, row) => (row.grade.final_score < low.grade.final_score ? row : low)).grade,
+        BETTER_BY,
+      );
+    }
+  };
+  const courseIdOf = (classId: string) => classes.find(({ id }) => id === classId)!.course_id;
+  const finalStudent = cohorts.final[0]!;
+  // Their thesis leaves the week free. One of them did an MBKM, so that one has other results.
+  const classAssistants = cohorts.thesis
+    .slice(1, -FINISHED_STORIES)
+    .filter((student) => student !== finisher)
+    .toSorted((a, b) => (gpaOf(b.id) ?? 0) - (gpaOf(a.id) ?? 0))
+    .slice(0, CLASS_ASSISTANTS);
+  for (const [student, classId] of [
+    [finalStudent, mainClass],
+    [classAssistants[0]!, mainClass],
+    [classAssistants[1]!, otherSection],
+    [classAssistants[2]!, restClasses[0]!],
+  ] as const) {
+    qualify(student, courseIdOf(classId));
+  }
+  // A class of last semester with a course that they passed earlier.
+  const helpedBefore = history.classes.find(
+    (row) =>
+      row.semester_id === previousSemester.id &&
+      row.lecturer_id !== demoLecturer.id &&
+      resultsOf(finalStudent.id).some(({ course }) => course.id === row.course_id) &&
+      resultsOf(finalStudent.id).every(({ classId }) => classId !== row.id),
+  )!;
+  qualify(finalStudent, helpedBefore.course_id);
   classes.push(...history.classes);
   enrollments.push(...history.enrollments);
 
@@ -952,6 +1034,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
 
   const findSession = (classId: string, number: number) =>
     class_sessions.find((session) => session.class_id === classId && session.number === number);
+  const findSessionById = (id: string) => class_sessions.find((session) => session.id === id)!;
   const move = (session: SessionRow, date: IsoDate, time: string, reason: string) => {
     const start = atJakarta(date, time);
     const length = Date.parse(session.ends_at) - Date.parse(session.starts_at);
@@ -1114,18 +1197,6 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     addParent: (fullName, emailName) => addProfile("parent", fullName, emailName),
   });
 
-  const courseOfClass = new Map(classes.map((row) => [row.id, courses.find(({ id }) => id === row.course_id)!]));
-  const enrollmentOf = new Map(enrollments.map((row) => [row.id, row]));
-  /** Of the finished semesters. */
-  const gpaOf = (studentId: string) =>
-    cumulativeGpa(
-      history.grades.flatMap(({ enrollment_id, points }) => {
-        const enrollment = enrollmentOf.get(enrollment_id);
-        if (enrollment?.student_id !== studentId || points === null) return [];
-        const course = courseOfClass.get(enrollment.class_id)!;
-        return [{ courseId: course.id, sks: course.sks, points, semesterStartsOn: "" }];
-      }),
-    );
   const aid = buildAid({
     random,
     now,
@@ -1325,6 +1396,54 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     grades,
     nameOf: demoName,
   });
+  const describe = (row: { id: string; section: string; course_id: string }) => ({
+    id: row.id,
+    name: courses.find(({ id }) => id === row.course_id)!.name,
+    section: row.section,
+  });
+  const describeClass = (classId: string) => describe(classes.find(({ id }) => id === classId)!);
+  const approvedKrs = new Set(krs.filter(({ status }) => status === "approved").map(({ student_id }) => student_id));
+  const helpers = buildAssistants({
+    random,
+    now,
+    accounts,
+    isKrs: period === "krs",
+    semester: activeSemester,
+    previousSemester,
+    mainClass: describeClass(mainClass),
+    otherSection: describeClass(otherSection),
+    closedClass: describeClass(restClasses[0]!),
+    pastClass: describe(helpedBefore),
+    demoStudent,
+    finalStudent,
+    forClasses: classAssistants,
+    forUnits: [...cohorts.SI, ...cohorts.MN, ...cohorts.AK]
+      .filter(
+        (student) =>
+          student !== debtor &&
+          student.status === "active" &&
+          (isShort || approvedKrs.has(student.id)) &&
+          (gpaOf(student.id) ?? 0) >= ASSISTANT_MIN_GPA.unit,
+      )
+      .slice(0, UNIT_ASSISTANTS),
+    nameOf: demoName,
+  });
+  // What the assistant prepared for the demo lecturer: the slides of the next lecture, and a few scores.
+  const materials = learning.materials.map((row) => ({
+    ...row,
+    prepared_by:
+      helpers.isHelping && !row.is_published && findSessionById(row.session_id).class_id === mainClass
+        ? finalStudent.id
+        : null,
+  }));
+  const openWork = new Set(
+    learning.assignments
+      .filter((row) => row.class_id === mainClass && row.scores_published_at === null)
+      .map(({ id }) => id),
+  );
+  const draftedIds = helpers.isHelping
+    ? learning.submissions.filter(({ assignment_id }) => openWork.has(assignment_id)).map(({ id }) => id)
+    : [];
   const entryYear = Number(activeSemester.academic_year.slice(0, 4));
   const firstYear = buildFirstYear({
     random,
@@ -1339,7 +1458,14 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     profileOfLecturer: (id) => lecturers.find((row) => row.id === id)!.profile_id,
   });
   const submissions = [...learning.submissions, ...projects.submissions];
-  const submission_reviews = [...learning.submission_reviews, ...projects.submission_reviews];
+  const submission_reviews = [...learning.submission_reviews, ...projects.submission_reviews].map((row) => {
+    const isDraft = draftedIds.includes(row.submission_id);
+    return {
+      ...row,
+      reviewed_by: isDraft ? null : row.reviewed_by,
+      drafted_by: isDraft ? finalStudent.id : null,
+    };
+  });
   const rubrics = buildRubrics({
     random,
     written: learning.assignments.filter((row) => row.class_id === mainClass && row.title.startsWith("Tugas 2")),
@@ -1372,6 +1498,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     class_waitlist,
     ...plans,
     ...learning,
+    materials,
     assignments: [
       ...learning.assignments.map((row) => ({
         ...row,
@@ -1427,6 +1554,9 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     orientation_certificates: firstYear.orientation_certificates,
     card_openings: firstYear.card_openings,
     campus_notes: firstYear.campus_notes,
+    assistant_vacancies: helpers.assistant_vacancies,
+    assistant_applications: helpers.assistant_applications,
+    assistant_hours: helpers.assistant_hours,
     notifications: [
       ...learning.notifications,
       ...attendance.notifications,
@@ -1439,6 +1569,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       ...services.notifications,
       ...graduation.notifications,
       ...firstYear.notifications,
+      ...helpers.notifications,
     ],
   };
 }

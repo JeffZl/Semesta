@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 
 import { FactList } from "@/components/fact-list";
+import { createPostName } from "@/features/assistants/parts";
+import { verifyAssistant, type AssistantCertificate } from "@/features/assistants/queries";
 import { verifyCertificate } from "@/features/events/queries";
 import { VerifyForm } from "@/features/events/verify-form";
 import { verifyOrientation, type OrientationCertificate } from "@/features/first-year/queries";
@@ -10,6 +12,7 @@ import { verifyGraduation, type VerifiedGraduation } from "@/features/graduation
 import { verifyLetter } from "@/features/services/queries";
 import { FULL_DATE } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
+import { atJakarta } from "@/lib/academic/dates";
 import { readCertificateCode, showCertificateCode } from "@/lib/academic/events";
 
 /** The page names a person, so search engines leave it out. */
@@ -27,8 +30,9 @@ export default async function Page({ params }: { params: Promise<{ code: string 
   const letter = code && !certificate ? await verifyLetter(code) : null;
   const graduation = code && !certificate && !letter ? await verifyGraduation(code) : null;
   const orientation = code && !certificate && !letter && !graduation ? await verifyOrientation(code) : null;
+  const assistant = code && !certificate && !letter && !graduation && !orientation ? await verifyAssistant(code) : null;
 
-  if (!code || !(certificate || letter || graduation || orientation)) {
+  if (!code || !(certificate || letter || graduation || orientation || assistant)) {
     return (
       <>
         <div className="flex flex-col gap-3">
@@ -60,7 +64,9 @@ export default async function Page({ params }: { params: Promise<{ code: string 
         ? [...(await graduationFacts(graduation)), shownCode]
         : orientation
           ? [...(await orientationFacts(orientation)), shownCode]
-          : [];
+          : assistant
+            ? [...(await assistantFacts(assistant)), shownCode]
+            : [];
   return (
     <>
       <div className="flex flex-col gap-3">
@@ -104,6 +110,37 @@ async function orientationFacts({ name, program, degree, year, issuedAt }: Orien
     { key: "kind", label: t("document"), value: certificates("title", { year: String(year) }) },
     { key: "program", label: papers("program"), value: `${localized(program, await getLocale())} (${degree})` },
     { key: "issued", label: t("issued"), value: format.dateTime(new Date(issuedAt), FULL_DATE) },
+  ];
+}
+
+async function assistantFacts({ name, program, degree, post, hours, year, term, endedOn }: AssistantCertificate) {
+  const t = await getTranslations("events.verify");
+  const papers = await getTranslations("grades.paper");
+  const texts = await getTranslations("assistants");
+  const semester = await getTranslations("semester");
+  const format = await getFormatter();
+  return [
+    { key: "name", label: t("name"), value: name },
+    {
+      key: "kind",
+      label: t("document"),
+      value: texts(post.classId === null ? "certificate.unit" : "certificate.class"),
+    },
+    { key: "post", label: texts("certificate.post"), value: (await createPostName())(post) },
+    { key: "program", label: papers("program"), value: `${localized(program, await getLocale())} (${degree})` },
+    {
+      key: "work",
+      label: texts("certificate.hours"),
+      value: texts("certificate.work", {
+        semester: semester("name", { term: semester(`terms.${term}`), year }),
+        hours,
+      }),
+    },
+    {
+      key: "issued",
+      label: t("issued"),
+      value: format.dateTime(atJakarta(endedOn, "12:00"), FULL_DATE),
+    },
   ];
 }
 

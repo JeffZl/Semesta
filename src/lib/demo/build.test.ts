@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { scholarshipBlock } from "@/lib/academic/aid";
+import { ASSISTANT_MIN_GPA } from "@/lib/academic/assistants";
 import { MIN_EVALUATION_RESPONSES } from "@/lib/academic/evaluation";
 import { eventState, hasCertificate } from "@/lib/academic/events";
 import { billStatus, billTotal, krsBlock, needsAttention } from "@/lib/academic/bills";
@@ -942,6 +943,12 @@ describe.each(cases)("discussions and messages on $name, period $period", ({ mom
     const inClass = (classId: string) => [
       teacherOf.get(data.classes.find((row) => row.id === classId)!.lecturer_id)!,
       ...data.enrollments.flatMap((row) => (row.class_id === classId ? [profileOf.get(row.student_id)!] : [])),
+      ...data.assistant_applications.flatMap((row) =>
+        row.status === "approved" &&
+        data.assistant_vacancies.some(({ id, class_id }) => id === row.vacancy_id && class_id === classId)
+          ? [profileOf.get(row.student_id)!]
+          : [],
+      ),
     ];
     const inGroup = (groupId: string) =>
       data.project_group_members.flatMap((row) => (row.group_id === groupId ? [profileOf.get(row.student_id)!] : []));
@@ -1853,5 +1860,132 @@ describe.each(cases)("the first year on $name, $period period", ({ moment, perio
   it("has campus information of both kinds", () => {
     for (const kind of ["place", "question"])
       expect(data.campus_notes.filter((row) => row.kind === kind)).toHaveLength(5);
+  });
+});
+
+describe.each(cases)("assistants, $name, $period", ({ moment, period }) => {
+  const data = build(moment, period);
+  const now = new Date(moment);
+  const today = jakartaDate(now);
+  const active = activeOf(data);
+  const courseOf = new Map(data.classes.map((row) => [row.id, data.courses.find(({ id }) => id === row.course_id)!]));
+  const semesterOf = new Map(data.semesters.map((row) => [row.id, row]));
+  const pastResults = (studentId: string) => {
+    const taken = new Map(
+      data.enrollments.filter((row) => row.student_id === studentId).map((row) => [row.id, row.class_id]),
+    );
+    return data.grades.flatMap(({ enrollment_id, points }) => {
+      const course = courseOf.get(taken.get(enrollment_id) ?? "");
+      return course?.kind === "regular" && points !== null
+        ? [{ courseId: course.id, sks: course.sks, points, semesterStartsOn: "" }]
+        : [];
+    });
+  };
+
+  it("has rows that the database accepts", () => {
+    for (const row of data.assistant_vacancies) {
+      expect([row.unit, row.location, row.shifts].every((value) => (value === null) === (row.class_id !== null))).toBe(
+        true,
+      );
+      const closesOn = jakartaDate(new Date(row.closes_at));
+      expect(closesOn <= semesterOf.get(row.semester_id)!.ends_on).toBe(true);
+      const taken = data.assistant_applications.filter(
+        ({ vacancy_id, status }) => vacancy_id === row.id && ["chosen", "approved"].includes(status),
+      );
+      expect(taken.length).toBeLessThanOrEqual(row.places);
+      expect(Date.parse(row.created_at)).toBeLessThan(now.getTime());
+    }
+    const approved = data.assistant_applications.filter(({ status }) => status === "approved");
+    expect(new Set(approved.map((row) => `${row.student_id} ${row.semester_id}`)).size).toBe(approved.length);
+    for (const row of data.assistant_applications) {
+      expect(row.code !== null).toBe(row.status === "approved");
+      expect(row.decided_at !== null).toBe(["approved", "rejected", "ended"].includes(row.status));
+      if (["rejected", "ended"].includes(row.status)) expect(row.note).not.toBeNull();
+      expect(Date.parse(row.created_at)).toBeLessThan(Date.parse(row.decided_at ?? now.toISOString()));
+      expect(Date.parse(row.decided_at ?? row.created_at)).toBeLessThan(now.getTime());
+    }
+    expect(new Set(data.assistant_hours.map((row) => `${row.application_id} ${row.worked_on}`)).size).toBe(
+      data.assistant_hours.length,
+    );
+    for (const row of data.assistant_hours) {
+      const position = approved.find(({ id }) => id === row.application_id)!;
+      expect(row.worked_on >= jakartaDate(new Date(position.decided_at!))).toBe(true);
+      expect(row.worked_on <= today && row.worked_on <= semesterOf.get(position.semester_id)!.ends_on).toBe(true);
+      expect(row.feedback !== null).toBe(row.status === "returned");
+    }
+  });
+
+  it("only has people who meet the rules", () => {
+    for (const row of data.assistant_applications) {
+      const classId = data.assistant_vacancies.find(({ id }) => id === row.vacancy_id)!.class_id;
+      const results = pastResults(row.student_id);
+      expect(cumulativeGpa(results)).toBeGreaterThanOrEqual(ASSISTANT_MIN_GPA[classId ? "class" : "unit"]);
+      if (row.semester_id === active.id) {
+        expect(data.students.find(({ id }) => id === row.student_id)!.status).toBe("active");
+        if (period !== "antara") {
+          expect(data.krs.find((item) => item.student_id === row.student_id)?.status).toBe("approved");
+        }
+      }
+      if (!classId) continue;
+      const courseId = courseOf.get(classId)!.id;
+      expect(
+        Math.max(...results.filter((item) => item.courseId === courseId).map(({ points }) => points)),
+      ).toBeGreaterThan(3.2);
+      expect(data.enrollments.some((item) => item.class_id === classId && item.student_id === row.student_id)).toBe(
+        false,
+      );
+      const own = new Set(data.enrollments.filter((item) => item.student_id === row.student_id).map((e) => e.class_id));
+      const times = (ids: ReadonlySet<string>) =>
+        data.class_meetings.filter((item) => ids.has(item.class_id)).map((m) => `${m.weekday} ${m.start_time}`);
+      const theirs = new Set(times(new Set([classId])));
+      if (row.semester_id === active.id) expect(times(own).filter((time) => theirs.has(time))).toEqual([]);
+    }
+  });
+
+  it("gives every demo account something to do", () => {
+    const vacancies = data.assistant_vacancies.filter(({ semester_id }) => semester_id === active.id);
+    const own = vacancies.filter(({ class_id }) =>
+      data.classes.some((row) => row.id === class_id && row.lecturer_id === lecturerOf(data).id),
+    );
+    const statusesOf = (rows: typeof vacancies) =>
+      data.assistant_applications
+        .filter((row) => rows.some(({ id }) => id === row.vacancy_id))
+        .map((row) => row.status);
+    expect(statusesOf(own)).toEqual(expect.arrayContaining(["submitted", "chosen"]));
+    expect(statusesOf(vacancies.filter(({ class_id }) => class_id === null))).toEqual(
+      expect.arrayContaining(["submitted", "approved", "rejected"]),
+    );
+    // A free place for the demo student, who has no position now but had one last semester.
+    const student = studentOf(data, accounts.student);
+    const applications = data.assistant_applications.filter((row) => row.student_id === student.id);
+    expect(applications.map(({ semester_id }) => semester_id)).not.toContain(active.id);
+    expect(applications.map(({ status }) => status)).toEqual(["approved"]);
+    expect(
+      vacancies.some(
+        (row) =>
+          row.class_id === null &&
+          Date.parse(row.closes_at) > now.getTime() &&
+          statusesOf([row]).filter((status) => ["chosen", "approved"].includes(status)).length < row.places,
+      ),
+    ).toBe(true);
+
+    const helper = studentOf(data, accounts.finalStudent);
+    const position = data.assistant_applications.find(
+      (row) => row.student_id === helper.id && row.semester_id === active.id,
+    );
+    expect(position?.status).toBe(period === "krs" ? undefined : "approved");
+    if (!position) return;
+    const hours = data.assistant_hours.filter((row) => row.application_id === position.id).map(({ status }) => status);
+    expect(new Set(hours)).toEqual(new Set(["pending", "returned", "confirmed"]));
+    // In the week of the UAS every lecture is over.
+    expect(data.materials.filter((row) => row.prepared_by === helper.id && !row.is_published)).toHaveLength(
+      period === "uas" ? 0 : 1,
+    );
+    const drafts = data.submission_reviews.filter((row) => row.drafted_by !== null);
+    for (const row of drafts) expect(row.reviewed_by).toBeNull();
+    const classId = data.assistant_vacancies.find(({ id }) => id === position.vacancy_id)!.class_id;
+    expect(
+      data.discussion_posts.some((row) => row.author_id === accounts.finalStudent && row.class_id === classId),
+    ).toBe(true);
   });
 });

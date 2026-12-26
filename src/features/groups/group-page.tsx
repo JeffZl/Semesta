@@ -16,7 +16,13 @@ import { PlaceDialog } from "./place-dialog";
 import { getGroups, getGroupTasks } from "./queries";
 import { TaskDialog, TaskList } from "./task-list";
 
-type Props = { role: ClassRole; profileId: string; classId: string; assignmentId: string; groupId: string };
+type Props = {
+  role: Exclude<ClassRole, "assistant">;
+  profileId: string;
+  classId: string;
+  assignmentId: string;
+  groupId: string;
+};
 
 /** One group: its members, its work, and its to-do list. For its members, the lecturer, and admins. */
 export async function GroupPage({ role, profileId, classId, assignmentId, groupId }: Props) {
