@@ -4925,6 +4925,12 @@ export type Database = {
         Args: { p_application_id: string; p_note: string };
         Returns: undefined;
       };
+      enrolled_classes: { Args: Record<PropertyKey, never>; Returns: string[] };
+      enrolled_sessions: { Args: Record<PropertyKey, never>; Returns: string[] };
+      enrollments_with_readable_grade: {
+        Args: Record<PropertyKey, never>;
+        Returns: string[];
+      };
       evaluation_is_open: { Args: { p_class_id: string }; Returns: boolean };
       evaluation_results: {
         Args: Record<PropertyKey, never>;
@@ -6621,6 +6627,12 @@ export type Database = {
           subscription_id: string;
         }[];
       };
+      taught_assignments: {
+        Args: Record<PropertyKey, never>;
+        Returns: string[];
+      };
+      taught_classes: { Args: Record<PropertyKey, never>; Returns: string[] };
+      taught_sessions: { Args: Record<PropertyKey, never>; Returns: string[] };
       teaches: { Args: { p_class_id: string }; Returns: boolean };
       teaches_assignment: {
         Args: { p_assignment_id: string };

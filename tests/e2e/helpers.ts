@@ -52,6 +52,10 @@ export async function layoutProblems(page: Page): Promise<string[]> {
       if (width < 44 || height < 44) found.push(`too small: ${element.textContent} (${width}x${height})`);
       if (element.scrollWidth > element.clientWidth + 1) found.push(`text cut off: ${element.textContent}`);
     }
+    for (const table of document.querySelectorAll("table")) {
+      const extra = table.scrollWidth - table.parentElement!.clientWidth;
+      if (extra > 1) found.push(`table too wide by ${extra}px: ${table.getAttribute("aria-label")}`);
+    }
     return found;
   });
 }

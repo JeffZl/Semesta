@@ -103,6 +103,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
                 key: "date",
                 label: t("columns.date"),
                 isExtra: true,
+                needsWidth: true,
                 cell: (bill) => <BillDate bill={bill} />,
               },
               {

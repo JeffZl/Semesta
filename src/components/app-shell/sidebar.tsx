@@ -4,8 +4,9 @@ import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
+import { Logo } from "@/components/logo";
 import type { Role } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +19,17 @@ export function Sidebar({ role, hidden }: { role: Role; hidden: readonly NavKey[
   const app = useTranslations("app");
   const active = navKeyForPath(role, usePathname());
   const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLElement>(null);
+
+  // The menu can be longer than the screen, so the current page is never left outside it.
+  useEffect(() => {
+    const item = menu.current?.querySelector<HTMLElement>("[aria-current=page]");
+    if (!menu.current || !item) return;
+    const frame = menu.current.getBoundingClientRect();
+    const { top, bottom } = item.getBoundingClientRect();
+    if (top < frame.top) menu.current.scrollTop -= frame.top - top + 48;
+    else if (bottom > frame.bottom) menu.current.scrollTop += bottom - frame.bottom + 48;
+  }, [active, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -45,7 +57,14 @@ export function Sidebar({ role, hidden }: { role: Role; hidden: readonly NavKey[
         )}
       >
         <div className="flex h-16 shrink-0 items-center justify-center border-b px-2 wide:justify-between wide:px-4">
-          <span className="hidden text-lg font-bold wide:inline">{app("name")}</span>
+          <Link
+            href={`/${role}`}
+            onClick={() => setOpen(false)}
+            className="hidden min-h-11 items-center gap-3 rounded-md text-lg font-bold wide:flex"
+          >
+            <Logo />
+            {app("name")}
+          </Link>
           <button
             type="button"
             aria-expanded={open}
@@ -58,14 +77,17 @@ export function Sidebar({ role, hidden }: { role: Role; hidden: readonly NavKey[
           </button>
         </div>
         <nav
+          ref={menu}
           id="sidebar-navigation"
           aria-label={t("main")}
-          className="flex-1 overflow-y-auto overscroll-contain p-2 wide:p-3"
+          className="scrollbar-slim flex-1 overscroll-contain p-2 [--slim-padding:0.5rem] wide:p-3 wide:[--slim-padding:0.75rem]"
         >
           {NAVIGATION[role].groups.map(([group, keys]) => (
-            <div key={group} className="border-t py-2 first:border-t-0 first:pt-0 wide:border-t-0">
-              <p className="hidden px-3 pt-2 pb-1 text-xs text-muted-foreground wide:block">{t(`groups.${group}`)}</p>
-              <ul className="flex flex-col gap-1">
+            <div key={group} className="border-t py-2 first:border-t-0 first:pt-0 wide:border-t-0 wide:pt-3 wide:pb-0">
+              <p className="hidden px-3 pt-1 pb-1.5 text-xs font-medium text-muted-foreground wide:block">
+                {t(`groups.${group}`)}
+              </p>
+              <ul className="flex flex-col gap-0.5">
                 {keys
                   .filter((key) => !hidden.includes(key))
                   .map((key) => (
@@ -79,7 +101,7 @@ export function Sidebar({ role, hidden }: { role: Role; hidden: readonly NavKey[
                           "flex min-h-14 flex-col items-center justify-center gap-1 rounded-md px-1 text-xs text-muted-foreground",
                           "wide:min-h-11 wide:flex-row wide:justify-start wide:gap-3 wide:px-3 wide:text-sm",
                           "hover:bg-accent hover:text-foreground",
-                          "aria-[current=page]:bg-primary aria-[current=page]:font-medium aria-[current=page]:text-primary-foreground",
+                          "aria-[current=page]:bg-primary/12 aria-[current=page]:font-bold aria-[current=page]:text-primary",
                         )}
                       >
                         <NavIcon name={key} />

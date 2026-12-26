@@ -64,9 +64,19 @@ test.describe("navigation", () => {
     await page.goto("/student/schedule");
     const navigation = page.getByRole("navigation", { name: "Navigasi utama" });
     await expect(navigation).toHaveCount(1);
-    await expect(navigation.getByRole("link")).toHaveCount(isPhone(page) ? 5 : 16);
+    await expect(navigation.getByRole("link")).toHaveCount(isPhone(page) ? 5 : 19);
     await expect(navigation.getByRole("link", { name: "Jadwal" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("button", { name: "Buka menu", exact: true })).toBeVisible({ visible: isTablet(page) });
+  });
+
+  test("scrolls the menu to the current page, and the logo leads home", async ({ page }) => {
+    // Events are the last item of a menu that is longer than the screen.
+    await page.goto("/student/events");
+    const current = page.getByRole("navigation", { name: "Navigasi utama" }).locator("[aria-current=page]");
+    await expect(current).toBeInViewport({ ratio: 1 });
+    await page.getByRole("link", { name: "Semesta", exact: true }).click();
+    await expect(page).toHaveURL(/\/student$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Hari Ini");
   });
 
   test("opens on a tablet by tapping, then closes after choosing a page", async ({ page }) => {

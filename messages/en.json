@@ -292,7 +292,7 @@
       },
       "graduation": {
         "label": "Graduation",
-        "short": "Graduates"
+        "short": "Graduate"
       },
       "parents": {
         "label": "Parents",
@@ -2993,7 +2993,7 @@
       "option": "{status} ({count})",
       "found": "{count, plural, one {# bill} other {# bills}}",
       "empty": "There are no bills yet. Issue the registration bills to start.",
-      "open": "Open the bill",
+      "open": "Open",
       "openOne": "Open the bill: {bill}, {name}",
       "noRegistration": "A short semester has no registration fee. The SKS bill is issued when a KRS is approved."
     },

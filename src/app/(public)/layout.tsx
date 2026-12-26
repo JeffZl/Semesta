@@ -2,6 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { Logo } from "@/components/logo";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 
 /** For people without an account, such as an employer who got a certificate or checks a student card. */
@@ -12,8 +13,9 @@ export default async function PublicLayout({ children }: { children: React.React
       <header>
         <Link
           href="/"
-          className="inline-flex min-h-11 items-center text-lg font-bold underline-offset-4 hover:underline"
+          className="inline-flex min-h-11 items-center gap-3 text-lg font-bold underline-offset-4 hover:underline"
         >
+          <Logo />
           {t("name")}
         </Link>
         <p className="max-w-[60ch] text-sm text-muted-foreground">{t("tagline")}</p>

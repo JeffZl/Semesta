@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 import { Avatar } from "@/components/avatar";
 import { LanguageSwitcher } from "@/components/language-switcher";
+import { Logo } from "@/components/logo";
 import { ThemeSwitcher } from "@/components/theme-switcher";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -39,7 +40,14 @@ export function Header({ role, name, isDemoMode, canSwitchRole, unread, hidden }
   return (
     <header className="sticky top-0 z-20 border-b bg-background">
       <div className="mx-auto flex h-16 max-w-300 items-center gap-2 px-4 md:px-8">
-        <span className="text-lg font-bold md:hidden">{app("name")}</span>
+        <Link
+          href={`/${role}`}
+          className="flex min-h-11 min-w-11 items-center gap-2 rounded-md text-lg font-bold md:mr-2 lg:hidden"
+        >
+          <Logo />
+          {/* The smallest phones have room for the logo only. */}
+          <span className="max-[25.5rem]:sr-only">{app("name")}</span>
+        </Link>
         <div className="ml-auto flex items-center gap-2 md:ml-0 md:flex-1 md:justify-between">
           {isDemoMode ? <DemoMode canSwitchRole={canSwitchRole} /> : <span />}
           <div className="flex items-center gap-1">

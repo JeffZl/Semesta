@@ -2993,7 +2993,7 @@
       "option": "{status}（{count}）",
       "found": "{count, plural, other {# 份账单}}",
       "empty": "还没有账单。请先生成注册费账单。",
-      "open": "打开账单",
+      "open": "打开",
       "openOne": "打开 {name} 的账单：{bill}",
       "noRegistration": "短学期没有注册费。KRS 获批后会生成 SKS 学费账单。"
     },

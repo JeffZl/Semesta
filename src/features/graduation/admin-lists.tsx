@@ -70,12 +70,13 @@ export async function CandidateList() {
                 </Link>
               ),
             },
-            { key: "nim", label: t("columns.nim"), isDetail: true, cell: ({ nim }) => nim },
+            { key: "nim", label: t("columns.nim"), isDetail: true, needsWidth: true, cell: ({ nim }) => nim },
             {
               key: "sks",
               label: t("columns.sks"),
               isNumber: true,
               isExtra: true,
+              needsWidth: true,
               cell: ({ facts }) => t("of", { have: facts.passedSks, need: GRADUATION_SKS }),
             },
             {
@@ -83,12 +84,14 @@ export async function CandidateList() {
               label: t("columns.gpa"),
               isNumber: true,
               isExtra: true,
+              needsWidth: true,
               cell: ({ facts }) => (facts.gpa === null ? "-" : format.number(facts.gpa, GPA)),
             },
             {
               key: "points",
               label: t("columns.points"),
               isNumber: true,
+              isExtra: true,
               cell: ({ facts }) => t("of", { have: facts.points, need: GRADUATION_POINTS }),
             },
             {

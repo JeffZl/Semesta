@@ -19,11 +19,13 @@ const build = (period: Period, seed: number) => buildDemoData({ now: new Date(),
 const replace = (data: Partial<DemoData>, period: Period) =>
   server.rpc("replace_demo_data", { p_payload: data, p_period: period });
 const count = async (table: keyof DemoData) => {
-  const { count: total, error } = await server
-    .from(table)
-    .select("id", { count: "exact", head: true })
-    .eq("is_demo", true);
-  if (error) throw new Error(error.message);
+  const {
+    count: total,
+    error,
+    status,
+  } = await server.from(table).select("id", { count: "exact", head: true }).eq("is_demo", true);
+  // The answer to a count has no body, so the status is all there is to know about an error.
+  if (error) throw new Error(`${table}: ${status} ${error.message}`);
   return total;
 };
 const startLive = () =>
@@ -64,7 +66,7 @@ describe("replace_demo_data", { timeout: REPLACE_MS }, () => {
       const { error } = await replace(data, period);
       expect(error).toBeNull();
       expect(data.students).toHaveLength(99);
-      // Together, because one after another the trips to the cloud take longer than the replacing itself.
+      // Ten at a time: one by one takes longer than the replacing itself, and all at once is too much for the cloud.
       const tables = [
         "students",
         "class_sessions",
@@ -127,7 +129,15 @@ describe("replace_demo_data", { timeout: REPLACE_MS }, () => {
         "campus_notes",
         "audit_logs",
       ] as const;
-      const saved = await Promise.all(tables.map(async (table) => [table, await count(table)]));
+      const saved: [string, number | null][] = [];
+      for (let start = 0; start < tables.length; start += 10) {
+        const some = tables.slice(start, start + 10);
+        saved.push(
+          ...(await Promise.all(
+            some.map(async (table): Promise<[string, number | null]> => [table, await count(table)]),
+          )),
+        );
+      }
       expect(saved).toEqual(tables.map((table) => [table, data[table].length]));
     }
     const state = must(await server.from("demo_state").select("*").single());

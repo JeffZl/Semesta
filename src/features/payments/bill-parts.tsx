@@ -29,7 +29,7 @@ export async function PartNote({ bill }: { bill: Pick<Bill, "parts" | "next" | "
   const t = await getTranslations("bills.parts");
   const text = await billText();
   return (
-    <span className="block text-sm font-normal text-muted-foreground tabular-nums">
+    <span className="block text-sm font-normal whitespace-normal text-muted-foreground tabular-nums">
       {bill.next
         ? t("next", { number: bill.next.number, count: bill.parts.length, total: text.money(bill.total) })
         : t("all", { count: bill.parts.length })}

@@ -13,7 +13,7 @@ export const navMetadata = (key: NavKey) => async (): Promise<Metadata> => {
 /** The page title with its buttons. On phones the buttons go below. */
 export function PageHeader({ title, children }: { title: string; children?: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <div className="flex flex-col gap-4 md:flex-row md:flex-wrap md:items-center md:justify-between">
       <h1 className="text-xl font-bold">{title}</h1>
       {children ? <div className="flex flex-wrap gap-3">{children}</div> : null}
     </div>

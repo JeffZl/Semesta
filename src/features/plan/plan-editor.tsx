@@ -115,7 +115,7 @@ function Outcome({ plan, projection, byId }: { plan: Plan; projection: ReturnTyp
     <section className="flex flex-col gap-3">
       <h2 className="text-lg font-bold">{t("result")}</h2>
       <div className="rounded-md border bg-surface px-4">
-        <dl className="grid gap-x-8 md:grid-cols-3">
+        <dl className="grid gap-x-8 md:grid-cols-[repeat(3,auto)]">
           {facts.map(([key, value]) => (
             <div key={key} className="flex min-h-11 items-center justify-between gap-4">
               <dt>{t(key)}</dt>

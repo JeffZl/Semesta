@@ -17,6 +17,9 @@
   --muted-foreground: #57534e;
   --primary: #14532d;
   --primary-foreground: #ffffff;
+  /* Only for the logo, which looks the same in both modes. */
+  --brand: #14532d;
+  --brand-foreground: #ffffff;
   --live: #f59e0b;
   --live-foreground: #1c1917;
   --present: #15803d;
@@ -55,6 +58,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
   --color-live: var(--live);
   --color-live-foreground: var(--live-foreground);
   --color-present: var(--present);
@@ -147,6 +152,33 @@
   }
   &:is([data-sidebar="open"], [data-sidebar="open"] *) {
     @slot;
+  }
+}
+
+/*
+ * A slim scrollbar without a track, so a long menu keeps its shape. Its 8 px are always reserved and belong to
+ * the space beside the menu. Touch screens draw their own on top of the page and need none of this.
+ */
+@utility scrollbar-slim {
+  overflow-y: auto;
+  @media (pointer: fine) {
+    overflow-y: scroll;
+    padding-right: calc(var(--slim-padding, 0.75rem) - 8px);
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--border) transparent;
+    }
+    &::-webkit-scrollbar {
+      width: 8px;
+    }
+    &::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: 4px;
+      background: var(--border) content-box;
+    }
+    &:hover::-webkit-scrollbar-thumb {
+      background-color: var(--muted-foreground);
+    }
   }
 }
 

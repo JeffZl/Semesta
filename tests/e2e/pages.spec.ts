@@ -467,6 +467,69 @@ for (const role of ["student", "lecturer", "admin"] as const) {
   });
 }
 
+test.describe("a class of an assistant", () => {
+  test.use({ storageState: authFile("finalStudent") });
+
+  test("fits on every tab and in every language", async ({ page }) => {
+    test.slow();
+    await page.goto("/student/assistants");
+    const path = (await page.locator("main a[href^='/student/assistants/']").first().getAttribute("href"))!;
+    await page.goto(`${path}?tab=assignments`);
+    const work = page.locator("main li h2 a");
+    const details = [(await work.filter({ hasText: /^Tugas 2/ }).getAttribute("href"))!];
+    details.push((await work.filter({ hasText: /^Proyek 1/ }).getAttribute("href"))!);
+    await page.goto(`${path}?tab=discussion`);
+    details.push((await page.locator("main li h2 a").first().getAttribute("href"))!);
+    const tabs = ["materials", "syllabus", "assignments", "discussion", "attendance", "people"];
+    for (const locale of LOCALES) {
+      await chooseLanguage(page, locale);
+      for (const address of [...tabs.map((tab) => `${path}?tab=${tab}`), ...details]) {
+        await page.goto(address);
+        await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+        await expect(page.locator("main [aria-hidden].animate-pulse")).toHaveCount(0);
+        expect(await layoutProblems(page), `${locale} ${address}`).toEqual([]);
+        const opener = page.locator("main button[aria-haspopup=dialog]").first();
+        if ((await opener.count()) === 0) continue;
+        await opener.click();
+        await expect(page.locator("[role=dialog], [role=alertdialog]")).toBeVisible();
+        expect(await layoutProblems(page), `${locale} ${address} dialog`).toEqual([]);
+      }
+    }
+  });
+});
+
+for (const [role, path] of [
+  ["student", "/student/assistants"],
+  ["finalStudent", "/student/assistants?view=hours"],
+  ["lecturer", "/lecturer/assistants"],
+  ["lecturer", "/lecturer/assistants?view=vacancies"],
+  ["lecturer", "/lecturer/assistants?view=hours"],
+  ["admin", "/admin/assistants"],
+  ["admin", "/admin/assistants?view=vacancies"],
+  ["admin", "/admin/assistants?view=hours"],
+] as const) {
+  test.describe(`assistants for a ${role}`, () => {
+    test.use({ storageState: authFile(role) });
+
+    test(`${path} has dialogs that fit in every language`, async ({ page }) => {
+      test.slow();
+      for (const locale of LOCALES) {
+        await chooseLanguage(page, locale);
+        await page.goto(path);
+        const openers = page.locator("main button[aria-haspopup=dialog]");
+        await expect(openers.first()).toBeVisible();
+        for (let index = 0; index < Math.min(await openers.count(), 4); index += 1) {
+          await openers.nth(index).click();
+          await expect(page.getByRole("dialog")).toBeVisible();
+          expect(await layoutProblems(page), `${locale} dialog ${index}`).toEqual([]);
+          await page.keyboard.press("Escape");
+          await expect(page.getByRole("dialog")).toBeHidden();
+        }
+      }
+    });
+  });
+}
+
 test("the public pages fit in every language", async ({ page }) => {
   for (const locale of LOCALES) {
     await chooseLanguage(page, locale);

@@ -2993,7 +2993,7 @@
       "option": "{status} ({count})",
       "found": "{count, plural, other {# tagihan}}",
       "empty": "Belum ada tagihan. Terbitkan tagihan registrasi untuk memulai.",
-      "open": "Buka tagihan",
+      "open": "Buka",
       "openOne": "Buka tagihan {bill} milik {name}",
       "noRegistration": "Semester antara tidak punya biaya registrasi. Tagihan SKS terbit saat KRS disetujui."
     },

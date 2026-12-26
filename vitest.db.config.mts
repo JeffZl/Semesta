@@ -10,7 +10,8 @@ export default defineConfig({
     // The files share one database, and a Reset in one would remove the demo rows of another.
     fileParallelism: false,
     environment: "node",
-    testTimeout: 20_000,
-    hookTimeout: 30_000,
+    // The connection to the cloud can stall for a while. A slow query is stopped by the database itself, after 8 seconds.
+    testTimeout: 60_000,
+    hookTimeout: 60_000,
   },
 });

@@ -12,5 +12,7 @@ export const canGrade = (role: ClassRole, { scoresPublishedAt }: Assignment, { s
 /** Below a score that an assistant prepared. */
 export function DraftNote({ isShown }: { isShown: boolean }) {
   const t = useTranslations("learning.grading");
-  return isShown ? <span className="block text-sm font-normal text-muted-foreground">{t("draft")}</span> : null;
+  return isShown ? (
+    <span className="block text-sm font-normal whitespace-normal text-muted-foreground">{t("draft")}</span>
+  ) : null;
 }
