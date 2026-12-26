@@ -8,6 +8,7 @@ import { getAppointments } from "@/features/consultations/queries";
 import { LiveClassButton } from "@/features/demo/live-class-button";
 import { EvaluationCallout } from "@/features/evaluations/open-evaluations";
 import { HomeEvents } from "@/features/events/home-events";
+import { FirstYearCallout } from "@/features/first-year/callout";
 import { GraduationCallout } from "@/features/graduation/callout";
 import { KrsCallout } from "@/features/krs/krs-callout";
 import { HomeAnnouncements, HomeTasks } from "@/features/learning/home-sections";
@@ -57,6 +58,7 @@ export async function TodayPage({ role, profileId, canStartLiveClass = false }: 
         <h1 className="text-xl font-bold">{nav("today.label")}</h1>
         <p className="text-muted-foreground">{format.dateTime(now, { weekday: "long", ...FULL_DATE })}</p>
       </div>
+      {role === "student" ? <FirstYearCallout /> : null}
       <ThesisCallout role={role} />
       <InternshipCallout role={role} studentId={studentId} />
       {role === "lecturer" ? <MbkmCallout role="lecturer" /> : null}

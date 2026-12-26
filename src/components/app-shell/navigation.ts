@@ -28,6 +28,7 @@ import {
   PencilLine,
   ScanLine,
   ScrollText,
+  Sprout,
   Stamp,
   UserRound,
   Users,
@@ -42,6 +43,7 @@ import type { Role } from "@/lib/auth/roles";
 export const ITEMS = {
   today: { path: "", icon: House },
   summary: { path: "", icon: House },
+  firstYear: { path: "first-year", icon: Sprout },
   schedule: { path: "schedule", icon: CalendarDays },
   classes: { path: "classes", icon: BookOpen },
   scan: { path: "scan", icon: ScanLine },
@@ -91,7 +93,7 @@ type RoleNavigation = {
 export const NAVIGATION: Record<Role, RoleNavigation> = {
   student: {
     groups: [
-      ["study", ["today", "schedule", "scan", "classes", "messages", "exams"]],
+      ["study", ["today", "firstYear", "schedule", "scan", "classes", "messages", "exams"]],
       [
         "academic",
         [
@@ -151,7 +153,7 @@ export const NAVIGATION: Record<Role, RoleNavigation> = {
         ],
       ],
       ["finance", ["payments"]],
-      ["campus", ["users", "parents", "announcements", "events", "demo"]],
+      ["campus", ["users", "firstYear", "parents", "announcements", "events", "demo"]],
     ],
     account: [],
     bottom: ["summary", "classes", "users", "demo"],

@@ -126,7 +126,8 @@
       "registered": "Terdaftar",
       "check_in": "Check-in dibuka",
       "attended": "Hadir",
-      "missed": "Tidak hadir"
+      "missed": "Tidak hadir",
+      "upcoming": "Belum mulai"
     },
     "request": {
       "advisor": "Menunggu dosen wali",
@@ -323,6 +324,10 @@
       "plan": {
         "label": "Rencana Kuliah",
         "short": "Rencana"
+      },
+      "firstYear": {
+        "label": "Mahasiswa Baru",
+        "short": "Maba"
       }
     }
   },
@@ -338,6 +343,7 @@
     "tryAs": "Coba sebagai {account}",
     "accounts": {
       "student": "Mahasiswa",
+      "freshman": "Mahasiswa Baru",
       "finalStudent": "Mahasiswa Tingkat Akhir",
       "parent": "Orang Tua",
       "lecturer": "Dosen",
@@ -527,7 +533,8 @@
       "not_registered": "Anda tidak terdaftar di acara ini.",
       "check_in_closed": "Check-in acara ini sedang tidak dibuka. Check-in dibuka satu jam sebelum mulai sampai acara selesai.",
       "students_only": "Kode ini untuk presensi kelas, dan hanya mahasiswa yang bisa memakainya.",
-      "no_seat": "Anda belum terdaftar di wisuda ini."
+      "no_seat": "Anda belum terdaftar di wisuda ini.",
+      "first_years_only": "Kode ini untuk PKKMB, dan hanya mahasiswa tahun pertama yang bisa memakainya."
     },
     "grades": {
       "weights_not_100": "Jumlah bobot harus 100%.",
@@ -831,6 +838,29 @@
       "request_outdated": "Pengajuan ini dari semester lain dan tidak bisa disetujui lagi. Tolak dengan catatan.",
       "wrong_step": "MBKM ini sudah ada di langkah lain. Muat ulang halaman.",
       "demo_row_protected": "Data ini tidak bisa diubah dari akun demo.",
+      "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
+    },
+    "firstYear": {
+      "title_required": "Tulis judulnya, paling banyak 200 huruf.",
+      "location_required": "Tulis tempatnya, paling banyak 200 huruf.",
+      "body_required": "Tulis isinya, paling banyak 2.000 huruf.",
+      "too_long": "Teks ini terlalu panjang. Paling banyak 1.000 huruf.",
+      "invalid_dates": "Periksa tanggal dan jam. Selesai harus setelah mulai, dan belum lewat.",
+      "day_over": "Hari ini sudah selesai dan tidak bisa diubah.",
+      "certificates_issued": "Sudah ada yang mendapat sertifikat, jadi hari baru tidak bisa ditambah.",
+      "has_visitors": "Sudah ada yang hadir, jadi hari ini tidak bisa dihapus.",
+      "check_in_closed": "Kehadiran bisa dicatat mulai satu jam sebelum acara.",
+      "first_years_only": "Ini hanya untuk mahasiswa tahun pertama.",
+      "mentor_required": "Pilih kakak pendamping.",
+      "mentor_not_allowed": "Kakak pendamping harus mahasiswa aktif dari angkatan yang lebih lama.",
+      "mentor_taken": "Mahasiswa ini sudah mendampingi gugus lain.",
+      "group_required": "Pilih gugus.",
+      "group_not_empty": "Gugus ini masih punya anggota. Pindahkan mereka dulu.",
+      "no_groups": "Belum ada gugus. Tambahkan satu dulu.",
+      "no_semester": "Belum ada semester aktif. Pilih satu di halaman Semester.",
+      "demo_row_protected": "Akun demo bersama tidak bisa mengubah data ini.",
+      "not_found": "Data ini sudah tidak ada. Muat ulang halaman.",
       "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
       "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
     }
@@ -1662,7 +1692,11 @@
       "mbkm_approved": "MBKM Anda di {place} disetujui. KRS tidak perlu diisi.",
       "mbkm_supervisor": "Anda menjadi pembimbing MBKM {student} di {place}.",
       "mbkm_rejected": "MBKM Anda di {place} ditolak. Alasan: {note}",
-      "mbkm_graded": "Nilai MBKM Anda di {place} sudah terbit."
+      "mbkm_graded": "Nilai MBKM Anda di {place} sudah terbit.",
+      "orientation_changed": "{title} berubah: {starts}, di {location}.",
+      "orientation_group": "Anda masuk gugus {number} di PKKMB.",
+      "orientation_mentor": "Anda menjadi kakak pendamping gugus {number} untuk mahasiswa baru angkatan {year}.",
+      "orientation_certificate": "Anda hadir di setiap hari PKKMB. Sertifikat Anda siap diunduh."
     },
     "onDevice": "Atur notifikasi di perangkat ini"
   },
@@ -1755,7 +1789,10 @@
     "backToEvent": "Kembali ke acara",
     "ceremonyTitle": "Check-in wisuda",
     "backToCeremony": "Kembali ke wisuda",
-    "seat": "Wisuda, kursi nomor {number}"
+    "seat": "Wisuda, kursi nomor {number}",
+    "orientationTitle": "Check-in PKKMB",
+    "backToOrientation": "Kembali ke PKKMB",
+    "orientationDone": "Anda sudah hadir di setiap hari. Sertifikat Anda siap."
   },
   "leave": {
     "title": "Permohonan Izin",
@@ -2112,7 +2149,9 @@
       "openProof": "Buka bukti",
       "openProofOne": "Buka bukti “{title}”",
       "waiting": "Bukti kegiatan yang menunggu",
-      "waitingHint": "Buka buktinya, lalu terima atau tolak. Poin dihitung untuk syarat yudisium."
+      "waitingHint": "Buka buktinya, lalu terima atau tolak. Poin dihitung untuk syarat yudisium.",
+      "orientation": "Hadir di setiap hari PKKMB",
+      "orientationDone": "Hadir di setiap hari PKKMB: {points} poin."
     },
     "period": {
       "title": "Periode yudisium",
@@ -2287,7 +2326,8 @@
         "activities": "Kegiatan di luar kuliah",
         "event": "Acara kampus",
         "points": "{points} poin",
-        "total": "Jumlah poin aktivitas"
+        "total": "Jumlah poin aktivitas",
+        "orientation": "Pengenalan kampus"
       },
       "checkAt": "Periksa keaslian dokumen ini di {address}"
     }
@@ -3072,7 +3112,8 @@
       "graduationFound": "Kelulusan ini terdaftar",
       "graduation": "Surat keterangan lulus dan SKPI",
       "graduatedOn": "Lulus pada",
-      "predicate": "Predikat"
+      "predicate": "Predikat",
+      "orientation": "Sertifikat PKKMB"
     }
   },
   "device": {
@@ -3926,5 +3967,191 @@
     },
     "where": "{kind}, {location}",
     "when": "{semester}, {sks} SKS"
+  },
+  "firstYear": {
+    "views": {
+      "label": "Bagian Mahasiswa Baru",
+      "steps": "Langkah pertama",
+      "orientation": "PKKMB",
+      "campus": "Info kampus",
+      "students": "Mahasiswa",
+      "groups": "Gugus"
+    },
+    "steps": {
+      "label": "Langkah pertama mahasiswa baru",
+      "count": "{done} dari {total} langkah selesai",
+      "intro": "Setiap langkah tercentang sendiri setelah Anda melakukannya. Urutannya bebas, tetapi KRS baru bisa dikirim setelah biaya registrasi dibayar.",
+      "allDone": "Semua langkah pertama selesai",
+      "allDoneBody": "Selamat, Anda siap kuliah. Halaman ini tetap terbuka selama tahun pertama Anda.",
+      "fee": {
+        "title": "Bayar biaya registrasi",
+        "action": "Buka Pembayaran",
+        "done": "Biaya registrasi semester pertama sudah dibayar.",
+        "open": "Bayar sekaligus atau dalam beberapa bagian. Setelah bagian pertama lunas, KRS terbuka."
+      },
+      "krs": {
+        "title": "Isi KRS",
+        "action": "Buka KRS",
+        "none": "Pilih kelas untuk semester pertama Anda, paling banyak 20 SKS.",
+        "draft": "KRS Anda masih berupa draf. Kirim ke dosen wali.",
+        "submitted": "KRS Anda menunggu persetujuan dosen wali.",
+        "approved": "KRS semester pertama Anda sudah disetujui.",
+        "rejected": "Dosen wali mengembalikan KRS Anda. Baca catatannya, lalu kirim lagi."
+      },
+      "advisor": {
+        "title": "Kenalan dengan dosen wali",
+        "action": "Pesan waktu konsultasi",
+        "done": "Anda sudah menghubungi {name}, dosen wali Anda.",
+        "open": "Dosen wali Anda adalah {name}. Pesan waktu bertemu, atau kirim pesan.",
+        "none": "Dosen wali Anda belum ditentukan. Tanyakan ke Bagian Akademik."
+      },
+      "card": {
+        "title": "Buka KTM",
+        "action": "Buka Profil",
+        "done": "KTM Anda sudah pernah dibuka. Anda selalu menemukannya di Profil.",
+        "open": "KTM ada di Profil. Tekan tombol kode QR sekali untuk mencobanya."
+      },
+      "orientation": {
+        "title": "Ikuti PKKMB",
+        "action": "Lihat jadwal PKKMB",
+        "days": "Anda hadir {attended} dari {days} hari.",
+        "none": "Tanggal PKKMB belum ditentukan."
+      }
+    },
+    "day": {
+      "date": "Tanggal",
+      "time": "Waktu",
+      "when": "Waktu",
+      "location": "Tempat",
+      "bring": "Yang dibawa",
+      "wear": "Pakaian",
+      "title": "Judul",
+      "startTime": "Mulai",
+      "endTime": "Selesai",
+      "optional": "Boleh dikosongkan.",
+      "add": "Tambah hari",
+      "addBody": "Sertifikat hanya untuk yang hadir di setiap hari, termasuk hari ini.",
+      "edit": "Ubah hari",
+      "editBody": "Mahasiswa baru mendapat notifikasi jika waktu atau tempat berubah.",
+      "save": "Simpan hari",
+      "delete": "Hapus hari",
+      "deleteTitle": "Hapus hari ini dari PKKMB?",
+      "deleteBody": "Hari ini hilang dari jadwal PKKMB dan tidak lagi dihitung untuk sertifikat. Ini tidak bisa diurungkan.",
+      "list": "Hari PKKMB",
+      "empty": "Belum ada hari PKKMB. Tambahkan tanggal, tempat, dan apa yang harus dibawa.",
+      "here": "Hadir",
+      "hereOf": "{count} dari {total}",
+      "back": "Kembali ke PKKMB"
+    },
+    "orientation": {
+      "intro": "PKKMB adalah pengenalan kehidupan kampus bagi mahasiswa baru. Scan kode QR di pintu masuk setiap hari.",
+      "next": "Berikutnya",
+      "over": "Sudah selesai",
+      "noDays": "Tanggal PKKMB belum ditentukan. Jadwalnya akan muncul di sini.",
+      "scan": "Scan untuk check-in",
+      "certificate": "Sertifikat",
+      "certificateReady": "Anda hadir di setiap hari. Sertifikat ini juga menambah {points} poin aktivitas.",
+      "certificateLater": "Sertifikat hanya untuk yang hadir di setiap hari. Nilainya {points} poin aktivitas.",
+      "download": "Unduh sertifikat",
+      "group": "Gugus {number}",
+      "ownGroup": "Gugus Anda",
+      "groupHint": "Kakak pendamping membantu Anda selama PKKMB dan minggu-minggu pertama kuliah.",
+      "mentor": "Kakak pendamping",
+      "noMentor": "Kakak pendamping belum ditentukan",
+      "noGroup": "Anda belum masuk gugus. Panitia membaginya sebelum PKKMB."
+    },
+    "campus": {
+      "terms": "Istilah yang sering dipakai",
+      "meaning": {
+        "SKS": "Satuan Kredit Semester, ukuran beban sebuah mata kuliah. Satu SKS berarti 50 menit kuliah setiap minggu, ditambah belajar sendiri.",
+        "KRS": "Kartu Rencana Studi, daftar kelas yang Anda pilih untuk satu semester. Dosen wali harus menyetujuinya.",
+        "IPS": "Indeks Prestasi Semester, rata-rata nilai satu semester dari 0 sampai 4. IPS menentukan berapa SKS yang boleh diambil berikutnya.",
+        "IPK": "Indeks Prestasi Kumulatif, rata-rata nilai dari semua semester. Untuk lulus Anda membutuhkan paling sedikit 2,00.",
+        "UTS": "Ujian Tengah Semester, di pertemuan ke-8.",
+        "UAS": "Ujian Akhir Semester, di pertemuan ke-16. Anda hanya bisa ikut jika kehadiran paling sedikit 75%."
+      },
+      "place": {
+        "title": "Ke mana untuk apa",
+        "empty": "Belum ada tempat yang ditulis.",
+        "add": "Tambah tempat",
+        "name": "Tempat",
+        "body": "Untuk apa, dan kapan buka"
+      },
+      "question": {
+        "title": "Pertanyaan yang sering muncul",
+        "empty": "Belum ada pertanyaan yang ditulis.",
+        "add": "Tambah pertanyaan",
+        "name": "Pertanyaan",
+        "body": "Jawaban"
+      },
+      "adminHint": "Mahasiswa baru membaca ini di halaman mereka, di bawah penjelasan istilah seperti SKS dan KRS. Teks ini tidak diterjemahkan.",
+      "edit": "Ubah",
+      "editOne": "Ubah “{title}”",
+      "save": "Simpan",
+      "delete": "Hapus",
+      "deleteOne": "Hapus “{title}”",
+      "deleteBody": "Mahasiswa baru tidak bisa membacanya lagi. Ini tidak bisa diurungkan."
+    },
+    "home": {
+      "checkIn": "{title} berlangsung sekarang. Check-in di pintu masuk dengan kode QR.",
+      "steps": "Selamat datang di Semesta. {done} dari {total} langkah pertama Anda sudah selesai.",
+      "openOrientation": "Buka PKKMB",
+      "openSteps": "Lihat langkahnya"
+    },
+    "certificate": {
+      "reason": "atas kehadirannya di setiap hari",
+      "title": "Pengenalan Kehidupan Kampus bagi Mahasiswa Baru (PKKMB) {year}",
+      "finished": "Selesai pada {date}"
+    },
+    "groups": {
+      "group": "Gugus",
+      "name": "Gugus {number}",
+      "add": "Tambah gugus",
+      "mentor": "Kakak pendamping",
+      "mentorBody": "Mahasiswa dari angkatan yang lebih lama, satu untuk setiap gugus. Orang ini mendapat notifikasi.",
+      "pickMentor": "Pilih mahasiswa",
+      "mentorOption": "{name} ({nim})",
+      "changeMentor": "Ganti pendamping",
+      "changeMentorOf": "Ganti pendamping gugus {number}",
+      "saveMentor": "Simpan pendamping",
+      "ledBy": "Kakak pendamping: {name}",
+      "noMentor": "Kakak pendamping belum ditentukan",
+      "noMembers": "Gugus ini belum punya anggota.",
+      "members": "{count, plural, other {{count} anggota}}",
+      "delete": "Hapus gugus",
+      "deleteOne": "Hapus gugus {number}",
+      "deleteBody": "Hanya gugus tanpa anggota yang bisa dihapus.",
+      "place": "Pilih gugus",
+      "placeOne": "Pilih gugus untuk {name}",
+      "move": "Pindahkan",
+      "moveOne": "Pindahkan {name}",
+      "pickGroup": "Pilih gugus",
+      "waiting": "{count, plural, other {{count} mahasiswa belum punya gugus}}",
+      "fill": "Bagi semua yang tersisa",
+      "fillHint": "Setiap orang masuk ke gugus yang paling kecil, dan mendapat notifikasi.",
+      "filled": "{count, plural, =0 {Semua sudah punya gugus.} other {{count} mahasiswa mendapat gugus.}}",
+      "empty": "Belum ada gugus. Tambahkan satu untuk setiap kakak pendamping."
+    },
+    "admin": {
+      "students": "Mahasiswa tahun pertama",
+      "empty": "Belum ada mahasiswa yang masuk tahun ini. Tambahkan mereka di Pengguna.",
+      "progress": "{open} dari {total} mahasiswa belum menyelesaikan semua langkah.",
+      "filter": "Tampilkan",
+      "all": "Semua ({count})",
+      "open": "Belum selesai ({count})",
+      "everyoneDone": "Semua mahasiswa sudah menyelesaikan langkah pertama.",
+      "noGroup": "Belum ada",
+      "done": "Selesai",
+      "doneOf": "{done} dari {total}",
+      "missing": "Belum dilakukan",
+      "nothing": "Semua selesai",
+      "short": {
+        "fee": "Biaya registrasi",
+        "krs": "KRS",
+        "advisor": "Dosen wali",
+        "card": "KTM",
+        "orientation": "PKKMB"
+      }
+    }
   }
 }

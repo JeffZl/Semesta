@@ -506,6 +506,67 @@ export type Database = {
           },
         ];
       };
+      campus_notes: {
+        Row: {
+          body: string;
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          kind: string;
+          position: number;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          body: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          kind: string;
+          position: number;
+          title: string;
+        };
+        Update: {
+          body?: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          kind?: string;
+          position?: number;
+          title?: string;
+        };
+        Relationships: [];
+      };
+      card_openings: {
+        Row: {
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          student_id: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "card_openings_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: true;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       ceremonies: {
         Row: {
           created_at: string;
@@ -2514,6 +2575,198 @@ export type Database = {
           },
         ];
       };
+      orientation_attendance: {
+        Row: {
+          checked_in_at: string;
+          created_at: string;
+          day_id: string;
+          id: string;
+          is_demo: boolean;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          checked_in_at?: string;
+          created_at?: string;
+          day_id: string;
+          id?: string;
+          is_demo?: boolean;
+          student_id: string;
+        };
+        Update: {
+          checked_in_at?: string;
+          created_at?: string;
+          day_id?: string;
+          id?: string;
+          is_demo?: boolean;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "orientation_attendance_day_id_fkey";
+            columns: ["day_id"];
+            isOneToOne: false;
+            referencedRelation: "orientation_days";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "orientation_attendance_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      orientation_certificates: {
+        Row: {
+          code: string;
+          created_at: string;
+          id: string;
+          is_demo: boolean;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          student_id: string;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "orientation_certificates_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: true;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      orientation_days: {
+        Row: {
+          bring: string;
+          created_at: string;
+          ends_at: string;
+          entry_year: number;
+          id: string;
+          is_demo: boolean;
+          location: string;
+          starts_at: string;
+          title: string;
+          wear: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          bring?: string;
+          created_at?: string;
+          ends_at: string;
+          entry_year: number;
+          id?: string;
+          is_demo?: boolean;
+          location: string;
+          starts_at: string;
+          title: string;
+          wear?: string;
+        };
+        Update: {
+          bring?: string;
+          created_at?: string;
+          ends_at?: string;
+          entry_year?: number;
+          id?: string;
+          is_demo?: boolean;
+          location?: string;
+          starts_at?: string;
+          title?: string;
+          wear?: string;
+        };
+        Relationships: [];
+      };
+      orientation_groups: {
+        Row: {
+          created_at: string;
+          entry_year: number;
+          id: string;
+          is_demo: boolean;
+          mentor_id: string | null;
+          number: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          entry_year: number;
+          id?: string;
+          is_demo?: boolean;
+          mentor_id?: string | null;
+          number: number;
+        };
+        Update: {
+          created_at?: string;
+          entry_year?: number;
+          id?: string;
+          is_demo?: boolean;
+          mentor_id?: string | null;
+          number?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "orientation_groups_mentor_id_fkey";
+            columns: ["mentor_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      orientation_members: {
+        Row: {
+          created_at: string;
+          group_id: string;
+          id: string;
+          is_demo: boolean;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          group_id: string;
+          id?: string;
+          is_demo?: boolean;
+          student_id: string;
+        };
+        Update: {
+          created_at?: string;
+          group_id?: string;
+          id?: string;
+          is_demo?: boolean;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "orientation_members_group_id_fkey";
+            columns: ["group_id"];
+            isOneToOne: false;
+            referencedRelation: "orientation_groups";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "orientation_members_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: true;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       parent_links: {
         Row: {
           created_at: string;
@@ -4078,6 +4331,10 @@ export type Database = {
         Returns: boolean;
       };
       can_see_bills: { Args: { p_student_id: string }; Returns: boolean };
+      can_see_orientation: {
+        Args: Record<PropertyKey, never>;
+        Returns: boolean;
+      };
       cancel_ceremony_registration: {
         Args: { p_ceremony_id: string };
         Returns: undefined;
@@ -4328,11 +4585,17 @@ export type Database = {
         Returns: undefined;
       };
       delete_assignment: { Args: { p_assignment_id: string }; Returns: string };
+      delete_campus_note: { Args: { p_note_id: string }; Returns: undefined };
       delete_ceremony: { Args: { p_ceremony_id: string }; Returns: undefined };
       delete_class: { Args: { p_class_id: string }; Returns: undefined };
       delete_event: { Args: { p_event_id: string }; Returns: string };
       delete_group_task: { Args: { p_task_id: string }; Returns: undefined };
       delete_material: { Args: { p_material_id: string }; Returns: string };
+      delete_orientation_day: { Args: { p_day_id: string }; Returns: undefined };
+      delete_orientation_group: {
+        Args: { p_group_id: string };
+        Returns: undefined;
+      };
       delete_person: { Args: { p_profile_id: string }; Returns: undefined };
       delete_post: { Args: { p_post_id: string }; Returns: undefined };
       delete_scholarship: {
@@ -4388,7 +4651,28 @@ export type Database = {
       };
       examines_thesis: { Args: { p_thesis_id: string }; Returns: boolean };
       fill_groups: { Args: { p_assignment_id: string }; Returns: number };
+      fill_orientation_groups: {
+        Args: Record<PropertyKey, never>;
+        Returns: number;
+      };
       fill_seats: { Args: { p_class_id: string }; Returns: undefined };
+      first_steps: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          attended: number;
+          code: string;
+          days: number;
+          full_name: string;
+          group_number: number;
+          has_card: boolean;
+          has_met_advisor: boolean;
+          has_paid: boolean;
+          krs_status: string;
+          nim: string;
+          program: Json;
+          student_id: string;
+        }[];
+      };
       free_consultation_slots: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -4540,6 +4824,7 @@ export type Database = {
         }[];
       };
       is_enrolled: { Args: { p_class_id: string }; Returns: boolean };
+      is_first_year: { Args: { p_student_id: string }; Returns: boolean };
       is_group_member: { Args: { p_group_id: string }; Returns: boolean };
       is_localized: { Args: { value: Json }; Returns: boolean };
       is_parent_of: { Args: { p_student_id: string }; Returns: boolean };
@@ -4941,6 +5226,15 @@ export type Database = {
           term: Database["public"]["Enums"]["semester_term"];
         }[];
       };
+      my_orientation_group: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          members: Json;
+          mentor_name: string;
+          mentor_program: Json;
+          number: number;
+        }[];
+      };
       my_parents: {
         Args: Record<PropertyKey, never>;
         Returns: {
@@ -4959,6 +5253,7 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: string;
       };
+      newest_entry_year: { Args: Record<PropertyKey, never>; Returns: number };
       notify_appeal: {
         Args: {
           p_appeal: Omit<
@@ -4991,6 +5286,10 @@ export type Database = {
           p_params: Json;
           p_student_id: string;
         };
+        Returns: undefined;
+      };
+      notify_first_years: {
+        Args: { p_message_key: string; p_params: Json };
         Returns: undefined;
       };
       notify_graduates: {
@@ -5091,6 +5390,10 @@ export type Database = {
         Args: { p_semester_id: string; p_student_id: string };
         Returns: string;
       };
+      place_first_year: {
+        Args: { p_group_id: string; p_student_id: string };
+        Returns: undefined;
+      };
       place_in_group: {
         Args: {
           p_assignment_id: string;
@@ -5137,6 +5440,10 @@ export type Database = {
         Args: { p_person_id: string; p_until: string };
         Returns: undefined;
       };
+      record_card_opening: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       record_ceremony_check_in: {
         Args: { p_ceremony_id: string; p_profile_id: string };
         Returns: {
@@ -5168,8 +5475,20 @@ export type Database = {
         Args: { p_material_id: string };
         Returns: undefined;
       };
+      record_orientation_check_in: {
+        Args: { p_day_id: string; p_profile_id: string };
+        Returns: {
+          checked_in_at: string;
+          has_certificate: boolean;
+          is_new: boolean;
+        }[];
+      };
       record_seminar: {
         Args: { p_is_passed: boolean; p_note: string; p_thesis_id: string };
+        Returns: undefined;
+      };
+      refresh_orientation_certificate: {
+        Args: { p_student_id: string };
         Returns: undefined;
       };
       register_ceremony: {
@@ -5475,6 +5794,15 @@ export type Database = {
           unused_path: string;
         }[];
       };
+      save_campus_note: {
+        Args: {
+          p_body: string;
+          p_kind: string;
+          p_note_id: string;
+          p_title: string;
+        };
+        Returns: string;
+      };
       save_ceremony: {
         Args: {
           p_ceremony_id: string;
@@ -5559,6 +5887,22 @@ export type Database = {
           p_upload_id: string;
           p_url: string;
         };
+        Returns: string;
+      };
+      save_orientation_day: {
+        Args: {
+          p_bring: string;
+          p_day_id: string;
+          p_ends_at: string;
+          p_location: string;
+          p_starts_at: string;
+          p_title: string;
+          p_wear: string;
+        };
+        Returns: string;
+      };
+      save_orientation_group: {
+        Args: { p_group_id: string; p_mentor_id: string };
         Returns: string;
       };
       save_person: {
@@ -5705,6 +6049,10 @@ export type Database = {
       };
       set_group_task_done: {
         Args: { p_is_done: boolean; p_task_id: string };
+        Returns: undefined;
+      };
+      set_orientation_presence: {
+        Args: { p_day_id: string; p_is_present: boolean; p_student_id: string };
         Returns: undefined;
       };
       set_posting_stopped: {
@@ -6020,6 +6368,16 @@ export type Database = {
           program: Json;
           recipient: string;
           term: Database["public"]["Enums"]["semester_term"];
+        }[];
+      };
+      verify_orientation: {
+        Args: { p_code: string };
+        Returns: {
+          degree: string;
+          entry_year: number;
+          full_name: string;
+          issued_at: string;
+          program: Json;
         }[];
       };
       waitlist_totals: {

@@ -8,10 +8,11 @@ import { Button } from "@/components/ui/button";
 import { ShareBar } from "@/features/analytics/bars";
 import { FULL_DATE } from "@/i18n/formats";
 import { atJakarta } from "@/lib/academic/dates";
+import { ORIENTATION_POINTS } from "@/lib/academic/first-year";
 import { ACTIVITY_KINDS, ACTIVITY_POINTS, EVENT_POINTS, GRADUATION_POINTS } from "@/lib/academic/graduation";
 
 import { ActivityDialog, ReviewActivityDialogs, WithdrawActivityDialog } from "./dialogs";
-import { attendedEvents, getWaitingClaims, type ActivityClaim } from "./queries";
+import { attendedEvents, getOrientationYear, getWaitingClaims, type ActivityClaim } from "./queries";
 
 type Viewer = "student" | "lecturer" | "admin";
 type Props = {
@@ -27,6 +28,7 @@ type Props = {
 export async function Points({ studentId, viewer, points, claims, isGraduated }: Props) {
   const t = await getTranslations("graduation.points");
   const isOwn = viewer === "student";
+  const fromOrientation = (await getOrientationYear(studentId)) === null ? 0 : ORIENTATION_POINTS;
   return (
     <div className="flex flex-col gap-8">
       <section className="flex flex-col gap-3">
@@ -35,7 +37,10 @@ export async function Points({ studentId, viewer, points, claims, isGraduated }:
           <span className="text-lg font-bold tabular-nums">{t("total", { points, need: GRADUATION_POINTS })}</span>
           <ShareBar share={points / GRADUATION_POINTS} />
         </p>
-        <p className="tabular-nums">{t("events", { count: attendedEvents(points, claims), points: EVENT_POINTS })}</p>
+        <p className="tabular-nums">
+          {t("events", { count: attendedEvents(points - fromOrientation, claims), points: EVENT_POINTS })}
+          {fromOrientation ? <span className="block">{t("orientationDone", { points: fromOrientation })}</span> : null}
+        </p>
         {isOwn ? <p className="max-w-[70ch] text-muted-foreground">{t("intro")}</p> : null}
         {isOwn && !isGraduated ? (
           <div className="flex flex-wrap gap-3">
@@ -61,6 +66,10 @@ export async function Points({ studentId, viewer, points, claims, isGraduated }:
             <div className="flex min-h-11 items-center justify-between gap-4 px-4">
               <dt>{t("event")}</dt>
               <dd className="font-bold tabular-nums">{EVENT_POINTS}</dd>
+            </div>
+            <div className="flex min-h-11 items-center justify-between gap-4 px-4">
+              <dt>{t("orientation")}</dt>
+              <dd className="font-bold tabular-nums">{ORIENTATION_POINTS}</dd>
             </div>
             {ACTIVITY_KINDS.map((kind) => (
               <div key={kind} className="flex min-h-11 items-center justify-between gap-4 px-4">

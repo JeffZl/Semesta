@@ -126,7 +126,8 @@
       "registered": "Registered",
       "check_in": "Check-in open",
       "attended": "Attended",
-      "missed": "Did not attend"
+      "missed": "Did not attend",
+      "upcoming": "Not started yet"
     },
     "request": {
       "advisor": "Waiting for the advisor",
@@ -323,6 +324,10 @@
       "plan": {
         "label": "Degree planner",
         "short": "Planner"
+      },
+      "firstYear": {
+        "label": "New students",
+        "short": "New"
       }
     }
   },
@@ -338,6 +343,7 @@
     "tryAs": "Try as {account}",
     "accounts": {
       "student": "Student",
+      "freshman": "New Student",
       "finalStudent": "Final-year student",
       "parent": "Parent",
       "lecturer": "Lecturer",
@@ -527,7 +533,8 @@
       "not_registered": "You are not registered for this event.",
       "check_in_closed": "Check-in for this event is not open. It is open from one hour before the start until the end.",
       "students_only": "This code is for a class, and only students can use it.",
-      "no_seat": "You are not registered for this ceremony."
+      "no_seat": "You are not registered for this ceremony.",
+      "first_years_only": "This code is for the orientation, and only first-year students can use it."
     },
     "grades": {
       "weights_not_100": "The weights must total 100%.",
@@ -832,6 +839,29 @@
       "wrong_step": "This MBKM is at another step already. Reload the page.",
       "demo_row_protected": "A demo account cannot change this.",
       "not_allowed": "This account is not allowed to do this.",
+      "unavailable": "The change was not saved. Try again in a moment."
+    },
+    "firstYear": {
+      "title_required": "Write a title of at most 200 characters.",
+      "location_required": "Write the place, in at most 200 characters.",
+      "body_required": "Write the text, in at most 2,000 characters.",
+      "too_long": "This text is too long. Use at most 1,000 characters.",
+      "invalid_dates": "Check the date and the hours. The end must be after the start, and not in the past.",
+      "day_over": "This day is over and cannot be changed.",
+      "certificates_issued": "Some people already have a certificate, so no new day can be added.",
+      "has_visitors": "Someone has already come, so this day cannot be deleted.",
+      "check_in_closed": "Attendance can be recorded from one hour before the start.",
+      "first_years_only": "This is only for first-year students.",
+      "mentor_required": "Choose a mentor.",
+      "mentor_not_allowed": "A mentor must be an active student from an earlier year.",
+      "mentor_taken": "This student already mentors another group.",
+      "group_required": "Choose a group.",
+      "group_not_empty": "This group still has members. Move them first.",
+      "no_groups": "There are no groups yet. Add one first.",
+      "no_semester": "There is no active semester. Choose one on the Semesters page.",
+      "demo_row_protected": "Shared demo accounts cannot change this.",
+      "not_found": "This is no longer there. Reload the page.",
+      "not_allowed": "This account may not do this.",
       "unavailable": "The change was not saved. Try again in a moment."
     }
   },
@@ -1662,7 +1692,11 @@
       "mbkm_approved": "Your MBKM at {place} was approved. You do not need a KRS.",
       "mbkm_supervisor": "You are now the supervisor of the MBKM of {student} at {place}.",
       "mbkm_rejected": "Your MBKM at {place} was rejected. Reason: {note}",
-      "mbkm_graded": "The grades of your MBKM at {place} are published."
+      "mbkm_graded": "The grades of your MBKM at {place} are published.",
+      "orientation_changed": "{title} has changed: {starts}, at {location}.",
+      "orientation_group": "You are in orientation group {number}.",
+      "orientation_mentor": "You are the mentor of orientation group {number} for the new students of {year}.",
+      "orientation_certificate": "You came to every day of the orientation. Your certificate is ready to download."
     },
     "onDevice": "Notifications on this device"
   },
@@ -1755,7 +1789,10 @@
     "backToEvent": "Back to the event",
     "ceremonyTitle": "Graduation ceremony check-in",
     "backToCeremony": "Back to the ceremony",
-    "seat": "Graduation ceremony, seat {number}"
+    "seat": "Graduation ceremony, seat {number}",
+    "orientationTitle": "Orientation check-in",
+    "backToOrientation": "Back to the orientation",
+    "orientationDone": "You have come to every day. Your certificate is ready."
   },
   "leave": {
     "title": "Leave requests",
@@ -2112,7 +2149,9 @@
       "openProof": "Open the proof",
       "openProofOne": "Open the proof of “{title}”",
       "waiting": "Proofs that wait for you",
-      "waitingHint": "Open the proof, then accept or decline it. The points count toward the yudisium."
+      "waitingHint": "Open the proof, then accept or decline it. The points count toward the yudisium.",
+      "orientation": "Attending every day of the orientation",
+      "orientationDone": "Attended every day of the orientation: {points} points."
     },
     "period": {
       "title": "Yudisium period",
@@ -2287,7 +2326,8 @@
         "activities": "Activities outside the courses",
         "event": "Campus event",
         "points": "{points} points",
-        "total": "Total activity points"
+        "total": "Total activity points",
+        "orientation": "Orientation"
       },
       "checkAt": "Check this document at {address}"
     }
@@ -3072,7 +3112,8 @@
       "graduationFound": "This graduation is registered",
       "graduation": "Graduation letter and SKPI",
       "graduatedOn": "Graduated on",
-      "predicate": "Honors"
+      "predicate": "Honors",
+      "orientation": "Orientation certificate"
     }
   },
   "device": {
@@ -3926,5 +3967,191 @@
     },
     "where": "{kind}, {location}",
     "when": "{semester}, {sks} SKS"
+  },
+  "firstYear": {
+    "views": {
+      "label": "Sections for new students",
+      "steps": "First steps",
+      "orientation": "PKKMB (Orientation)",
+      "campus": "Campus information",
+      "students": "Students",
+      "groups": "Groups"
+    },
+    "steps": {
+      "label": "First steps of a new student",
+      "count": "{done} of {total} steps done",
+      "intro": "Each step is ticked by itself once you have done it. You can choose the order, but a KRS can only be sent after the registration fee is paid.",
+      "allDone": "All first steps are done",
+      "allDoneBody": "Well done, you are ready to study. This page stays open during your first year.",
+      "fee": {
+        "title": "Pay the registration fee",
+        "action": "Open Payments",
+        "done": "The registration fee of the first semester is paid.",
+        "open": "Pay at once or in parts. The KRS opens after the first part."
+      },
+      "krs": {
+        "title": "Fill in the KRS",
+        "action": "Open the KRS",
+        "none": "Choose the classes of your first semester, at most 20 SKS.",
+        "draft": "Your KRS is still a draft. Send it to your advisor.",
+        "submitted": "Your KRS is waiting for your advisor.",
+        "approved": "The KRS of your first semester is approved.",
+        "rejected": "Your advisor sent your KRS back. Read the note, then send it again."
+      },
+      "advisor": {
+        "title": "Meet your advisor",
+        "action": "Book a consultation",
+        "done": "You have been in touch with {name}, your advisor.",
+        "open": "Your advisor is {name}. Book a time to meet, or send a message.",
+        "none": "You have no advisor yet. Ask the academic office."
+      },
+      "card": {
+        "title": "Open your student card",
+        "action": "Open your profile",
+        "done": "You have opened your student card. It is always in your profile.",
+        "open": "Your student card is in your profile. Press the QR code button once to try it."
+      },
+      "orientation": {
+        "title": "Attend the orientation",
+        "action": "See the orientation days",
+        "days": "You came to {attended} of {days} days.",
+        "none": "The dates of the orientation are not set yet."
+      }
+    },
+    "day": {
+      "date": "Date",
+      "time": "Time",
+      "when": "When",
+      "location": "Place",
+      "bring": "What to bring",
+      "wear": "What to wear",
+      "title": "Title",
+      "startTime": "Start",
+      "endTime": "End",
+      "optional": "You can leave this empty.",
+      "add": "Add a day",
+      "addBody": "A certificate is only for those who come to every day, including this one.",
+      "edit": "Change the day",
+      "editBody": "New students get a notification when the time or the place changes.",
+      "save": "Save the day",
+      "delete": "Delete the day",
+      "deleteTitle": "Delete this day of the orientation?",
+      "deleteBody": "The day disappears from the orientation and no longer counts for the certificate. This cannot be undone.",
+      "list": "Orientation days",
+      "empty": "There are no orientation days yet. Add a date, a place, and what to bring.",
+      "here": "Present",
+      "hereOf": "{count} of {total}",
+      "back": "Back to the orientation"
+    },
+    "orientation": {
+      "intro": "The PKKMB introduces new students to life on campus. Scan the QR code at the entrance every day.",
+      "next": "Next",
+      "over": "Past days",
+      "noDays": "The dates are not set yet. The schedule will appear here.",
+      "scan": "Scan to check in",
+      "certificate": "Certificate",
+      "certificateReady": "You came to every day. This certificate also adds {points} activity points.",
+      "certificateLater": "The certificate is only for those who come to every day. It is worth {points} activity points.",
+      "download": "Download the certificate",
+      "group": "Group {number}",
+      "ownGroup": "Your group",
+      "groupHint": "Your mentor helps you during the orientation and the first weeks of classes.",
+      "mentor": "Mentor",
+      "noMentor": "No mentor yet",
+      "noGroup": "You are not in a group yet. The committee arranges them before the orientation."
+    },
+    "campus": {
+      "terms": "Words you will hear often",
+      "meaning": {
+        "SKS": "Credits, the size of a course. One SKS is 50 minutes of class each week, plus studying on your own.",
+        "KRS": "Course registration, the list of classes you choose for a semester. Your advisor has to approve it.",
+        "IPS": "The average grade of one semester, from 0 to 4. It decides how many SKS you may take next.",
+        "IPK": "The average grade of all semesters. You need at least 2.00 to graduate.",
+        "UTS": "The midterm exam, in session 8.",
+        "UAS": "The final exam, in session 16. You can only take it with at least 75% attendance."
+      },
+      "place": {
+        "title": "Where to go for what",
+        "empty": "No places have been added yet.",
+        "add": "Add a place",
+        "name": "Place",
+        "body": "What it is for, and when it is open"
+      },
+      "question": {
+        "title": "Common questions",
+        "empty": "No questions have been added yet.",
+        "add": "Add a question",
+        "name": "Question",
+        "body": "Answer"
+      },
+      "adminHint": "New students read this on their page, below the explanation of words such as SKS and KRS. It is not translated.",
+      "edit": "Change",
+      "editOne": "Change “{title}”",
+      "save": "Save",
+      "delete": "Delete",
+      "deleteOne": "Delete “{title}”",
+      "deleteBody": "New students can no longer read it. This cannot be undone."
+    },
+    "home": {
+      "checkIn": "{title} is on now. Check in at the entrance with the QR code.",
+      "steps": "Welcome to Semesta. You have done {done} of your {total} first steps.",
+      "openOrientation": "Open the orientation",
+      "openSteps": "See the steps"
+    },
+    "certificate": {
+      "reason": "for attending every day of the",
+      "title": "Orientation for New Students (PKKMB) {year}",
+      "finished": "Completed on {date}"
+    },
+    "groups": {
+      "group": "Group",
+      "name": "Group {number}",
+      "add": "Add a group",
+      "mentor": "Mentor",
+      "mentorBody": "A student from an earlier year, one for each group. This person gets a notification.",
+      "pickMentor": "Choose a student",
+      "mentorOption": "{name} ({nim})",
+      "changeMentor": "Change the mentor",
+      "changeMentorOf": "Change the mentor of group {number}",
+      "saveMentor": "Save the mentor",
+      "ledBy": "Mentor: {name}",
+      "noMentor": "No mentor yet",
+      "noMembers": "This group has no members yet.",
+      "members": "{count, plural, one {{count} member} other {{count} members}}",
+      "delete": "Delete the group",
+      "deleteOne": "Delete group {number}",
+      "deleteBody": "Only a group without members can be deleted.",
+      "place": "Choose a group",
+      "placeOne": "Choose a group for {name}",
+      "move": "Move",
+      "moveOne": "Move {name}",
+      "pickGroup": "Choose a group",
+      "waiting": "{count, plural, one {{count} student has no group} other {{count} students have no group}}",
+      "fill": "Place everyone who is left",
+      "fillHint": "Each person goes to the smallest group, and gets a notification.",
+      "filled": "{count, plural, =0 {Everyone has a group already.} one {{count} student now has a group.} other {{count} students now have a group.}}",
+      "empty": "There are no groups yet. Add one for each mentor."
+    },
+    "admin": {
+      "students": "First-year students",
+      "empty": "Nobody has entered this year yet. Add them on the Users page.",
+      "progress": "{open} of {total} students have not finished every step.",
+      "filter": "Show",
+      "all": "Everyone ({count})",
+      "open": "Not finished ({count})",
+      "everyoneDone": "Every student has finished the first steps.",
+      "noGroup": "None yet",
+      "done": "Done",
+      "doneOf": "{done} of {total}",
+      "missing": "Still to do",
+      "nothing": "Everything is done",
+      "short": {
+        "fee": "Registration fee",
+        "krs": "KRS",
+        "advisor": "Advisor",
+        "card": "Student card",
+        "orientation": "Orientation"
+      }
+    }
   }
 }

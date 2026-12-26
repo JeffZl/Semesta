@@ -11,3 +11,6 @@ export type LiveAnswer<Item> = {
   /** The code of now and the one after it, so the screen changes on time even on a slow connection. */
   codes: { code: string; startsIn: number; endsIn: number }[];
 };
+
+/** Where someone came from to scan. Without one it is a class. */
+export type ScanTarget = { kind: "event" | "ceremony" | "orientation"; id: string };

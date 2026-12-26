@@ -1305,7 +1305,7 @@ test("students check in with the QR code on the lecturer's screen, and with no o
     await scan(student.page, (await qr.getAttribute("data-code"))!);
     await expect(answer.getByRole("heading", { name: "Hadir", exact: true })).toBeVisible();
     const screen = lecturer.page.getByRole("dialog");
-    await expect(screen.getByText("1 dari 20 sudah hadir")).toBeVisible();
+    await expect(screen.getByText(/^1 dari \d+ sudah hadir$/)).toBeVisible();
     await expect(screen.getByRole("listitem").filter({ hasText: "Raka Pratama" })).toContainText("Hadir");
   });
 
@@ -1384,11 +1384,14 @@ test("students check in with the QR code on the lecturer's screen, and with no o
   await test.step("closing marks the others absent, and the lecturer corrects one", async () => {
     await lecturer.page.getByRole("button", { name: "Tutup presensi" }).click();
     const confirm = lecturer.page.getByRole("alertdialog");
-    await expect(confirm.getByText("19 mahasiswa tanpa status")).toBeVisible();
+    const without = confirm.getByText(/^\d+ mahasiswa tanpa status/);
+    await expect(without).toBeVisible();
+    const left = Number.parseInt((await without.textContent())!, 10);
+    expect(left).toBeGreaterThan(0);
     await confirm.getByRole("button", { name: "Tutup presensi" }).click();
     await expect(lecturer.page.getByText(/^Presensi ditutup/)).toBeVisible();
     const row = (name: string) => lecturer.page.getByRole("row").filter({ hasText: name });
-    await expect(lecturer.page.getByRole("row").filter({ hasText: "Alpa" })).toHaveCount(19);
+    await expect(lecturer.page.getByRole("row").filter({ hasText: "Alpa" })).toHaveCount(left);
     await expect(row("Raka Pratama")).toContainText("Hadir");
 
     await scan(student.page, createCode("attendance", sessionId, new Date(), secret).code);
@@ -2241,6 +2244,174 @@ test("a student registers for the yudisium, graduates, and checks in to the wisu
     await expect(other.page.getByText("Anda belum terdaftar di wisuda ini.")).toBeVisible();
   });
   await Promise.all([graduate, other, lecturer, admin, parent].map(({ context }) => context.close()));
+  await visitor.close();
+});
+
+test("a new student does the first steps, checks in to the PKKMB, and gets the certificate", async ({ browser }) => {
+  test.setTimeout(150_000);
+  const NAME = "Keisha Amalia";
+  const open = async (role: "freshman" | "student" | "lecturer" | "admin" | "parent") => {
+    const context = await browser.newContext({ storageState: authFile(role), permissions: ["camera"] });
+    return { context, page: await context.newPage() };
+  };
+  const [freshman, older, lecturer, admin, parent, visitor] = await Promise.all([
+    open("freshman"),
+    open("student"),
+    open("lecturer"),
+    open("admin"),
+    open("parent"),
+    browser.newContext({ storageState: { cookies: [], origins: [] } }),
+  ]);
+  const page = freshman.page;
+  const office = admin.page;
+  await fakeCamera(page);
+
+  await test.step("only a first-year student has the page", async () => {
+    await older.page.goto("/student/first-year");
+    await expect(older.page.getByRole("heading", { name: "Halaman tidak ditemukan" })).toBeVisible();
+    for (const [other, home] of [
+      [lecturer, "/lecturer"],
+      [parent, "/parent"],
+    ] as const) {
+      await other.page.goto("/student/first-year");
+      await expect(other.page).toHaveURL(new RegExp(`${home}$`));
+    }
+    await older.page.goto("/student/more");
+    await expect(older.page.locator("main").getByRole("link", { name: "Mahasiswa Baru" })).toHaveCount(0);
+    await page.goto("/student/more");
+    await expect(page.locator("main").getByRole("link", { name: "Mahasiswa Baru" })).toBeVisible();
+  });
+
+  await test.step("the checklist follows what the student really did", async () => {
+    await page.goto("/student/first-year");
+    await expect(page.getByText("2 dari 5 langkah selesai")).toBeVisible();
+    await page.getByRole("link", { name: "Buka Profil" }).click();
+    await page.getByRole("button", { name: "Tampilkan kode QR" }).click();
+    await expect(page.getByRole("img", { name: "Kode QR kartu mahasiswa" })).toBeVisible();
+    await page.goto("/student/first-year");
+    await expect(page.getByText("3 dari 5 langkah selesai")).toBeVisible();
+    await page.getByRole("link", { name: "Pesan waktu konsultasi" }).click();
+    await page
+      .getByRole("button", { name: /^Pesan / })
+      .first()
+      .click();
+    const booking = page.getByRole("dialog");
+    await booking.getByLabel("Topik").fill("Perkenalan mahasiswa baru");
+    await booking.getByRole("button", { name: "Pesan waktu ini" }).click();
+    await expect(page.getByRole("heading", { name: "Jadwal Anda" })).toBeVisible();
+    await page.goto("/student/first-year");
+    await expect(page.getByText("4 dari 5 langkah selesai")).toBeVisible();
+  });
+
+  let path = "";
+  await test.step("the code on the screen of the admin gives the last day, and so the certificate", async () => {
+    await page.goto("/student/first-year?view=orientation");
+    await expect(page.getByText("Hadir", { exact: true })).toHaveCount(3);
+    await expect(page.getByRole("link", { name: "Unduh sertifikat" })).toHaveCount(0);
+
+    // An admin moves the last day to now, so the check-in is open at any hour.
+    const now = Date.now();
+    const clock = (moment: number) =>
+      new Date(moment).toLocaleTimeString("en-GB", { timeZone: "Asia/Jakarta", hour: "2-digit", minute: "2-digit" });
+    const today = jakartaDate(new Date(now));
+    const midnight = atJakarta(addDays(today, 1), "00:00").getTime();
+    const start = Math.min(now + 30 * 60_000, midnight - 10 * 60_000);
+    await office.goto("/admin/first-year?view=orientation");
+    await office.getByRole("link", { name: "Inaugurasi" }).click();
+    await office.getByRole("button", { name: "Ubah hari" }).click();
+    const form = office.getByRole("dialog");
+    await form.getByLabel("Tempat").fill("");
+    await form.getByRole("button", { name: "Simpan hari" }).click();
+    await expect(form.getByText("Tulis tempatnya, paling banyak 200 huruf.")).toBeVisible();
+    await form.getByLabel("Tempat").fill("Lapangan Uji");
+    await form.getByLabel("Tanggal").fill(today);
+    await form.getByLabel("Mulai").fill(clock(start));
+    await form.getByLabel("Selesai").fill(clock(Math.min(start + 60 * 60_000, midnight - 60_000)));
+    await form.getByRole("button", { name: "Simpan hari" }).click();
+    await expect(form).toHaveCount(0);
+    await expect(office.locator("main").getByText("Lapangan Uji").first()).toBeVisible();
+
+    path = new URL(office.url()).pathname.replace("/admin/first-year/days", "/api/orientation");
+    expect((await admin.context.request.get(path)).status()).toBe(200);
+    for (const { context } of [freshman, older, lecturer, parent])
+      expect((await context.request.get(path)).status()).toBe(403);
+    expect((await visitor.request.get(path)).status()).toBe(401);
+
+    await page.goto("/student");
+    await expect(page.getByText(/^Inaugurasi berlangsung sekarang/)).toBeVisible();
+    await office.getByRole("button", { name: "Tampilkan QR check-in" }).click();
+    const qr = office.getByRole("img", { name: /^Kode QR presensi/ });
+    await expect(qr).toBeVisible();
+    await older.page.goto(`/student/scan?day=${path.split("/").at(-1)}`);
+    await scan(page, (await qr.getAttribute("data-code"))!);
+    const answer = page.locator("main").getByRole("alert");
+    await expect(answer.getByRole("heading", { name: "Hadir", exact: true })).toBeVisible();
+    await expect(answer).toContainText("Inaugurasi");
+    await expect(answer).toContainText("Sertifikat Anda siap");
+    await expect(office.getByRole("dialog").getByText(NAME)).toBeVisible();
+    await page.goto("/student/first-year");
+    await expect(page.getByRole("heading", { name: "Semua langkah pertama selesai" })).toBeVisible();
+  });
+
+  await test.step("the certificate is for its owner and admins, and anyone can check the code", async () => {
+    await page.goto("/student/first-year?view=orientation");
+    const href = (await page.getByRole("link", { name: "Unduh sertifikat" }).getAttribute("href"))!;
+    let code = "";
+    for (const { context } of [freshman, admin]) {
+      const pdf = await context.request.get(href);
+      expect(pdf.status()).toBe(200);
+      expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+      code = pdf.headers()["content-disposition"]!.match(/-([a-z0-9]{12})\.pdf/)![1]!;
+    }
+    for (const { context } of [older, parent]) expect((await context.request.get(href)).status()).toBe(404);
+    expect((await visitor.request.get(href)).status()).toBe(401);
+    const check = await visitor.newPage();
+    await check.goto(`/verify/${code}`);
+    await expect(check.getByRole("heading", { name: "Sertifikat ini terdaftar" })).toBeVisible();
+    await expect(check.getByText(NAME)).toBeVisible();
+    expect(await layoutProblems(check)).toEqual([]);
+    await page.goto("/student/graduation?view=points");
+    await expect(page.getByText("15 dari 100 poin")).toBeVisible();
+    await expect(page.getByText("Hadir di setiap hari PKKMB: 15 poin.")).toBeVisible();
+  });
+
+  await test.step("a corrected day takes the certificate back", async () => {
+    await office.keyboard.press("Escape");
+    await expect(office.getByRole("dialog")).toHaveCount(0);
+    await office.reload();
+    await office.getByRole("button", { name: `Batalkan kehadiran ${NAME}` }).click();
+    await expect(office.getByRole("button", { name: `Tandai ${NAME} hadir` })).toBeVisible();
+    await page.goto("/student/first-year?view=orientation");
+    await expect(page.getByRole("link", { name: "Unduh sertifikat" })).toHaveCount(0);
+  });
+
+  await test.step("an admin arranges the groups and the campus information", async () => {
+    await office.goto("/admin/first-year?view=groups");
+    await expect(office.getByRole("heading", { name: "2 mahasiswa belum punya gugus" })).toBeVisible();
+    await office.getByRole("button", { name: "Tambah gugus" }).click();
+    const dialog = office.getByRole("dialog");
+    await dialog.getByRole("button", { name: "Tambah gugus" }).click();
+    await expect(dialog.getByText("Pilih kakak pendamping.")).toBeVisible();
+    await dialog.getByLabel("Kakak pendamping").selectOption({ index: 1 });
+    await dialog.getByRole("button", { name: "Tambah gugus" }).click();
+    await expect(dialog).toHaveCount(0);
+    await office.getByRole("button", { name: "Bagi semua yang tersisa" }).click();
+    await expect(office.getByRole("heading", { name: "2 mahasiswa belum punya gugus" })).toHaveCount(0);
+    await office.goto("/admin/first-year?only=open");
+    await expect(office.getByRole("row").filter({ hasText: NAME })).toContainText("PKKMB");
+
+    await office.goto("/admin/first-year?view=campus");
+    await office.getByRole("button", { name: "Tambah pertanyaan" }).click();
+    await dialog.getByLabel("Pertanyaan").fill("Di mana saya parkir?");
+    await dialog.getByLabel("Jawaban").fill("Di belakang Gedung C.");
+    await dialog.getByRole("button", { name: "Tambah pertanyaan" }).click();
+    await expect(dialog).toHaveCount(0);
+    await page.goto("/student/first-year?view=campus");
+    await page.getByText("Di mana saya parkir?").click();
+    await expect(page.getByText("Di belakang Gedung C.")).toBeVisible();
+  });
+
+  await Promise.all([freshman, older, lecturer, admin, parent].map(({ context }) => context.close()));
   await visitor.close();
 });
 

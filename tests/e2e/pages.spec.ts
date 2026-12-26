@@ -44,6 +44,12 @@ const PAGES = {
     "/student/profile",
     "/student/notifications",
   ],
+  freshman: [
+    "/student",
+    "/student/first-year",
+    "/student/first-year?view=orientation",
+    "/student/first-year?view=campus",
+  ],
   finalStudent: [
     "/student",
     "/student/thesis",
@@ -107,6 +113,10 @@ const PAGES = {
     "/admin/exams",
     "/admin/exams?type=uas",
     "/admin/users",
+    "/admin/first-year",
+    "/admin/first-year?view=orientation",
+    "/admin/first-year?view=groups",
+    "/admin/first-year?view=campus",
     "/admin/status",
     "/admin/services",
     "/admin/payments",

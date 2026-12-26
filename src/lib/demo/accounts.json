@@ -1,5 +1,6 @@
 [
   { "key": "student", "email": "mahasiswa@example.com", "role": "student", "fullName": "Raka Pratama" },
+  { "key": "freshman", "email": "mahasiswa.baru@example.com", "role": "student", "fullName": "Keisha Amalia" },
   { "key": "finalStudent", "email": "mahasiswa.akhir@example.com", "role": "student", "fullName": "Nadia Lestari" },
   { "key": "graduate", "email": "calon.wisudawan@example.com", "role": "student", "fullName": "Galih Ramadhan" },
   { "key": "parent", "email": "orangtua@example.com", "role": "parent", "fullName": "Hendra Pratama" },

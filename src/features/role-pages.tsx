@@ -6,6 +6,7 @@ import { AppShell } from "@/components/app-shell/app-shell";
 import { navKeyForPath } from "@/components/app-shell/navigation";
 import { MorePage } from "@/components/more-page";
 import { NotReady } from "@/components/not-ready";
+import { hiddenPages } from "@/features/first-year/hidden-pages";
 import { countUnread } from "@/features/learning/queries";
 import type { Role } from "@/lib/auth/roles";
 import { requireRole } from "@/lib/auth/session";
@@ -31,7 +32,7 @@ export function rolePage(role: Role) {
     const key = await findKey(role, props);
     if (!key) notFound();
     return key === "more" ? (
-      <MorePage role={role} unread={await countUnread(profile.id)} />
+      <MorePage role={role} unread={await countUnread(profile.id)} hidden={await hiddenPages(profile)} />
     ) : (
       <NotReady role={role} page={key} />
     );

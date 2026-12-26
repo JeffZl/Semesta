@@ -22,12 +22,21 @@ export type CheckInResult =
     }
   | { ok: true; kind: "event"; status: "present"; isNew: boolean; checkedInAt: string; title: string }
   | { ok: true; kind: "ceremony"; status: "present"; isNew: boolean; checkedInAt: string; seat: number }
+  | {
+      ok: true;
+      kind: "orientation";
+      status: "present";
+      isNew: boolean;
+      checkedInAt: string;
+      title: string;
+      hasCertificate: boolean;
+    }
   | { ok: false; code: AttendanceError };
 
 type Person = { id: string; role: Role };
 
 /**
- * The only way to check in, for a class, an event, and a wisuda. The signature and its time are checked here, and
+ * The only way to check in, for a class, an event, a wisuda, and the PKKMB. The signature and its time are checked here, and
  * the database checks the rest. A simulated scan goes through the same function.
  */
 export async function checkInWithCode(code: string, person: Person, now = new Date()): Promise<CheckInResult> {
@@ -35,6 +44,7 @@ export async function checkInWithCode(code: string, person: Person, now = new Da
   if (!checked.ok) return { ok: false, code: checked.reason };
   if (checked.kind === "event") return checkInToEvent(checked.id, person.id);
   if (checked.kind === "ceremony") return checkInToCeremony(checked.id, person.id);
+  if (checked.kind === "orientation") return checkInToOrientation(checked.id, person.id);
   return person.role === "student" ? checkInToClass(checked.id, person.id) : { ok: false, code: "students_only" };
 }
 
@@ -99,5 +109,25 @@ async function checkInToCeremony(ceremonyId: string, profileId: string): Promise
     isNew: row.is_new,
     checkedInAt: row.checked_in_at,
     seat: row.seat_number,
+  };
+}
+
+/** The database checks that this is a first-year student, and the time of the day. */
+async function checkInToOrientation(dayId: string, profileId: string): Promise<CheckInResult> {
+  const service = createServiceSupabase();
+  const [recorded, day] = await Promise.all([
+    service.rpc("record_orientation_check_in", { p_day_id: dayId, p_profile_id: profileId }),
+    service.from("orientation_days").select("title").eq("id", dayId).maybeSingle(),
+  ]);
+  const row = recorded.data?.[0];
+  if (recorded.error || !row || !day.data) return { ok: false, code: toAttendanceError(recorded.error?.message) };
+  return {
+    ok: true,
+    kind: "orientation",
+    status: "present",
+    isNew: row.is_new,
+    checkedInAt: row.checked_in_at,
+    title: day.data.title,
+    hasCertificate: row.has_certificate,
   };
 }

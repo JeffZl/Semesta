@@ -8,14 +8,16 @@ import { NAVIGATION, navHref, type NavKey } from "@/components/app-shell/navigat
 import type { Role } from "@/lib/auth/roles";
 import { cn } from "@/lib/utils";
 
+type Props = { role: Role; unread: number; hidden: readonly NavKey[] };
+
 /** "Lainnya": every page that does not fit in the phone's bottom bar. */
-export function MorePage({ role, unread }: { role: Role; unread: number }) {
+export function MorePage({ role, unread, hidden }: Props) {
   const t = useTranslations("nav");
   const notifications = useTranslations("notifications");
   const { groups, account, bottom } = NAVIGATION[role];
   const inBar = new Set<NavKey>(bottom);
   const sections = [...groups, ["account", account] as const]
-    .map(([group, keys]) => [group, keys.filter((key) => !inBar.has(key))] as const)
+    .map(([group, keys]) => [group, keys.filter((key) => !inBar.has(key) && !hidden.includes(key))] as const)
     .filter(([, keys]) => keys.length > 0);
 
   return (

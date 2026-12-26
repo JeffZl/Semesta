@@ -5,6 +5,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { FactList } from "@/components/fact-list";
 import { verifyCertificate } from "@/features/events/queries";
 import { VerifyForm } from "@/features/events/verify-form";
+import { verifyOrientation, type OrientationCertificate } from "@/features/first-year/queries";
 import { verifyGraduation, type VerifiedGraduation } from "@/features/graduation/queries";
 import { verifyLetter } from "@/features/services/queries";
 import { FULL_DATE } from "@/i18n/formats";
@@ -25,8 +26,9 @@ export default async function Page({ params }: { params: Promise<{ code: string 
   const certificate = code ? await verifyCertificate(code) : null;
   const letter = code && !certificate ? await verifyLetter(code) : null;
   const graduation = code && !certificate && !letter ? await verifyGraduation(code) : null;
+  const orientation = code && !certificate && !letter && !graduation ? await verifyOrientation(code) : null;
 
-  if (!code || !(certificate || letter || graduation)) {
+  if (!code || !(certificate || letter || graduation || orientation)) {
     return (
       <>
         <div className="flex flex-col gap-3">
@@ -56,7 +58,9 @@ export default async function Page({ params }: { params: Promise<{ code: string 
         ]
       : graduation
         ? [...(await graduationFacts(graduation)), shownCode]
-        : [];
+        : orientation
+          ? [...(await orientationFacts(orientation)), shownCode]
+          : [];
   return (
     <>
       <div className="flex flex-col gap-3">
@@ -87,6 +91,19 @@ async function letterFacts(letter: NonNullable<Awaited<ReturnType<typeof verifyL
     },
     ...(letter.recipient ? [{ key: "recipient", label: t("recipient"), value: letter.recipient }] : []),
     { key: "issued", label: t("issued"), value: format.dateTime(new Date(letter.issuedAt), FULL_DATE) },
+  ];
+}
+
+async function orientationFacts({ name, program, degree, year, issuedAt }: OrientationCertificate) {
+  const t = await getTranslations("events.verify");
+  const papers = await getTranslations("grades.paper");
+  const certificates = await getTranslations("firstYear.certificate");
+  const format = await getFormatter();
+  return [
+    { key: "name", label: t("name"), value: name },
+    { key: "kind", label: t("document"), value: certificates("title", { year: String(year) }) },
+    { key: "program", label: papers("program"), value: `${localized(program, await getLocale())} (${degree})` },
+    { key: "issued", label: t("issued"), value: format.dateTime(new Date(issuedAt), FULL_DATE) },
   ];
 }
 

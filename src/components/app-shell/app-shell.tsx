@@ -1,12 +1,13 @@
 import { getTranslations } from "next-intl/server";
 
+import { hiddenPages } from "@/features/first-year/hidden-pages";
 import { countUnread } from "@/features/learning/queries";
 import type { Profile } from "@/lib/auth/session";
 import { env } from "@/lib/env";
 
 import { BottomBar } from "./bottom-bar";
 import { Header } from "./header";
-import { NAVIGATION, type NavKey } from "./navigation";
+import { NAVIGATION } from "./navigation";
 import { Sidebar } from "./sidebar";
 
 /**
@@ -16,7 +17,7 @@ import { Sidebar } from "./sidebar";
 export async function AppShell({ profile, children }: { profile: Profile; children: React.ReactNode }) {
   const t = await getTranslations("nav");
   const isDemoMode = env.isDemoMode();
-  const hidden: NavKey[] = isDemoMode ? [] : ["demo"];
+  const hidden = await hiddenPages(profile);
   const unread = NAVIGATION[profile.role].account.includes("notifications") ? await countUnread(profile.id) : 0;
 
   return (

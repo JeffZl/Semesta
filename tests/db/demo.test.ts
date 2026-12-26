@@ -34,6 +34,7 @@ beforeAll(async () => {
   const profileOf = (key: string) => rows.find((row) => row.email === accounts.find((a) => a.key === key)!.email)!.id;
   people = {
     student: profileOf("student"),
+    freshman: profileOf("freshman"),
     finalStudent: profileOf("finalStudent"),
     graduate: profileOf("graduate"),
     lecturer: profileOf("lecturer"),
@@ -62,7 +63,7 @@ describe("replace_demo_data", { timeout: REPLACE_MS }, () => {
       const data = build(period, seed);
       const { error } = await replace(data, period);
       expect(error).toBeNull();
-      expect(data.students).toHaveLength(89);
+      expect(data.students).toHaveLength(99);
       // Together, because one after another the trips to the cloud take longer than the replacing itself.
       const tables = [
         "students",
@@ -114,6 +115,13 @@ describe("replace_demo_data", { timeout: REPLACE_MS }, () => {
         "ceremony_registrations",
         "tracer_receipts",
         "tracer_responses",
+        "orientation_days",
+        "orientation_groups",
+        "orientation_members",
+        "orientation_attendance",
+        "orientation_certificates",
+        "card_openings",
+        "campus_notes",
         "audit_logs",
       ] as const;
       const saved = await Promise.all(tables.map(async (table) => [table, await count(table)]));
@@ -123,7 +131,7 @@ describe("replace_demo_data", { timeout: REPLACE_MS }, () => {
     expect(state.period).toBe("antara");
     expect(Date.now() - Date.parse(state.generated_at!)).toBeLessThan(60_000);
     const emails = accounts.map((account) => account.email);
-    expect(must(await server.from("profiles").select("id").in("email", emails))).toHaveLength(6);
+    expect(must(await server.from("profiles").select("id").in("email", emails))).toHaveLength(7);
   });
 
   it("keeps the old data when the new set is incomplete or broken", async () => {
@@ -150,7 +158,7 @@ describe("replace_demo_data", { timeout: REPLACE_MS }, () => {
     const { id } = must(await server.from("courses").insert(course).select("id").single());
     try {
       expect((await replace(build("normal", 4), "normal")).error?.message).toBe("real_rows_in_the_way");
-      expect(await count("students")).toBe(89);
+      expect(await count("students")).toBe(99);
     } finally {
       must(await server.from("courses").delete().eq("id", id).select("id"));
     }

@@ -28,6 +28,7 @@ import {
   periodState,
   predicateOf,
 } from "@/lib/academic/graduation";
+import { dayState, isOrientationDone, openSteps, type FirstYearFacts } from "@/lib/academic/first-year";
 import { defenseScore, possibleResults, THESIS_STATUSES } from "@/lib/academic/thesis";
 
 import { buildDemoData, type DemoData } from "./build";
@@ -42,6 +43,7 @@ const accounts = {
   parent: "00000000-0000-4000-a000-000000000004",
   admin: "00000000-0000-4000-a000-000000000005",
   graduate: "00000000-0000-4000-a000-000000000006",
+  freshman: "00000000-0000-4000-a000-000000000007",
 };
 
 const MOMENTS = {
@@ -151,9 +153,12 @@ describe.each(cases)("on $name, period $period", ({ moment, period }) => {
     expect(data.faculties).toHaveLength(2);
     expect(data.study_programs).toHaveLength(4);
     expect(data.lecturers).toHaveLength(12);
-    expect(data.students).toHaveLength(89);
+    expect(data.students).toHaveLength(99);
     // 24 with the thesis, and one each for Kerja Praktik and KKN. A semester antara only has a few retakes.
-    expect(currentClasses(data)).toHaveLength(period === "antara" ? 7 : 26);
+    expect(currentClasses(data)).toHaveLength(
+      // In a ganjil the newest students have seven classes of their own.
+      period === "antara" ? 7 : activeOf(data).term === "ganjil" ? 33 : 26,
+    );
   });
 
   it("puts today in the right week of a semester that starts on a Monday", () => {
@@ -1247,7 +1252,11 @@ describe("past grades", () => {
   const attempts = attemptsOf(data);
 
   it("spread out, with a few students who failed something", () => {
-    const averages = [...attempts.values()].map((rows) => cumulativeGpa(rows)!).sort((a, b) => a - b);
+    // Those in their first semester have no grades yet.
+    const averages = [...attempts.values()]
+      .filter((rows) => rows.length > 0)
+      .map((rows) => cumulativeGpa(rows)!)
+      .sort((a, b) => a - b);
     expect(averages[0]).toBeGreaterThanOrEqual(2);
     expect(averages.at(-1)! - averages[0]!).toBeGreaterThan(0.7);
     const withFailure = [...attempts.values()].filter((rows) => rows.some(({ points }) => points < 2));
@@ -1730,5 +1739,119 @@ describe.each(PERIODS)("the %s period with any random numbers", (period) => {
       }
       expect(data.bill_installments).toHaveLength(2);
     }
+  });
+});
+
+describe.each(cases)("the first year on $name, $period period", ({ moment, period }) => {
+  const now = new Date(moment);
+  const data = build(moment, period);
+  const active = activeOf(data);
+  const year = Number(active.academic_year.slice(0, 4));
+  const freshman = studentOf(data, accounts.freshman);
+  const firstYears = data.students.filter(({ entry_year }) => entry_year === year);
+  const ids = new Set(firstYears.map(({ id }) => id));
+  const timeOf = (text: string) => Date.parse(text);
+  const isArriving = period === "krs" && active.term === "ganjil";
+  const first = data.semesters.find((row) => row.academic_year === active.academic_year && row.term === "ganjil")!;
+
+  /** As first_steps in the database. */
+  const factsOf = (student: (typeof firstYears)[number]): FirstYearFacts => {
+    const isApproved = data.student_semesters.some(
+      (row) => row.student_id === student.id && row.semester_id === first.id && row.status === "active",
+    );
+    const advisor = data.lecturers.find(({ id }) => id === student.advisor_id)!.profile_id;
+    const bill = data.bills.find(
+      (row) => row.student_id === student.id && row.semester_id === first.id && row.kind === "registration",
+    );
+    return {
+      hasPaid:
+        isApproved || Boolean(bill?.paid_at) || data.bill_installments.some((p) => p.bill_id === bill?.id && p.paid_at),
+      krs: isApproved
+        ? "approved"
+        : (data.krs.find((row) => row.student_id === student.id && row.semester_id === first.id)?.status ?? null),
+      hasMetAdvisor: data.conversations.some(
+        (row) =>
+          [row.first_id, row.second_id].includes(advisor) &&
+          data.messages.some((m) => m.conversation_id === row.id && m.sender_id === student.profile_id),
+      ),
+      hasCard: data.card_openings.some((row) => row.student_id === student.id),
+      days: data.orientation_days.length,
+      attended: data.orientation_attendance.filter((row) => row.student_id === student.id).length,
+    };
+  };
+
+  it("has the demo account in the newest year, with a KRS that fits the first limit", () => {
+    expect(freshman.entry_year).toBe(year);
+    const semester = studentSemester(year, year, active.term === "ganjil" ? "ganjil" : "genap");
+    expect(semester).toBe(active.term === "ganjil" ? 1 : 2);
+    if (semester > 1) return;
+    expect(attemptsOf(data).get(freshman.id)).toEqual([]);
+    const own = sessionsOfStudent(data, freshman.id);
+    expect(own.length).toBe(period === "krs" ? 0 : 7 * 16);
+  });
+
+  it("leaves the demo account something to do, and shows others at every stage", () => {
+    const open = openSteps(factsOf(freshman));
+    expect(open).toEqual(
+      isArriving ? ["fee", "krs", "advisor", "card", "orientation"] : ["advisor", "card", "orientation"],
+    );
+    const counts = firstYears.map((student) => openSteps(factsOf(student)).length);
+    expect(new Set(counts).size).toBeGreaterThan(1);
+  });
+
+  it("has a day to check in to, which only the demo account still misses", () => {
+    const days = data.orientation_days;
+    expect(days).toHaveLength(4);
+    for (const day of days) {
+      expect(day.entry_year).toBe(year);
+      expect(timeOf(day.ends_at)).toBeGreaterThan(timeOf(day.starts_at));
+      expect(timeOf(day.created_at)).toBeLessThan(timeOf(day.starts_at));
+    }
+    const states = days.map((day) =>
+      dayState(
+        { startsAt: day.starts_at, endsAt: day.ends_at },
+        data.orientation_attendance.find((row) => row.day_id === day.id && row.student_id === freshman.id)
+          ?.checked_in_at ?? null,
+        now,
+      ),
+    );
+    expect(states).not.toContain("missed");
+    expect(states.filter((state) => state === "attended")).toHaveLength(isArriving ? 2 : 3);
+  });
+
+  it("gives a certificate exactly to those who came every day", () => {
+    const complete = firstYears.filter((student) => isOrientationDone(factsOf(student))).map(({ id }) => id);
+    expect(data.orientation_certificates.map(({ student_id }) => student_id).sort()).toEqual(complete.sort());
+    if (isArriving) expect(complete).toEqual([]);
+    for (const { code } of data.orientation_certificates) expect(code).toMatch(/^[2-9A-HJ-NP-Z]{12}$/);
+    for (const row of data.orientation_attendance) {
+      expect(ids.has(row.student_id)).toBe(true);
+      expect(timeOf(row.checked_in_at)).toBeLessThanOrEqual(now.getTime());
+      const day = data.orientation_days.find(({ id }) => id === row.day_id)!;
+      expect(timeOf(row.checked_in_at)).toBeGreaterThanOrEqual(timeOf(day.starts_at) - 60 * 60 * 1000);
+    }
+  });
+
+  it("puts almost everyone in one group, led by an older student", () => {
+    const members = data.orientation_members.map(({ student_id }) => student_id);
+    expect(new Set(members).size).toBe(members.length);
+    expect(members.every((id) => ids.has(id))).toBe(true);
+    expect(members).toHaveLength(firstYears.length - 2);
+    const mentors = data.orientation_groups.map(({ mentor_id }) => mentor_id);
+    expect(new Set(mentors).size).toBe(mentors.length);
+    for (const id of mentors) {
+      const mentor = data.students.find((row) => row.id === id)!;
+      expect(mentor.entry_year).toBeLessThan(year);
+      expect(mentor.status).toBe("active");
+    }
+    const own = data.orientation_members.find(({ student_id }) => student_id === freshman.id)!;
+    expect(data.orientation_groups.find(({ id }) => id === own.group_id)!.mentor_id).toBe(
+      studentOf(data, accounts.student).id,
+    );
+  });
+
+  it("has campus information of both kinds", () => {
+    for (const kind of ["place", "question"])
+      expect(data.campus_notes.filter((row) => row.kind === kind)).toHaveLength(5);
   });
 });

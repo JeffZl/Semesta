@@ -103,6 +103,7 @@ const TONES = {
   "event.check_in": "live",
   "event.attended": "present",
   "event.missed": "absent",
+  "event.upcoming": "neutral",
 } as const satisfies Record<string, Tone>;
 
 export type Status = keyof typeof TONES;

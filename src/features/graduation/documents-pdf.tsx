@@ -8,7 +8,6 @@ import { FULL_DATE, GPA } from "@/i18n/formats";
 import { HTML_LANG } from "@/i18n/locales";
 import { localized } from "@/i18n/localized";
 import { atJakarta } from "@/lib/academic/dates";
-import { EVENT_POINTS } from "@/lib/academic/graduation";
 import { registerPdfFonts } from "@/lib/pdf/fonts";
 import { LetterCheck, LetterFacts, letterStyles } from "@/lib/pdf/letter";
 import { PaperFooter, PDF_COLORS, Watermark } from "@/lib/pdf/paper";
@@ -124,13 +123,13 @@ export async function renderSkpi(input: Input & { portfolio: Portfolio }): Promi
             <View key={activity.id} style={styles.row} wrap={false}>
               <Text style={styles.name}>{activity.title}</Text>
               <Text style={styles.kind}>
-                {activity.kind === "event" ? t("paper.skpi.event") : t(`points.kinds.${activity.kind}`)}
+                {activity.kind === "event" || activity.kind === "orientation"
+                  ? t(`paper.skpi.${activity.kind}`)
+                  : t(`points.kinds.${activity.kind}`)}
                 {"\n"}
                 {date(atJakarta(activity.on, "12:00"))}
               </Text>
-              <Text style={styles.points}>
-                {t("paper.skpi.points", { points: activity.kind === "event" ? EVENT_POINTS : activity.points })}
-              </Text>
+              <Text style={styles.points}>{t("paper.skpi.points", { points: activity.points })}</Text>
             </View>
           ))}
           <View style={styles.row} wrap={false}>

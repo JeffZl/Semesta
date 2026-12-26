@@ -64,6 +64,14 @@ describe("attendance code", () => {
       expect(check(text)).toEqual({ ok: false, reason: "invalid_code" });
   });
 
+  it("does not mix up a day of the PKKMB and anything else, even with the same ID", () => {
+    const orientation = createCode("orientation", SESSION, START, SECRET).code;
+    expect(check(orientation)).toEqual({ ok: true, kind: "orientation", id: SESSION });
+    for (const prefix of ["SEMESTA1", "SEMESTA1E", "SEMESTA1W"])
+      expect(check(orientation.replace("SEMESTA1P", prefix))).toEqual({ ok: false, reason: "invalid_code" });
+    expect(check(code.replace("SEMESTA1", "SEMESTA1P"))).toEqual({ ok: false, reason: "invalid_code" });
+  });
+
   it("prepares the next code before this one ends", () => {
     const [current, next] = upcomingCodes("event", SESSION, after(3), SECRET);
     expect(current).toEqual({ code: createCode("event", SESSION, START, SECRET).code, startsIn: -3000, endsIn: 7000 });

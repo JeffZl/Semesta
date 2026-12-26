@@ -34,6 +34,7 @@ for (const role of PASSWORD_ROLES) {
 }
 
 for (const [key, label] of [
+  ["freshman", "Mahasiswa Baru"],
   ["finalStudent", "Mahasiswa Tingkat Akhir"],
   ["graduate", "Calon Wisudawan"],
 ] as const) {

@@ -36,7 +36,10 @@ type Session = {
   status: "scheduled" | "cancelled";
   change_reason: string | null;
 };
-export type DemoAccounts = Record<"student" | "finalStudent" | "graduate" | "lecturer" | "parent" | "admin", string>;
+export type DemoAccounts = Record<
+  "student" | "freshman" | "finalStudent" | "graduate" | "lecturer" | "parent" | "admin",
+  string
+>;
 
 type Input = {
   random: Random;
@@ -46,6 +49,7 @@ type Input = {
   sessions: readonly Session[];
   mainClassId: string;
   demoStudentId: string;
+  freshmanId: string;
   demoLecturerId: string;
   /** The study program of the demo student. */
   programId: string;
@@ -141,8 +145,9 @@ export function buildLearning(input: Input) {
     const held = lectures.filter(({ starts_at }) => Date.parse(starts_at) < time);
     const isMain = item.id === input.mainClassId;
     const teachesHere = item.lecturerId === input.demoLecturerId;
-    // Two students in each class often miss their work. Never the demo student.
-    const others = item.studentIds.filter((id) => id !== input.demoStudentId);
+    // Two students in each class often miss their work. Never the two demo students.
+    const demoIds = [input.demoStudentId, input.freshmanId];
+    const others = item.studentIds.filter((id) => !demoIds.includes(id));
     const struggling = new Set([others[2], others[6]]);
     const ability = new Map(item.studentIds.map((id) => [id, struggling.has(id) ? 52 : 68 + random.next() * 24]));
 
@@ -209,7 +214,7 @@ export function buildLearning(input: Input) {
       if (!item.hasSubmissions) return;
 
       item.studentIds.forEach((studentId, position) => {
-        const isDemo = studentId === input.demoStudentId;
+        const isDemo = demoIds.includes(studentId);
         const chance = struggling.has(studentId) ? 0.2 : isOver ? 0.95 : 0.45;
         if (isDemo ? !isOver : random.next() >= chance) return;
         const isLate = isOver && plan.allowLate && !isDemo && random.next() < 0.06;

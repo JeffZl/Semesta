@@ -66,6 +66,7 @@ const PAGES = {
     "/admin/internship",
     "/admin/graduation",
     "/admin/users",
+    "/admin/first-year",
     "/admin/status",
     "/admin/services",
     "/admin/payments",

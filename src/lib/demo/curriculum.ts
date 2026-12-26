@@ -245,6 +245,9 @@ export const OFFERINGS = {
   },
 } as const;
 
+/** Taken by those in their first semester. In a genap the newest students take the lower courses above. */
+export const FIRST_COURSES = ["IF101", "IF102", "IF103", "IF104", "IF105", "IF106", "IF107"] as const;
+
 export const THESIS_COURSE = "IF801";
 /** Kerja Praktik and Kuliah Kerja Nyata, without sessions. */
 export const INTERNSHIP_COURSES = { internship: "IF606", community: "IF706" } as const;

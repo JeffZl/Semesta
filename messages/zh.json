@@ -126,7 +126,8 @@
       "registered": "已报名",
       "check_in": "签到中",
       "attended": "已参加",
-      "missed": "未参加"
+      "missed": "未参加",
+      "upcoming": "尚未开始"
     },
     "request": {
       "advisor": "等待学业导师",
@@ -323,6 +324,10 @@
       "plan": {
         "label": "学业规划",
         "short": "规划"
+      },
+      "firstYear": {
+        "label": "新生",
+        "short": "新生"
       }
     }
   },
@@ -338,6 +343,7 @@
     "tryAs": "以{account}身份体验",
     "accounts": {
       "student": "学生",
+      "freshman": "新生",
       "finalStudent": "毕业年级学生",
       "parent": "家长",
       "lecturer": "教师",
@@ -527,7 +533,8 @@
       "not_registered": "您没有报名该活动。",
       "check_in_closed": "该活动目前未开放签到。签到时间为开始前一小时至活动结束。",
       "students_only": "此码用于课堂签到，仅限学生使用。",
-      "no_seat": "您未报名参加此毕业典礼。"
+      "no_seat": "您未报名参加此毕业典礼。",
+      "first_years_only": "此二维码用于迎新活动，仅限一年级新生使用。"
     },
     "grades": {
       "weights_not_100": "权重合计必须为 100%。",
@@ -833,6 +840,29 @@
       "demo_row_protected": "演示账户不能更改此内容。",
       "not_allowed": "此账户无权执行此操作。",
       "unavailable": "更改尚未保存。请稍后再试。"
+    },
+    "firstYear": {
+      "title_required": "请填写标题，最多 200 个字符。",
+      "location_required": "请填写地点，最多 200 个字符。",
+      "body_required": "请填写内容，最多 2,000 个字符。",
+      "too_long": "文字过长，最多 1,000 个字符。",
+      "invalid_dates": "请检查日期和时间。结束时间须晚于开始时间，且不能已经过去。",
+      "day_over": "这一天已结束，无法修改。",
+      "certificates_issued": "已有人获得证书，因此不能再添加日期。",
+      "has_visitors": "已有人签到，因此无法删除这一天。",
+      "check_in_closed": "从开始前一小时起才能记录出勤。",
+      "first_years_only": "仅限一年级新生。",
+      "mentor_required": "请选择学长导师。",
+      "mentor_not_allowed": "学长导师必须是高年级在读学生。",
+      "mentor_taken": "该学生已担任其他小组的导师。",
+      "group_required": "请选择小组。",
+      "group_not_empty": "该小组仍有成员，请先将他们移走。",
+      "no_groups": "尚无小组，请先添加。",
+      "no_semester": "没有当前学期，请在学期页面选择。",
+      "demo_row_protected": "共享演示账户无法更改此数据。",
+      "not_found": "该数据已不存在，请刷新页面。",
+      "not_allowed": "此账户无权执行此操作。",
+      "unavailable": "更改未保存，请稍后重试。"
     }
   },
   "notReady": {
@@ -1662,7 +1692,11 @@
       "mbkm_approved": "您在{place}的 MBKM 已获批准，无需填写 KRS。",
       "mbkm_supervisor": "您成为 {student} 在{place}的 MBKM 指导教师。",
       "mbkm_rejected": "您在{place}的 MBKM 申请被拒绝。原因：{note}",
-      "mbkm_graded": "您在{place}的 MBKM 成绩已公布。"
+      "mbkm_graded": "您在{place}的 MBKM 成绩已公布。",
+      "orientation_changed": "{title} 有变动：{starts}，地点：{location}。",
+      "orientation_group": "您被分到迎新活动第 {number} 组。",
+      "orientation_mentor": "您是 {year} 级新生第 {number} 组的学长导师。",
+      "orientation_certificate": "您已全程参加迎新活动，证书可以下载了。"
     },
     "onDevice": "设置此设备的通知"
   },
@@ -1755,7 +1789,10 @@
     "backToEvent": "返回活动",
     "ceremonyTitle": "毕业典礼签到",
     "backToCeremony": "返回毕业典礼",
-    "seat": "毕业典礼，座位 {number} 号"
+    "seat": "毕业典礼，座位 {number} 号",
+    "orientationTitle": "迎新签到",
+    "backToOrientation": "返回迎新活动",
+    "orientationDone": "您已参加每一天的活动，证书已生成。"
   },
   "leave": {
     "title": "请假申请",
@@ -2112,7 +2149,9 @@
       "openProof": "查看证明",
       "openProofOne": "查看“{title}”的证明",
       "waiting": "等待您审核的活动证明",
-      "waitingHint": "请查看证明后选择认可或不认可。积分计入毕业审核条件。"
+      "waitingHint": "请查看证明后选择认可或不认可。积分计入毕业审核条件。",
+      "orientation": "全程参加迎新活动",
+      "orientationDone": "全程参加迎新活动：{points} 分。"
     },
     "period": {
       "title": "毕业审核期",
@@ -2287,7 +2326,8 @@
         "activities": "课外活动",
         "event": "校园活动",
         "points": "{points} 分",
-        "total": "活动积分合计"
+        "total": "活动积分合计",
+        "orientation": "迎新活动"
       },
       "checkAt": "可在 {address} 验证此文件"
     }
@@ -3072,7 +3112,8 @@
       "graduationFound": "此毕业信息已登记",
       "graduation": "毕业证明与 SKPI",
       "graduatedOn": "毕业日期",
-      "predicate": "毕业等级"
+      "predicate": "毕业等级",
+      "orientation": "迎新活动证书"
     }
   },
   "device": {
@@ -3926,5 +3967,191 @@
     },
     "where": "{kind}，{location}",
     "when": "{semester}，{sks} SKS"
+  },
+  "firstYear": {
+    "views": {
+      "label": "新生页面栏目",
+      "steps": "第一步",
+      "orientation": "PKKMB（迎新活动）",
+      "campus": "校园信息",
+      "students": "学生",
+      "groups": "小组"
+    },
+    "steps": {
+      "label": "新生第一步",
+      "count": "已完成 {done}/{total} 步",
+      "intro": "完成后每一步会自动勾选，顺序不限，但须先缴注册费才能提交 KRS。",
+      "allDone": "第一步已全部完成",
+      "allDoneBody": "恭喜，您已准备好开始学习。此页面在您一年级期间会一直开放。",
+      "fee": {
+        "title": "缴纳注册费",
+        "action": "打开缴费",
+        "done": "第一学期注册费已缴纳。",
+        "open": "可一次付清或分期缴纳。首期付清后即可提交 KRS。"
+      },
+      "krs": {
+        "title": "填写 KRS",
+        "action": "打开 KRS",
+        "none": "选择第一学期的课程，最多 20 SKS。",
+        "draft": "您的 KRS 仍是草稿，请提交给导师。",
+        "submitted": "您的 KRS 正等待导师审批。",
+        "approved": "您第一学期的 KRS 已获批准。",
+        "rejected": "导师退回了您的 KRS，请查看备注后重新提交。"
+      },
+      "advisor": {
+        "title": "认识您的导师",
+        "action": "预约面谈",
+        "done": "您已联系过导师 {name}。",
+        "open": "您的导师是 {name}。请预约面谈或发送私信。",
+        "none": "尚未为您分配导师，请咨询教务处。"
+      },
+      "card": {
+        "title": "打开学生证",
+        "action": "打开个人资料",
+        "done": "您已打开过学生证，可随时在个人资料中查看。",
+        "open": "学生证在个人资料中。请点一次二维码按钮试用。"
+      },
+      "orientation": {
+        "title": "参加迎新活动",
+        "action": "查看迎新日程",
+        "days": "您已参加 {attended}/{days} 天。",
+        "none": "迎新活动日期尚未确定。"
+      }
+    },
+    "day": {
+      "date": "日期",
+      "time": "时间",
+      "when": "时间",
+      "location": "地点",
+      "bring": "携带物品",
+      "wear": "着装要求",
+      "title": "标题",
+      "startTime": "开始",
+      "endTime": "结束",
+      "optional": "可留空。",
+      "add": "添加日期",
+      "addBody": "只有参加每一天（包括这一天）的人才能获得证书。",
+      "edit": "修改日期",
+      "editBody": "时间或地点变动时，新生会收到通知。",
+      "save": "保存日期",
+      "delete": "删除日期",
+      "deleteTitle": "删除迎新活动的这一天？",
+      "deleteBody": "这一天将从迎新日程中移除，不再计入证书要求。此操作无法撤销。",
+      "list": "迎新日程",
+      "empty": "尚无迎新日程。请添加日期、地点和携带物品。",
+      "here": "出席",
+      "hereOf": "{count}/{total}",
+      "back": "返回迎新活动"
+    },
+    "orientation": {
+      "intro": "PKKMB 是面向新生的校园生活介绍活动。请每天在入口处扫描二维码。",
+      "next": "接下来",
+      "over": "已结束",
+      "noDays": "日期尚未确定，日程将显示在这里。",
+      "scan": "扫码签到",
+      "certificate": "证书",
+      "certificateReady": "您已全程参加。此证书还可增加 {points} 个活动积分。",
+      "certificateLater": "只有全程参加者才能获得证书，价值 {points} 个活动积分。",
+      "download": "下载证书",
+      "group": "第 {number} 组",
+      "ownGroup": "您的小组",
+      "groupHint": "学长导师会在迎新期间和开学最初几周帮助您。",
+      "mentor": "学长导师",
+      "noMentor": "尚未指定学长导师",
+      "noGroup": "您尚未分组，组委会将在迎新活动前安排。"
+    },
+    "campus": {
+      "terms": "常用术语",
+      "meaning": {
+        "SKS": "学分，衡量一门课程的学习量。1 SKS 相当于每周 50 分钟课堂学习，另加自学时间。",
+        "KRS": "选课单，即您为一个学期选择的课程清单，须经导师批准。",
+        "IPS": "学期平均绩点，范围为 0 到 4，决定您下学期可选的学分上限。",
+        "IPK": "所有学期的累计平均绩点，毕业要求至少 2.00。",
+        "UTS": "期中考试，在第 8 次课进行。",
+        "UAS": "期末考试，在第 16 次课进行。出勤率至少达到 75% 才能参加。"
+      },
+      "place": {
+        "title": "办事地点",
+        "empty": "尚未添加地点。",
+        "add": "添加地点",
+        "name": "地点",
+        "body": "用途及开放时间"
+      },
+      "question": {
+        "title": "常见问题",
+        "empty": "尚未添加问题。",
+        "add": "添加问题",
+        "name": "问题",
+        "body": "回答"
+      },
+      "adminHint": "新生会在其页面上、SKS 和 KRS 等术语说明的下方看到这些内容。内容不会被翻译。",
+      "edit": "修改",
+      "editOne": "修改“{title}”",
+      "save": "保存",
+      "delete": "删除",
+      "deleteOne": "删除“{title}”",
+      "deleteBody": "新生将无法再看到此内容。此操作无法撤销。"
+    },
+    "home": {
+      "checkIn": "{title} 正在进行，请在入口处扫码签到。",
+      "steps": "欢迎来到 Semesta。您的第一步已完成 {done}/{total}。",
+      "openOrientation": "打开迎新活动",
+      "openSteps": "查看步骤"
+    },
+    "certificate": {
+      "reason": "表彰其全程参加",
+      "title": "{year} 年新生校园生活介绍活动（PKKMB）",
+      "finished": "完成日期：{date}"
+    },
+    "groups": {
+      "group": "小组",
+      "name": "第 {number} 组",
+      "add": "添加小组",
+      "mentor": "学长导师",
+      "mentorBody": "每组一位高年级学生，该学生会收到通知。",
+      "pickMentor": "选择学生",
+      "mentorOption": "{name}（{nim}）",
+      "changeMentor": "更换导师",
+      "changeMentorOf": "更换第 {number} 组的导师",
+      "saveMentor": "保存导师",
+      "ledBy": "学长导师：{name}",
+      "noMentor": "尚未指定学长导师",
+      "noMembers": "该小组尚无成员。",
+      "members": "{count, plural, other {{count} 名成员}}",
+      "delete": "删除小组",
+      "deleteOne": "删除第 {number} 组",
+      "deleteBody": "只有没有成员的小组才能删除。",
+      "place": "选择小组",
+      "placeOne": "为 {name} 选择小组",
+      "move": "移动",
+      "moveOne": "移动 {name}",
+      "pickGroup": "选择小组",
+      "waiting": "{count, plural, other {{count} 名学生尚未分组}}",
+      "fill": "分配所有剩余学生",
+      "fillHint": "每人会被分到人数最少的小组，并收到通知。",
+      "filled": "{count, plural, =0 {所有人都已分组。} other {已为 {count} 名学生分组。}}",
+      "empty": "尚无小组。请为每位学长导师添加一个。"
+    },
+    "admin": {
+      "students": "一年级新生",
+      "empty": "今年尚无新生入学，请在用户页面添加。",
+      "progress": "{total} 名学生中有 {open} 名尚未完成全部步骤。",
+      "filter": "显示",
+      "all": "全部（{count}）",
+      "open": "未完成（{count}）",
+      "everyoneDone": "所有学生都已完成第一步。",
+      "noGroup": "暂无",
+      "done": "已完成",
+      "doneOf": "{done}/{total}",
+      "missing": "待完成",
+      "nothing": "全部完成",
+      "short": {
+        "fee": "注册费",
+        "krs": "KRS",
+        "advisor": "导师",
+        "card": "学生证",
+        "orientation": "迎新活动"
+      }
+    }
   }
 }

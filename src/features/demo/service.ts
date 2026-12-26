@@ -21,7 +21,15 @@ export async function replaceDemoData(period: Period, now = new Date()): Promise
   if (!env.isDemoMode()) return { ok: false, code: "demo_off" };
   const service = createServiceSupabase();
 
-  const accounts = await findAccounts(["student", "finalStudent", "graduate", "lecturer", "parent", "admin"]);
+  const accounts = await findAccounts([
+    "student",
+    "freshman",
+    "finalStudent",
+    "graduate",
+    "lecturer",
+    "parent",
+    "admin",
+  ]);
   if (!accounts) return { ok: false, code: "accounts_missing" };
 
   if (!(await ensureSeedFiles())) return { ok: false, code: "unavailable" };

@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 
 import { checkIn, simulateScan } from "./actions";
 import type { CheckInResult } from "./check-in";
+import type { ScanTarget } from "./types";
 import { Scanner, type CameraProblem } from "./scanner";
 
 type Stage =
@@ -21,8 +22,8 @@ type Stage =
 
 type Props = {
   canSimulate: boolean;
-  /** When someone came here from an event or a wisuda. The scanner itself reads every code of Semesta. */
-  target?: { kind: "event" | "ceremony"; id: string; title: string };
+  /** When someone came here from an event, a wisuda, or the PKKMB. The scanner itself reads every code of Semesta. */
+  target?: ScanTarget & { title: string };
   /** Where to go afterwards. */
   doneHref: string;
 };
@@ -95,9 +96,11 @@ const LOOK = {
   absent: { icon: X, color: "bg-absent text-status-foreground" },
 } as const;
 
+const BACK = { event: "backToEvent", ceremony: "backToCeremony", orientation: "backToOrientation" } as const;
+
 type ResultProps = {
   result: CheckInResult;
-  kind: "event" | "ceremony" | undefined;
+  kind: ScanTarget["kind"] | undefined;
   doneHref: string;
   onRetry: () => void;
 };
@@ -120,7 +123,7 @@ function Result({ result, kind, doneHref, onRetry }: ResultProps) {
         <h1 className="text-xl font-bold">{t(result.ok ? result.status : "failed")}</h1>
         {result.ok ? (
           <p className="text-lg">
-            {result.kind === "event"
+            {result.kind === "event" || result.kind === "orientation"
               ? result.title
               : result.kind === "ceremony"
                 ? t("seat", { number: result.seat })
@@ -135,6 +138,9 @@ function Result({ result, kind, doneHref, onRetry }: ResultProps) {
               </span>
             ) : null}
             {result.isNew ? null : <span className="mt-3 block text-base">{t("already")}</span>}
+            {result.kind === "orientation" && result.hasCertificate ? (
+              <span className="mt-3 block text-base">{t("orientationDone")}</span>
+            ) : null}
           </p>
         ) : (
           <p className="max-w-[40ch] text-lg">{errors(result.code)}</p>
@@ -146,9 +152,7 @@ function Result({ result, kind, doneHref, onRetry }: ResultProps) {
             </Button>
           )}
           <Button asChild variant="outline" className="border-transparent text-foreground">
-            <Link href={doneHref}>
-              {t(kind === "event" ? "backToEvent" : kind === "ceremony" ? "backToCeremony" : "done")}
-            </Link>
+            <Link href={doneHref}>{t(kind ? BACK[kind] : "done")}</Link>
           </Button>
         </div>
       </div>

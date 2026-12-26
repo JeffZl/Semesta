@@ -175,6 +175,18 @@ export const getWaitingClaims = cache(async (): Promise<(ActivityClaim & { stude
 export const attendedEvents = (points: number, claims: readonly ActivityClaim[]): number =>
   (points - claims.reduce((sum, claim) => sum + (claim.status === "approved" ? claim.points : 0), 0)) / EVENT_POINTS;
 
+/** The entry year of someone who came to every day of the PKKMB. */
+export async function getOrientationYear(studentId: string): Promise<number | null> {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("orientation_certificates")
+    .select("students(entry_year)")
+    .eq("student_id", studentId)
+    .maybeSingle();
+  if (error) throw new Error(`Could not read the certificate: ${error.code}`);
+  return data?.students.entry_year ?? null;
+}
+
 export type Clearance = { kind: "library" | "lab"; isCleared: boolean; note: string | null };
 
 /** What the library and the lab said. Empty for parents, who only see whether it is done. */

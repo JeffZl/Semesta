@@ -38,6 +38,7 @@ import { buildChanges } from "./changes";
 import {
   COURSES,
   FACULTIES,
+  FIRST_COURSES,
   INTERNSHIP_COURSES,
   OFFERINGS,
   PROGRAMS,
@@ -51,6 +52,7 @@ import { buildEvents } from "./events";
 import { buildExams } from "./exams";
 import { buildAid } from "./aid";
 import { buildFinance } from "./finance";
+import { buildFirstYear } from "./first-year";
 import { buildHistory, type Cohort } from "./history";
 import { buildGraduation } from "./graduation";
 import { buildGroupProjects } from "./groups";
@@ -81,8 +83,8 @@ const ROOMS: Record<FacultyKey, readonly string[]> = {
   FTI: ["Lab Komputer 1", "Lab Komputer 2", "A201", "A202", "A203"],
   FEB: ["B101", "B102", "B103"],
 };
-/** 89 students in total. */
-const COHORT = { main: 20, lower: 8, mobile: 3, final: 2, thesis: STORIES.length, SI: 13, MN: 13, AK: 13 };
+/** 99 students in total. */
+const COHORT = { main: 20, lower: 8, fresh: 10, mobile: 3, final: 2, thesis: STORIES.length, SI: 13, MN: 13, AK: 13 };
 const SIBLING_NAME = "Dinda Pratama";
 const FINAL_YEARS_AGO = 3;
 /** They finished every other course. Only the thesis is left, and for six of them their Kerja Praktik. */
@@ -335,6 +337,9 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
   const entryYearFor = (semester: number) => academicYear - Math.ceil(semester / 2) + 1;
   const mainEntry = entryYearFor(offering.mainSemester);
   const lowerEntry = entryYearFor(offering.lowerSemester);
+  // In a genap, and in the semester antara after it, the lower year are the newest students themselves.
+  const isFirstSemester = term === "ganjil" && !isShort;
+  const freshSemester = isFirstSemester ? 1 : offering.lowerSemester;
 
   // The demo lecturer comes first, so the demo student is one of their advisees.
   const cohorts = {
@@ -343,6 +348,10 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       profileId: accounts.student,
     }),
     lower: makeStudents("IF", COHORT.lower, lowerEntry, [otherFti[0]!]),
+    fresh: makeStudents("IF", COHORT.fresh, entryYearFor(freshSemester), [otherFti[0]!], {
+      at: 0,
+      profileId: accounts.freshman,
+    }),
     // The first one is an advisee of the demo lecturer, who has to decide.
     mobile: makeStudents("IF", COHORT.mobile, academicYear - MOBILE_YEARS_AGO - (isShort ? 1 : 0), [
       demoLecturer,
@@ -361,6 +370,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     MN: makeStudents("MN", COHORT.MN, lowerEntry, facultyLecturers("FEB").slice(0, 3)),
     AK: makeStudents("AK", COHORT.AK, lowerEntry, facultyLecturers("FEB").slice(3)),
   };
+  const freshman = cohorts.fresh[0]!;
+  freshman.advisor_id = demoLecturer.id;
   // Without a KRS, and an advisee of the demo lecturer, who has to decide on their cuti.
   const leaver = cohorts.lower.at(-1)!;
   leaver.advisor_id = demoLecturer.id;
@@ -455,7 +466,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       section: plan.section ?? "A",
       lecturerId: plan.lecturer.id,
       studentIds: enrolled.map((student) => student.id),
-      hasSubmissions: plan.audiences.includes("main"),
+      hasSubmissions: plan.audiences.includes("main") || enrolled.includes(freshman),
     });
 
     const faculty = PROGRAMS.find(({ code }) => code === plan.code.slice(0, 2))!.faculty;
@@ -510,6 +521,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
 
   /** The regular classes of a ganjil or genap. */
   const addRegularClasses = () => {
+    const lowerYear = isFirstSemester ? cohorts.lower : [...cohorts.lower, ...cohorts.fresh];
     const [twiceTaught, second, third, ...rest] = offering.main;
     const mainClass = addClass({
       code: twiceTaught,
@@ -532,7 +544,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     addClass({
       code: offering.improvable,
       lecturer: colleague,
-      students: cohorts.lower,
+      students: lowerYear,
       audiences: ["lower"],
       fixed: { weekday: mainDay, slot: 2 },
     });
@@ -566,7 +578,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       addClass({
         code,
         lecturer: [colleague, ...otherFti.slice(0, 2)][index % 3]!,
-        students: isRetake ? [demoStudent, ...cohorts.lower] : cohorts.lower,
+        students: isRetake ? [demoStudent, ...lowerYear] : lowerYear,
         audiences: isRetake ? ["lower", "main"] : ["lower"],
       });
     });
@@ -575,6 +587,16 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       const team = teaching[program];
       addClass({ code, lecturer: team[index % team.length]!, students: cohorts[program], audiences: [program] });
     });
+    if (isFirstSemester) {
+      FIRST_COURSES.forEach((code, index) =>
+        addClass({
+          code,
+          lecturer: otherFti[index % otherFti.length]!,
+          students: cohorts.fresh,
+          audiences: ["fresh"],
+        }),
+      );
+    }
     return { mainClass, otherSection, secondClass, onlineClass, restClasses };
   };
 
@@ -689,6 +711,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     cohorts: [
       cohort("main", offering.mainSemester, isShort ? [] : offering.main, 2),
       cohort("lower", offering.lowerSemester, isShort ? [] : offering.lower, 1),
+      cohort("fresh", freshSemester, isShort ? [] : isFirstSemester ? FIRST_COURSES : offering.lower, 0),
       cohort("mobile", mobileSemester, [], 0),
       cohort("final", finalSemester, [THESIS_COURSE], 0),
       cohort("thesis", pastCount + 1, [THESIS_COURSE], 0),
@@ -862,7 +885,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     if (period !== "krs") return "approved";
     if (student === leaver) return null;
     const position = cohorts.main.indexOf(student);
-    if (student === demoStudent || student === debtor || cohorts.final.includes(student)) return "draft";
+    if ([demoStudent, freshman, debtor].includes(student) || cohorts.final.includes(student)) return "draft";
     // These fill section B of the main class.
     if (position >= half) return position % 2 === 0 ? "approved" : "submitted";
     if (position >= 1) return KRS_OF_ADVISEES[position - 1]!;
@@ -908,8 +931,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       reviewed_at: isReviewed ? new Date(submittedAt + 20 * HOUR).toISOString() : null,
       note: status === "rejected" ? "SKS masih terlalu sedikit. Tambah satu atau dua kelas lagi." : null,
     });
-    // The demo student and the rejected one have only started choosing.
-    const isUnfinished = period === "krs" && (student === demoStudent || status === "rejected");
+    // The demo student, the new one, and the rejected one have only started choosing.
+    const isUnfinished = period === "krs" && (student === demoStudent || student === freshman || status === "rejected");
     for (const classId of isUnfinished ? chosen.slice(0, 3) : chosen) {
       krs_items.push({ id: random.id(), krs_id: id, class_id: classId });
     }
@@ -969,6 +992,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     sessions: class_sessions,
     mainClassId: mainClass,
     demoStudentId: demoStudent.id,
+    freshmanId: freshman.id,
     demoLecturerId: demoLecturer.id,
     programId: demoStudent.study_program_id,
     accounts,
@@ -1072,6 +1096,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     krs,
     students,
     demoStudent,
+    freshman,
     finalStudent: cohorts.final[0]!,
     sibling,
     debtor,
@@ -1111,9 +1136,16 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     others: students.filter(
       (student) =>
         student.status === "active" &&
-        ![demoStudent, cohorts.final[0], sibling, debtor, finisher, ...cohorts.mobile, ...waiting].some(
-          (row) => row?.id === student.id,
-        ),
+        ![
+          demoStudent,
+          cohorts.final[0],
+          sibling,
+          debtor,
+          finisher,
+          ...cohorts.fresh,
+          ...cohorts.mobile,
+          ...waiting,
+        ].some((row) => row?.id === student.id),
     ),
     gpaOf,
     bills: finance.bills,
@@ -1293,6 +1325,19 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     grades,
     nameOf: demoName,
   });
+  const entryYear = Number(activeSemester.academic_year.slice(0, 4));
+  const firstYear = buildFirstYear({
+    random,
+    now,
+    accounts,
+    entryYear,
+    firstYears: [freshman, ...students.filter((row) => row.entry_year === entryYear && row !== freshman)],
+    mentors: cohorts.main,
+    firstStartsOn: semesters.find((row) => row.term === "ganjil" && row.academic_year === activeSemester.academic_year)!
+      .starts_on,
+    isArriving: period === "krs" && isFirstSemester,
+    profileOfLecturer: (id) => lecturers.find((row) => row.id === id)!.profile_id,
+  });
   const submissions = [...learning.submissions, ...projects.submissions];
   const submission_reviews = [...learning.submission_reviews, ...projects.submission_reviews];
   const rubrics = buildRubrics({
@@ -1344,8 +1389,8 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     project_group_members: projects.project_group_members,
     group_tasks: projects.group_tasks,
     discussion_posts: talks.discussion_posts,
-    conversations: talks.conversations,
-    messages: talks.messages,
+    conversations: [...talks.conversations, ...firstYear.conversations],
+    messages: [...talks.messages, ...firstYear.messages],
     ...attendance,
     ...changes,
     audit_logs: [...changes.audit_logs, ...services.audit_logs],
@@ -1375,6 +1420,13 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     parent_links: finance.parent_links,
     ...events,
     ...graduation,
+    orientation_days: firstYear.orientation_days,
+    orientation_groups: firstYear.orientation_groups,
+    orientation_members: firstYear.orientation_members,
+    orientation_attendance: firstYear.orientation_attendance,
+    orientation_certificates: firstYear.orientation_certificates,
+    card_openings: firstYear.card_openings,
+    campus_notes: firstYear.campus_notes,
     notifications: [
       ...learning.notifications,
       ...attendance.notifications,
@@ -1386,6 +1438,7 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
       ...talks.notifications,
       ...services.notifications,
       ...graduation.notifications,
+      ...firstYear.notifications,
     ],
   };
 }

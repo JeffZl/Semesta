@@ -33,16 +33,39 @@ const styles = StyleSheet.create({
   small: { fontSize: 8, color: PDF_COLORS.muted },
 });
 
-/** One landscape page. The QR code opens the public page that says whether the paper is real. */
+type Paper = {
+  name: string;
+  /** What it is for, such as "for attending the workshop", and its title. */
+  reason: string;
+  title: string;
+  details: readonly string[];
+  code: string;
+  origin: string;
+};
+
+/** The certificate of an event. */
 export async function renderCertificate(certificate: Certificate, origin: string): Promise<Buffer> {
-  registerPdfFonts();
   const t = await getTranslations("events.certificate");
   const kinds = await getTranslations("events.kinds");
+  const format = await getFormatter();
+  return renderPaper({
+    name: certificate.name,
+    reason: t("attended", { kind: kinds(certificate.kind) }),
+    title: certificate.title,
+    details: [format.dateTime(new Date(certificate.startsAt), FULL_DATE), certificate.location],
+    code: certificate.code,
+    origin,
+  });
+}
+
+/** One landscape page. The QR code opens the public page that says whether the paper is real. */
+export async function renderPaper({ name, reason, title, details, code, origin }: Paper): Promise<Buffer> {
+  registerPdfFonts();
+  const t = await getTranslations("events.certificate");
   const papers = await getTranslations("grades.paper");
   const format = await getFormatter();
   const language = HTML_LANG[await getLocale()];
-  const date = (moment: Date) => format.dateTime(moment, FULL_DATE);
-  const qr = qrPath(`${origin}/verify/${certificate.code}`);
+  const qr = qrPath(`${origin}/verify/${code}`);
 
   return renderToBuffer(
     <Document title={t("title")} language={language}>
@@ -61,11 +84,14 @@ export async function renderCertificate(certificate: Certificate, origin: string
         </View>
         <View>
           <Text style={styles.label}>{t("givenTo")}</Text>
-          <Text style={styles.name}>{certificate.name}</Text>
-          <Text style={styles.label}>{t("attended", { kind: kinds(certificate.kind) })}</Text>
-          <Text style={styles.event}>{certificate.title}</Text>
-          <Text style={styles.detail}>{date(new Date(certificate.startsAt))}</Text>
-          <Text style={styles.detail}>{certificate.location}</Text>
+          <Text style={styles.name}>{name}</Text>
+          <Text style={styles.label}>{reason}</Text>
+          <Text style={styles.event}>{title}</Text>
+          {details.map((detail) => (
+            <Text key={detail} style={styles.detail}>
+              {detail}
+            </Text>
+          ))}
         </View>
         <View style={styles.bottom}>
           <View style={styles.check}>
@@ -74,11 +100,11 @@ export async function renderCertificate(certificate: Certificate, origin: string
             </Svg>
             <View>
               <Text style={styles.small}>{t("codeLabel")}</Text>
-              <Text style={styles.code}>{showCertificateCode(certificate.code)}</Text>
+              <Text style={styles.code}>{showCertificateCode(code)}</Text>
               <Text style={styles.small}>{t("checkAt", { address: `${origin}/verify` })}</Text>
             </View>
           </View>
-          <Text style={styles.small}>{papers("footer", { date: date(new Date()) })}</Text>
+          <Text style={styles.small}>{papers("footer", { date: format.dateTime(new Date(), FULL_DATE) })}</Text>
         </View>
       </Page>
     </Document>,

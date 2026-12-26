@@ -29,6 +29,8 @@ type FinanceInput = {
   krs: readonly { student_id: string; status: string; submitted_at: string | null; reviewed_at: string | null }[];
   students: readonly Student[];
   demoStudent: Student;
+  /** In their first year. */
+  freshman: Student;
   finalStudent: Student;
   /** The younger child of the demo parent. */
   sibling: Student;
@@ -65,7 +67,8 @@ const iso = (time: number) => new Date(time).toISOString();
 
 /** Status per semester, bills with their payments, and parents. */
 export function buildFinance(input: FinanceInput) {
-  const { random, period, accounts, activeSemester, demoStudent, finalStudent, sibling, debtor, waiting } = input;
+  const { random, period, accounts, activeSemester, demoStudent, freshman, finalStudent, sibling, debtor, waiting } =
+    input;
   const time = input.now.getTime();
   const student_semesters: {
     id: string;
@@ -282,7 +285,7 @@ export function buildFinance(input: FinanceInput) {
   };
 
   // Earlier semesters, only for the people whose pages visitors open. All of them are paid.
-  for (const student of [demoStudent, finalStudent, sibling, waiting.at(-1)!]) {
+  for (const student of [demoStudent, freshman, finalStudent, sibling, waiting.at(-1)!]) {
     const earlier = semestersOf(student);
     earlier.forEach((semester, index) => {
       const hasScholarship = student === demoStudent && index === earlier.length - 1;
@@ -334,7 +337,7 @@ export function buildFinance(input: FinanceInput) {
       sentAt !== null ||
       student === finalStudent ||
       student === sibling ||
-      (student !== demoStudent && student !== debtor && random.next() < 0.5);
+      (![demoStudent, freshman, debtor].includes(student) && random.next() < 0.5);
     const registration = {
       student,
       semester: activeSemester,
@@ -362,7 +365,7 @@ export function buildFinance(input: FinanceInput) {
       period !== "krs" &&
       student !== demoStudent &&
       student !== debtor &&
-      (student === finalStudent || student === sibling || random.next() < (isShort ? PAID_SHORT : PAID));
+      ([freshman, finalStudent, sibling].includes(student) || random.next() < (isShort ? PAID_SHORT : PAID));
     const sks = {
       student,
       semester: activeSemester,
