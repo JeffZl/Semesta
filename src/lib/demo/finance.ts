@@ -1,4 +1,4 @@
-import type { BillKind } from "@/lib/academic/bills";
+import { splitBill, type BillKind } from "@/lib/academic/bills";
 import { countAbsences } from "@/lib/academic/attendance";
 import { addDays, atJakarta, jakartaDate } from "@/lib/academic/dates";
 import type { StudentStatus } from "@/lib/academic/status";
@@ -46,7 +46,7 @@ const DAY = 24 * HOUR;
 const DUE_IN_DAYS = 5;
 const SKS_DUE_AFTER_DAYS = 28;
 const REGISTRATION_OPENS_DAYS_BEFORE = 21;
-const SCHOLARSHIP = { description: "Beasiswa Prestasi Akademik", percent: 20 };
+export const SCHOLARSHIP = { description: "Beasiswa Prestasi Akademik", percent: 20 };
 const PARENTS = [
   ["Agus", "father"],
   ["Rini", "mother"],
@@ -85,6 +85,15 @@ export function buildFinance(input: FinanceInput) {
     quantity: number;
     description: string | null;
     amount: number;
+    source: "scholarship" | null;
+  }[] = [];
+  const bill_installments: {
+    id: string;
+    bill_id: string;
+    number: number;
+    amount: number;
+    due_at: string;
+    paid_at: string | null;
   }[] = [];
   const virtual_accounts: {
     id: string;
@@ -93,7 +102,8 @@ export function buildFinance(input: FinanceInput) {
     bank_code: "A" | "B";
     number: string;
     expires_at: string;
-    replaced_at: null;
+    replaced_at: string | null;
+    installment_id: string | null;
   }[] = [];
   const payments: {
     id: string;
@@ -103,6 +113,7 @@ export function buildFinance(input: FinanceInput) {
     paid_by: string;
     paid_at: string;
     receipt_number: string;
+    installment_id: string | null;
   }[] = [];
   const parent_links: { id: string; parent_profile_id: string; student_id: string; relationship: string }[] = [];
   const notifications: {
@@ -159,24 +170,49 @@ export function buildFinance(input: FinanceInput) {
     /** Null when it is not paid. */
     paidAt: number | null;
     hasScholarship?: boolean;
+    /** In two parts. Only the first one is paid, at that moment. */
+    isSplit?: boolean;
   };
-  const addBill = ({ student, semester, kind, issuedAt, dueAt, paidAt, hasScholarship = false }: Plan) => {
+  const addBill = ({
+    student,
+    semester,
+    kind,
+    issuedAt,
+    dueAt,
+    paidAt,
+    hasScholarship = false,
+    isSplit = false,
+  }: Plan) => {
     const id = random.id();
     const program = programOf.get(student.study_program_id)!;
     const quantity = kind === "sks" ? (sksOf.get(`${student.id} ${semester.id}`) ?? 0) : 1;
     if (quantity === 0) return null;
     const amount = kind === "sks" ? quantity * program.fee_per_sks : program.registration_fee;
     const discount = hasScholarship ? Math.round((amount * SCHOLARSHIP.percent) / 100) : 0;
+    const parts = isSplit
+      ? splitBill(amount - discount, 2, iso(dueAt))!.map((part) => ({ ...part, id: random.id() }))
+      : [];
     bills.push({
       id,
       created_at: iso(issuedAt),
       student_id: student.id,
       semester_id: semester.id,
       kind,
-      due_at: iso(dueAt),
-      paid_at: paidAt === null ? null : iso(paidAt),
+      // The next unpaid part.
+      due_at: parts[1]?.dueAt ?? iso(dueAt),
+      paid_at: paidAt === null || isSplit ? null : iso(paidAt),
     });
-    bill_items.push({ id: random.id(), bill_id: id, kind, quantity, description: null, amount });
+    bill_items.push({ id: random.id(), bill_id: id, kind, quantity, description: null, amount, source: null });
+    for (const { id: partId, number, amount: part, dueAt: partDue } of parts) {
+      bill_installments.push({
+        id: partId,
+        bill_id: id,
+        number,
+        amount: part,
+        due_at: partDue,
+        paid_at: number === 1 && paidAt !== null ? iso(paidAt) : null,
+      });
+    }
     if (discount > 0) {
       bill_items.push({
         id: random.id(),
@@ -185,6 +221,7 @@ export function buildFinance(input: FinanceInput) {
         quantity: 1,
         description: SCHOLARSHIP.description,
         amount: -discount,
+        source: "scholarship",
       });
     }
     if (paidAt !== null) {
@@ -198,14 +235,17 @@ export function buildFinance(input: FinanceInput) {
         // Every bill has its own number, so two can never be the same.
         number: `0000${String(bills.length).padStart(6, "0")}${String(Math.floor(random.next() * 1e6)).padStart(6, "0")}`,
         expires_at: iso(createdAt + DAY),
-        replaced_at: null,
+        // Someone who pays the next part gets a new number.
+        replaced_at: isSplit ? iso(paidAt) : null,
+        installment_id: parts[0]?.id ?? null,
       });
       const isChild = student === demoStudent || student === sibling;
       payments.push({
         id: random.id(),
         bill_id: id,
         virtual_account_id: accountId,
-        amount: amount - discount,
+        amount: parts[0]?.amount ?? amount - discount,
+        installment_id: parts[0]?.id ?? null,
         paid_by: isChild ? accounts.parent : student.profile_id,
         paid_at: iso(paidAt),
         receipt_number: `KW-${jakartaDate(new Date(paidAt)).replaceAll("-", "")}-${random.id().slice(0, 8).toUpperCase()}`,
@@ -229,6 +269,7 @@ export function buildFinance(input: FinanceInput) {
   for (const student of [demoStudent, finalStudent, sibling, waiting.at(-1)!]) {
     const earlier = semestersOf(student);
     earlier.forEach((semester, index) => {
+      const hasScholarship = student === demoStudent && index === earlier.length - 1;
       const opens = registrationOpens(semester);
       const start = midnight(semester.starts_on);
       addBill({
@@ -238,6 +279,7 @@ export function buildFinance(input: FinanceInput) {
         issuedAt: opens,
         dueAt: start,
         paidAt: between(opens, start - 7 * DAY),
+        hasScholarship,
       });
       addBill({
         student,
@@ -246,7 +288,7 @@ export function buildFinance(input: FinanceInput) {
         issuedAt: start - 2 * DAY,
         dueAt: sksDue(semester),
         paidAt: between(start, sksDue(semester)),
-        hasScholarship: student === demoStudent && index === earlier.length - 1,
+        hasScholarship,
       });
     });
   }
@@ -273,6 +315,7 @@ export function buildFinance(input: FinanceInput) {
     const hasPaid =
       sentAt !== null ||
       student === finalStudent ||
+      student === sibling ||
       (student !== demoStudent && student !== debtor && random.next() < 0.5);
     const registration = {
       student,
@@ -281,6 +324,9 @@ export function buildFinance(input: FinanceInput) {
       issuedAt: opens,
       dueAt: closes,
       paidAt: hasPaid ? between(opens, sentAt ?? time) : null,
+      hasScholarship: student === finalStudent,
+      // The parent of the demo has one bill in parts. The first part is enough for a KRS.
+      isSplit: period === "krs" && student === sibling,
     };
     const registrationId = addBill(registration);
     if (student === demoStudent && !hasPaid) demoBill = { id: registrationId!, ...registration };
@@ -303,7 +349,8 @@ export function buildFinance(input: FinanceInput) {
       issuedAt,
       dueAt,
       paidAt: isPaid ? between(issuedAt, time) : null,
-      hasScholarship: student === demoStudent,
+      hasScholarship: student === finalStudent,
+      isSplit: student === sibling && isPaid,
     };
     const sksId = addBill(sks);
     if (student === demoStudent && sksId) demoBill = { id: sksId, ...sks };
@@ -375,5 +422,14 @@ export function buildFinance(input: FinanceInput) {
     }
   }
 
-  return { student_semesters, bills, bill_items, virtual_accounts, payments, parent_links, notifications };
+  return {
+    student_semesters,
+    bills,
+    bill_items,
+    bill_installments,
+    virtual_accounts,
+    payments,
+    parent_links,
+    notifications,
+  };
 }

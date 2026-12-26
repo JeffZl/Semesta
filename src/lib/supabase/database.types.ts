@@ -328,6 +328,48 @@ export type Database = {
           },
         ];
       };
+      bill_installments: {
+        Row: {
+          amount: number;
+          bill_id: string;
+          created_at: string;
+          due_at: string;
+          id: string;
+          is_demo: boolean;
+          number: number;
+          paid_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount: number;
+          bill_id: string;
+          created_at?: string;
+          due_at: string;
+          id?: string;
+          is_demo?: boolean;
+          number: number;
+          paid_at?: string | null;
+        };
+        Update: {
+          amount?: number;
+          bill_id?: string;
+          created_at?: string;
+          due_at?: string;
+          id?: string;
+          is_demo?: boolean;
+          number?: number;
+          paid_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "bill_installments_bill_id_fkey";
+            columns: ["bill_id"];
+            isOneToOne: false;
+            referencedRelation: "bills";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       bill_items: {
         Row: {
           amount: number;
@@ -338,6 +380,7 @@ export type Database = {
           is_demo: boolean;
           kind: string;
           quantity: number;
+          source: string | null;
         };
         ComputedFields: never;
         Insert: {
@@ -349,6 +392,7 @@ export type Database = {
           is_demo?: boolean;
           kind: string;
           quantity?: number;
+          source?: string | null;
         };
         Update: {
           amount?: number;
@@ -359,6 +403,7 @@ export type Database = {
           is_demo?: boolean;
           kind?: string;
           quantity?: number;
+          source?: string | null;
         };
         Relationships: [
           {
@@ -2388,6 +2433,7 @@ export type Database = {
           bill_id: string;
           created_at: string;
           id: string;
+          installment_id: string | null;
           is_demo: boolean;
           paid_at: string;
           paid_by: string;
@@ -2400,6 +2446,7 @@ export type Database = {
           bill_id: string;
           created_at?: string;
           id?: string;
+          installment_id?: string | null;
           is_demo?: boolean;
           paid_at?: string;
           paid_by: string;
@@ -2411,6 +2458,7 @@ export type Database = {
           bill_id?: string;
           created_at?: string;
           id?: string;
+          installment_id?: string | null;
           is_demo?: boolean;
           paid_at?: string;
           paid_by?: string;
@@ -2421,8 +2469,15 @@ export type Database = {
           {
             foreignKeyName: "payments_bill_id_fkey";
             columns: ["bill_id"];
-            isOneToOne: true;
+            isOneToOne: false;
             referencedRelation: "bills";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "payments_installment_id_fkey";
+            columns: ["installment_id"];
+            isOneToOne: true;
+            referencedRelation: "bill_installments";
             referencedColumns: ["id"];
           },
           {
@@ -2652,6 +2707,61 @@ export type Database = {
           },
         ];
       };
+      relief_requests: {
+        Row: {
+          amount: number | null;
+          bill_id: string;
+          created_at: string;
+          decided_at: string | null;
+          id: string;
+          is_demo: boolean;
+          note: string | null;
+          reason: string;
+          status: string;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount?: number | null;
+          bill_id: string;
+          created_at?: string;
+          decided_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          note?: string | null;
+          reason: string;
+          status?: string;
+          student_id: string;
+        };
+        Update: {
+          amount?: number | null;
+          bill_id?: string;
+          created_at?: string;
+          decided_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          note?: string | null;
+          reason?: string;
+          status?: string;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "relief_requests_bill_id_fkey";
+            columns: ["bill_id"];
+            isOneToOne: false;
+            referencedRelation: "bills";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "relief_requests_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       rubric_criteria: {
         Row: {
           assignment_id: string;
@@ -2736,6 +2846,95 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      scholarship_applications: {
+        Row: {
+          created_at: string;
+          decided_at: string | null;
+          id: string;
+          is_demo: boolean;
+          note: string | null;
+          reason: string;
+          scholarship_id: string;
+          status: string;
+          student_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          decided_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          note?: string | null;
+          reason: string;
+          scholarship_id: string;
+          status?: string;
+          student_id: string;
+        };
+        Update: {
+          created_at?: string;
+          decided_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          note?: string | null;
+          reason?: string;
+          scholarship_id?: string;
+          status?: string;
+          student_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "scholarship_applications_scholarship_id_fkey";
+            columns: ["scholarship_id"];
+            isOneToOne: false;
+            referencedRelation: "scholarships";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "scholarship_applications_student_id_fkey";
+            columns: ["student_id"];
+            isOneToOne: false;
+            referencedRelation: "students";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      scholarships: {
+        Row: {
+          closes_at: string;
+          created_at: string;
+          description: string;
+          id: string;
+          is_demo: boolean;
+          minimum_gpa: number;
+          percent: number;
+          quota: number;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          closes_at: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          is_demo?: boolean;
+          minimum_gpa: number;
+          percent: number;
+          quota: number;
+          title: string;
+        };
+        Update: {
+          closes_at?: string;
+          created_at?: string;
+          description?: string;
+          id?: string;
+          is_demo?: boolean;
+          minimum_gpa?: number;
+          percent?: number;
+          quota?: number;
+          title?: string;
+        };
+        Relationships: [];
       };
       semesters: {
         Row: {
@@ -3564,6 +3763,7 @@ export type Database = {
           created_at: string;
           expires_at: string;
           id: string;
+          installment_id: string | null;
           is_demo: boolean;
           number: string;
           replaced_at: string | null;
@@ -3575,6 +3775,7 @@ export type Database = {
           created_at?: string;
           expires_at: string;
           id?: string;
+          installment_id?: string | null;
           is_demo?: boolean;
           number: string;
           replaced_at?: string | null;
@@ -3585,6 +3786,7 @@ export type Database = {
           created_at?: string;
           expires_at?: string;
           id?: string;
+          installment_id?: string | null;
           is_demo?: boolean;
           number?: string;
           replaced_at?: string | null;
@@ -3595,6 +3797,13 @@ export type Database = {
             columns: ["bill_id"];
             isOneToOne: false;
             referencedRelation: "bills";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "virtual_accounts_installment_id_fkey";
+            columns: ["installment_id"];
+            isOneToOne: false;
+            referencedRelation: "bill_installments";
             referencedColumns: ["id"];
           },
         ];
@@ -3695,6 +3904,10 @@ export type Database = {
           letter: string;
           section: string;
         }[];
+      };
+      apply_for_scholarship: {
+        Args: { p_reason: string; p_scholarship_id: string };
+        Returns: string;
       };
       approve_defense: { Args: { p_thesis_id: string }; Returns: undefined };
       ask_question: {
@@ -3927,6 +4140,7 @@ export type Database = {
         Args: { p_bank_code: string; p_bill_id: string };
         Returns: string;
       };
+      current_gpa: { Args: { p_student_id: string }; Returns: number };
       current_lecturer_id: { Args: Record<PropertyKey, never>; Returns: string };
       current_profile_id: { Args: Record<PropertyKey, never>; Returns: string };
       current_role_name: {
@@ -3982,6 +4196,10 @@ export type Database = {
       delete_material: { Args: { p_material_id: string }; Returns: string };
       delete_person: { Args: { p_profile_id: string }; Returns: undefined };
       delete_post: { Args: { p_post_id: string }; Returns: undefined };
+      delete_scholarship: {
+        Args: { p_scholarship_id: string };
+        Returns: undefined;
+      };
       discussion_thread: {
         Args: { p_class_id: string; p_question_id: string };
         Returns: {
@@ -3994,6 +4212,10 @@ export type Database = {
           posted_at: string;
           title: string;
         }[];
+      };
+      end_scholarship: {
+        Args: { p_application_id: string; p_note: string };
+        Returns: undefined;
       };
       evaluation_is_open: { Args: { p_class_id: string }; Returns: boolean };
       evaluation_results: {
@@ -4430,6 +4652,18 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      lower_bill: {
+        Args: {
+          p_amount: number;
+          p_bill: Omit<
+            Database["public"]["Tables"]["bills"]["Row"],
+            Database["public"]["Tables"]["bills"]["ComputedFields"]
+          >;
+          p_description: string;
+          p_source: string;
+        };
+        Returns: undefined;
+      };
       may_message: { Args: { p_person_id: string }; Returns: boolean };
       message_contacts: {
         Args: Record<PropertyKey, never>;
@@ -4804,6 +5038,10 @@ export type Database = {
           term: Database["public"]["Enums"]["semester_term"];
         }[];
       };
+      request_relief: {
+        Args: { p_bill_id: string; p_reason: string };
+        Returns: string;
+      };
       request_service: {
         Args: {
           p_kind: string;
@@ -4973,8 +5211,25 @@ export type Database = {
         };
         Returns: undefined;
       };
+      review_relief: {
+        Args: {
+          p_amount: number;
+          p_is_approved: boolean;
+          p_note: string;
+          p_request_id: string;
+        };
+        Returns: undefined;
+      };
       review_request: {
         Args: { p_is_approved: boolean; p_note: string; p_request_id: string };
+        Returns: undefined;
+      };
+      review_scholarship: {
+        Args: {
+          p_application_id: string;
+          p_is_approved: boolean;
+          p_note: string;
+        };
         Returns: undefined;
       };
       review_submission: {
@@ -5137,6 +5392,18 @@ export type Database = {
         Args: { p_points: Json; p_review_ids: string[] };
         Returns: undefined;
       };
+      save_scholarship: {
+        Args: {
+          p_closes_at: string;
+          p_description: string;
+          p_minimum_gpa: number;
+          p_percent: number;
+          p_quota: number;
+          p_scholarship_id: string;
+          p_title: string;
+        };
+        Returns: string;
+      };
       save_syllabus: {
         Args: {
           p_class_id: string;
@@ -5159,6 +5426,30 @@ export type Database = {
         };
         Returns: string;
       };
+      scholarship_places: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          scholarship_id: string;
+          taken: number;
+        }[];
+      };
+      scholarship_requests: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          application_id: string;
+          decided_at: string;
+          full_name: string;
+          gpa: number;
+          nim: string;
+          note: string;
+          reason: string;
+          scholarship_id: string;
+          sent_at: string;
+          status: string;
+          student_id: string;
+        }[];
+      };
+      scholarship_taken: { Args: { p_scholarship_id: string }; Returns: number };
       search_app: {
         Args: { p_query: string };
         Returns: {
@@ -5235,6 +5526,10 @@ export type Database = {
       sks_limit: {
         Args: { p_semester_id: string; p_student_id: string };
         Returns: number;
+      };
+      split_bill: {
+        Args: { p_bill_id: string; p_parts: number };
+        Returns: undefined;
       };
       start_live_class: {
         Args: { p_lecturer_profile_id: string; p_student_profile_id: string };
@@ -5508,7 +5803,12 @@ export type Database = {
         Args: Record<PropertyKey, never>;
         Returns: undefined;
       };
+      withdraw_relief: { Args: { p_request_id: string }; Returns: undefined };
       withdraw_request: { Args: { p_request_id: string }; Returns: undefined };
+      withdraw_scholarship_application: {
+        Args: { p_application_id: string };
+        Returns: undefined;
+      };
       write_audit: {
         Args: {
           p_action: string;

@@ -6,7 +6,7 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { sortBills } from "@/lib/academic/bills";
 
-import { BillDate } from "./bill-parts";
+import { BillDate, PartNote } from "./bill-parts";
 import { getBills, type Bill } from "./queries";
 import { billText } from "./text";
 
@@ -16,10 +16,12 @@ type Props = {
   path: string;
   /** For parents: which child this is. */
   picker?: React.ReactNode;
+  /** For students: the way to the scholarships. */
+  tabs?: React.ReactNode;
 };
 
 /** Pembayaran: what has to be paid first, and then everything that is paid. */
-export async function BillsPage({ studentId, path, picker }: Props) {
+export async function BillsPage({ studentId, path, picker, tabs }: Props) {
   const t = await getTranslations("bills");
   const nav = await getTranslations("nav.items");
   const bills = sortBills(await getBills(studentId));
@@ -33,6 +35,7 @@ export async function BillsPage({ studentId, path, picker }: Props) {
         <h1 className="text-xl font-bold">{nav("payments.label")}</h1>
         <p className="max-w-[70ch] text-muted-foreground">{t("simulated")}</p>
       </div>
+      {tabs}
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold">{t("open")}</h2>
         {open.length > 0 ? (
@@ -75,7 +78,17 @@ async function BillTable({ label, bills, path }: { label: string; bills: readonl
         },
         { key: "date", label: t("columns.date"), cell: (bill) => <BillDate bill={bill} /> },
         { key: "status", label: t("columns.status"), cell: (bill) => <StatusBadge status={`bill.${bill.status}`} /> },
-        { key: "amount", label: t("columns.amount"), isNumber: true, cell: (bill) => text.money(bill.total) },
+        {
+          key: "amount",
+          label: t("columns.amount"),
+          isNumber: true,
+          cell: (bill) => (
+            <>
+              {text.money(bill.toPay)}
+              <PartNote bill={bill} />
+            </>
+          ),
+        },
         {
           key: "action",
           label: t("columns.action"),

@@ -155,6 +155,12 @@
       "unchecked": "Not checked yet",
       "cleared": "Cleared",
       "blocked": "Something is open"
+    },
+    "aid": {
+      "submitted": "Waiting for a decision",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "ended": "Ended"
     }
   },
   "nav": {
@@ -599,7 +605,11 @@
       "invalid_amount": "Enter a whole number that is not larger than the fee.",
       "description_required": "Enter the name of the discount, for example Merit scholarship.",
       "demo_off": "Simulated payments only work in demo mode.",
-      "not_found": "This bill no longer exists. Reload the page."
+      "not_found": "This bill no longer exists. Reload the page.",
+      "part_paid": "A part of this bill is paid already, so it cannot change any more.",
+      "invalid_parts": "Choose at once, 2 parts, or 3 parts.",
+      "bill_late": "An overdue bill cannot be paid in parts. Pay it at once.",
+      "too_small": "This bill is too small for that many parts."
     },
     "status": {
       "unavailable": "The change was not saved. Try again in a moment.",
@@ -744,6 +754,34 @@
       "check_in_closed": "Attendance can be recorded from one hour before the ceremony.",
       "tracer_incomplete": "Answer every question first.",
       "tracer_answered": "You have already filled in the survey.",
+      "demo_row_protected": "The shared demo account cannot change this.",
+      "not_found": "This no longer exists. Reload the page.",
+      "not_allowed": "This account may not do this.",
+      "unavailable": "The change was not saved. Try again in a moment."
+    },
+    "aid": {
+      "title_required": "Write a name of at most 150 characters.",
+      "description_too_long": "The description can have at most 1,000 characters.",
+      "invalid_percent": "Write a whole number from 1 to 100.",
+      "percent_locked": "Someone has this scholarship already, so the discount cannot change. Add a new scholarship instead.",
+      "invalid_quota": "Write a whole number from 1 to 1,000.",
+      "quota_too_small": "There cannot be fewer places than recipients.",
+      "invalid_gpa": "Write an IPK from 0 to 4, for example 3.25.",
+      "invalid_date": "Choose a date, today at the earliest.",
+      "has_applications": "Someone has applied, so this scholarship cannot be deleted. Move the last day to apply forward to close it.",
+      "scholarship_closed": "Applications for this scholarship are closed.",
+      "scholarship_full": "All places of this scholarship are taken.",
+      "gpa_too_low": "The IPK is below the minimum of this scholarship.",
+      "already_applied": "There is already one that is waiting or approved, and only one is possible at a time.",
+      "student_inactive": "This student is not active, so the application cannot be approved.",
+      "reason_required": "Write a reason of at most 1,000 characters.",
+      "note_required": "Write a reason of at most 1,000 characters, so the student knows why.",
+      "already_decided": "This request has been decided already. Reload the page.",
+      "already_paid": "This bill is paid already.",
+      "part_paid": "A part of this bill is paid already, so it cannot become lower any more.",
+      "has_scholarship": "Relief cannot be combined with a scholarship that is still running.",
+      "has_discount": "This bill has a discount already, and discounts cannot be added up.",
+      "invalid_amount": "Write a whole number above 0 and not more than the cost.",
       "demo_row_protected": "The shared demo account cannot change this.",
       "not_found": "This no longer exists. Reload the page.",
       "not_allowed": "This account may not do this.",
@@ -1552,7 +1590,13 @@
       "clearance_done": "{kind, select, library {The library} other {The laboratory}} has cleared you.",
       "clearance_blocked": "Something is still open at {kind, select, library {the library} other {the laboratory}}. Open the Graduation page for details.",
       "ceremony_changed": "Your graduation ceremony has changed: {starts}, {location}.",
-      "ceremony_cancelled": "The graduation ceremony on {starts} was called off. Wait for a new date, then register again."
+      "ceremony_cancelled": "The graduation ceremony on {starts} was called off. Wait for a new date, then register again.",
+      "scholarship_approved": "Your application for {title} was approved. New bills will be lower.",
+      "scholarship_rejected": "Your application for {title} was rejected. The reason is on the scholarship page.",
+      "scholarship_ended": "Your {title} has ended. The reason is on the scholarship page.",
+      "relief_approved": "Your relief was approved. The {kind, select, registration {registration fee} other {SKS fee}} is lower now.",
+      "relief_rejected": "Your request for a lower {kind, select, registration {registration fee} other {SKS fee}} was rejected. The reason is on the page of the bill.",
+      "child_relief_approved": "The {kind, select, registration {registration fee} other {SKS fee}} for {student} is lower now."
     },
     "onDevice": "Notifications on this device"
   },
@@ -2690,7 +2734,8 @@
     },
     "items": {
       "registration": "Semester registration fee",
-      "sks": "{count} SKS x {fee}"
+      "sks": "{count} SKS x {fee}",
+      "relief": "Relief"
     },
     "dueOn": "Due by {date}",
     "paidOn": "Paid on {date}",
@@ -2767,6 +2812,25 @@
       "empty": "There are no bills yet. Issue the registration bills to start.",
       "open": "Open the bill",
       "openOne": "Open the bill: {bill}, {name}"
+    },
+    "parts": {
+      "title": "Parts",
+      "one": "Part {number} of {count}",
+      "next": "Part {number} of {count}, {total} in total",
+      "all": "Paid in {count} parts",
+      "line": "{bill}, part {number} of {count} ({total} in total)",
+      "receipt": "Download receipt",
+      "receiptOne": "Download receipt of part {number}",
+      "how": "How to pay",
+      "intro": "You can pay this bill at once or in parts. Each part has its own due date.",
+      "introRegistration": "You can pay this bill at once or in parts. After the first part is paid, the KRS (Course Registration) can be submitted.",
+      "once": "At once",
+      "choice": "{count} parts",
+      "choiceLine": "{amount}, by {date}",
+      "split": "Pay in parts",
+      "change": "Change how to pay",
+      "changeHint": "You can change this until the first part is paid. An earlier virtual account number stops working.",
+      "save": "Save how to pay"
     }
   },
   "parents": {
@@ -3581,5 +3645,117 @@
       "internship_requirements": "Needs {need} SKS passed before this semester."
     },
     "back": "Back to the KRS"
+  },
+  "aid": {
+    "tabs": {
+      "label": "Payment sections",
+      "bills": "Bills",
+      "scholarships": "Scholarships",
+      "relief": "Relief",
+      "waiting": "{name} ({count})"
+    },
+    "home": "{count, plural, one {# request for a scholarship or relief is waiting for a decision.} other {# requests for a scholarship or relief are waiting for a decision.}}",
+    "intro": "A scholarship lowers every new bill. You can have one scholarship at a time.",
+    "own": "Your applications",
+    "open": "Open scholarships",
+    "yourGpa": "Your IPK (cumulative GPA) is now {gpa}.",
+    "noGpa": "You have no IPK (cumulative GPA) yet. It appears once your first grades are published.",
+    "none": "No scholarship is open now. New ones will appear here.",
+    "inactive": "Scholarships are only for active students.",
+    "programs": "Scholarship programs",
+    "noPrograms": "There are no programs yet. Add the first scholarship so that students can apply.",
+    "recipients": "Current recipients",
+    "noRecipients": "Recipients appear here once their application is approved.",
+    "sentOn": "Sent on {date}",
+    "decidedOn": "Decided on {date}",
+    "noteLine": "Note from the admin: {note}",
+    "states": {
+      "submitted": "An admin will look at your application.",
+      "approved": "Every new bill is {percent}% lower. Bills that already exist do not change.",
+      "rejected": "This application was not approved. You can apply again.",
+      "ended": "This scholarship has ended, so new bills are full again."
+    },
+    "facts": {
+      "discount": "Discount",
+      "minimumGpa": "Minimum IPK",
+      "places": "Places taken",
+      "closes": "Apply by",
+      "percent": "{percent}% of each bill",
+      "taken": "{taken} of {quota}"
+    },
+    "columns": {
+      "student": "Student",
+      "program": "Scholarship",
+      "since": "Since",
+      "action": "Action"
+    },
+    "form": {
+      "add": "Add scholarship",
+      "edit": "Edit scholarship",
+      "editOne": "Edit scholarship: {title}",
+      "save": "Save scholarship",
+      "title": "Name of the scholarship",
+      "description": "Description",
+      "descriptionHint": "Who this scholarship is for. You can leave it empty.",
+      "percent": "Discount (%)",
+      "quota": "Places",
+      "minimumGpa": "Minimum IPK",
+      "closesOn": "Last day to apply",
+      "delete": "Delete scholarship",
+      "deleteOne": "Delete scholarship: {title}",
+      "deleteBody": "Nobody has applied yet, so this scholarship can still be deleted. This cannot be undone."
+    },
+    "apply": {
+      "button": "Apply for scholarship",
+      "one": "Apply for scholarship: {title}",
+      "send": "Send application",
+      "body": "An admin looks at your IPK and your reason. The places are checked again at the approval.",
+      "reason": "Reason",
+      "reasonHint": "Why you need this scholarship. Only you and the admins can read it.",
+      "withdraw": "Withdraw application",
+      "withdrawOne": "Withdraw application: {title}",
+      "withdrawBody": "This application will be deleted. You can apply again until the deadline."
+    },
+    "review": {
+      "waiting": "Waiting for a decision",
+      "nothing": "No requests are waiting.",
+      "decided": "Decided",
+      "nothingDecided": "Requests appear here after a decision.",
+      "open": "Open requests",
+      "line": "IPK {gpa}, minimum {minimum}. {taken} of {quota} places taken.",
+      "approve": "Approve scholarship",
+      "approveOne": "Approve scholarship for {name}",
+      "approveBody": "Every new bill of this student will be {percent}% lower. Bills that already exist do not change.",
+      "reject": "Reject application",
+      "rejectOne": "Reject application of {name}",
+      "note": "Reason",
+      "noteHint": "The student can read this.",
+      "end": "End scholarship",
+      "endOne": "End scholarship of {name}",
+      "endBody": "New bills are full again, and another student can take the place. Bills that already exist do not change."
+    },
+    "relief": {
+      "title": "Relief",
+      "intro": "If this bill is too much for you, ask for a lower amount. An admin decides how much.",
+      "ask": "Ask for relief",
+      "askBody": "This request is only for this bill. The due date stays the same.",
+      "send": "Send request",
+      "reason": "Reason",
+      "reasonHint": "Describe your situation briefly. Only you and the admins can read it.",
+      "withdraw": "Withdraw request",
+      "withdrawBody": "This request will be deleted. You can ask again as long as the bill is not paid.",
+      "approve": "Approve relief",
+      "approveOne": "Approve relief for {name}",
+      "approveBody": "The cost is {cost}. A virtual account number and parts made for the old amount stop working.",
+      "amount": "Discount (Rp)",
+      "amountHint": "For example 500.000. Not more than the cost.",
+      "optionalNote": "Note (optional)",
+      "reject": "Reject request",
+      "rejectOne": "Reject request of {name}",
+      "line": "{bill}, {semester}: {amount}",
+      "lowered": "The bill is {amount} lower.",
+      "payHint": "Wait for the decision before you pay. If you pay now, this request is over.",
+      "adminIntro": "Requests to lower one bill. They cannot be combined with a scholarship or another discount."
+    }
   }
 }

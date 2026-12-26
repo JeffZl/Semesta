@@ -8,8 +8,9 @@ import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { matches, pageOf, Pager, queryOf, SearchForm } from "@/features/admin/list-parts";
 import { navMetadata, PageHeader, type Search } from "@/features/admin/page-parts";
+import { AdminPaymentTabs } from "@/features/aid/tabs";
 import { BillActions } from "@/features/payments/admin-actions";
-import { BillDate } from "@/features/payments/bill-parts";
+import { BillDate, PartNote } from "@/features/payments/bill-parts";
 import { getAllBills } from "@/features/payments/queries";
 import { billText } from "@/features/payments/text";
 import { getActiveSemester } from "@/features/schedule/queries";
@@ -46,6 +47,7 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
         <p className="max-w-[70ch] text-muted-foreground">{t("simulated")}</p>
         <p>{t("admin.debtors", { count: debtors })}</p>
       </div>
+      <AdminPaymentTabs current="bills" />
       {semester ? <BillActions semesterId={semester.id} /> : null}
       <div className="flex flex-col gap-4">
         <div className="flex flex-col gap-3 md:flex-row">
@@ -108,7 +110,17 @@ export default async function Page({ searchParams }: { searchParams: Search }) {
                 label: t("columns.status"),
                 cell: (bill) => <StatusBadge status={`bill.${bill.status}`} />,
               },
-              { key: "amount", label: t("columns.amount"), isNumber: true, cell: (bill) => text.money(bill.total) },
+              {
+                key: "amount",
+                label: t("columns.amount"),
+                isNumber: true,
+                cell: (bill) => (
+                  <>
+                    {text.money(bill.toPay)}
+                    <PartNote bill={bill} />
+                  </>
+                ),
+              },
               {
                 key: "action",
                 label: t("columns.action"),

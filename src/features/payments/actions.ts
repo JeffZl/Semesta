@@ -4,10 +4,11 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 import { pushSoon } from "@/features/push/deliver";
-import { BANKS } from "@/lib/academic/bills";
+import { BANKS, PART_COUNTS } from "@/lib/academic/bills";
 import type { Role } from "@/lib/auth/roles";
 import { getProfile } from "@/lib/auth/session";
 import { env } from "@/lib/env";
+import { rupiah } from "@/lib/rupiah";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createServiceSupabase } from "@/lib/supabase/service";
 
@@ -35,6 +36,27 @@ export async function createNumber(input: unknown): Promise<PaymentResult> {
   });
   if (error) return fail(error.message);
   pushSoon();
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+const partsSchema = z.object({
+  billId: z.uuid({ error: "not_allowed" }),
+  parts: z
+    .string({ error: "invalid_parts" })
+    .transform(Number)
+    .refine((value) => PART_COUNTS.some((count) => count === value), { error: "invalid_parts" }),
+});
+
+/** Pay at once, or in 2 or 3 parts. Until the first part is paid this can change. */
+export async function splitInParts(input: unknown): Promise<PaymentResult> {
+  const profile = await getProfile();
+  if (!profile || !PAYERS.includes(profile.role)) return fail("not_allowed");
+  const parsed = partsSchema.safeParse(input);
+  if (!parsed.success) return fail(parsed.error.issues[0]?.message);
+  const supabase = await createServerSupabase();
+  const { error } = await supabase.rpc("split_bill", { p_bill_id: parsed.data.billId, p_parts: parsed.data.parts });
+  if (error) return fail(error.message);
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -82,12 +104,8 @@ export async function remindUnpaid(): Promise<CountResult> {
 const discountSchema = z.object({
   billId: z.uuid({ error: "not_allowed" }),
   description: z.string().trim().max(200, { error: "description_required" }),
-  // People write 500.000 or 500000. Nothing removes the discount.
-  amount: z
-    .string()
-    .trim()
-    .regex(/^(\d{1,9}|\d{1,3}([.,]\d{3})+)?$/, { error: "invalid_amount" })
-    .transform((value) => Number(value.replace(/\D/g, ""))),
+  // Nothing removes the discount.
+  amount: rupiah,
 });
 
 export async function setDiscount(input: unknown): Promise<PaymentResult> {

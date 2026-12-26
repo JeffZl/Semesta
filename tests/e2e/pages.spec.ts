@@ -39,6 +39,7 @@ const PAGES = {
     "/student/exams",
     "/student/status",
     "/student/payments",
+    "/student/payments?view=scholarships",
     "/student/profile",
     "/student/notifications",
   ],
@@ -106,6 +107,8 @@ const PAGES = {
     "/admin/status",
     "/admin/services",
     "/admin/payments",
+    "/admin/payments/scholarships",
+    "/admin/payments/relief",
     "/admin/parents",
     "/admin/users?view=lecturers",
     "/admin/calendar",
@@ -354,6 +357,36 @@ for (const role of ["lecturer", "admin"] as const) {
           }
         }
       });
+  });
+}
+
+for (const [role, list, sample] of [
+  ["student", "/student/payments", "a[aria-label][href^='/student/payments/']"],
+  ["student", "/student/payments?view=scholarships", null],
+  ["admin", "/admin/payments/scholarships", null],
+  ["admin", "/admin/payments/relief", null],
+] as const) {
+  test.describe(`payment help for a ${role} on ${sample ? "a bill" : list}`, () => {
+    test.use({ storageState: authFile(role) });
+
+    test("has dialogs that fit in every language", async ({ page }) => {
+      test.slow();
+      await page.goto(list);
+      const path = sample ? (await page.locator(`main ${sample}`).first().getAttribute("href"))! : list;
+      for (const locale of LOCALES) {
+        await chooseLanguage(page, locale);
+        await page.goto(path);
+        const openers = page.locator("main button[aria-haspopup=dialog]");
+        await expect(openers.first()).toBeVisible();
+        for (let index = 0; index < Math.min(await openers.count(), 4); index += 1) {
+          await openers.nth(index).click();
+          await expect(page.getByRole("dialog")).toBeVisible();
+          expect(await layoutProblems(page), `${locale} dialog ${index}`).toEqual([]);
+          await page.keyboard.press("Escape");
+          await expect(page.getByRole("dialog")).toBeHidden();
+        }
+      }
+    });
   });
 }
 

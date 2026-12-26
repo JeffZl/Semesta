@@ -5,11 +5,13 @@ import { getTranslations } from "next-intl/server";
 import { PaperSheet } from "@/components/paper-sheet";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
+import { BillRelief } from "@/features/aid/relief";
 import { BackLink } from "@/features/learning/class-frame";
 import { getRecord } from "@/features/records/queries";
 
 import { BillDate } from "./bill-parts";
 import { DiscountDialog } from "./discount-dialog";
+import { BillParts, SplitChoice } from "./parts";
 import { PayPanel } from "./pay-panel";
 import { getBill } from "./queries";
 import { billText, receiptPaper } from "./text";
@@ -24,7 +26,9 @@ export async function BillPage({ billId, role }: Props) {
   const t = await getTranslations("bills");
   const grades = await getTranslations("grades");
   const text = await billText();
-  const receipt = await receiptPaper(bill, record.student);
+  const whole = bill.payments.find(({ part }) => part === null);
+  const receipt = whole ? await receiptPaper(bill, whole, record.student) : null;
+  const hasPaidPart = bill.payments.length > 0;
   const discount = bill.items.find(({ kind }) => kind === "discount");
 
   return (
@@ -70,23 +74,32 @@ export async function BillPage({ billId, role }: Props) {
                 <dd className="tabular-nums">{text.money(bill.total)}</dd>
               </div>
             </dl>
-            {role === "admin" && !bill.paidAt ? (
+            {role === "admin" && !bill.paidAt && !hasPaidPart ? (
               <DiscountDialog
                 billId={bill.id}
                 discount={discount ? { description: discount.description ?? "", amount: -discount.amount } : null}
               />
             ) : null}
           </section>
+          {bill.parts.length > 0 ? <BillParts bill={bill} /> : null}
           {bill.paidAt ? (
-            <p className="text-muted-foreground">{t("nothingToPay")}</p>
+            hasPaidPart ? null : (
+              <p className="text-muted-foreground">{t("nothingToPay")}</p>
+            )
           ) : role === "admin" ? null : (
-            <PayPanel
-              billId={bill.id}
-              total={text.money(bill.total)}
-              account={bill.account}
-              now={new Date().toISOString()}
-            />
+            <>
+              <PayPanel
+                // The next part starts with an empty choice of banks.
+                key={bill.next?.number ?? 0}
+                billId={bill.id}
+                total={text.money(bill.toPay)}
+                account={bill.account}
+                now={new Date().toISOString()}
+              />
+              <SplitChoice bill={bill} />
+            </>
           )}
+          {role === "parent" ? null : <BillRelief bill={bill} role={role} />}
         </>
       )}
     </div>

@@ -29,6 +29,7 @@ This is a portfolio demo. No real university uses it, and every name, grade, and
 - **Exams:** date, room, and seat number, and a clear reason when a student has missed too many classes to sit the final exam. The exam card is a PDF that says the same.
 - **Enrollment status:** one row for every semester with credits and averages, a small chart, and a PDF.
 - **Payments, simulated:** bills for registration and credits, a dummy virtual account number with a 24-hour countdown, and a receipt as a PDF. No money moves. Pressing pay twice, or from two devices at once, creates one payment. Registration must be paid before a KRS can be submitted.
+- **Help with payments:** scholarships with a quota, a minimum GPA, and a deadline, relief for a single bill, and paying in 2 or 3 parts. The last scholarship place goes to exactly one student, a bill never gets two discounts, and no part can be paid twice. The first part of the registration fee is enough to submit a KRS.
 - **Parents:** follow the schedule, attendance, published grades, and bills of their children, and can pay a bill. Submitted files, feedback, leave reasons, and meeting links never reach them.
 - **Leave requests:** a student uploads a letter, and the lecturer approves or rejects it with a note.
 - **Letters and leave of absence:** students ask for an enrollment letter, or a letter that introduces them to a place for an internship or research. Each one is a PDF with a code that anyone can check at `/verify`. A leave of absence goes to the advisor first, then to an admin.

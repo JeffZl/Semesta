@@ -8,7 +8,7 @@ import { FULL_DATE, RUPIAH, TIME } from "@/i18n/formats";
 import { localized } from "@/i18n/localized";
 import { groupDigits, type BillItem } from "@/lib/academic/bills";
 
-import type { Bill, BillDetail } from "./queries";
+import type { Bill, BillDetail, Payment } from "./queries";
 
 type Student = NonNullable<Awaited<ReturnType<typeof getRecord>>>["student"];
 
@@ -21,7 +21,9 @@ export async function billText() {
     semester: ({ term, year }: Pick<Bill, "term" | "year">) => names("name", { term: names(`terms.${term}`), year }),
     line: (item: BillItem) =>
       item.kind === "discount"
-        ? (item.description ?? "")
+        ? item.source === "relief"
+          ? t("items.relief")
+          : (item.description ?? "")
         : item.kind === "sks"
           ? t("items.sks", { count: item.quantity, fee: format.number(item.amount / item.quantity, RUPIAH) })
           : t("items.registration"),
@@ -29,10 +31,8 @@ export async function billText() {
   };
 }
 
-/** The receipt of a paid bill, for the page and the PDF. Null without a payment. */
-export async function receiptPaper(bill: BillDetail, student: Student): Promise<TablePaper | null> {
-  if (!bill.payment) return null;
-  const { payment } = bill;
+/** The receipt of one payment, for the page and the PDF. A part has its own. */
+export async function receiptPaper(bill: BillDetail, payment: Payment, student: Student): Promise<TablePaper> {
   const t = await getTranslations("bills");
   const grades = await getTranslations("grades");
   const locale = await getLocale();
@@ -59,10 +59,26 @@ export async function receiptPaper(bill: BillDetail, student: Student): Promise<
       { key: "item", label: t("columns.item"), isWide: true },
       { key: "amount", label: t("columns.amount"), isNumber: true },
     ],
-    rows: bill.items.map((item) => ({
-      id: item.kind,
-      cells: { item: text.line(item), amount: text.money(item.amount) },
-    })),
+    rows:
+      payment.part === null
+        ? bill.items.map((item) => ({
+            id: item.kind,
+            cells: { item: text.line(item), amount: text.money(item.amount) },
+          }))
+        : [
+            {
+              id: String(payment.part),
+              cells: {
+                item: t("parts.line", {
+                  bill: t(`kinds.${bill.kind}`),
+                  number: payment.part,
+                  count: bill.parts.length,
+                  total: text.money(bill.total),
+                }),
+                amount: text.money(payment.amount),
+              },
+            },
+          ],
     totals: [{ label: t("receipt.total"), value: text.money(payment.amount) }],
   };
 }

@@ -155,6 +155,12 @@
       "unchecked": "Belum diperiksa",
       "cleared": "Bebas tanggungan",
       "blocked": "Masih ada tanggungan"
+    },
+    "aid": {
+      "submitted": "Menunggu keputusan",
+      "approved": "Disetujui",
+      "rejected": "Ditolak",
+      "ended": "Selesai"
     }
   },
   "nav": {
@@ -599,7 +605,11 @@
       "invalid_amount": "Tulis angka bulat yang tidak lebih besar dari biayanya.",
       "description_required": "Tulis nama potongannya, misalnya Beasiswa prestasi.",
       "demo_off": "Pembayaran simulasi hanya ada dalam Mode Demo.",
-      "not_found": "Tagihan ini sudah tidak ada. Muat ulang halaman."
+      "not_found": "Tagihan ini sudah tidak ada. Muat ulang halaman.",
+      "part_paid": "Sebagian tagihan ini sudah dibayar, jadi tidak bisa diubah lagi.",
+      "invalid_parts": "Pilih sekaligus, 2 cicilan, atau 3 cicilan.",
+      "bill_late": "Tagihan yang lewat jatuh tempo tidak bisa dicicil. Bayar sekaligus.",
+      "too_small": "Tagihan ini terlalu kecil untuk dicicil sebanyak itu."
     },
     "status": {
       "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi.",
@@ -744,6 +754,34 @@
       "check_in_closed": "Kehadiran bisa dicatat mulai satu jam sebelum wisuda.",
       "tracer_incomplete": "Jawab semua pertanyaan dulu.",
       "tracer_answered": "Anda sudah mengisi tracer study.",
+      "demo_row_protected": "Akun demo bersama tidak bisa mengubah data ini.",
+      "not_found": "Data ini sudah tidak ada. Muat ulang halaman.",
+      "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
+      "unavailable": "Perubahan belum tersimpan. Coba lagi sebentar lagi."
+    },
+    "aid": {
+      "title_required": "Tulis nama beasiswa, paling panjang 150 huruf.",
+      "description_too_long": "Penjelasannya paling panjang 1.000 huruf.",
+      "invalid_percent": "Tulis angka bulat dari 1 sampai 100.",
+      "percent_locked": "Sudah ada penerima, jadi potongannya tidak bisa diubah. Buat beasiswa baru.",
+      "invalid_quota": "Tulis angka bulat dari 1 sampai 1.000.",
+      "quota_too_small": "Kuota tidak boleh lebih kecil dari jumlah penerima sekarang.",
+      "invalid_gpa": "Tulis IPK dari 0 sampai 4, misalnya 3,25.",
+      "invalid_date": "Pilih tanggal, paling cepat hari ini.",
+      "has_applications": "Sudah ada yang mendaftar, jadi beasiswa ini tidak bisa dihapus. Majukan hari terakhir mendaftar untuk menutupnya.",
+      "scholarship_closed": "Pendaftaran beasiswa ini sudah ditutup.",
+      "scholarship_full": "Kuota beasiswa ini sudah penuh.",
+      "gpa_too_low": "IPK di bawah minimum beasiswa ini.",
+      "already_applied": "Sudah ada pengajuan yang menunggu atau disetujui, dan hanya boleh satu dalam satu waktu.",
+      "student_inactive": "Mahasiswa ini tidak aktif, jadi pengajuannya tidak bisa disetujui.",
+      "reason_required": "Tulis alasannya, paling panjang 1.000 huruf.",
+      "note_required": "Tulis alasannya agar mahasiswa tahu, paling panjang 1.000 huruf.",
+      "already_decided": "Permohonan ini sudah diputuskan. Muat ulang halaman.",
+      "already_paid": "Tagihan ini sudah lunas.",
+      "part_paid": "Sebagian tagihan ini sudah dibayar, jadi jumlahnya tidak bisa diturunkan lagi.",
+      "has_scholarship": "Keringanan tidak bisa digabung dengan beasiswa yang masih berjalan.",
+      "has_discount": "Tagihan ini sudah punya potongan, dan potongan tidak bisa ditambah.",
+      "invalid_amount": "Tulis angka bulat lebih dari 0 dan tidak lebih besar dari biayanya.",
       "demo_row_protected": "Akun demo bersama tidak bisa mengubah data ini.",
       "not_found": "Data ini sudah tidak ada. Muat ulang halaman.",
       "not_allowed": "Akun ini tidak boleh melakukan tindakan ini.",
@@ -1552,7 +1590,13 @@
       "clearance_done": "{kind, select, library {Bagian perpustakaan} other {Bagian laboratorium}} menyatakan Anda bebas tanggungan.",
       "clearance_blocked": "Masih ada tanggungan di {kind, select, library {bagian perpustakaan} other {bagian laboratorium}}. Buka halaman Kelulusan untuk rinciannya.",
       "ceremony_changed": "Wisuda Anda berubah: {starts}, {location}.",
-      "ceremony_cancelled": "Wisuda {starts} dibatalkan. Tunggu tanggal baru, lalu daftar lagi."
+      "ceremony_cancelled": "Wisuda {starts} dibatalkan. Tunggu tanggal baru, lalu daftar lagi.",
+      "scholarship_approved": "Pengajuan {title} disetujui. Tagihan baru akan lebih rendah.",
+      "scholarship_rejected": "Pengajuan {title} ditolak. Alasannya ada di halaman beasiswa.",
+      "scholarship_ended": "{title} Anda sudah selesai. Alasannya ada di halaman beasiswa.",
+      "relief_approved": "Keringanan disetujui. Tagihan {kind, select, registration {biaya registrasi} other {biaya SKS}} sekarang lebih rendah.",
+      "relief_rejected": "Permintaan keringanan untuk {kind, select, registration {biaya registrasi} other {biaya SKS}} ditolak. Alasannya ada di halaman tagihan.",
+      "child_relief_approved": "Tagihan {kind, select, registration {biaya registrasi} other {biaya SKS}} untuk {student} sekarang lebih rendah."
     },
     "onDevice": "Atur notifikasi di perangkat ini"
   },
@@ -2690,7 +2734,8 @@
     },
     "items": {
       "registration": "Biaya registrasi semester",
-      "sks": "{count} SKS x {fee}"
+      "sks": "{count} SKS x {fee}",
+      "relief": "Keringanan"
     },
     "dueOn": "Terakhir {date}",
     "paidOn": "Dibayar {date}",
@@ -2767,6 +2812,25 @@
       "empty": "Belum ada tagihan. Terbitkan tagihan registrasi untuk memulai.",
       "open": "Buka tagihan",
       "openOne": "Buka tagihan {bill} milik {name}"
+    },
+    "parts": {
+      "title": "Cicilan",
+      "one": "Cicilan {number} dari {count}",
+      "next": "Cicilan {number} dari {count}, total {total}",
+      "all": "Lunas dalam {count} cicilan",
+      "line": "{bill}, cicilan {number} dari {count} (total {total})",
+      "receipt": "Unduh kuitansi",
+      "receiptOne": "Unduh kuitansi cicilan {number}",
+      "how": "Cara membayar",
+      "intro": "Tagihan ini bisa dibayar sekaligus atau dicicil. Tiap cicilan punya batas waktunya sendiri.",
+      "introRegistration": "Tagihan ini bisa dibayar sekaligus atau dicicil. Setelah cicilan pertama dibayar, KRS sudah bisa diajukan.",
+      "once": "Sekaligus",
+      "choice": "{count} kali cicilan",
+      "choiceLine": "{amount}, terakhir {date}",
+      "split": "Bayar dengan cicilan",
+      "change": "Ubah cara membayar",
+      "changeHint": "Bisa diubah sampai cicilan pertama dibayar. Nomor virtual account yang lama tidak berlaku lagi.",
+      "save": "Simpan cara membayar"
     }
   },
   "parents": {
@@ -3581,5 +3645,117 @@
       "internship_requirements": "Butuh {need} SKS lulus sebelum semester ini."
     },
     "back": "Kembali ke KRS"
+  },
+  "aid": {
+    "tabs": {
+      "label": "Bagian pembayaran",
+      "bills": "Tagihan",
+      "scholarships": "Beasiswa",
+      "relief": "Keringanan",
+      "waiting": "{name} ({count})"
+    },
+    "home": "{count, plural, other {# permohonan beasiswa atau keringanan menunggu keputusan.}}",
+    "intro": "Beasiswa mengurangi setiap tagihan baru. Anda bisa punya satu beasiswa dalam satu waktu.",
+    "own": "Pengajuan Anda",
+    "open": "Beasiswa yang dibuka",
+    "yourGpa": "IPK Anda sekarang {gpa}.",
+    "noGpa": "Anda belum punya IPK. IPK muncul setelah nilai pertama terbit.",
+    "none": "Belum ada beasiswa yang dibuka. Beasiswa baru akan muncul di sini.",
+    "inactive": "Beasiswa hanya untuk mahasiswa aktif.",
+    "programs": "Program beasiswa",
+    "noPrograms": "Belum ada program. Tambahkan beasiswa pertama agar mahasiswa bisa mendaftar.",
+    "recipients": "Penerima sekarang",
+    "noRecipients": "Penerima beasiswa akan muncul di sini setelah pengajuannya disetujui.",
+    "sentOn": "Dikirim {date}",
+    "decidedOn": "Diputuskan {date}",
+    "noteLine": "Catatan admin: {note}",
+    "states": {
+      "submitted": "Admin akan memeriksa pengajuan Anda.",
+      "approved": "Setiap tagihan baru berkurang {percent}%. Tagihan yang sudah terbit tidak berubah.",
+      "rejected": "Pengajuan ini tidak disetujui. Anda bisa mengajukan lagi.",
+      "ended": "Beasiswa ini sudah selesai, jadi tagihan baru kembali penuh."
+    },
+    "facts": {
+      "discount": "Potongan",
+      "minimumGpa": "IPK minimum",
+      "places": "Kuota terisi",
+      "closes": "Terakhir mendaftar",
+      "percent": "{percent}% tiap tagihan",
+      "taken": "{taken} dari {quota}"
+    },
+    "columns": {
+      "student": "Mahasiswa",
+      "program": "Beasiswa",
+      "since": "Sejak",
+      "action": "Tindakan"
+    },
+    "form": {
+      "add": "Tambah beasiswa",
+      "edit": "Ubah beasiswa",
+      "editOne": "Ubah beasiswa: {title}",
+      "save": "Simpan beasiswa",
+      "title": "Nama beasiswa",
+      "description": "Penjelasan",
+      "descriptionHint": "Untuk siapa beasiswa ini. Boleh dikosongkan.",
+      "percent": "Potongan (%)",
+      "quota": "Kuota",
+      "minimumGpa": "IPK minimum",
+      "closesOn": "Hari terakhir mendaftar",
+      "delete": "Hapus beasiswa",
+      "deleteOne": "Hapus beasiswa: {title}",
+      "deleteBody": "Belum ada yang mendaftar, jadi beasiswa ini masih bisa dihapus. Ini tidak bisa dibatalkan."
+    },
+    "apply": {
+      "button": "Ajukan beasiswa",
+      "one": "Ajukan beasiswa: {title}",
+      "send": "Kirim pengajuan",
+      "body": "Admin memeriksa IPK dan alasan Anda. Kuota diperiksa lagi saat pengajuan disetujui.",
+      "reason": "Alasan",
+      "reasonHint": "Mengapa Anda membutuhkan beasiswa ini. Hanya Anda dan admin yang bisa membacanya.",
+      "withdraw": "Tarik pengajuan",
+      "withdrawOne": "Tarik pengajuan: {title}",
+      "withdrawBody": "Pengajuan ini akan dihapus. Anda bisa mengajukan lagi sampai batas waktunya."
+    },
+    "review": {
+      "waiting": "Menunggu keputusan",
+      "nothing": "Tidak ada permohonan yang menunggu.",
+      "decided": "Sudah diputuskan",
+      "nothingDecided": "Permohonan yang sudah diputuskan akan muncul di sini.",
+      "open": "Buka permohonan",
+      "line": "IPK {gpa}, minimum {minimum}. Kuota terisi {taken} dari {quota}.",
+      "approve": "Setujui beasiswa",
+      "approveOne": "Setujui beasiswa untuk {name}",
+      "approveBody": "Setiap tagihan baru mahasiswa ini berkurang {percent}%. Tagihan yang sudah terbit tidak berubah.",
+      "reject": "Tolak pengajuan",
+      "rejectOne": "Tolak pengajuan {name}",
+      "note": "Alasan",
+      "noteHint": "Mahasiswa bisa membacanya.",
+      "end": "Akhiri beasiswa",
+      "endOne": "Akhiri beasiswa {name}",
+      "endBody": "Tagihan baru kembali penuh dan tempatnya bisa diisi mahasiswa lain. Tagihan yang sudah terbit tidak berubah."
+    },
+    "relief": {
+      "title": "Keringanan",
+      "intro": "Kalau tagihan ini terlalu berat, mintalah jumlah yang lebih rendah. Admin menentukan jumlahnya.",
+      "ask": "Minta keringanan",
+      "askBody": "Permintaan ini hanya untuk tagihan ini. Batas pembayarannya tidak berubah.",
+      "send": "Kirim permintaan",
+      "reason": "Alasan",
+      "reasonHint": "Ceritakan keadaan Anda secara singkat. Hanya Anda dan admin yang bisa membacanya.",
+      "withdraw": "Tarik permintaan",
+      "withdrawBody": "Permintaan ini akan dihapus. Anda bisa meminta lagi selama tagihannya belum dibayar.",
+      "approve": "Setujui keringanan",
+      "approveOne": "Setujui keringanan untuk {name}",
+      "approveBody": "Biayanya {cost}. Nomor virtual account dan cicilan yang sudah dibuat untuk jumlah lama tidak berlaku lagi.",
+      "amount": "Potongan (Rp)",
+      "amountHint": "Misalnya 500.000. Tidak boleh lebih besar dari biayanya.",
+      "optionalNote": "Catatan (boleh kosong)",
+      "reject": "Tolak permintaan",
+      "rejectOne": "Tolak permintaan {name}",
+      "line": "{bill}, {semester}: {amount}",
+      "lowered": "Tagihan berkurang {amount}.",
+      "payHint": "Tunggu keputusannya sebelum membayar. Kalau Anda membayar sekarang, permintaan ini hangus.",
+      "adminIntro": "Permintaan untuk menurunkan satu tagihan. Tidak bisa digabung dengan beasiswa atau potongan lain."
+    }
   }
 }

@@ -1,5 +1,5 @@
 import { addDays, atJakarta, isWeekend, jakartaDate, weekdayOf, type IsoDate } from "@/lib/academic/dates";
-import { DEFAULT_WEIGHTS, finalScore, gradeFor } from "@/lib/academic/grades";
+import { cumulativeGpa, DEFAULT_WEIGHTS, finalScore, gradeFor } from "@/lib/academic/grades";
 import {
   academicYearLabel,
   academicYearOfStart,
@@ -32,6 +32,7 @@ import { buildDiscussions } from "./discussions";
 import { buildEvaluations } from "./evaluations";
 import { buildEvents } from "./events";
 import { buildExams } from "./exams";
+import { buildAid } from "./aid";
 import { buildFinance } from "./finance";
 import { buildHistory, type Cohort } from "./history";
 import { buildGraduation } from "./graduation";
@@ -895,6 +896,36 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     addParent: (fullName, emailName) => addProfile("parent", fullName, emailName),
   });
 
+  const courseOfClass = new Map(classes.map((row) => [row.id, courses.find(({ id }) => id === row.course_id)!]));
+  const enrollmentOf = new Map(enrollments.map((row) => [row.id, row]));
+  /** Of the finished semesters. */
+  const gpaOf = (studentId: string) =>
+    cumulativeGpa(
+      history.grades.flatMap(({ enrollment_id, points }) => {
+        const enrollment = enrollmentOf.get(enrollment_id);
+        if (enrollment?.student_id !== studentId || points === null) return [];
+        const course = courseOfClass.get(enrollment.class_id)!;
+        return [{ courseId: course.id, sks: course.sks, points, semesterStartsOn: "" }];
+      }),
+    );
+  const aid = buildAid({
+    random,
+    now,
+    startsOn,
+    previousStartsOn: semesters[pastCount - 1]!.starts_on,
+    demoStudent,
+    finalStudent: cohorts.final[0]!,
+    others: students.filter(
+      (student) =>
+        student.status === "active" &&
+        ![demoStudent, cohorts.final[0], sibling, debtor, ...waiting].some((row) => row?.id === student.id),
+    ),
+    gpaOf,
+    bills: finance.bills,
+    billItems: finance.bill_items,
+    splitBillIds: new Set(finance.bill_installments.map(({ bill_id }) => bill_id)),
+  });
+
   const events = buildEvents({
     random,
     now,
@@ -1130,9 +1161,13 @@ export function buildDemoData({ now, period, seed, accounts }: DemoInput) {
     internship_logs: internships.internship_logs,
     student_semesters: finance.student_semesters,
     bills: finance.bills,
-    bill_items: finance.bill_items,
+    bill_items: [...finance.bill_items, ...aid.bill_items],
+    bill_installments: finance.bill_installments,
     virtual_accounts: finance.virtual_accounts,
     payments: finance.payments,
+    scholarships: aid.scholarships,
+    scholarship_applications: aid.scholarship_applications,
+    relief_requests: aid.relief_requests,
     parent_links: finance.parent_links,
     ...events,
     ...graduation,

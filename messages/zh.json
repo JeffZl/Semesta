@@ -155,6 +155,12 @@
       "unchecked": "尚未检查",
       "cleared": "已结清",
       "blocked": "尚有未结事项"
+    },
+    "aid": {
+      "submitted": "等待审核",
+      "approved": "已批准",
+      "rejected": "已拒绝",
+      "ended": "已结束"
     }
   },
   "nav": {
@@ -599,7 +605,11 @@
       "invalid_amount": "请输入不超过费用的整数金额。",
       "description_required": "请填写减免名称，例如优秀奖学金。",
       "demo_off": "模拟缴费仅在演示模式下可用。",
-      "not_found": "此账单已不存在，请刷新页面。"
+      "not_found": "此账单已不存在，请刷新页面。",
+      "part_paid": "此账单已支付一部分，无法再更改。",
+      "invalid_parts": "请选择一次付清、分 2 期或分 3 期。",
+      "bill_late": "逾期账单不能分期，请一次付清。",
+      "too_small": "此账单金额太小，无法分这么多期。"
     },
     "status": {
       "unavailable": "更改未保存，请稍后再试。",
@@ -744,6 +754,34 @@
       "check_in_closed": "典礼开始前一小时起方可登记出席。",
       "tracer_incomplete": "请先回答所有问题。",
       "tracer_answered": "您已填写过此调查。",
+      "demo_row_protected": "共用演示账户无法更改此数据。",
+      "not_found": "此数据已不存在，请刷新页面。",
+      "not_allowed": "此账户无权执行此操作。",
+      "unavailable": "更改未保存，请稍后重试。"
+    },
+    "aid": {
+      "title_required": "请填写奖学金名称，最多 150 个字符。",
+      "description_too_long": "说明最多 1000 个字符。",
+      "invalid_percent": "请填写 1 到 100 之间的整数。",
+      "percent_locked": "已有学生获得此奖学金，减免比例无法更改，请添加新的奖学金。",
+      "invalid_quota": "请填写 1 到 1000 之间的整数。",
+      "quota_too_small": "名额不能少于当前获得者人数。",
+      "invalid_gpa": "请填写 0 到 4 之间的 IPK，例如 3.25。",
+      "invalid_date": "请选择日期，最早为今天。",
+      "has_applications": "已有学生申请，无法删除此奖学金。可以提前截止日期来关闭申请。",
+      "scholarship_closed": "此奖学金的申请已截止。",
+      "scholarship_full": "此奖学金名额已满。",
+      "gpa_too_low": "IPK 低于此奖学金的最低要求。",
+      "already_applied": "已有等待审核或已批准的申请，同一时间只能有一项。",
+      "student_inactive": "该学生不是在读状态，无法批准其申请。",
+      "reason_required": "请填写理由，最多 1000 个字符。",
+      "note_required": "请填写原因以便学生了解，最多 1000 个字符。",
+      "already_decided": "此申请已审核，请刷新页面。",
+      "already_paid": "此账单已付清。",
+      "part_paid": "此账单已支付一部分，无法再减少金额。",
+      "has_scholarship": "费用减免不能与正在享有的奖学金叠加。",
+      "has_discount": "此账单已有减免，减免不能叠加。",
+      "invalid_amount": "请填写大于 0 且不超过费用总额的整数。",
       "demo_row_protected": "共用演示账户无法更改此数据。",
       "not_found": "此数据已不存在，请刷新页面。",
       "not_allowed": "此账户无权执行此操作。",
@@ -1552,7 +1590,13 @@
       "clearance_done": "{kind, select, library {图书馆} other {实验室}}已确认您无未结事项。",
       "clearance_blocked": "您在{kind, select, library {图书馆} other {实验室}}尚有未结事项，详情请见毕业页面。",
       "ceremony_changed": "您的毕业典礼有变更：{starts}，{location}。",
-      "ceremony_cancelled": "{starts} 的毕业典礼已取消。请等待新日期后重新报名。"
+      "ceremony_cancelled": "{starts} 的毕业典礼已取消。请等待新日期后重新报名。",
+      "scholarship_approved": "您的{title}申请已获批准，新账单金额将会减少。",
+      "scholarship_rejected": "您的{title}申请被拒绝，原因见奖学金页面。",
+      "scholarship_ended": "您的{title}已结束，原因见奖学金页面。",
+      "relief_approved": "费用减免已获批准，{kind, select, registration {注册费} other {SKS 学费}}金额已减少。",
+      "relief_rejected": "您的{kind, select, registration {注册费} other {SKS 学费}}减免申请被拒绝，原因见账单页面。",
+      "child_relief_approved": "{student} 的{kind, select, registration {注册费} other {SKS 学费}}金额已减少。"
     },
     "onDevice": "设置此设备的通知"
   },
@@ -2690,7 +2734,8 @@
     },
     "items": {
       "registration": "学期注册费",
-      "sks": "{count} SKS x {fee}"
+      "sks": "{count} SKS x {fee}",
+      "relief": "费用减免"
     },
     "dueOn": "截止 {date}",
     "paidOn": "缴费日期 {date}",
@@ -2767,6 +2812,25 @@
       "empty": "还没有账单。请先生成注册费账单。",
       "open": "打开账单",
       "openOne": "打开 {name} 的账单：{bill}"
+    },
+    "parts": {
+      "title": "分期",
+      "one": "第 {number} 期，共 {count} 期",
+      "next": "第 {number} 期，共 {count} 期，总计 {total}",
+      "all": "已分 {count} 期付清",
+      "line": "{bill}，第 {number} 期，共 {count} 期（总计 {total}）",
+      "receipt": "下载收据",
+      "receiptOne": "下载第 {number} 期收据",
+      "how": "支付方式",
+      "intro": "此账单可一次付清或分期支付，每期都有各自的截止日期。",
+      "introRegistration": "此账单可一次付清或分期支付。支付第一期后即可提交 KRS（选课）。",
+      "once": "一次付清",
+      "choice": "分 {count} 期",
+      "choiceLine": "{amount}，截止 {date}",
+      "split": "分期支付",
+      "change": "更改支付方式",
+      "changeHint": "支付第一期前可以更改，之前的虚拟账号将失效。",
+      "save": "保存支付方式"
     }
   },
   "parents": {
@@ -3581,5 +3645,117 @@
       "internship_requirements": "需在本学期前通过 {need} SKS。"
     },
     "back": "返回 KRS"
+  },
+  "aid": {
+    "tabs": {
+      "label": "缴费栏目",
+      "bills": "账单",
+      "scholarships": "奖学金",
+      "relief": "费用减免",
+      "waiting": "{name}（{count}）"
+    },
+    "home": "{count, plural, other {有 # 份奖学金或费用减免申请等待审核。}}",
+    "intro": "奖学金会减少之后的每一份新账单。同一时间只能享有一项奖学金。",
+    "own": "您的申请",
+    "open": "开放申请的奖学金",
+    "yourGpa": "您目前的 IPK（累计绩点）为 {gpa}。",
+    "noGpa": "您还没有 IPK（累计绩点），首次成绩公布后才会显示。",
+    "none": "目前没有开放申请的奖学金，新的奖学金会显示在这里。",
+    "inactive": "奖学金仅面向在读学生。",
+    "programs": "奖学金项目",
+    "noPrograms": "还没有项目。添加第一项奖学金后，学生即可申请。",
+    "recipients": "当前获得者",
+    "noRecipients": "申请获批后，获得者会显示在这里。",
+    "sentOn": "提交于 {date}",
+    "decidedOn": "审核于 {date}",
+    "noteLine": "管理员备注：{note}",
+    "states": {
+      "submitted": "管理员将审核您的申请。",
+      "approved": "之后的每份新账单减少 {percent}%，已生成的账单不变。",
+      "rejected": "此申请未获批准，您可以重新申请。",
+      "ended": "此奖学金已结束，新账单恢复全额。"
+    },
+    "facts": {
+      "discount": "减免",
+      "minimumGpa": "最低 IPK",
+      "places": "已用名额",
+      "closes": "申请截止",
+      "percent": "每份账单 {percent}%",
+      "taken": "{taken} / {quota}"
+    },
+    "columns": {
+      "student": "学生",
+      "program": "奖学金",
+      "since": "开始日期",
+      "action": "操作"
+    },
+    "form": {
+      "add": "添加奖学金",
+      "edit": "编辑奖学金",
+      "editOne": "编辑奖学金：{title}",
+      "save": "保存奖学金",
+      "title": "奖学金名称",
+      "description": "说明",
+      "descriptionHint": "说明面向哪些学生，可留空。",
+      "percent": "减免比例（%）",
+      "quota": "名额",
+      "minimumGpa": "最低 IPK",
+      "closesOn": "申请截止日期",
+      "delete": "删除奖学金",
+      "deleteOne": "删除奖学金：{title}",
+      "deleteBody": "目前无人申请，因此仍可删除此奖学金。此操作无法撤销。"
+    },
+    "apply": {
+      "button": "申请奖学金",
+      "one": "申请奖学金：{title}",
+      "send": "提交申请",
+      "body": "管理员会查看您的 IPK 和申请理由，批准时会再次核对名额。",
+      "reason": "申请理由",
+      "reasonHint": "说明您为何需要此奖学金。仅您和管理员可以查看。",
+      "withdraw": "撤回申请",
+      "withdrawOne": "撤回申请：{title}",
+      "withdrawBody": "此申请将被删除，截止日期前您可以重新申请。"
+    },
+    "review": {
+      "waiting": "等待审核",
+      "nothing": "没有等待审核的申请。",
+      "decided": "已审核",
+      "nothingDecided": "审核完成的申请会显示在这里。",
+      "open": "查看申请",
+      "line": "IPK {gpa}，最低要求 {minimum}。已用名额 {taken} / {quota}。",
+      "approve": "批准奖学金",
+      "approveOne": "批准 {name} 的奖学金",
+      "approveBody": "该学生之后的每份新账单减少 {percent}%，已生成的账单不变。",
+      "reject": "拒绝申请",
+      "rejectOne": "拒绝 {name} 的申请",
+      "note": "原因",
+      "noteHint": "学生可以看到此内容。",
+      "end": "终止奖学金",
+      "endOne": "终止 {name} 的奖学金",
+      "endBody": "新账单恢复全额，名额可由其他学生使用，已生成的账单不变。"
+    },
+    "relief": {
+      "title": "费用减免",
+      "intro": "如果此账单负担过重，您可以申请减少金额，由管理员决定减免多少。",
+      "ask": "申请费用减免",
+      "askBody": "此申请仅针对本账单，缴费截止日期不变。",
+      "send": "提交申请",
+      "reason": "申请理由",
+      "reasonHint": "请简要说明您的情况。仅您和管理员可以查看。",
+      "withdraw": "撤回申请",
+      "withdrawBody": "此申请将被删除。账单未支付前，您可以重新申请。",
+      "approve": "批准减免",
+      "approveOne": "批准 {name} 的费用减免",
+      "approveBody": "费用为 {cost}。按原金额生成的虚拟账号和分期将失效。",
+      "amount": "减免金额（Rp）",
+      "amountHint": "例如 500.000，不能超过费用总额。",
+      "optionalNote": "备注（可留空）",
+      "reject": "拒绝申请",
+      "rejectOne": "拒绝 {name} 的申请",
+      "line": "{bill}，{semester}：{amount}",
+      "lowered": "账单减少 {amount}。",
+      "payHint": "请等待审核结果后再缴费。如果现在缴费，此申请将失效。",
+      "adminIntro": "申请减少某一份账单，不能与奖学金或其他减免叠加。"
+    }
   }
 }

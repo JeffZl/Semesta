@@ -3,6 +3,7 @@ import { getFormatter, getTranslations } from "next-intl/server";
 
 import { navHref, type NavKey } from "@/components/app-shell/navigation";
 import { Button } from "@/components/ui/button";
+import { AidCallout } from "@/features/aid/tabs";
 import { ImportantDates } from "@/features/calendar/important-dates";
 import { GraduationCallout } from "@/features/graduation/callout";
 import { getAllKrs } from "@/features/krs/queries";
@@ -69,6 +70,7 @@ export async function AdminHome() {
       <ThesisCallout role="admin" />
       <GraduationCallout role="admin" />
       <ServicesCallout role="admin" />
+      <AidCallout />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="flex min-w-0 flex-col gap-8">
           <section className="flex flex-col gap-3">

@@ -3,12 +3,15 @@ import { describe, expect, it } from "vitest";
 import {
   billStatus,
   billTotal,
+  canSplit,
   groupDigits,
   isUsable,
   krsBlock,
   lastDayToPay,
   needsAttention,
+  nextPart,
   sortBills,
+  splitBill,
   timeLeft,
 } from "./bills";
 
@@ -69,6 +72,47 @@ describe("KRS and bills", () => {
     expect(krsBlock([paid, { ...earlier, dueAt: DUE, paidAt: null }], "now", now)).toBeNull();
     // The SKS fee of this semester comes after the KRS, so it cannot block it.
     expect(krsBlock([paid, { ...earlier, semesterId: "now", paidAt: null }], "now", now)).toBeNull();
+  });
+});
+
+describe("paying in parts", () => {
+  it("adds up to the bill, in whole thousands, a month apart", () => {
+    expect(splitBill(2_500_000, 3, DUE)!.map(({ amount, dueAt }) => [amount, dueAt])).toEqual([
+      [834_000, "2026-08-23T17:00:00.000Z"],
+      [833_000, "2026-09-22T17:00:00.000Z"],
+      [833_000, "2026-10-22T17:00:00.000Z"],
+    ]);
+    for (const total of [200_000, 1_234_567, 9_999_999]) expect(billTotal(splitBill(total, 2, DUE)!)).toBe(total);
+  });
+
+  it("is not for a small bill", () => {
+    expect(splitBill(299_999, 3, DUE)).toBeNull();
+    expect(splitBill(300_000, 3, DUE)).toHaveLength(3);
+  });
+
+  it("goes from the first part to the last", () => {
+    const [first, second] = splitBill(2_000_000, 2, DUE)!;
+    expect(nextPart([second!, first!])).toBe(first);
+    expect(nextPart([{ ...first!, paidAt: PAST }, second!])).toBe(second);
+    expect(nextPart([])).toBeNull();
+  });
+
+  it("can be chosen until something is paid or late", () => {
+    const parts = splitBill(2_000_000, 2, DUE)!;
+    const open = { dueAt: DUE, paidAt: null, parts };
+    expect(canSplit(open, now)).toBe(true);
+    expect(canSplit({ ...open, dueAt: PAST }, now)).toBe(false);
+    expect(canSplit({ ...open, paidAt: PAST }, now)).toBe(false);
+    expect(canSplit({ ...open, parts: [{ ...parts[0]!, paidAt: PAST }, parts[1]!] }, now)).toBe(false);
+  });
+
+  it("opens the KRS after the first part of the registration fee", () => {
+    const [first, second] = splitBill(2_000_000, 2, DUE)!;
+    const bill = { semesterId: "now", kind: "registration" as const, dueAt: DUE, paidAt: null };
+    expect(krsBlock([{ ...bill, parts: [first!, second!] }], "now", now)).toBe("registration_unpaid");
+    expect(krsBlock([{ ...bill, parts: [{ ...first!, paidAt: PAST }, second!] }], "now", now)).toBeNull();
+    // A part that is late blocks the KRS of the next semester.
+    expect(krsBlock([{ ...bill, semesterId: "before", dueAt: PAST }], "now", now)).toBe("bill_overdue");
   });
 });
 

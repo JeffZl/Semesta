@@ -2375,6 +2375,114 @@ test("an internship goes from the place to the grade", async ({ browser }) => {
   await Promise.all([lecturer, writer, student, parent, admin].map(({ context }) => context.close()));
 });
 
+test("a student asks for a scholarship and relief, and a bill is paid in parts", async ({ browser }) => {
+  test.slow();
+  const open = async (role: "parent" | "student" | "admin") => {
+    const context = await browser.newContext({ storageState: authFile(role) });
+    return { context, page: await context.newPage() };
+  };
+  const [student, admin, parent] = await Promise.all([open("student"), open("admin"), open("parent")]);
+  const dialogOf = (page: Page) => page.getByRole("dialog");
+  const ACTIVE = "Beasiswa Aktivis Kampus";
+
+  await test.step("the student sees why some are closed for them, and applies for one", async () => {
+    await student.page.goto("/student/payments");
+    await student.page.getByRole("link", { name: "Beasiswa", exact: true }).click();
+    await expect(student.page.getByText("Kuota beasiswa ini sudah penuh.")).toBeVisible();
+    await expect(student.page.getByText("IPK di bawah minimum beasiswa ini.")).toBeVisible();
+    await student.page.getByRole("button", { name: `Ajukan beasiswa: ${ACTIVE}` }).click();
+    await dialogOf(student.page).getByRole("button", { name: "Kirim pengajuan" }).click();
+    await expect(dialogOf(student.page).getByText(/^Tulis alasannya/)).toBeVisible();
+    await dialogOf(student.page).getByLabel("Alasan").fill("Saya aktif di himpunan.");
+    await dialogOf(student.page).getByRole("button", { name: "Kirim pengajuan" }).click();
+    await expect(dialogOf(student.page)).toBeHidden();
+    await expect(student.page.getByText("Admin akan memeriksa pengajuan Anda.")).toBeVisible();
+    await expect(student.page.getByRole("button", { name: /^Ajukan beasiswa/ })).toHaveCount(0);
+  });
+
+  await test.step("the last place goes to one student only", async () => {
+    await admin.page.goto("/admin/payments/scholarships");
+    await admin.page
+      .getByRole("button", { name: /^Setujui beasiswa untuk (?!Raka Pratama)/ })
+      .first()
+      .click();
+    await dialogOf(admin.page).getByRole("button", { name: "Setujui beasiswa" }).click();
+    await expect(dialogOf(admin.page)).toBeHidden();
+    await admin.page.getByRole("button", { name: "Setujui beasiswa untuk Raka Pratama" }).click();
+    await dialogOf(admin.page).getByRole("button", { name: "Setujui beasiswa" }).click();
+    await expect(dialogOf(admin.page).getByText("Kuota beasiswa ini sudah penuh.")).toBeVisible();
+    await admin.page.keyboard.press("Escape");
+    await admin.page.getByRole("button", { name: "Tolak pengajuan Raka Pratama" }).click();
+    await dialogOf(admin.page).getByLabel("Alasan").fill("Kuotanya sudah habis.");
+    await dialogOf(admin.page).getByRole("button", { name: "Tolak pengajuan" }).click();
+    await expect(dialogOf(admin.page)).toBeHidden();
+    await student.page.reload();
+    await expect(student.page.getByText("Catatan admin: Kuotanya sudah habis.")).toBeVisible();
+  });
+
+  let bill = "";
+  await test.step("relief lowers the bill, and the parent never reads the reason", async () => {
+    await student.page.goto("/student/payments");
+    await student.page.getByRole("link", { name: /^Bayar tagihan: Biaya SKS/ }).click();
+    await student.page.getByRole("button", { name: "Minta keringanan" }).click();
+    await dialogOf(student.page).getByLabel("Alasan").fill("Rahasia keluarga kami.");
+    await dialogOf(student.page).getByRole("button", { name: "Kirim permintaan" }).click();
+    await expect(dialogOf(student.page)).toBeHidden();
+    bill = new URL(student.page.url()).pathname;
+
+    await admin.page.goto("/admin/payments/relief");
+    await admin.page.getByRole("button", { name: "Setujui keringanan untuk Raka Pratama" }).click();
+    await dialogOf(admin.page).getByRole("button", { name: "Setujui keringanan" }).click();
+    await expect(dialogOf(admin.page).getByText(/^Tulis angka bulat lebih dari 0/)).toBeVisible();
+    await dialogOf(admin.page).getByLabel("Potongan (Rp)").fill("500.000");
+    await dialogOf(admin.page).getByRole("button", { name: "Setujui keringanan" }).click();
+    await expect(dialogOf(admin.page)).toBeHidden();
+
+    await student.page.reload();
+    await expect(student.page.getByText(/^Tagihan berkurang Rp\s?500\.000/)).toBeVisible();
+    await parent.page.goto(bill.replace("/student/", "/parent/"));
+    await expect(parent.page.getByText("Keringanan", { exact: true })).toBeVisible();
+    expect(await parent.page.content()).not.toContain("Rahasia keluarga kami.");
+  });
+
+  await test.step("the student can choose parts, and change back", async () => {
+    const choose = async (button: string, choice: string) => {
+      await student.page.getByRole("button", { name: button }).click();
+      await dialogOf(student.page)
+        .getByRole("radio", { name: new RegExp(`^${choice}`) })
+        .check();
+      await dialogOf(student.page).getByRole("button", { name: "Simpan cara membayar" }).click();
+      await expect(dialogOf(student.page)).toBeHidden();
+    };
+    await choose("Bayar dengan cicilan", "3 kali cicilan");
+    await expect(student.page.getByRole("heading", { name: "Cicilan 3 dari 3" })).toBeVisible();
+    await choose("Ubah cara membayar", "Sekaligus");
+    await expect(student.page.getByRole("heading", { name: /^Cicilan \d/ })).toHaveCount(0);
+  });
+
+  await test.step("the parent pays the last part of the other child, and each part has a receipt", async () => {
+    await parent.page.goto("/parent/payments");
+    await parent.page.getByRole("combobox", { name: "Pilih anak" }).selectOption({ label: "Dinda Pratama" });
+    await expect(parent.page.getByText(/^Cicilan 2 dari 2/)).toBeVisible();
+    await parent.page.getByRole("link", { name: /^Bayar tagihan: Biaya SKS/ }).click();
+    await parent.page.getByRole("radio", { name: "Bank Demo A" }).check();
+    await parent.page.getByRole("button", { name: "Buat nomor virtual account" }).click();
+    await parent.page.getByRole("button", { name: "Simulasikan Pembayaran" }).click();
+    const receipts = parent.page.getByRole("link", { name: /^Unduh kuitansi cicilan/ });
+    await expect(receipts).toHaveCount(2);
+    for (const receipt of await receipts.all()) {
+      const pdf = (await receipt.getAttribute("href"))!;
+      const response = await parent.page.request.get(pdf);
+      expect((await response.body()).subarray(0, 5).toString()).toBe("%PDF-");
+      expect((await student.page.request.get(pdf)).status()).toBe(404);
+    }
+    // The next test starts with the first child again.
+    await parent.context.clearCookies({ name: "semesta-child" });
+  });
+
+  await Promise.all([student, admin, parent].map(({ context }) => context.close()));
+});
+
 test("a parent follows only the own children, and pays a bill once", async ({ browser, playwright, baseURL }) => {
   test.slow();
   const open = async (role: "parent" | "student" | "finalStudent" | "lecturer" | "admin") => {

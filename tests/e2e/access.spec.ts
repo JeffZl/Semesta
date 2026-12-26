@@ -69,6 +69,8 @@ const PAGES = {
     "/admin/status",
     "/admin/services",
     "/admin/payments",
+    "/admin/payments/scholarships",
+    "/admin/payments/relief",
     "/admin/parents",
     "/admin/calendar",
     "/admin/announcements",

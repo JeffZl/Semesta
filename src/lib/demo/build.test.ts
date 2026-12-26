@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { scholarshipBlock } from "@/lib/academic/aid";
 import { MIN_EVALUATION_RESPONSES } from "@/lib/academic/evaluation";
 import { eventState, hasCertificate } from "@/lib/academic/events";
 import { billStatus, billTotal, krsBlock, needsAttention } from "@/lib/academic/bills";
@@ -1271,7 +1272,15 @@ describe.each(cases)("status, bills, and parents in the $period period on $name"
   const billsOf = (studentId: string) =>
     data.bills
       .filter((row) => row.student_id === studentId)
-      .map((row) => ({ ...row, semesterId: row.semester_id, dueAt: row.due_at, paidAt: row.paid_at }));
+      .map((row) => ({
+        ...row,
+        semesterId: row.semester_id,
+        dueAt: row.due_at,
+        paidAt: row.paid_at,
+        parts: data.bill_installments
+          .filter((part) => part.bill_id === row.id)
+          .map((part) => ({ number: part.number, amount: part.amount, dueAt: part.due_at, paidAt: part.paid_at })),
+      }));
 
   it("gives every student a status for each earlier semester, and one now with an approved KRS", () => {
     const keys = data.student_semesters.map((row) => `${row.student_id} ${row.semester_id}`);
@@ -1312,7 +1321,8 @@ describe.each(cases)("status, bills, and parents in the $period period on $name"
       const fee = bill.kind === "sks" ? sks * program.fee_per_sks : program.registration_fee;
       expect(items.find((row) => row.kind === bill.kind)?.amount).toBe(fee);
       const payments = data.payments.filter((row) => row.bill_id === bill.id);
-      expect(payments).toHaveLength(bill.paid_at ? 1 : 0);
+      const parts = data.bill_installments.filter((row) => row.bill_id === bill.id);
+      expect(payments).toHaveLength(bill.paid_at ? 1 : parts.filter((row) => row.paid_at).length);
       expect(bill.created_at <= now.toISOString()).toBe(true);
       if (!bill.paid_at) continue;
       expect(payments[0]).toMatchObject({ amount: billTotal(items), paid_at: bill.paid_at });
@@ -1341,6 +1351,86 @@ describe.each(cases)("status, bills, and parents in the $period period on $name"
       (row) => billStatus({ dueAt: row.due_at, paidAt: row.paid_at }, now) === "overdue",
     );
     expect(new Set(overdue.map((row) => row.student_id)).size).toBe(1);
+  });
+
+  it("has scholarships within their quota, one at a time, and with the minimum IPK", () => {
+    const programs = new Map(data.scholarships.map((row) => [row.id, row]));
+    const taken = (id: string) =>
+      data.scholarship_applications.filter((row) => row.scholarship_id === id && row.status === "approved").length;
+    for (const { id, quota } of programs.values()) expect(taken(id)).toBeLessThanOrEqual(quota);
+    // One is full, and for another one two people wait for the last place.
+    expect(data.scholarships.filter(({ id, quota }) => taken(id) === quota)).toHaveLength(1);
+    const waiting = data.scholarship_applications.filter(({ status }) => status === "submitted");
+    expect(waiting).toHaveLength(2);
+    expect(programs.get(waiting[0]!.scholarship_id)!.quota - taken(waiting[0]!.scholarship_id)).toBe(1);
+    const running = data.scholarship_applications.filter(({ status }) => ["submitted", "approved"].includes(status));
+    expect(new Set(running.map((row) => row.student_id)).size).toBe(running.length);
+    for (const row of data.scholarship_applications) {
+      const program = programs.get(row.scholarship_id)!;
+      expect(row.created_at >= program.created_at && row.created_at < program.closes_at).toBe(true);
+      expect((row.status === "submitted") === (row.decided_at === null)).toBe(true);
+      if (row.decided_at) expect(row.decided_at > row.created_at && row.decided_at <= now.toISOString()).toBe(true);
+    }
+    // The demo student had one, and can apply for the next one.
+    const demo = studentOf(data, accounts.student).id;
+    expect(running.some((row) => row.student_id === demo)).toBe(false);
+    const best = new Map<string, { sks: number; points: number }>();
+    for (const grade of data.grades) {
+      const enrollment = data.enrollments.find((row) => row.id === grade.enrollment_id)!;
+      if (enrollment.student_id !== demo || grade.points === null) continue;
+      const course = data.classes.find((row) => row.id === enrollment.class_id)!.course_id;
+      if (grade.points <= (best.get(course)?.points ?? -1)) continue;
+      best.set(course, { sks: data.courses.find((row) => row.id === course)!.sks, points: grade.points });
+    }
+    const total = [...best.values()].reduce((sum, row) => sum + row.sks, 0);
+    const gpa = [...best.values()].reduce((sum, row) => sum + row.sks * row.points, 0) / total;
+    const blocks = data.scholarships.map((row) =>
+      scholarshipBlock(
+        {
+          percent: row.percent,
+          quota: row.quota,
+          taken: taken(row.id),
+          minimumGpa: row.minimum_gpa,
+          closesAt: row.closes_at,
+        },
+        { gpa, hasOne: false },
+        now,
+      ),
+    );
+    expect(blocks.toSorted()).toEqual(
+      expect.arrayContaining([null, "gpa_too_low", "scholarship_closed", "scholarship_full"]),
+    );
+  });
+
+  it("never adds up discounts, and has relief in every state", () => {
+    const discounts = data.bill_items.filter(({ kind }) => kind === "discount");
+    expect(new Set(discounts.map(({ bill_id }) => bill_id)).size).toBe(discounts.length);
+    expect(data.relief_requests.map(({ status }) => status).toSorted()).toEqual(["approved", "rejected", "submitted"]);
+    const bills = new Map(data.bills.map((row) => [row.id, row]));
+    const withScholarship = new Set(
+      data.scholarship_applications.filter(({ status }) => status === "approved").map((row) => row.student_id),
+    );
+    for (const row of data.relief_requests) {
+      const bill = bills.get(row.bill_id)!;
+      expect(bill.student_id).toBe(row.student_id);
+      expect(bill.paid_at).toBeNull();
+      expect(row.created_at > bill.created_at).toBe(true);
+      expect(withScholarship.has(row.student_id)).toBe(false);
+      const discount = discounts.find(({ bill_id }) => bill_id === row.bill_id);
+      expect(discount?.amount ?? null).toBe(row.amount === null ? null : -row.amount);
+    }
+  });
+
+  it("has one bill in two parts, with the first one paid by the demo parent", () => {
+    const parts = data.bill_installments.toSorted((a, b) => a.number - b.number);
+    expect(parts.map(({ number }) => number)).toEqual([1, 2]);
+    const bill = data.bills.find((row) => row.id === parts[0]!.bill_id)!;
+    expect(billTotal(parts)).toBe(billTotal(itemsOf(bill.id)));
+    expect(bill).toMatchObject({ paid_at: null, due_at: parts[1]!.due_at });
+    expect([parts[0]!.paid_at !== null, parts[1]!.paid_at]).toEqual([true, null]);
+    const payment = data.payments.find((row) => row.installment_id === parts[0]!.id);
+    expect(payment).toMatchObject({ bill_id: bill.id, amount: parts[0]!.amount, paid_by: accounts.parent });
+    expect(data.virtual_accounts.filter((row) => row.bill_id === bill.id && !row.replaced_at)).toEqual([]);
   });
 
   it("has no KRS from a student who could not send it yet", () => {
@@ -1461,5 +1551,23 @@ describe.each(cases)("internships on $name, period $period", ({ moment, period }
     const attempts = attemptsOf(data).get(studentOf(data, accounts.student).id)!;
     expect(passedSks(attempts)).toBeLessThan(80);
     expect(data.internships.some((row) => row.student_id === studentOf(data, accounts.student).id)).toBe(false);
+  });
+});
+
+describe.each(PERIODS)("the %s period with any random numbers", (period) => {
+  // Every reset uses a new seed, so one seed that works says little.
+  it("always has what the pages for scholarships and relief show", () => {
+    for (let seed = 1; seed <= 25; seed += 1) {
+      const data = build(MOMENTS["a weekday"], period, seed * 7919);
+      const now = new Date(MOMENTS["a weekday"]).toISOString();
+      expect(data.scholarship_applications).toHaveLength(8);
+      expect(data.relief_requests).toHaveLength(3);
+      for (const row of data.relief_requests) {
+        const bill = data.bills.find(({ id }) => id === row.bill_id)!;
+        expect(row.created_at > bill.created_at && row.created_at <= now).toBe(true);
+        if (row.decided_at) expect(row.decided_at > row.created_at && row.decided_at <= now).toBe(true);
+      }
+      expect(data.bill_installments).toHaveLength(2);
+    }
   });
 });

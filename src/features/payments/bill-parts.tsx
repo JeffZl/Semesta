@@ -22,6 +22,20 @@ export async function BillDate({ bill }: { bill: Pick<Bill, "dueAt" | "paidAt"> 
   );
 }
 
+/** Below an amount: which part of the bill it is. Nothing for a bill that is paid at once. */
+export async function PartNote({ bill }: { bill: Pick<Bill, "parts" | "next" | "total"> }) {
+  if (bill.parts.length === 0) return null;
+  const t = await getTranslations("bills.parts");
+  const text = await billText();
+  return (
+    <span className="block text-sm font-normal text-muted-foreground tabular-nums">
+      {bill.next
+        ? t("next", { number: bill.next.number, count: bill.parts.length, total: text.money(bill.total) })
+        : t("all", { count: bill.parts.length })}
+    </span>
+  );
+}
+
 type OpenBillsProps = { studentId: string; path: string; isAlways?: boolean };
 
 /** On the home pages: what has to be paid soon, or every open bill for parents. Often nothing. */
@@ -51,9 +65,10 @@ export async function OpenBills({ studentId, path, isAlways = false }: OpenBills
                   </span>
                 </p>
                 <p className="flex flex-wrap items-center gap-3 pt-2">
-                  <span className="font-bold tabular-nums">{text.money(bill.total)}</span>
+                  <span className="font-bold tabular-nums">{text.money(bill.toPay)}</span>
                   <StatusBadge status={`bill.${bill.status}`} />
                 </p>
+                <PartNote bill={bill} />
               </div>
               <Button asChild className="self-start md:self-auto">
                 <Link href={`${path}/${bill.id}`}>{t("payAction")}</Link>
@@ -82,7 +97,7 @@ export async function getKrsFeeNotice(studentId: string, semesterId: string) {
   const format = await getFormatter();
   return (
     <section className="flex flex-col gap-3 rounded-md border bg-surface p-4 md:flex-row md:items-center md:justify-between">
-      <p className="max-w-[70ch]">{bill ? t(block, { amount: format.number(bill.total, RUPIAH) }) : t("notIssued")}</p>
+      <p className="max-w-[70ch]">{bill ? t(block, { amount: format.number(bill.toPay, RUPIAH) }) : t("notIssued")}</p>
       {bill ? (
         <Button asChild className="self-start md:self-auto">
           <Link href={`/student/payments/${bill.id}`}>{words("payAction")}</Link>

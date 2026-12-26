@@ -220,6 +220,7 @@ beforeEach(async () => {
     server.from("enrollments").delete().eq("class_id", id.openClass),
     server.from("bills").delete().in("student_id", both),
     server.from("student_semesters").delete().in("student_id", both),
+    server.from("scholarship_applications").delete().in("student_id", both),
     server.from("students").update({ status: "active" }).in("id", both),
     server.from("attendance").delete().in("student_id", both),
     server
@@ -340,6 +341,9 @@ describe("what a parent can read", () => {
       "students",
       "audit_logs",
       "file_uploads",
+      "scholarships",
+      "scholarship_applications",
+      "relief_requests",
     ] as const;
     for (const table of tables) {
       const { data, error } = await parent.client.from(table).select("id").limit(1);
@@ -675,6 +679,306 @@ describe("the bills of an admin", () => {
     expect((await told(child)).map((row) => row.message_key)).toEqual(["bill_due"]);
     expect((await told(parent)).map((row) => row.message_key)).toEqual(["child_bill_due"]);
     expect(await told(other)).toEqual([]);
+  });
+});
+
+const split = (user: TestUser, billId: string, parts: number) =>
+  user.client.rpc("split_bill", { p_bill_id: billId, p_parts: parts });
+const partsOf = async (billId: string) =>
+  must(
+    await child.client
+      .from("bill_installments")
+      .select("number, amount, due_at, paid_at")
+      .eq("bill_id", billId)
+      .order("number"),
+  );
+
+describe("paying in parts", () => {
+  it("is chosen by the family, and adds up to the bill", async () => {
+    const billId = await bill();
+    for (const user of [other, stranger, advisor, admin]) {
+      expect((await split(user, billId, 2)).error?.message).toBe("not_allowed");
+    }
+    for (const parts of [0, 4]) expect((await split(child, billId, parts)).error?.message).toBe("invalid_parts");
+    const old = must(await number(child, billId));
+    expect((await split(parent, billId, 3)).error).toBeNull();
+    const parts = await partsOf(billId);
+    expect(parts.map((row) => row.amount)).toEqual([334_000, 333_000, 333_000]);
+    const due = Date.parse(must(await child.client.from("bills").select("due_at").eq("id", billId).single()).due_at);
+    expect(parts.map((row) => (Date.parse(row.due_at) - due) / DAY)).toEqual([0, 30, 60]);
+    // The number for the whole bill stops working.
+    expect((await pay(old, child)).error?.message).toBe("number_expired");
+    expect((await split(child, billId, 1)).error).toBeNull();
+    expect(await partsOf(billId)).toEqual([]);
+  });
+
+  it("pays each part once, and the bill with the last one", async () => {
+    const billId = await bill();
+    await run([() => split(child, billId, 2)]);
+    const first = must(await number(child, billId));
+    const again = await Promise.all([pay(first, parent), pay(first, child), pay(first, parent)]);
+    expect(new Set(again.map((result) => must(result))).size).toBe(1);
+    let parts = await partsOf(billId);
+    expect(parts.map((row) => row.paid_at !== null)).toEqual([true, false]);
+    const open = must(await child.client.from("bills").select("due_at, paid_at").eq("id", billId).single());
+    expect(open).toEqual({ due_at: parts[1]!.due_at, paid_at: null });
+    // Pressing the button for the old number pays nothing more.
+    expect(must(await pay(first, child))).toBe(must(again[0]!));
+    expect((await split(child, billId, 3)).error?.message).toBe("part_paid");
+    expect(
+      (await admin.client.rpc("set_bill_discount", { p_bill_id: billId, p_description: "Uji", p_amount: 1000 })).error
+        ?.message,
+    ).toBe("part_paid");
+
+    const second = must(await number(parent, billId));
+    expect(second).not.toBe(first);
+    const twice = await Promise.all([pay(second, parent), pay(second, child)]);
+    expect(new Set(twice.map((result) => must(result))).size).toBe(1);
+    parts = await partsOf(billId);
+    expect(parts.every((row) => row.paid_at !== null)).toBe(true);
+    const payments = must(await server.from("payments").select("amount, installment_id").eq("bill_id", billId));
+    expect(payments).toHaveLength(2);
+    expect(payments.reduce((sum, row) => sum + row.amount, 0)).toBe(FEE);
+    expect(new Set(payments.map((row) => row.installment_id)).size).toBe(2);
+    expect(must(await child.client.from("bills").select("paid_at").eq("id", billId).single()).paid_at).not.toBeNull();
+    expect((await number(child, billId)).error?.message).toBe("already_paid");
+    // The table itself refuses a second payment for the same part too.
+    const extra = await server.from("payments").insert({
+      bill_id: billId,
+      installment_id: payments[0]!.installment_id,
+      virtual_account_id: must(
+        await server
+          .from("virtual_accounts")
+          .insert({
+            bill_id: billId,
+            bank_code: "A",
+            number: `0000${Date.now()}`.slice(0, 16),
+            expires_at: at(DAY),
+            replaced_at: at(0),
+          })
+          .select("id")
+          .single(),
+      ).id,
+      amount: 1,
+      paid_by: child.profileId!,
+      receipt_number: `KW-${tag}`,
+    });
+    expect(extra.error?.code).toBe("23505");
+  });
+
+  it("is not for a late or a small bill", async () => {
+    expect((await split(child, await bill({ due: -HOUR }), 2)).error?.message).toBe("bill_late");
+    const small = await bill({ kind: "sks" });
+    await run([() => server.from("bill_items").update({ amount: 250_000 }).eq("bill_id", small)]);
+    expect((await split(child, small, 3)).error?.message).toBe("too_small");
+    expect((await split(child, small, 2)).error).toBeNull();
+  });
+
+  it("opens the KRS after the first part, and a late part closes the next one", async () => {
+    const krsId = must(await child.client.rpc("save_krs_draft", { p_class_ids: [id.openClass] }));
+    const submit = () => child.client.rpc("submit_krs", { p_krs_id: krsId });
+    const fee = await bill();
+    await run([() => split(child, fee, 2)]);
+    expect((await submit()).error?.message).toBe("registration_unpaid");
+    must(await pay(must(await number(child, fee)), child));
+    const old = await bill({ semester: id.past, kind: "sks" });
+    await run([() => split(child, old, 2)]);
+    must(await pay(must(await number(child, old)), child));
+    await run([
+      () =>
+        server
+          .from("bills")
+          .update({ due_at: at(-HOUR) })
+          .eq("id", old),
+    ]);
+    expect((await submit()).error?.message).toBe("bill_overdue");
+    must(await pay(must(await number(child, old)), child));
+    expect((await submit()).error).toBeNull();
+  });
+});
+
+type ProgramInput = { quota?: number; gpa?: number; percent?: number; closes?: number };
+const program = ({ quota = 5, gpa = 0, percent = 25, closes = DAY }: ProgramInput = {}, user = admin, old?: string) =>
+  user.client.rpc("save_scholarship", {
+    p_scholarship_id: (old ?? null) as string,
+    p_title: `${TEST_CODE}Beasiswa ${tag}`,
+    p_description: "",
+    p_percent: percent,
+    p_quota: quota,
+    p_minimum_gpa: gpa,
+    p_closes_at: at(closes),
+  });
+const apply = (user: TestUser, scholarshipId: string) =>
+  user.client.rpc("apply_for_scholarship", { p_scholarship_id: scholarshipId, p_reason: SECRET });
+const decide = (applicationId: string, isApproved = true, note = "", user = admin) =>
+  user.client.rpc("review_scholarship", { p_application_id: applicationId, p_is_approved: isApproved, p_note: note });
+const issueFees = () =>
+  admin.client.rpc("issue_registration_bills", { p_semester_id: id.now, p_study_program_id: id.program });
+
+describe("scholarships", () => {
+  it("are made by admins, with sensible numbers", async () => {
+    for (const user of [child, parent, advisor]) expect((await program({}, user)).error?.message).toBe("not_allowed");
+    expect((await program({ percent: 101 })).error?.message).toBe("invalid_percent");
+    expect((await program({ quota: 0 })).error?.message).toBe("invalid_quota");
+    expect((await program({ gpa: 4.01 })).error?.message).toBe("invalid_gpa");
+    expect((await program({ closes: -HOUR })).error?.message).toBe("invalid_date");
+    const scholarshipId = must(await program());
+    expect((await admin.client.rpc("delete_scholarship", { p_scholarship_id: scholarshipId })).error).toBeNull();
+  });
+
+  it("need the IPK, a place, and an open deadline, and are one at a time", async () => {
+    const strict = must(await program({ gpa: 3.5 }));
+    expect((await apply(child, strict)).error?.message).toBe("gpa_too_low");
+    const publish = (moment: string | null) =>
+      server.from("classes").update({ grades_published_at: moment }).eq("id", id.oldClass);
+    await run([() => publish(at(-1000))]);
+    try {
+      must(await apply(child, strict));
+    } finally {
+      await run([() => publish(null)]);
+    }
+    const easy = must(await program());
+    expect((await apply(child, easy)).error?.message).toBe("already_applied");
+    expect((await apply(parent, easy)).error?.message).toBe("not_allowed");
+    // Without the grade the IPK is too low again, and an approval checks it once more.
+    const [mine] = must(await child.client.from("scholarship_applications").select("id"));
+    expect((await decide(mine!.id)).error?.message).toBe("gpa_too_low");
+    expect((await decide(mine!.id, false)).error?.message).toBe("note_required");
+    expect((await decide(mine!.id, false, "Uji")).error).toBeNull();
+    expect((await decide(mine!.id)).error?.message).toBe("already_decided");
+    must(await apply(child, easy));
+    await run([
+      () =>
+        server
+          .from("scholarships")
+          .update({ closes_at: at(-1000) })
+          .eq("id", easy),
+    ]);
+    expect((await apply(other, easy)).error?.message).toBe("scholarship_closed");
+  });
+
+  it("give the last place to exactly one student", async () => {
+    const scholarshipId = must(await program({ quota: 1 }));
+    const waiting = [must(await apply(child, scholarshipId)), must(await apply(other, scholarshipId))];
+    for (const user of [child, parent, advisor]) {
+      expect((await decide(waiting[0]!, true, "", user)).error?.message).toBe("not_allowed");
+    }
+    const results = await Promise.all(waiting.map((row) => decide(row)));
+    expect(results.map(({ error }) => error?.message ?? null).toSorted()).toEqual([null, "scholarship_full"]);
+    const places = must(await child.client.rpc("scholarship_places"));
+    expect(places.find((row) => row.scholarship_id === scholarshipId)?.taken).toBe(1);
+    expect((await program({ quota: 1, percent: 30 }, admin, scholarshipId)).error?.message).toBe("percent_locked");
+    // When it ends, the place is free for the other one.
+    const winner = results.findIndex(({ error }) => error === null);
+    const end = await admin.client.rpc("end_scholarship", { p_application_id: waiting[winner]!, p_note: "Selesai" });
+    expect(end.error).toBeNull();
+    expect((await decide(waiting[1 - winner]!)).error).toBeNull();
+    expect((await admin.client.rpc("delete_scholarship", { p_scholarship_id: scholarshipId })).error?.message).toBe(
+      "has_applications",
+    );
+  });
+
+  it("lower every new bill once, and leave the old ones alone", async () => {
+    const old = await bill({ semester: id.past, kind: "sks" });
+    const mineId = must(await apply(child, must(await program({ percent: 25 }))));
+    await run([() => decide(mineId)]);
+    expect(must(await issueFees())).toBe(2);
+    const items = async (billId: string) =>
+      must(await child.client.from("bill_items").select("kind, amount, source").eq("bill_id", billId).order("amount"));
+    const mine = must(
+      await child.client.from("bills").select("id").eq("semester_id", id.now).eq("kind", "registration").single(),
+    ).id;
+    expect(await items(mine)).toEqual([
+      { kind: "discount", amount: -FEE / 4, source: "scholarship" },
+      { kind: "registration", amount: FEE, source: null },
+    ]);
+    expect(await items(old)).toHaveLength(1);
+    // Another discount takes its place, so two are never added up.
+    await run([
+      () => admin.client.rpc("set_bill_discount", { p_bill_id: mine, p_description: "Uji", p_amount: 100_000 }),
+    ]);
+    expect(await items(mine)).toEqual([
+      { kind: "discount", amount: -100_000, source: "manual" },
+      { kind: "registration", amount: FEE, source: null },
+    ]);
+    const second = await server
+      .from("bill_items")
+      .insert({ bill_id: mine, kind: "discount", description: "Uji", amount: -1, source: "relief" });
+    expect(second.error?.code).toBe("23505");
+    // The other student has no scholarship.
+    const theirs = must(await other.client.from("bills").select("bill_items(amount)"));
+    expect(theirs).toEqual([{ bill_items: [{ amount: FEE }] }]);
+  });
+
+  it("stay between the student and the admins", async () => {
+    must(await apply(child, must(await program())));
+    expect(must(await child.client.from("scholarship_applications").select("reason"))).toEqual([{ reason: SECRET }]);
+    for (const user of [other, parent, stranger, advisor]) {
+      expect(must(await user.client.from("scholarship_applications").select("id"))).toEqual([]);
+      expect((await user.client.rpc("scholarship_requests")).error?.message).toBe("not_allowed");
+    }
+    const rows = must(await admin.client.rpc("scholarship_requests"));
+    expect(rows.find((row) => row.student_id === id.child)).toMatchObject({ status: "submitted", gpa: 0 });
+  });
+});
+
+describe("relief", () => {
+  const ask = (billId: string, user = child, reason = SECRET) =>
+    user.client.rpc("request_relief", { p_bill_id: billId, p_reason: reason });
+  const review = (requestId: string, amount: number, isApproved = true, note = "", user = admin) =>
+    user.client.rpc("review_relief", {
+      p_request_id: requestId,
+      p_is_approved: isApproved,
+      p_amount: amount,
+      p_note: note,
+    });
+
+  it("lowers one bill, after an admin decided", async () => {
+    const billId = await bill();
+    for (const user of [other, parent, admin]) expect((await ask(billId, user)).error?.message).toBe("not_allowed");
+    expect((await ask(billId, child, " ")).error?.message).toBe("reason_required");
+    await run([() => split(child, billId, 2)]);
+    const requestId = must(await ask(billId));
+    expect((await ask(billId)).error?.message).toBe("already_applied");
+    expect((await review(requestId, 1000, true, "", child)).error?.message).toBe("not_allowed");
+    expect((await review(requestId, 0)).error?.message).toBe("invalid_amount");
+    expect((await review(requestId, FEE + 1)).error?.message).toBe("invalid_amount");
+    expect((await review(requestId, 400_000)).error).toBeNull();
+    expect((await review(requestId, 400_000)).error?.message).toBe("already_decided");
+    // Parts for the old amount are gone.
+    expect(await partsOf(billId)).toEqual([]);
+    must(await pay(must(await number(child, billId)), child));
+    const paid = must(await child.client.from("payments").select("amount").eq("bill_id", billId).single());
+    expect(paid.amount).toBe(FEE - 400_000);
+    expect((await told(child)).map((row) => row.message_key)).toEqual(["relief_approved"]);
+    const parentTold = await told(parent);
+    expect(parentTold.map((row) => row.message_key)).toEqual(["child_relief_approved"]);
+    expect(JSON.stringify(parentTold)).not.toContain(SECRET);
+    expect(must(await parent.client.from("relief_requests").select("id"))).toEqual([]);
+  });
+
+  it("never comes on top of a scholarship or another discount", async () => {
+    const [first, second] = [await bill(), await bill({ kind: "sks" })];
+    const requestId = must(await ask(first));
+    await run([
+      () => admin.client.rpc("set_bill_discount", { p_bill_id: second, p_description: "Uji", p_amount: 1000 }),
+    ]);
+    expect((await ask(second)).error?.message).toBe("has_discount");
+    // A scholarship that comes while the request waits wins.
+    const applicationId = must(await apply(child, must(await program())));
+    await run([() => decide(applicationId)]);
+    expect((await review(requestId, 1000)).error?.message).toBe("has_scholarship");
+    expect((await review(requestId, 0, false, "Sudah ada beasiswa")).error).toBeNull();
+    expect((await ask(first)).error?.message).toBe("has_scholarship");
+  });
+
+  it("is over once something is paid", async () => {
+    const billId = await bill();
+    const requestId = must(await ask(billId));
+    await run([() => split(child, billId, 2)]);
+    must(await pay(must(await number(child, billId)), child));
+    expect((await review(requestId, 1000)).error?.message).toBe("not_found");
+    expect((await ask(billId)).error?.message).toBe("part_paid");
   });
 });
 
