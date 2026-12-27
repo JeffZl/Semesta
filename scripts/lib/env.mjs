@@ -28,7 +28,7 @@ export function isDevelopmentProject() {
   return ref !== "" && requireEnv("NEXT_PUBLIC_SUPABASE_URL") === `https://${ref}.supabase.co`;
 }
 
-/** Tests write and delete rows, so they must never reach the live demo project. */
+/** Tests write and delete rows, so they only run against the linked project, never another one. */
 export function assertDevelopmentProject() {
   if (!isDevelopmentProject()) {
     throw new Error("Stopped: NEXT_PUBLIC_SUPABASE_URL is not the linked development project.");

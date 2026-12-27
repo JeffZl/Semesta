@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 import { assertDevelopmentProject, loadEnv } from "./scripts/lib/env.mjs";
 
-// The tests sign in and change a demo password, so they never run against the live project.
+// The tests sign in and change a demo password, so they only run against the linked project. The website uses it too: refill the demo data afterwards.
 loadEnv();
 assertDevelopmentProject();
 
